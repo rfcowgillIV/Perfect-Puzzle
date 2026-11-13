@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caad1e8a76f5453bb23ee9e8edb8ccd, type: 3}
+  m_Name: Case03_TheClues
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.CaseDefinition
+  caseId: case03
+  title: The Clues
+  teaches: Clues must connect, and be discoverable.
+  clues:
+  - {fileID: 11400000, guid: 88d7484ba663e47e7a49ff55c71c2992, type: 2}
+  - {fileID: 11400000, guid: 5fca3f366039941d19db6a85de2c0e98, type: 2}
+  - {fileID: 11400000, guid: 05bc9b1b09519405e8ee86d525cba3ef, type: 2}
+  - {fileID: 11400000, guid: 1438b67e0f9474cf8abac5bb1172f17f, type: 2}
+  - {fileID: 11400000, guid: af013a909b8d940da9da8feaa63623b0, type: 2}
+  puzzle: {fileID: 11400000, guid: 4b18eb855abf547a280616cae3974b1c, type: 2}
+  hintLadder:
+  - Two of your clues describe the person's body - their feet and their clothes.
+    Start with those.
+  - The bootprint rules out one suspect. The apron string rules out two.
+  - Size 7 boots, a blue apron, and soil from the far beds all describe the same
+    person.
+  secondsBeforeHintOffered: 120

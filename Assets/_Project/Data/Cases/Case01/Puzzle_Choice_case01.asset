@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2433f34d94ec641d78c6d31af1afa148, type: 3}
+  m_Name: Puzzle_Choice_case01
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.MultipleChoicePuzzle
+  question: Gola plants himself in front of the table. "Before you touch a single
+    piece - what are we actually trying to do?"
+  options:
+  - optionId: find_lid
+    text: Find the missing lid.
+    rebuttal: Gola taps the corkboard. "Their note says looking at the lid is cheating.
+      Finding it would spoil the gift."
+  - optionId: finish_without_lid
+    text: Finish the jigsaw without the lid.
+    rebuttal: 
+  - optionId: buy_new
+    text: Buy a different jigsaw.
+    rebuttal: Gola points at the card. "That card is addressed to this gift. A different
+      jigsaw isn't the one they asked for."
+  correctOptionId: finish_without_lid

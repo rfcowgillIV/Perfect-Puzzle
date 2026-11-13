@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0770403c8b57f44bab87868115b0c779, type: 3}
+  m_Name: Puzzle_Arrangement_case02
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.ArrangementPuzzle
+  items:
+  - green
+  - red
+  - yellow
+  - blue
+  constraints:
+  - kind: 1
+    itemA: green
+    itemB: 
+    slotIndex: 0
+    playerFacing: The green tile must sit at the left end.
+  - kind: 2
+    itemA: red
+    itemB: blue
+    slotIndex: 0
+    playerFacing: The red tile may not touch the blue tile.
+  - kind: 4
+    itemA: yellow
+    itemB: blue
+    slotIndex: 0
+    playerFacing: The yellow tile sits to the left of the blue tile.
+  solution:
+  - green
+  - red
+  - yellow
+  - blue

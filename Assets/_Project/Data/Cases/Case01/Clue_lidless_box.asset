@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baef3c7d86ba2457f8f938dbd74c6517, type: 3}
+  m_Name: Clue_lidless_box
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.Clue
+  clueId: lidless_box
+  title: Jigsaw box with no lid
+  description: Five hundred pieces and no picture to work from. The lid is nowhere
+    in the room.
+  kind: 0
+  foundWhere: Under the table
+  icon: {fileID: 0}
+  eliminates: []
+  required: 1

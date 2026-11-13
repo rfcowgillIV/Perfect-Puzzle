@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caad1e8a76f5453bb23ee9e8edb8ccd, type: 3}
+  m_Name: Case02_TheRules
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.CaseDefinition
+  caseId: case02
+  title: The Rules
+  teaches: Constraints are what make a puzzle interesting.
+  clues:
+  - {fileID: 11400000, guid: 39e6b07ffbe4241f0a0086c548920790, type: 2}
+  - {fileID: 11400000, guid: 51f225712b2ef417499083cfa06089b0, type: 2}
+  - {fileID: 11400000, guid: 21d4125c8217c47c9af2b051bd3c73ef, type: 2}
+  - {fileID: 11400000, guid: f14d4dbdf79ca4cd199700180a544cbb, type: 2}
+  puzzle: {fileID: 11400000, guid: dc23bc8886b274ac695146bd26178a3c, type: 2}
+  hintLadder:
+  - The Captain said green has to sit at the left end. Start there.
+  - Green is on the left. Red and blue can't touch, so something has to sit between
+    them.
+  - Green first, then red. Yellow separates red from blue, so blue goes last.
+  secondsBeforeHintOffered: 120

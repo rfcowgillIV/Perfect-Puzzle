@@ -1,0 +1,153 @@
+# Decision log
+
+What changed, when, and why. This is the raw material for the case study, so
+decisions driven by research or playtesting should say which finding drove them.
+
+Format: date - decision - why - what it came from (research, playtest, constraint,
+preference).
+
+---
+
+## 2026-11-11 - Unity 6.3 LTS rather than 6.6
+Chose 6000.3.28f1 over the newer 6000.6.8f1. LTS gets two years of fixes and stops
+the engine changing underneath a project with a deadline. It also matches the
+Frogs-N-Logs project, so both can share one editor and one build workflow.
+From: constraint.
+
+## 2026-11-11 - Universal 2D template (URP, 2D Renderer)
+HD-2D needs URP's 2D lights, bloom and depth of field. The Universal 2D template
+ships with the 2D toolchain (Aseprite importer, tilemap extras, sprite shape) and
+the Input System already included.
+From: constraint.
+
+## 2026-11-11 - Case 2's tile puzzle had two valid solutions
+Writing the spec revealed that "green at one end, red not touching blue" is also
+satisfied by the mirrored arrangement. Added a fourth rule card ("yellow right of
+red") that Captain Constraint produces after the first wrong attempt, which both
+fixes the puzzle and jokes about badly specified puzzles.
+From: spec review, before any code was written.
+
+## 2026-11-11 - Fairness rules enforced in code, not in review
+Rather than trusting a checklist, the five fairness rules are checked by
+CaseValidator (Perfect Puzzle > Validate All Cases). It fails a case that has more
+than one valid answer, that rules a suspect out with only one clue, that is missing
+a hint step, or that has no wrong-answer response naming a contradicting clue.
+The Case 2 ambiguity would have been caught by this automatically.
+From: the Case 2 spec bug.
+
+## 2026-11-11 - Hints are free
+HintTimer offers a hint after a period of being stuck and costs the player nothing.
+A hint that costs a resource punishes being stuck, which is the likeliest way to
+turn deduction from rewarding into frustrating. Revisit only if the interviews
+contradict it.
+From: design pillar 2, to be confirmed by research.
+
+## 2026-11-11 - Kenney Roguelike/RPG pack (CC0) as the starting art
+Chose Kenney's 16x16 Roguelike/RPG pack over the LPC generator and LimeZu Modern
+Interiors. CC0 means no attribution obligations and no share-alike to reason about,
+which keeps the credits story clean; it covers interiors, furniture, props and UI,
+which is the bulk of the art. The gap is animated characters, which this pack does
+not have. If the cast matters more than expected, LimeZu (a couple of dollars) buys
+interiors and matching characters in one consistent style - mixing Kenney's 16px
+tiles with LPC's 64px characters would look wrong.
+From: licence comparison; art is explicitly swappable later.
+
+## 2026-11-11 - Pixel-art import settings enforced by code
+PixelArtImportSettings (an AssetPostprocessor) forces point filtering, no
+compression, no mipmaps and 16 pixels per unit on everything under
+Assets/_Project/Art. Unity's defaults (bilinear, compressed, 100 PPU) make pixel art
+blurry, and relying on people to remember per-texture settings does not scale.
+One world unit = one tile, which keeps positioning maths simple.
+From: constraint.
+
+## 2026-11-11 - Look test v1: URP 2D lighting works, but this is not HD-2D yet
+Built LookTest.unity from script (Perfect Puzzle > Build Look Test Scene): a wood
+floor, back wall with windows and a door, a rug, props, and five 2D lights over a
+dim cool global light, with bloom, vignette and colour grading.
+
+What works: the warm pools from the fireplace and candles read strongly against the
+cool ambient, bloom on the flames looks right, and the vignette frames the room.
+The lighting half of the HD-2D look is solved on the 2D renderer.
+
+What does not: the scene still reads as flat top-down, because everything lies on
+one plane. True HD-2D depth (sprites standing up, a receding floor, tilt-shift blur)
+needs a perspective camera and sprites in 3D space. Also confirmed: URP's 2D Renderer
+has no depth buffer, so Depth of Field does nothing here - it is deliberately absent
+from the post-process profile.
+
+Open: build look test v2 with a perspective camera and billboarded sprites, and
+compare. If v2 is not clearly better, stay on 2D - it is simpler and already looks
+good.
+From: look test, 2026-11-11.
+
+## 2026-11-11 - 4K output confirmed as a target; reference resolution 320x180
+320x180 divides into every common display size by a whole number: x6 = 1080p,
+x8 = 1440p, x12 = 4K. Pixels stay perfectly square at 4K with no blur and no
+uneven pixel sizes, so 4K costs nothing. 4K does not add detail - a 16x16 tile is
+still 16 pixels - and the chunky art style is a deliberate, accepted choice.
+From: user requirement.
+
+## 2026-11-11 - 30fps and 60fps modes
+DisplaySettings provides 30 / 60 / uncapped, saved in PlayerPrefs and applied at
+startup by DisplayBootstrap. vSync is switched off because Unity ignores
+targetFrameRate while vSync is on and instead locks to a whole fraction of the
+refresh rate, which silently gives 72fps on a 144Hz panel instead of 60.
+From: user requirement.
+
+## 2026-11-11 - HDR colour grading enabled
+UniversalRP.asset had supportsHDR on but m_ColorGradingMode set to LDR, which clips
+bright pixels (candle flames, fireplace) before tonemapping. Switched to HDR so the
+bloom on light sources resolves properly. Matters more at 4K where those highlights
+are large on screen.
+From: foundation review.
+
+## 2026-11-11 - Look test v2 (3D) is clearly better than v1 (flat)
+Same tiles, same lights, different arrangement: floor sprites laid flat, walls and
+props standing upright, perspective camera tilted 34 degrees down, sprites sorted by
+real distance (TransparencySortMode.Perspective). The room reads as a lit diorama
+instead of a top-down map - the floor recedes, side walls frame the view, and light
+pools fall across a surface with depth.
+
+Costs of v2, both real:
+- Pixel-perfect snapping is gone. A perspective camera cannot keep every sprite
+  aligned to the screen pixel grid, so pixels are no longer uniformly square. This
+  is the central trade of HD-2D and the reason the Pixel Perfect Camera is absent
+  from this scene.
+- Props read small. 16x16 sprites standing upright in a room this size look like
+  toys; a real pass needs taller multi-tile props or scaled-up sprites.
+
+Still missing: depth of field. URP's 2D Renderer has no depth buffer. Getting the
+tilt-shift blur means moving to the 3D renderer with lit materials, which is a
+bigger change and should only happen once the arrangement is settled.
+
+Recommendation: build on v2.
+From: look test v2, 2026-11-11.
+
+## 2026-11-13 - Puzzle types split out of CaseDefinition
+Cases 1, 2 and 3 teach different concepts and need different puzzle shapes, so the
+puzzle is now its own asset: DeductionPuzzle (suspects eliminated by clues),
+MultipleChoicePuzzle (pick the goal) and ArrangementPuzzle (order under
+constraints). CaseDefinition owns what every case shares - clues, hint ladder,
+pacing - and delegates correctness to the puzzle. Clue eliminations now name an id,
+which may be a suspect or an option.
+From: hit the gap while authoring Case 1 against a suspect-shaped model.
+
+## 2026-11-13 - The validator caught the Case 2 bug a SECOND time
+ArrangementPuzzle brute-forces every ordering and counts how many satisfy all the
+constraints. Case 2 has four tiles, so 24 permutations.
+
+Round 1 (Nov 11): the original rules - green at an end, red not next to blue - were
+satisfied by the mirror image too. Caught by writing the spec out by hand.
+
+Round 2 (today): the hand-written fix added "yellow left of blue" to kill the
+mirror. The validator ran it and reported TWO valid arrangements anyway:
+green-red-yellow-blue and red-yellow-blue-green. Killing the mirror was not enough,
+because green could still sit at the far end with a different order behind it. That
+was missed by a careful human twice and found by the checker immediately.
+
+Real fix: pin green to the LEFT end (AtPosition 0) rather than either end. One
+arrangement remains. Both cases now pass.
+
+The lesson is the one the game is about: a rule set that looks unambiguous usually
+is not, and the only reliable way to know is to enumerate.
+From: running the validator on real data.
