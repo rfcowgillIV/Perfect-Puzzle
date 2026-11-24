@@ -14,27 +14,85 @@ using UnityEngine.UI;
 namespace PerfectPuzzle.EditorTools
 {
     /// <summary>
-    /// Builds the playable Case 1 scene: the study, three clickable clues, the
-    /// notebook, and Gola's question.
+    /// Builds a case's playable scene: the room, its clickable clues, the member
+    /// of the cast who asks the question, and the notebook and dialogue UI.
     ///
     /// Built by script for the same reason the look tests are - so it can be
     /// rebuilt after a change rather than nursed by hand, and so the setup is
     /// visible in a diff.
     ///
-    /// Perfect Puzzle > Build Case 1 Playable Scene
+    /// Everything that differs between cases lives in a CaseScene below; the
+    /// rest is shared. Cases 2 onward currently borrow Case 1's study as a
+    /// placeholder room - the props are the next thing to pull into the spec.
+    ///
+    /// Perfect Puzzle > Build Case N Playable Scene
     /// </summary>
-    public static class Case01SceneBuilder
+    public static class CaseSceneBuilder
     {
+        /// <summary>Everything that makes one case's scene different from another's.</summary>
+        private sealed class CaseScene
+        {
+            public string Label;
+            public string CaseFolder;
+            public string CasePath;
+            public string ScenePath;
+            public string ProfilePath;
+
+            /// <summary>Where each clue id sits in the room, and what it looks like.</summary>
+            public Dictionary<string, (string sprite, Vector3 pos)> Placements;
+
+            public string NpcName;
+            public string NpcSheetPath;
+            public Vector3 NpcPosition;
+
+            public System.Action Author;
+        }
+
+        private static readonly CaseScene Case01 = new CaseScene
+        {
+            Label = "Case 1",
+            CaseFolder = "Assets/_Project/Data/Cases/Case01",
+            CasePath = "Assets/_Project/Data/Cases/Case01/Case01_TheGoal.asset",
+            ScenePath = "Assets/_Project/Scenes/Case01_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case01_PostProcess.asset",
+            Placements = new Dictionary<string, (string, Vector3)>
+            {
+                ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),      // on the desk
+                ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),       // under the table
+                ["partner_note"] = (Corkboard, new Vector3(7f, 2.4f, 7.48f))    // on the back wall
+            },
+            NpcName = "Gola Goalsworth",
+            NpcSheetPath = "Assets/_Project/Art/Characters/gola_walk.png",
+            NpcPosition = new Vector3(6.8f, 0.45f, 4.3f),
+            Author = () => Case01Authoring.Author()   // returns the asset; discarded here
+        };
+
+        private static readonly CaseScene Case02 = new CaseScene
+        {
+            Label = "Case 2",
+            CaseFolder = "Assets/_Project/Data/Cases/Case02",
+            CasePath = "Assets/_Project/Data/Cases/Case02/Case02_TheRules.asset",
+            ScenePath = "Assets/_Project/Scenes/Case02_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case02_PostProcess.asset",
+            // The four rule cards are spread so the player has to cross the room
+            // for them; the Captain withholds nothing the player cannot reach.
+            Placements = new Dictionary<string, (string, Vector3)>
+            {
+                ["rule_count"] = (Corkboard, new Vector3(4f, 2.4f, 7.48f)),
+                ["rule_red_blue"] = (Papers, new Vector3(8.3f, 1.4f, 5.2f)),
+                ["rule_green_end"] = (Papers, new Vector3(2.4f, 0.5f, 2.1f)),
+                ["rule_yellow"] = (Papers, new Vector3(5f, 1.4f, 4.5f))
+            },
+            NpcName = "Captain Constraint",
+            NpcSheetPath = "Assets/_Project/Art/Characters/captain_walk.png",
+            NpcPosition = new Vector3(6.8f, 0.5f, 4.3f),
+            Author = Case02Authoring.Author
+        };
+
         private const string SheetPath =
             "Assets/_Project/Art/Kenney_RoguelikeRPG/Spritesheet/roguelikeSheet_transparent.png";
         private const string DetectiveSheetPath =
             "Assets/_Project/Art/Characters/detective_walk.png";
-        private const string GolaSheetPath =
-            "Assets/_Project/Art/Characters/gola_walk.png";
-        private const string CaseFolder = "Assets/_Project/Data/Cases/Case01";
-        private const string CasePath = CaseFolder + "/Case01_TheGoal.asset";
-        private const string ScenePath = "Assets/_Project/Scenes/Case01_Playable.unity";
-        private const string ProfilePath = "Assets/_Project/Scenes/Case01_PostProcess.asset";
 
         // cell keys written col_row
         private const string Floor = "6_4";
@@ -58,9 +116,14 @@ namespace PerfectPuzzle.EditorTools
         private static Dictionary<string, Sprite> _sprites;
 
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
-        public static void Build()
+        public static void BuildCase1() => Build(Case01);
+
+        [MenuItem("Perfect Puzzle/Build Case 2 Playable Scene")]
+        public static void BuildCase2() => Build(Case02);
+
+        private static void Build(CaseScene spec)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(spec.ScenePath));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // Everything is loaded AFTER the new scene exists, and the order is
@@ -71,19 +134,19 @@ namespace PerfectPuzzle.EditorTools
             // the clue loop skipped all three and saved an empty study. The case
             // asset on disk was correct the whole time, which is what made this
             // look like a data bug for so long. Load after, not before.
-            CaseDefinition caseDef = LoadCase();
+            CaseDefinition caseDef = LoadCase(spec);
             if (caseDef == null) return;
             if (!LoadSprites()) return;
 
-            var root = new GameObject("Case01");
+            var root = new GameObject(spec.Label.Replace(" ", ""));
 
             BuildRoom(root.transform);
-            Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef);
+            Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef, spec);
             BuildLighting(root.transform);
             BuildCollision(root.transform);
             PlayerController player = BuildPlayer(root.transform);
-            NpcController gola = BuildGola(root.transform);
-            Camera cam = BuildCamera(root.transform);
+            NpcController npc = BuildNpc(root.transform, spec);
+            Camera cam = BuildCamera(root.transform, spec);
 
             if (player != null)
             {
@@ -111,15 +174,17 @@ namespace PerfectPuzzle.EditorTools
             if (player != null) player.caseRunner = runner;
 
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, spec.ScenePath);
             AssetDatabase.Refresh();
 
             if (clueObjects.Count == 0)
-                Debug.LogError($"Case 1 playable scene saved to {ScenePath} but placed NO clue " +
-                               "objects. The scene is not playable - do not trust it.");
+                Debug.LogError($"{spec.Label} playable scene saved to {spec.ScenePath} but placed " +
+                               "NO clue objects. The scene is not playable - do not trust it.");
             else
-                Debug.Log($"Case 1 playable scene built at {ScenePath} with {clueObjects.Count} " +
-                              $"clue objects{(gola != null ? " and Gola" : ", but WITHOUT Gola")}. Press Play.");
+                Debug.Log($"{spec.Label} playable scene built at {spec.ScenePath} with " +
+                          $"{clueObjects.Count} clue objects" +
+                          $"{(npc != null ? $" and {spec.NpcName}" : $", but WITHOUT {spec.NpcName}")}. " +
+                          "Press Play.");
         }
 
         /// <summary>
@@ -136,28 +201,28 @@ namespace PerfectPuzzle.EditorTools
         /// FIRST, then the case that references them, then read. The old version of
         /// this method imported the case first, which is why it never worked.
         /// </summary>
-        private static CaseDefinition LoadCase()
+        private static CaseDefinition LoadCase(CaseScene spec)
         {
-            var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(CasePath);
+            var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(spec.CasePath);
             if (def == null)
             {
-                Debug.LogError($"No case at {CasePath}. " +
-                               "Run Perfect Puzzle > Author Case 1 (The Goal) first.");
+                Debug.LogError($"No case at {spec.CasePath}. " +
+                               $"Author {spec.Label} first.");
                 return null;
             }
 
             if (CluesResolved(def)) return def;
 
-            Debug.Log("Case 1 scene: clue references did not resolve, reimporting in order.");
-            ReimportCaseFolder();
-            def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(CasePath);
+            Debug.Log($"{spec.Label} scene: clue references did not resolve, reimporting in order.");
+            ReimportCaseFolder(spec);
+            def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(spec.CasePath);
 
             if (def == null || !CluesResolved(def))
             {
                 Debug.LogError(
-                    "Case 1 scene: clue references are still unresolved after a forced " +
-                    "reimport, so the scene would build empty. Re-run Perfect Puzzle > " +
-                    "Author Case 1 (The Goal), then build again as a separate action.");
+                    $"{spec.Label} scene: clue references are still unresolved after a forced " +
+                    "reimport, so the scene would build empty. Author the case again, then " +
+                    "build as a separate action.");
                 return null;
             }
 
@@ -167,15 +232,15 @@ namespace PerfectPuzzle.EditorTools
         /// <summary>
         /// Clues first, then the case that points at them. Order is the whole point.
         /// </summary>
-        private static void ReimportCaseFolder()
+        private static void ReimportCaseFolder(CaseScene spec)
         {
             const ImportAssetOptions Force =
                 ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate;
 
-            foreach (string guid in AssetDatabase.FindAssets("t:Clue", new[] { CaseFolder }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Clue", new[] { spec.CaseFolder }))
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), Force);
 
-            AssetDatabase.ImportAsset(CasePath, Force);
+            AssetDatabase.ImportAsset(spec.CasePath, Force);
         }
 
         /// <summary>
@@ -196,11 +261,16 @@ namespace PerfectPuzzle.EditorTools
         /// two. Equivalent to running the two menu items by hand.
         /// </summary>
         [MenuItem("Perfect Puzzle/Author and Build Case 1")]
-        public static void AuthorAndBuild()
+        public static void AuthorAndBuildCase1() => AuthorAndBuild(Case01);
+
+        [MenuItem("Perfect Puzzle/Author and Build Case 2")]
+        public static void AuthorAndBuildCase2() => AuthorAndBuild(Case02);
+
+        private static void AuthorAndBuild(CaseScene spec)
         {
-            Case01Authoring.Author();
-            ReimportCaseFolder();
-            Build();
+            spec.Author();
+            ReimportCaseFolder(spec);
+            Build(spec);
         }
 
         // ---------- sprites ----------
@@ -213,7 +283,7 @@ namespace PerfectPuzzle.EditorTools
                     _sprites[s.name.Replace("roguelikeSheet_transparent_", "")] = s;
 
             if (_sprites.Count != 0) return true;
-            Debug.LogError("Case 1 scene: no sprites. Run the slicer first.");
+            Debug.LogError("Scene builder: no sprites. Run the slicer first.");
             return false;
         }
 
@@ -222,7 +292,7 @@ namespace PerfectPuzzle.EditorTools
             string[] p = key.Split('_');
             string lookup = p.Length == 2 ? $"{p[1]}_{p[0]}" : key;
             if (_sprites.TryGetValue(lookup, out Sprite s)) return s;
-            Debug.LogWarning($"Case 1 scene: sprite '{lookup}' missing.");
+            Debug.LogWarning($"Scene builder: sprite '{lookup}' missing.");
             return null;
         }
 
@@ -293,20 +363,12 @@ namespace PerfectPuzzle.EditorTools
         }
 
         /// <summary>The three clues, each clickable.</summary>
-        private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def)
+        private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def, CaseScene spec)
         {
             var holder = new GameObject("Clues");
             holder.transform.SetParent(parent, false);
 
-            var placements = new Dictionary<string, (string sprite, Vector3 pos)>
-            {
-                // on the desk
-                ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),
-                // shoved under the table
-                ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),
-                // pinned to the back wall
-                ["partner_note"] = (Corkboard, new Vector3(7f, 2.4f, RoomDepth - 0.52f))
-            };
+            Dictionary<string, (string sprite, Vector3 pos)> placements = spec.Placements;
 
             var made = new Dictionary<string, ClueObject>();
 
@@ -319,7 +381,7 @@ namespace PerfectPuzzle.EditorTools
                 // place. If a reference died, say so.
                 if (clue == null)
                 {
-                    Debug.LogError("Case 1 scene: a clue reference was null at build time. " +
+                    Debug.LogError($"{spec.Label} scene: a clue reference was null at build time. " +
                                    "The case asset was loaded before the scene was created, so " +
                                    "the clue was unloaded out from under it.");
                     continue;
@@ -327,7 +389,7 @@ namespace PerfectPuzzle.EditorTools
 
                 if (!placements.TryGetValue(clue.clueId, out var p))
                 {
-                    Debug.LogWarning($"Case 1 scene: no placement for clue '{clue.clueId}'.");
+                    Debug.LogWarning($"{spec.Label} scene: no placement for clue '{clue.clueId}'.");
                     continue;
                 }
 
@@ -423,14 +485,14 @@ namespace PerfectPuzzle.EditorTools
         /// any closer, its glow blows out his red waistcoat and its sprite cuts
         /// across his flag, so he stops reading as a person at all.
         /// </summary>
-        private static NpcController BuildGola(Transform parent)
+        private static NpcController BuildNpc(Transform parent, CaseScene spec)
         {
-            Sprite[] frames = LoadCharacterFrames(GolaSheetPath, "Gola");
+            Sprite[] frames = LoadCharacterFrames(spec.NpcSheetPath, spec.NpcName);
             if (frames == null) return null;
 
-            var go = new GameObject("Gola Goalsworth");
+            var go = new GameObject(spec.NpcName);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(6.8f, 0.45f, 4.3f);
+            go.transform.localPosition = spec.NpcPosition;
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
@@ -444,7 +506,7 @@ namespace PerfectPuzzle.EditorTools
 
             var npc = go.AddComponent<NpcController>();
             npc.spriteRenderer = sr;
-            npc.displayName = "Gola Goalsworth";
+            npc.displayName = spec.NpcName;
             npc.downFrames  = Row(frames, 0);
             npc.leftFrames  = Row(frames, 1);
             npc.rightFrames = Row(frames, 2);
@@ -477,7 +539,7 @@ namespace PerfectPuzzle.EditorTools
 
             if (frames.Count >= 16) return frames.ToArray();
 
-            Debug.LogError($"Case 1 scene: {who} needs 16 frames but {path} gave {frames.Count}. " +
+            Debug.LogError($"Scene builder: {who} needs 16 frames but {path} gave {frames.Count}. " +
                            "Run Perfect Puzzle > Slice Character Sheets.");
             return null;
         }
@@ -519,7 +581,7 @@ namespace PerfectPuzzle.EditorTools
             light.falloffIntensity = 0.7f;
         }
 
-        private static Camera BuildCamera(Transform parent)
+        private static Camera BuildCamera(Transform parent, CaseScene spec)
         {
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             camGo.transform.SetParent(parent, false);
@@ -537,7 +599,7 @@ namespace PerfectPuzzle.EditorTools
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            AssetDatabase.CreateAsset(profile, ProfilePath);
+            AssetDatabase.CreateAsset(profile, spec.ProfilePath);
 
             var bloom = profile.Add<Bloom>(true);
             bloom.intensity.Override(1.0f);
@@ -637,6 +699,8 @@ namespace PerfectPuzzle.EditorTools
             runner.speakerText = MakeText(dialogue, "SpeakerText", "", font, 25,
                                           FontStyle.Normal, new Color(0.95f, 0.92f, 0.86f));
 
+            runner.arrangementBoard = BuildArrangementBoard(dialogue, font);
+
             var buttons = new List<Button>();
             var labels = new List<Text>();
             for (int i = 0; i < 3; i++)
@@ -666,6 +730,74 @@ namespace PerfectPuzzle.EditorTools
 
             runner.hintButton = MakeButton(hintHolder, "HintButton", font, out Text hintLabel);
             hintLabel.text = "Ask for a hint";
+        }
+
+
+        /// <summary>
+        /// The tile row for arrangement puzzles, built into every case's dialogue
+        /// panel whether that case needs it or not. It costs a handful of inactive
+        /// objects and means any case can switch puzzle kind without a different
+        /// scene builder.
+        ///
+        /// Seven tiles because that is ArrangementPuzzle's own ceiling; Show()
+        /// hides the ones a given puzzle does not use.
+        /// </summary>
+        private static ArrangementBoard BuildArrangementBoard(Transform dialogue, Font font)
+        {
+            var boardGo = new GameObject("ArrangementBoard", typeof(RectTransform));
+            boardGo.transform.SetParent(dialogue, false);
+
+            var boardLayout = boardGo.AddComponent<VerticalLayoutGroup>();
+            boardLayout.spacing = 10;
+            boardLayout.childControlHeight = true;
+            boardLayout.childForceExpandHeight = false;
+            boardLayout.childControlWidth = true;
+            boardLayout.childForceExpandWidth = true;
+
+            var board = boardGo.AddComponent<ArrangementBoard>();
+
+            board.rulesText = MakeText(boardGo.transform, "Rules", "", font, 19,
+                                       FontStyle.Italic, new Color(0.78f, 0.80f, 0.86f));
+
+            // --- the tiles ---
+            var row = new GameObject("Tiles", typeof(RectTransform));
+            row.transform.SetParent(boardGo.transform, false);
+            var rowLayout = row.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = 12;
+            rowLayout.childAlignment = TextAnchor.MiddleCenter;
+            rowLayout.childControlWidth = false;
+            rowLayout.childControlHeight = false;
+            rowLayout.childForceExpandWidth = false;
+            var rowElement = row.AddComponent<LayoutElement>();
+            rowElement.minHeight = 92f;
+
+            var tileButtons = new List<Button>();
+            var tileLabels = new List<Text>();
+            for (int i = 0; i < 7; i++)
+            {
+                Button tile = MakeButton(row.transform, $"Tile{i}", font, out Text tileLabel);
+                var le = tile.GetComponent<LayoutElement>();
+                le.minWidth = 118f;
+                le.preferredWidth = 118f;
+                le.minHeight = 84f;
+                le.preferredHeight = 84f;
+                tileLabel.alignment = TextAnchor.MiddleCenter;
+                tileLabel.fontSize = 24;
+                tileButtons.Add(tile);
+                tileLabels.Add(tileLabel);
+            }
+            board.tileButtons = tileButtons.ToArray();
+            board.tileLabels = tileLabels.ToArray();
+
+            board.feedbackText = MakeText(boardGo.transform, "Feedback", "", font, 21,
+                                          FontStyle.Normal, new Color(0.95f, 0.88f, 0.72f));
+
+            board.checkButton = MakeButton(boardGo.transform, "CheckButton", font,
+                                           out Text checkLabel);
+            checkLabel.text = "Check the row";
+            checkLabel.alignment = TextAnchor.MiddleCenter;
+
+            return board;
         }
 
         private static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,

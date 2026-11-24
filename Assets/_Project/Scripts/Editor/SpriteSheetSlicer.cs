@@ -32,6 +32,7 @@ namespace PerfectPuzzle.EditorTools
         {
             "Assets/_Project/Art/Characters/detective_walk.png",
             "Assets/_Project/Art/Characters/gola_walk.png",
+            "Assets/_Project/Art/Characters/captain_walk.png",
         };
 
         [MenuItem("Perfect Puzzle/Slice Kenney Roguelike Sheet")]

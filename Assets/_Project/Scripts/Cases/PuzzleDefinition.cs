@@ -22,6 +22,23 @@ namespace PerfectPuzzle.Cases
         public abstract string PuzzleKind { get; }
 
         /// <summary>
+        /// What the character actually says when they put the puzzle to the
+        /// player. Lives on the base because every kind of puzzle has to be asked
+        /// out loud by someone - a puzzle that appears with no one introducing it
+        /// reads as a menu, not a scene.
+        /// </summary>
+        [TextArea(1, 3)]
+        public string question;
+
+        /// <summary>
+        /// What that character says when the player gets it right. Data, not code:
+        /// the runner presents any case, so it has no business knowing that Gola
+        /// is the one who reacts in Case 1.
+        /// </summary>
+        [TextArea(1, 3)]
+        public string solvedLine;
+
+        /// <summary>
         /// Returns everything wrong with this puzzle. An empty list means sound.
         /// The owning case is passed in because most checks need its clue list.
         /// </summary>

@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0770403c8b57f44bab87868115b0c779, type: 3}
   m_Name: Puzzle_Arrangement_case02
   m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.ArrangementPuzzle
+  question: Captain Constraint plants a boot on the bench. "Four tiles, four slots,
+    and rules about both. Lay them out properly and I'll let you past."
+  solvedLine: The Captain inspects the row, then salutes. "Every rule obeyed and
+    only one way to do it. THAT is a puzzle."
   items:
   - green
   - red

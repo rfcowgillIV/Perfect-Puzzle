@@ -200,3 +200,58 @@ the camera; next to the candle at (7.5, 2.5) the glow blew out his red waistcoat
 the candle sprite cut across his flag. He sits at (6.8, 4.3) in the desk lamp's pool
 of light. Gold is reserved for him so the flag reads as "the goal" at a glance.
 From: building it and looking at it, twice.
+
+## 2026-11-24 - Arrangement puzzles: swap tiles, and check the rules not the answer
+
+Case 2 needed a second way to present a puzzle, so CaseRunner now switches on the
+puzzle type instead of assuming multiple choice, and ArrangementBoard presents the
+tiles.
+
+Click a tile, click another, they swap. Dragging would feel more tactile, but
+swapping cannot produce an invalid board, has no failure mode on a trackpad, and
+costs the same number of actions. The puzzle is the constraints, not the mousework.
+
+Correctness is decided by the CONSTRAINTS, not by comparing against the authored
+`solution` array. The validator already proves exactly one arrangement satisfies
+them, so the two are equivalent - and checking the rules means a player who gets
+there by reasoning the author did not picture is still right. A wrong check names
+the rule that was broken, in the Captain's own wording: same fairness contract as
+every other case, never a bare "no".
+
+The opening board is deliberately wrong and deterministic (reverse the item order,
+rotate if the reverse happens to be legal). Reproducible scenes mean a screenshot
+of one is evidence.
+
+Two things moved from code into data while doing this: `question` and `solvedLine`
+now live on PuzzleDefinition. CaseRunner had Gola's victory line hardcoded in it,
+which is nonsense in a class that is supposed to present any case.
+From: building the second puzzle type and finding what case 1 had baked in.
+
+## 2026-11-24 - One scene builder, a spec per case
+
+Case01SceneBuilder became CaseSceneBuilder. Everything that differs between cases
+- case asset path, scene path, where each clue sits, which character is in the
+room - is a CaseScene record; the room, lighting, camera, player and UI are shared.
+Adding Case 3 should be a dozen lines rather than another 700-line file.
+
+Known shortcut: Case 2 currently borrows Case 1's study as its room. The Captain
+should have his own post, and the props belong in the spec too. Recorded here so it
+is a decision and not a thing we forgot.
+
+Known divergence: the fourth rule card is written as "Produced after your first
+wrong attempt" - the Captain withholding a rule is the story beat of the case - but
+the scene places all four in the room from the start. Withholding it for real needs
+the notebook to stop treating every required clue as a precondition for attempting
+the puzzle, or the case deadlocks. Worth doing; not done yet.
+
+## 2026-11-24 - Captain Constraint is drawn as Gola's opposite
+
+Tall where Gola is squat, navy and brass where Gola is red and gold, rigid where
+Gola bustles, white moustache against Gola's brown, and a measuring rule held like
+a sword against Gola's finish-flag. At 16 pixels you cannot rely on a face, so the
+cast has to be separable by silhouette and palette alone.
+
+His graduations are drawn ON the rule rather than poking out of it - as spurs they
+read as the rungs of a ladder. His shako starts at y=1, not y=0, because the bob
+frames shift everything up a pixel and the top of his hat was being cut off.
+From: generating him, looking at the sheet, and fixing what was wrong with it.

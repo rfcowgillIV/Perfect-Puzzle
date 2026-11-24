@@ -30,9 +30,6 @@ namespace PerfectPuzzle.Cases
     {
         public override string PuzzleKind => "MultipleChoice";
 
-        [TextArea(1, 3)]
-        public string question;
-
         public ChoiceOption[] options;
 
         public string correctOptionId;

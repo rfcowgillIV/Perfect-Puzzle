@@ -38,6 +38,9 @@ namespace PerfectPuzzle.Runtime
         public Text hintText;
         public Font uiFont;
 
+        [Tooltip("Used by cases whose puzzle is an arrangement. Harmless when unused.")]
+        public ArrangementBoard arrangementBoard;
+
         [Header("Pacing")]
         [Tooltip("How long a spoken line stays up before the proximity prompt returns.")]
         public float messageHoldSeconds = 4.5f;
@@ -60,6 +63,7 @@ namespace PerfectPuzzle.Runtime
             hintTimer.BeginCase(caseDefinition);
 
             dialoguePanel.SetActive(false);
+            if (arrangementBoard != null) arrangementBoard.Hide();
             hintButton.gameObject.SetActive(false);
             hintText.text = string.Empty;
 
@@ -74,6 +78,15 @@ namespace PerfectPuzzle.Runtime
 
             hintButton.onClick.AddListener(OnHintPressed);
             hintTimer.HintBecameAvailable += () => hintButton.gameObject.SetActive(true);
+
+            if (arrangementBoard != null)
+            {
+                arrangementBoard.Solved += Solve;
+                // A rejected attempt is the player working, not stalling, so the
+                // stuck timer goes back to the start rather than counting down to
+                // an offer of help they have not earned yet.
+                arrangementBoard.Rejected += _ => hintTimer.ResetStuckTimer();
+            }
         }
 
         private void LateUpdate()
@@ -210,17 +223,35 @@ namespace PerfectPuzzle.Runtime
 
         private void OpenDialogue()
         {
-            var choice = caseDefinition.puzzle as MultipleChoicePuzzle;
-            if (choice == null)
+            PuzzleDefinition puzzle = caseDefinition.puzzle;
+            if (puzzle == null)
             {
-                Debug.LogError("CaseRunner: Case 1 expects a MultipleChoicePuzzle.");
+                Debug.LogError($"CaseRunner: case '{caseDefinition.caseId}' has no puzzle.");
                 return;
             }
 
             _dialogueOpen = true;
             dialoguePanel.SetActive(true);
-            speakerText.text = choice.question;
+            speakerText.text = puzzle.question;
             promptText.text = string.Empty;
+
+            switch (puzzle)
+            {
+                case MultipleChoicePuzzle choice:
+                    ShowChoice(choice);
+                    break;
+                case ArrangementPuzzle arrangement:
+                    ShowArrangement(arrangement);
+                    break;
+                default:
+                    Debug.LogError($"CaseRunner: no presenter for a '{puzzle.PuzzleKind}' puzzle.");
+                    break;
+            }
+        }
+
+        private void ShowChoice(MultipleChoicePuzzle choice)
+        {
+            if (arrangementBoard != null) arrangementBoard.Hide();
 
             for (int i = 0; i < optionButtons.Length; i++)
             {
@@ -228,6 +259,41 @@ namespace PerfectPuzzle.Runtime
                 optionButtons[i].gameObject.SetActive(hasOption);
                 if (hasOption) optionLabels[i].text = choice.options[i].text;
             }
+        }
+
+        private void ShowArrangement(ArrangementPuzzle arrangement)
+        {
+            foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+
+            if (arrangementBoard == null)
+            {
+                Debug.LogError("CaseRunner: this case needs an arrangement board and the " +
+                               "scene has none. Rebuild the scene.");
+                return;
+            }
+
+            arrangementBoard.Show(arrangement);
+        }
+
+        /// <summary>
+        /// Shared ending for every kind of puzzle. What the character says comes
+        /// from the puzzle asset, so this stays case-agnostic.
+        /// </summary>
+        private void Solve()
+        {
+            _solved = true;
+            hintTimer.EndCase();
+            hintButton.gameObject.SetActive(false);
+
+            string line = caseDefinition.puzzle != null &&
+                          !string.IsNullOrWhiteSpace(caseDefinition.puzzle.solvedLine)
+                ? caseDefinition.puzzle.solvedLine
+                : "That's it.";
+
+            speakerText.text = $"{line}\n\n" +
+                               $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}";
+
+            foreach (Button b in optionButtons) b.gameObject.SetActive(false);
         }
 
         private void OnOptionChosen(int index)
@@ -240,14 +306,7 @@ namespace PerfectPuzzle.Runtime
 
             if (result.Correct)
             {
-                _solved = true;
-                hintTimer.EndCase();
-                hintButton.gameObject.SetActive(false);
-                speakerText.text =
-                    "Gola straightens up, delighted. \"THAT is the goal. Now we can start.\"\n\n" +
-                    $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}";
-
-                foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+                Solve();
                 return;
             }
 

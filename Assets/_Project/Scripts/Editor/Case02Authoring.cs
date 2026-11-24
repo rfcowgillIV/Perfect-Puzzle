@@ -50,6 +50,12 @@ namespace PerfectPuzzle.EditorTools
                 "Produced after your first wrong attempt");
 
             var puzzle = ScriptableObject.CreateInstance<ArrangementPuzzle>();
+            puzzle.question =
+                "Captain Constraint plants a boot on the bench. \"Four tiles, four slots, " +
+                "and rules about both. Lay them out properly and I'll let you past.\"";
+            puzzle.solvedLine =
+                "The Captain inspects the row, then salutes. \"Every rule obeyed and only one " +
+                "way to do it. THAT is a puzzle.\"";
             puzzle.items = new[] { "green", "red", "yellow", "blue" };
             puzzle.solution = new[] { "green", "red", "yellow", "blue" };
             puzzle.constraints = new[]

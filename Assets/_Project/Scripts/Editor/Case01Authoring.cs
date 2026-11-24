@@ -46,6 +46,7 @@ namespace PerfectPuzzle.EditorTools
 
             var puzzle = ScriptableObject.CreateInstance<MultipleChoicePuzzle>();
             puzzle.question = "Gola plants himself in front of the table. \"Before you touch a single piece - what are we actually trying to do?\"";
+            puzzle.solvedLine = "Gola straightens up, delighted. \"THAT is the goal. Now we can start.\"";
             puzzle.correctOptionId = "finish_without_lid";
             puzzle.options = new[]
             {
