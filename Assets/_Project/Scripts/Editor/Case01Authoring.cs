@@ -23,7 +23,9 @@ namespace PerfectPuzzle.EditorTools
         private const string Folder = "Assets/_Project/Data/Cases/Case01";
 
         [MenuItem("Perfect Puzzle/Author Case 1 (The Goal)")]
-        public static void Author()
+        private static void AuthorMenu() => Author();
+
+        public static CaseDefinition Author()
         {
             Directory.CreateDirectory(Folder);
 
@@ -89,6 +91,7 @@ namespace PerfectPuzzle.EditorTools
 
             Debug.Log($"Case 1 authored to {Folder}. Run Perfect Puzzle > Validate All Cases.");
             Selection.activeObject = def;
+            return def;
         }
 
         private static Clue MakeClue(string id, string title, string description,

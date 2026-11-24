@@ -151,3 +151,52 @@ arrangement remains. Both cases now pass.
 The lesson is the one the game is about: a rule set that looks unambiguous usually
 is not, and the only reliable way to know is to enumerate.
 From: running the validator on real data.
+
+## 2026-11-24 - The empty-study bug was load ORDER, not data
+
+Case 1's scene built with zero clue objects for over a week. Five earlier fixes all
+failed because they assumed the data was wrong. It never was: the YAML on disk had
+three correct GUIDs the whole time, and loading any clue directly by path worked.
+
+The actual sequence in Build() was:
+
+  1. LoadCase()  - clue references resolve fine
+  2. EditorSceneManager.NewScene(...)
+  3. BuildClues() - every clue is null
+
+Opening a scene unloads assets nothing references any more. A Clue loaded one line
+earlier is exactly that: nothing in a scene points at it yet. Step 2 destroyed all
+three, and a destroyed UnityEngine.Object compares equal to null, so step 3 skipped
+them. The giveaway was sitting in the log the whole time - "Unloading 54 unused
+Assets" between the two.
+
+Fix: load after NewScene, never before.
+
+What actually cost the week was not the bug but the silence. The clue loop was
+written as `if (clue == null || !placements.TryGetValue(...))` with the warning
+guarded by `if (clue != null)` - so the one failure that was happening was the one
+case that logged nothing at all. It now logs an error, and a build that places no
+clues reports an error instead of a cheerful success message.
+
+Rule going forward: a skipped item in a content-building loop always says why.
+From: finally reading the editor log instead of the console, and checking the
+assumption instead of inheriting it.
+
+## 2026-11-24 - Gola is a character in the room, not a popup
+
+The dialogue panel used to open by itself the moment the last clue was collected.
+Gola is now an actual NPC stood beside the desk: he bobs, turns to watch you, and
+you press E to talk to him. The question only gets asked when you go and ask for it.
+
+He does not wander. Each cast member personifies one ingredient of a good puzzle and
+the player needs to find the same person in the same place twice; a character who
+strolls off mid-case reads as a bug, not as life.
+
+Turning up early is worth something - he says how many things you still have not
+looked at rather than repeating one stock line.
+
+Placement is fussier than it looks. At z=-1.4 he was in front of the room and below
+the camera; next to the candle at (7.5, 2.5) the glow blew out his red waistcoat and
+the candle sprite cut across his flag. He sits at (6.8, 4.3) in the desk lamp's pool
+of light. Gold is reserved for him so the flag reads as "the goal" at a glance.
+From: building it and looking at it, twice.

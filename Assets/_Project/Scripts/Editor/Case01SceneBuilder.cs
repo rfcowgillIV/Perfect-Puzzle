@@ -1,0 +1,731 @@
+using System.Collections.Generic;
+using System.IO;
+using PerfectPuzzle.Cases;
+using PerfectPuzzle.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.EditorTools
+{
+    /// <summary>
+    /// Builds the playable Case 1 scene: the study, three clickable clues, the
+    /// notebook, and Gola's question.
+    ///
+    /// Built by script for the same reason the look tests are - so it can be
+    /// rebuilt after a change rather than nursed by hand, and so the setup is
+    /// visible in a diff.
+    ///
+    /// Perfect Puzzle > Build Case 1 Playable Scene
+    /// </summary>
+    public static class Case01SceneBuilder
+    {
+        private const string SheetPath =
+            "Assets/_Project/Art/Kenney_RoguelikeRPG/Spritesheet/roguelikeSheet_transparent.png";
+        private const string DetectiveSheetPath =
+            "Assets/_Project/Art/Characters/detective_walk.png";
+        private const string GolaSheetPath =
+            "Assets/_Project/Art/Characters/gola_walk.png";
+        private const string CaseFolder = "Assets/_Project/Data/Cases/Case01";
+        private const string CasePath = CaseFolder + "/Case01_TheGoal.asset";
+        private const string ScenePath = "Assets/_Project/Scenes/Case01_Playable.unity";
+        private const string ProfilePath = "Assets/_Project/Scenes/Case01_PostProcess.asset";
+
+        // cell keys written col_row
+        private const string Floor = "6_4";
+        private const string Wall = "14_12";
+        private const string WallTrim = "13_12";
+        private const string RugC = "11_14";
+        private const string Desk = "20_6";
+        private const string Chair = "21_3";
+        private const string Fireplace = "54_7";
+        private const string Window = "46_2";
+        private const string CandleTall = "20_7";
+        private const string Corkboard = "24_7";   // framed board on the wall
+        private const string Papers = "31_2";      // the birthday card
+        private const string Crate = "27_0";       // the lidless jigsaw box
+
+        private const int RoomWidth = 11;
+        private const int RoomDepth = 8;
+        private const int WallHeight = 4;
+        private const int FloorOverhang = 4;
+
+        private static Dictionary<string, Sprite> _sprites;
+
+        [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
+        public static void Build()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Everything is loaded AFTER the new scene exists, and the order is
+            // load-bearing. Opening a scene unloads assets nothing references any
+            // more, and a Clue or Sprite loaded a moment earlier is exactly that -
+            // nothing in a scene points at it yet. Loading first left this method
+            // holding destroyed objects, which in Unity compare equal to null, so
+            // the clue loop skipped all three and saved an empty study. The case
+            // asset on disk was correct the whole time, which is what made this
+            // look like a data bug for so long. Load after, not before.
+            CaseDefinition caseDef = LoadCase();
+            if (caseDef == null) return;
+            if (!LoadSprites()) return;
+
+            var root = new GameObject("Case01");
+
+            BuildRoom(root.transform);
+            Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef);
+            BuildLighting(root.transform);
+            BuildCollision(root.transform);
+            PlayerController player = BuildPlayer(root.transform);
+            NpcController gola = BuildGola(root.transform);
+            Camera cam = BuildCamera(root.transform);
+
+            if (player != null)
+            {
+                var follow = cam.gameObject.AddComponent<CameraFollow>();
+                follow.target = player.transform;
+                follow.offset = new Vector3(0f, 7f, -6.5f);
+                follow.minXZ = new Vector2(2f, -4f);
+                follow.maxXZ = new Vector2(RoomWidth - 3f, 2f);
+            }
+
+            // --- systems ---
+            var systems = new GameObject("Systems");
+            systems.transform.SetParent(root.transform, false);
+            var notebook = systems.AddComponent<Notebook>();
+            var hintTimer = systems.AddComponent<HintTimer>();
+            var runner = systems.AddComponent<CaseRunner>();
+
+            BuildUI(root.transform, runner);
+
+            runner.caseDefinition = caseDef;
+            runner.notebook = notebook;
+            runner.hintTimer = hintTimer;
+            runner.gameCamera = cam;
+            runner.player = player;
+            if (player != null) player.caseRunner = runner;
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.Refresh();
+
+            if (clueObjects.Count == 0)
+                Debug.LogError($"Case 1 playable scene saved to {ScenePath} but placed NO clue " +
+                               "objects. The scene is not playable - do not trust it.");
+            else
+                Debug.Log($"Case 1 playable scene built at {ScenePath} with {clueObjects.Count} " +
+                              $"clue objects{(gola != null ? " and Gola" : ", but WITHOUT Gola")}. Press Play.");
+        }
+
+        /// <summary>
+        /// Loads the case and guarantees its clue references have actually resolved.
+        ///
+        /// The failure this exists to prevent: the case asset comes back with every
+        /// clue reference null even though the YAML on disk is correct and each clue
+        /// asset loads fine on its own. It happens when the case is read before the
+        /// importer has finished with the clue assets it points at - the GUIDs do
+        /// not resolve, and Unity caches that broken result for the session, so
+        /// every later load returns the same empty array.
+        ///
+        /// The fix is ordering: push the clues through the importer synchronously
+        /// FIRST, then the case that references them, then read. The old version of
+        /// this method imported the case first, which is why it never worked.
+        /// </summary>
+        private static CaseDefinition LoadCase()
+        {
+            var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(CasePath);
+            if (def == null)
+            {
+                Debug.LogError($"No case at {CasePath}. " +
+                               "Run Perfect Puzzle > Author Case 1 (The Goal) first.");
+                return null;
+            }
+
+            if (CluesResolved(def)) return def;
+
+            Debug.Log("Case 1 scene: clue references did not resolve, reimporting in order.");
+            ReimportCaseFolder();
+            def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(CasePath);
+
+            if (def == null || !CluesResolved(def))
+            {
+                Debug.LogError(
+                    "Case 1 scene: clue references are still unresolved after a forced " +
+                    "reimport, so the scene would build empty. Re-run Perfect Puzzle > " +
+                    "Author Case 1 (The Goal), then build again as a separate action.");
+                return null;
+            }
+
+            return def;
+        }
+
+        /// <summary>
+        /// Clues first, then the case that points at them. Order is the whole point.
+        /// </summary>
+        private static void ReimportCaseFolder()
+        {
+            const ImportAssetOptions Force =
+                ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate;
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Clue", new[] { CaseFolder }))
+                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), Force);
+
+            AssetDatabase.ImportAsset(CasePath, Force);
+        }
+
+        /// <summary>
+        /// True only when there is at least one clue and every entry survived
+        /// deserialisation. A single null means the scene would be missing a clue,
+        /// which for a deduction puzzle makes it unsolvable - so it is not a warning.
+        /// </summary>
+        private static bool CluesResolved(CaseDefinition def)
+        {
+            if (def.clues == null || def.clues.Length == 0) return false;
+            foreach (Clue c in def.clues)
+                if (c == null) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Re-authors the data and then builds, with the import barrier between the
+        /// two. Equivalent to running the two menu items by hand.
+        /// </summary>
+        [MenuItem("Perfect Puzzle/Author and Build Case 1")]
+        public static void AuthorAndBuild()
+        {
+            Case01Authoring.Author();
+            ReimportCaseFolder();
+            Build();
+        }
+
+        // ---------- sprites ----------
+
+        private static bool LoadSprites()
+        {
+            _sprites = new Dictionary<string, Sprite>();
+            foreach (Object o in AssetDatabase.LoadAllAssetRepresentationsAtPath(SheetPath))
+                if (o is Sprite s)
+                    _sprites[s.name.Replace("roguelikeSheet_transparent_", "")] = s;
+
+            if (_sprites.Count != 0) return true;
+            Debug.LogError("Case 1 scene: no sprites. Run the slicer first.");
+            return false;
+        }
+
+        private static Sprite Get(string key)
+        {
+            string[] p = key.Split('_');
+            string lookup = p.Length == 2 ? $"{p[1]}_{p[0]}" : key;
+            if (_sprites.TryGetValue(lookup, out Sprite s)) return s;
+            Debug.LogWarning($"Case 1 scene: sprite '{lookup}' missing.");
+            return null;
+        }
+
+        private static GameObject PlaceFlat(Transform parent, string key, float x, float z, string name)
+        {
+            Sprite sprite = Get(key);
+            if (sprite == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(x, 0f, z);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            return go;
+        }
+
+        private static GameObject PlaceUpright(Transform parent, string key, float x, float z,
+                                               float baseY, string name)
+        {
+            Sprite sprite = Get(key);
+            if (sprite == null) return null;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(x, baseY + 0.5f, z);
+            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            return go;
+        }
+
+        // ---------- world ----------
+
+        private static void BuildRoom(Transform parent)
+        {
+            var room = new GameObject("Room");
+            room.transform.SetParent(parent, false);
+
+            for (int x = 0; x < RoomWidth; x++)
+                for (int z = -FloorOverhang; z < RoomDepth; z++)
+                    PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}");
+
+            float backZ = RoomDepth - 0.5f;
+            for (int x = 0; x < RoomWidth; x++)
+                for (int y = 0; y < WallHeight; y++)
+                    PlaceUpright(room.transform, y == WallHeight - 1 ? WallTrim : Wall,
+                                 x, backZ, y, $"wall_{x}_{y}");
+
+            for (int z = -FloorOverhang; z < RoomDepth; z++)
+                for (int y = 0; y < WallHeight; y++)
+                {
+                    GameObject l = PlaceUpright(room.transform, Wall, -0.5f, z, y, $"wallL_{z}_{y}");
+                    if (l != null) l.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                    GameObject r = PlaceUpright(room.transform, Wall, RoomWidth - 0.5f, z, y,
+                                                $"wallR_{z}_{y}");
+                    if (r != null) r.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+                }
+
+            PlaceUpright(room.transform, Window, 2, backZ - 0.01f, 2, "Window");
+            PlaceUpright(room.transform, Fireplace, 9, RoomDepth - 1.2f, 0, "Fireplace");
+            PlaceUpright(room.transform, CandleTall, 7.5f, 2.5f, 0, "Candle");
+
+            for (int x = 4; x <= 6; x++)
+                for (int z = 2; z <= 4; z++)
+                {
+                    GameObject tile = PlaceFlat(room.transform, RugC, x, z, $"rug_{x}_{z}");
+                    if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
+                }
+
+            PlaceUpright(room.transform, Desk, 5, 4.6f, 0, "Desk");
+            PlaceUpright(room.transform, Chair, 5, 3.2f, 0, "Chair");
+        }
+
+        /// <summary>The three clues, each clickable.</summary>
+        private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def)
+        {
+            var holder = new GameObject("Clues");
+            holder.transform.SetParent(parent, false);
+
+            var placements = new Dictionary<string, (string sprite, Vector3 pos)>
+            {
+                // on the desk
+                ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),
+                // shoved under the table
+                ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),
+                // pinned to the back wall
+                ["partner_note"] = (Corkboard, new Vector3(7f, 2.4f, RoomDepth - 0.52f))
+            };
+
+            var made = new Dictionary<string, ClueObject>();
+
+
+            foreach (Clue clue in def.clues)
+            {
+                // Never skip a clue quietly. A study missing one clue is an
+                // unsolvable case, and a silent `continue` here is what hid the
+                // empty-scene bug through several rounds of looking in the wrong
+                // place. If a reference died, say so.
+                if (clue == null)
+                {
+                    Debug.LogError("Case 1 scene: a clue reference was null at build time. " +
+                                   "The case asset was loaded before the scene was created, so " +
+                                   "the clue was unloaded out from under it.");
+                    continue;
+                }
+
+                if (!placements.TryGetValue(clue.clueId, out var p))
+                {
+                    Debug.LogWarning($"Case 1 scene: no placement for clue '{clue.clueId}'.");
+                    continue;
+                }
+
+                Sprite sprite = Get(p.sprite);
+                if (sprite == null) continue;
+
+                var go = new GameObject($"Clue_{clue.clueId}");
+                go.transform.SetParent(holder.transform, false);
+                go.transform.localPosition = p.pos;
+                go.AddComponent<SpriteRenderer>().sprite = sprite;
+
+                // Generous hit box - hunting for pixels is not the puzzle.
+                var box = go.AddComponent<BoxCollider>();
+                box.size = new Vector3(1.3f, 1.3f, 0.4f);
+
+                var clueObject = go.AddComponent<ClueObject>();
+                clueObject.clue = clue;
+
+                made[clue.clueId] = clueObject;
+            }
+
+            return made;
+        }
+
+        /// <summary>
+        /// Four thin walls rather than a collider per tile: hundreds of colliders
+        /// would cost more and achieve the same thing in a rectangular room.
+        /// </summary>
+        private static void BuildCollision(Transform parent)
+        {
+            var bounds = new GameObject("Collision");
+            bounds.transform.SetParent(parent, false);
+
+            float t = 0.5f;
+            float midZ = (RoomDepth - FloorOverhang) / 2f - 0.5f;
+            float depth = RoomDepth + FloorOverhang;
+
+            MakeWall(bounds.transform, "Wall_Back",
+                     new Vector3(RoomWidth / 2f - 0.5f, 1f, RoomDepth - 0.5f),
+                     new Vector3(RoomWidth, 3f, t));
+            MakeWall(bounds.transform, "Wall_Front",
+                     new Vector3(RoomWidth / 2f - 0.5f, 1f, -FloorOverhang - 0.5f),
+                     new Vector3(RoomWidth, 3f, t));
+            MakeWall(bounds.transform, "Wall_Left",
+                     new Vector3(-0.75f, 1f, midZ), new Vector3(t, 3f, depth));
+            MakeWall(bounds.transform, "Wall_Right",
+                     new Vector3(RoomWidth - 0.25f, 1f, midZ), new Vector3(t, 3f, depth));
+        }
+
+        private static void MakeWall(Transform parent, string name, Vector3 centre, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = centre;
+            go.AddComponent<BoxCollider>().size = size;
+        }
+
+        private static PlayerController BuildPlayer(Transform parent)
+        {
+            Sprite[] frames = LoadCharacterFrames(DetectiveSheetPath, "the detective");
+            if (frames == null) return null;
+
+            var go = new GameObject("Detective");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(RoomWidth / 2f - 0.5f, 0.5f, 0.5f);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = frames[0];
+
+            var controller = go.AddComponent<CharacterController>();
+            controller.radius = 0.28f;
+            controller.height = 0.9f;
+            controller.center = new Vector3(0f, 0f, 0f);
+            controller.skinWidth = 0.02f;
+
+            var player = go.AddComponent<PlayerController>();
+            player.spriteRenderer = sr;
+            // sheet rows: 0 down, 1 left, 2 right, 3 up - four frames each
+            player.downFrames  = Row(frames, 0);
+            player.leftFrames  = Row(frames, 1);
+            player.rightFrames = Row(frames, 2);
+            player.upFrames    = Row(frames, 3);
+            return player;
+        }
+
+
+        /// <summary>
+        /// Stands Gola beside the desk, inside the desk lamp's pool of light.
+        ///
+        /// Two constraints pin him here. He has to be on screen in the opening
+        /// frame, because he is the one who tells the player what they are doing
+        /// in this room. And he has to be clear of the candle at (7.5, 2.5) - put
+        /// any closer, its glow blows out his red waistcoat and its sprite cuts
+        /// across his flag, so he stops reading as a person at all.
+        /// </summary>
+        private static NpcController BuildGola(Transform parent)
+        {
+            Sprite[] frames = LoadCharacterFrames(GolaSheetPath, "Gola");
+            if (frames == null) return null;
+
+            var go = new GameObject("Gola Goalsworth");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(6.8f, 0.45f, 4.3f);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = frames[0];
+
+            // A trigger, not a solid: he is something to walk up to, and a short
+            // round man you can get wedged behind is not charming.
+            var trigger = go.AddComponent<CapsuleCollider>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.3f;
+            trigger.height = 0.9f;
+
+            var npc = go.AddComponent<NpcController>();
+            npc.spriteRenderer = sr;
+            npc.displayName = "Gola Goalsworth";
+            npc.downFrames  = Row(frames, 0);
+            npc.leftFrames  = Row(frames, 1);
+            npc.rightFrames = Row(frames, 2);
+            npc.upFrames    = Row(frames, 3);
+            return npc;
+        }
+
+        private static Sprite[] Row(Sprite[] all, int row)
+        {
+            var result = new List<Sprite>();
+            for (int col = 0; col < 4; col++)
+            {
+                Sprite s = System.Array.Find(all, sp => sp.name.EndsWith($"_{row}_{col}"));
+                if (s != null) result.Add(s);
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Loads one character's 16 walk frames. Returns null and says which sheet
+        /// is at fault rather than handing back a half-filled set, because a
+        /// character missing two frames is far harder to diagnose in the scene
+        /// than one that refused to spawn.
+        /// </summary>
+        private static Sprite[] LoadCharacterFrames(string path, string who)
+        {
+            var frames = new List<Sprite>();
+            foreach (Object o in AssetDatabase.LoadAllAssetRepresentationsAtPath(path))
+                if (o is Sprite s) frames.Add(s);
+
+            if (frames.Count >= 16) return frames.ToArray();
+
+            Debug.LogError($"Case 1 scene: {who} needs 16 frames but {path} gave {frames.Count}. " +
+                           "Run Perfect Puzzle > Slice Character Sheets.");
+            return null;
+        }
+
+        private static void BuildLighting(Transform parent)
+        {
+            var lights = new GameObject("Lighting");
+            lights.transform.SetParent(parent, false);
+
+            var globalGo = new GameObject("Global Light 2D");
+            globalGo.transform.SetParent(lights.transform, false);
+            var global = globalGo.AddComponent<Light2D>();
+            global.lightType = Light2D.LightType.Global;
+            global.color = new Color(0.46f, 0.5f, 0.7f);
+            global.intensity = 0.62f;
+
+            AddPoint(lights.transform, "Light_Fireplace", new Vector3(9f, 1.2f, RoomDepth - 1.2f),
+                     new Color(1f, 0.62f, 0.28f), 2.0f, 6.5f);
+            AddPoint(lights.transform, "Light_Candle", new Vector3(7.5f, 1f, 2.5f),
+                     new Color(1f, 0.78f, 0.45f), 1.4f, 4f);
+            AddPoint(lights.transform, "Light_Window", new Vector3(2f, 2.5f, RoomDepth - 1f),
+                     new Color(0.66f, 0.8f, 1f), 1.3f, 5.5f);
+            AddPoint(lights.transform, "Light_Desk", new Vector3(5f, 1.5f, 4.2f),
+                     new Color(1f, 0.86f, 0.62f), 1.0f, 3.4f);
+        }
+
+        private static void AddPoint(Transform parent, string name, Vector3 pos, Color color,
+                                     float intensity, float radius)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.pointLightOuterRadius = radius;
+            light.pointLightInnerRadius = radius * 0.15f;
+            light.falloffIntensity = 0.7f;
+        }
+
+        private static Camera BuildCamera(Transform parent)
+        {
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(parent, false);
+            camGo.transform.localPosition = new Vector3(RoomWidth / 2f - 0.5f, 7f, -6.5f);
+            camGo.transform.localRotation = Quaternion.Euler(34f, 0f, 0f);
+
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = false;
+            cam.fieldOfView = 34f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 60f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.055f, 0.06f, 0.09f);
+            cam.transparencySortMode = TransparencySortMode.Perspective;
+            cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, ProfilePath);
+
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(1.0f);
+            bloom.threshold.Override(0.78f);
+            bloom.tint.Override(new Color(1f, 0.92f, 0.78f));
+
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(0.32f);
+            vignette.smoothness.Override(0.55f);
+
+            var grade = profile.Add<ColorAdjustments>(true);
+            grade.postExposure.Override(0.16f);
+            grade.contrast.Override(12f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            var volumeGo = new GameObject("Global Volume");
+            volumeGo.transform.SetParent(parent, false);
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+
+            return cam;
+        }
+
+        // ---------- UI ----------
+
+        private static void BuildUI(Transform parent, CaseRunner runner)
+        {
+            // The new Input System needs its own UI module; StandaloneInputModule
+            // throws when the project is set to the new backend only.
+            var eventSystem = new GameObject("EventSystem", typeof(EventSystem),
+                                             typeof(InputSystemUIInputModule));
+            eventSystem.transform.SetParent(parent, false);
+
+            var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler),
+                                          typeof(GraphicRaycaster));
+            canvasGo.transform.SetParent(parent, false);
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            runner.uiFont = font;
+
+            // --- notebook ---
+            RectTransform notebookPanel = MakePanel(canvasGo.transform, "NotebookPanel",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(30f, -30f),
+                new Vector2(430f, 620f), new Color(0.93f, 0.89f, 0.80f, 0.97f));
+
+            var layout = notebookPanel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(22, 22, 20, 20);
+            layout.spacing = 6;
+            layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            layout.childControlWidth = true;
+            layout.childForceExpandWidth = true;
+
+            MakeText(notebookPanel, "Title", "Notebook", font, 30, FontStyle.Bold,
+                     new Color(0.16f, 0.14f, 0.11f));
+
+            var listGo = new GameObject("List", typeof(RectTransform));
+            listGo.transform.SetParent(notebookPanel, false);
+            var listLayout = listGo.AddComponent<VerticalLayoutGroup>();
+            listLayout.spacing = 4;
+            listLayout.childControlHeight = true;
+            listLayout.childForceExpandHeight = false;
+            listLayout.childControlWidth = true;
+            listLayout.childForceExpandWidth = true;
+            runner.notebookList = listGo.GetComponent<RectTransform>();
+
+            // --- prompt ---
+            RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f),
+                new Vector2(900f, 56f), new Color(0f, 0f, 0f, 0.42f));
+            runner.promptText = MakeText(promptHolder, "PromptText", "", font, 24,
+                                         FontStyle.Normal, Color.white);
+            StretchToParent(runner.promptText.rectTransform, 16f);
+            runner.promptText.alignment = TextAnchor.MiddleCenter;
+
+            // --- dialogue ---
+            RectTransform dialogue = MakePanel(canvasGo.transform, "DialoguePanel",
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+                new Vector2(1180f, 380f), new Color(0.11f, 0.12f, 0.17f, 0.96f));
+            runner.dialoguePanel = dialogue.gameObject;
+
+            var dialogueLayout = dialogue.gameObject.AddComponent<VerticalLayoutGroup>();
+            dialogueLayout.padding = new RectOffset(28, 28, 24, 24);
+            dialogueLayout.spacing = 12;
+            dialogueLayout.childControlHeight = true;
+            dialogueLayout.childForceExpandHeight = false;
+            dialogueLayout.childControlWidth = true;
+            dialogueLayout.childForceExpandWidth = true;
+
+            runner.speakerText = MakeText(dialogue, "SpeakerText", "", font, 25,
+                                          FontStyle.Normal, new Color(0.95f, 0.92f, 0.86f));
+
+            var buttons = new List<Button>();
+            var labels = new List<Text>();
+            for (int i = 0; i < 3; i++)
+            {
+                Button b = MakeButton(dialogue, $"Option{i}", font, out Text label);
+                buttons.Add(b);
+                labels.Add(label);
+            }
+            runner.optionButtons = buttons.ToArray();
+            runner.optionLabels = labels.ToArray();
+
+            // --- hints ---
+            RectTransform hintHolder = MakePanel(canvasGo.transform, "HintPanel",
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f),
+                new Vector2(420f, 150f), new Color(0.15f, 0.26f, 0.26f, 0.9f));
+
+            var hintLayout = hintHolder.gameObject.AddComponent<VerticalLayoutGroup>();
+            hintLayout.padding = new RectOffset(18, 18, 14, 14);
+            hintLayout.spacing = 8;
+            hintLayout.childControlHeight = true;
+            hintLayout.childForceExpandHeight = false;
+            hintLayout.childControlWidth = true;
+            hintLayout.childForceExpandWidth = true;
+
+            runner.hintText = MakeText(hintHolder, "HintText", "", font, 19,
+                                       FontStyle.Italic, new Color(0.86f, 0.95f, 0.94f));
+
+            runner.hintButton = MakeButton(hintHolder, "HintButton", font, out Text hintLabel);
+            hintLabel.text = "Ask for a hint";
+        }
+
+        private static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,
+                                               Vector2 anchorMax, Vector2 anchoredPos,
+                                               Vector2 size, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.pivot = new Vector2(anchorMin.x, anchorMax.y);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = size;
+            go.GetComponent<Image>().color = color;
+            return rt;
+        }
+
+        private static Text MakeText(Transform parent, string name, string content, Font font,
+                                     int size, FontStyle style, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var text = go.AddComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.fontStyle = style;
+            text.color = color;
+            text.text = content;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            var fitter = go.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return text;
+        }
+
+        private static Button MakeButton(Transform parent, string name, Font font, out Text label)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f, 1f);
+
+            var le = go.AddComponent<LayoutElement>();
+            le.minHeight = 56f;
+
+            label = MakeText(go.transform, "Label", "", font, 22, FontStyle.Normal,
+                             new Color(0.95f, 0.93f, 0.88f));
+            StretchToParent(label.rectTransform, 14f);
+            label.alignment = TextAnchor.MiddleLeft;
+
+            return go.GetComponent<Button>();
+        }
+
+        private static void StretchToParent(RectTransform rt, float padding)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(padding, padding);
+            rt.offsetMax = new Vector2(-padding, -padding);
+        }
+    }
+}
