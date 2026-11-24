@@ -154,7 +154,12 @@ namespace PerfectPuzzle.EditorTools
                 follow.target = player.transform;
                 follow.offset = new Vector3(0f, 7f, -6.5f);
                 follow.minXZ = new Vector2(2f, -4f);
-                follow.maxXZ = new Vector2(RoomWidth - 3f, 2f);
+                // The far clamp has to let the camera reach the back of the room.
+                // At 2f it stopped a third of the way up and the detective walked
+                // off the top of the screen on his way to the corkboard. RoomDepth
+                // - 4 is as far as it can go before the view starts showing the
+                // empty space above the back wall.
+                follow.maxXZ = new Vector2(RoomWidth - 3f, RoomDepth - 4f);
             }
 
             // --- systems ---

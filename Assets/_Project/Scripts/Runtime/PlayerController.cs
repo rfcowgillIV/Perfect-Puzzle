@@ -131,8 +131,14 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>
         /// Picks the single nearest thing in reach - a clue or a character - and
-        /// clears the other. Whichever is physically closer wins, so standing
-        /// between Gola and the corkboard does something predictable.
+        /// clears the other. Whichever is closer wins, so standing between Gola
+        /// and the corkboard does something predictable.
+        ///
+        /// Distance is measured on the floor, ignoring height. A note pinned to
+        /// the corkboard sits about two units up a wall, and measured in 3D that
+        /// put it out of reach of a detective standing directly underneath it -
+        /// wall-mounted clues could only be collected by clicking them. He cannot
+        /// jump, so height should not be part of "can I reach this".
         /// </summary>
         private void FindNearestInteractable()
         {
@@ -145,7 +151,7 @@ namespace PerfectPuzzle.Runtime
             {
                 if (candidate.Collected) continue;
 
-                float d = (candidate.transform.position - transform.position).sqrMagnitude;
+                float d = FloorDistanceSquared(candidate.transform.position);
                 if (d > best) continue;
 
                 best = d;
@@ -154,13 +160,21 @@ namespace PerfectPuzzle.Runtime
 
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
-                float d = (npc.transform.position - transform.position).sqrMagnitude;
+                float d = FloorDistanceSquared(npc.transform.position);
                 if (d > best) continue;
 
                 best = d;
                 NearestNpc = npc;
                 NearestClue = null;   // the character is closer, so he is the target
             }
+        }
+
+        private float FloorDistanceSquared(Vector3 worldPosition)
+        {
+            Vector3 here = transform.position;
+            float dx = worldPosition.x - here.x;
+            float dz = worldPosition.z - here.z;
+            return dx * dx + dz * dz;
         }
 
         private void HandleExamine()

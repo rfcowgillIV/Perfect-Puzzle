@@ -255,3 +255,28 @@ His graduations are drawn ON the rule rather than poking out of it - as spurs th
 read as the rungs of a ladder. His shako starts at y=1, not y=0, because the bob
 frames shift everything up a pixel and the top of his hat was being cut off.
 From: generating him, looking at the sheet, and fixing what was wrong with it.
+
+## 2026-11-24 - Two bugs that only playing the game could find
+
+Playing Case 2 end to end turned up two things no amount of reading the code
+would have shown.
+
+**Reach is a floor distance, not a 3D one.** The corkboard note hangs about two
+units up a wall. Measured in 3D that put it outside the 1.3-unit examine radius
+even with the detective standing directly underneath it, so wall-mounted clues
+could only ever be collected by clicking them - walking up and pressing E silently
+did nothing. He cannot jump, so height has no business being part of "can I reach
+this". Proximity now ignores Y.
+
+Case 1 had this too. It was invisible because a human player reaches for the mouse
+without thinking about it.
+
+**The camera stopped following a third of the way up the room.** CameraFollow's far
+clamp was 2 in a room 8 deep, so walking to the back wall carried the detective off
+the top of the screen. It is now RoomDepth - 4, which is as far as it can go before
+the view starts showing the empty space above the back wall.
+
+Worth recording how these surfaced: both were found by walking the case the way a
+player would, not by testing a function. The empty-study bug earlier the same day
+was the opposite - invisible while playing, obvious in the log. Neither kind of
+looking substitutes for the other.
