@@ -41,6 +41,9 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Used by cases whose puzzle is an arrangement. Harmless when unused.")]
         public ArrangementBoard arrangementBoard;
 
+        [Tooltip("Used by cases whose puzzle is a deduction. Harmless when unused.")]
+        public DeductionBoard deductionBoard;
+
         [Tooltip("The character who asks this case's question. Named in prompts.")]
         public NpcController caseNpc;
 
@@ -67,6 +70,7 @@ namespace PerfectPuzzle.Runtime
 
             dialoguePanel.SetActive(false);
             if (arrangementBoard != null) arrangementBoard.Hide();
+            if (deductionBoard != null) deductionBoard.Hide();
             hintButton.gameObject.SetActive(false);
             hintText.text = string.Empty;
 
@@ -89,6 +93,12 @@ namespace PerfectPuzzle.Runtime
                 // stuck timer goes back to the start rather than counting down to
                 // an offer of help they have not earned yet.
                 arrangementBoard.Rejected += _ => hintTimer.ResetStuckTimer();
+            }
+
+            if (deductionBoard != null)
+            {
+                deductionBoard.Solved += Solve;
+                deductionBoard.Rejected += _ => hintTimer.ResetStuckTimer();
             }
         }
 
@@ -165,6 +175,24 @@ namespace PerfectPuzzle.Runtime
         {
             if (_solved || _dialogueOpen || npc == null) return;
 
+            // Some of the cast are carrying a clue rather than guarding the
+            // puzzle. Testimony belongs in a conversation, not lying on a table,
+            // so talking to them is how it reaches the notebook.
+            if (npc.givesClue != null && !notebook.Has(npc.givesClue))
+            {
+                notebook.Collect(npc.givesClue);
+                RefreshNotebook();
+                hintTimer.ResetStuckTimer();
+                Say($"{npc.displayName}: {npc.givesClue.description}");
+                return;
+            }
+
+            if (!npc.asksTheQuestion)
+            {
+                Say($"{npc.displayName} has nothing else to add.");
+                return;
+            }
+
             if (notebook.CanAttemptSolution())
             {
                 OpenDialogue();
@@ -175,10 +203,8 @@ namespace PerfectPuzzle.Runtime
             foreach (Clue _ in notebook.MissingRequiredClues()) remaining++;
 
             Say(remaining == 1
-                ? $"{npc.displayName} folds his arms. \"There's one more thing in this room you haven't looked at.\""
+                ? $"{npc.displayName} folds his arms. \"There's one more thing here you haven't looked at.\""
                 : $"{npc.displayName} folds his arms. \"You've still got {remaining} things to look at before I'll take you seriously.\"");
-
-            hintTimer.ResetStuckTimer();
         }
 
         /// <summary>
@@ -253,6 +279,9 @@ namespace PerfectPuzzle.Runtime
                 case ArrangementPuzzle arrangement:
                     ShowArrangement(arrangement);
                     break;
+                case DeductionPuzzle deduction:
+                    ShowDeduction(deduction);
+                    break;
                 default:
                     Debug.LogError($"CaseRunner: no presenter for a '{puzzle.PuzzleKind}' puzzle.");
                     break;
@@ -262,6 +291,7 @@ namespace PerfectPuzzle.Runtime
         private void ShowChoice(MultipleChoicePuzzle choice)
         {
             if (arrangementBoard != null) arrangementBoard.Hide();
+            if (deductionBoard != null) deductionBoard.Hide();
 
             for (int i = 0; i < optionButtons.Length; i++)
             {
@@ -274,6 +304,7 @@ namespace PerfectPuzzle.Runtime
         private void ShowArrangement(ArrangementPuzzle arrangement)
         {
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+            if (deductionBoard != null) deductionBoard.Hide();
 
             if (arrangementBoard == null)
             {
@@ -283,6 +314,21 @@ namespace PerfectPuzzle.Runtime
             }
 
             arrangementBoard.Show(arrangement);
+        }
+
+        private void ShowDeduction(DeductionPuzzle deduction)
+        {
+            foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+            if (arrangementBoard != null) arrangementBoard.Hide();
+
+            if (deductionBoard == null)
+            {
+                Debug.LogError("CaseRunner: this case needs a deduction board and the " +
+                               "scene has none. Rebuild the scene.");
+                return;
+            }
+
+            deductionBoard.Show(caseDefinition, deduction);
         }
 
         /// <summary>

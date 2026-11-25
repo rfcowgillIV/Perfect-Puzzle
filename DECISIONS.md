@@ -307,3 +307,36 @@ Input System's world raycast, so clues cannot be collected by clicking from a
 script - but uGUI buttons DO receive them, so the dialogue and tile board are
 clickable. Keyboard works throughout. A debug "collect all clues" key would make
 this much less tedious.
+
+## 2026-11-25 - Case 3, and testimony that lives in a conversation
+
+All three puzzle types are now playable: multiple choice (Case 1), arrangement
+(Case 2) and deduction (Case 3). Every case can be finished start to finish.
+
+**The accusation board shows every suspect's facts at once.** Hiding them behind
+a click would make the player re-open cards to compare three descriptions against
+five clues, which is memory work, not deduction. A wrong accusation strikes that
+suspect off and prints the authored line naming the clue that clears them, so a
+wrong guess narrows the case rather than ending it - the same contract as the
+other two puzzle types.
+
+**Two of Case 3's clues are carried by characters, not lying on tables.** The
+spec always said "Talk to Clue" and "Talk to Clue-ette" under `foundWhere`; the
+scene now honours that. NpcController can hold a clue and hand it over the first
+time you talk to them, and a character can both give a clue and ask the question -
+Clue-ette gives her testimony on the first conversation and puts the accusation on
+the second. A case's room is now a list of characters rather than exactly one.
+
+**A layout bug worth remembering.** The suspect cards were first built with
+MakeButton, which puts a ContentSizeFitter on its label. That is right for a
+one-word tile and wrong for a paragraph: the text grew straight out through the
+top and bottom of the card and collided with the question above it. The cards are
+now built by their own helper, with the label stretched to the card and set to
+Truncate rather than Overflow. Also: a HorizontalLayoutGroup ignores its children's
+LayoutElement widths unless childControlWidth is true, which is why every card
+first appeared at the default 100x100.
+
+Cast design note: Clue and Clue-ette are deliberately a matched pair - same build,
+same magnifying glass, different coat - because they hold half the testimony each.
+That is the opposite of Gola and the Captain, who are built to be told apart at a
+glance. Five characters now span a readable height range rather than two sizes.

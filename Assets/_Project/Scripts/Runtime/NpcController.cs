@@ -19,6 +19,14 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Shown when the player is close enough to talk.")]
         public string examineVerb = "Talk to";
 
+        [Header("Role")]
+        [Tooltip("Handed to the player the first time they talk to this character. " +
+                 "Leave empty for a character who only talks.")]
+        public Cases.Clue givesClue;
+
+        [Tooltip("True for the character who puts this case's puzzle to the player.")]
+        public bool asksTheQuestion;
+
         [Header("Animation")]
         public SpriteRenderer spriteRenderer;
         public Sprite[] downFrames;

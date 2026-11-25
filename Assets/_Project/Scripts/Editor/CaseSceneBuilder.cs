@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using PerfectPuzzle.Cases;
 using PerfectPuzzle.Runtime;
 using UnityEditor;
@@ -41,11 +42,27 @@ namespace PerfectPuzzle.EditorTools
             /// <summary>Where each clue id sits in the room, and what it looks like.</summary>
             public Dictionary<string, (string sprite, Vector3 pos)> Placements;
 
-            public string NpcName;
-            public string NpcSheetPath;
-            public Vector3 NpcPosition;
+            public NpcSpec[] Npcs;
 
             public System.Action Author;
+        }
+
+        /// <summary>
+        /// One member of the cast standing in a case's room. A character can hand
+        /// over a clue, put the puzzle, or both - Clue-ette in Case 3 gives her
+        /// testimony the first time you talk to her and asks the question the
+        /// second.
+        /// </summary>
+        private sealed class NpcSpec
+        {
+            public string Name;
+            public string SheetPath;
+            public Vector3 Position;
+
+            /// <summary>Clue id handed over on first talking. Null for none.</summary>
+            public string GivesClueId;
+
+            public bool Asks;
         }
 
         private static readonly CaseScene Case01 = new CaseScene
@@ -61,9 +78,16 @@ namespace PerfectPuzzle.EditorTools
                 ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),       // under the table
                 ["partner_note"] = (Corkboard, new Vector3(7f, 2.4f, 7.48f))    // on the back wall
             },
-            NpcName = "Gola Goalsworth",
-            NpcSheetPath = "Assets/_Project/Art/Characters/gola_walk.png",
-            NpcPosition = new Vector3(6.8f, 0.45f, 4.3f),
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Gola Goalsworth",
+                    SheetPath = "Assets/_Project/Art/Characters/gola_walk.png",
+                    Position = new Vector3(6.8f, 0.45f, 4.3f),
+                    Asks = true
+                }
+            },
             Author = () => Case01Authoring.Author()   // returns the asset; discarded here
         };
 
@@ -83,9 +107,16 @@ namespace PerfectPuzzle.EditorTools
                 ["rule_green_end"] = (Papers, new Vector3(2.4f, 0.5f, 2.1f)),
                 ["rule_yellow"] = (Papers, new Vector3(5f, 1.4f, 4.5f))
             },
-            NpcName = "Captain Constraint",
-            NpcSheetPath = "Assets/_Project/Art/Characters/captain_walk.png",
-            NpcPosition = new Vector3(6.8f, 0.5f, 4.3f),
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Captain Constraint",
+                    SheetPath = "Assets/_Project/Art/Characters/captain_walk.png",
+                    Position = new Vector3(6.8f, 0.5f, 4.3f),
+                    Asks = true
+                }
+            },
             Author = Case02Authoring.Author
         };
 
@@ -115,11 +146,51 @@ namespace PerfectPuzzle.EditorTools
 
         private static Dictionary<string, Sprite> _sprites;
 
+        private static readonly CaseScene Case03 = new CaseScene
+        {
+            Label = "Case 3",
+            CaseFolder = "Assets/_Project/Data/Cases/Case03",
+            CasePath = "Assets/_Project/Data/Cases/Case03/Case03_TheClues.asset",
+            ScenePath = "Assets/_Project/Scenes/Case03_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case03_PostProcess.asset",
+            // Only the physical clues are placed. The two testimonies are carried
+            // by Clue and Clue-ette and reach the notebook by talking to them,
+            // which is what their "found where" already says.
+            Placements = new Dictionary<string, (string, Vector3)>
+            {
+                ["bootprint"] = (Crate, new Vector3(2.6f, 0.5f, 1.8f)),
+                ["soil"] = (Corkboard, new Vector3(8f, 2.4f, 7.48f)),
+                ["apron_string"] = (Papers, new Vector3(4.2f, 1.4f, 4.5f))
+            },
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Clue",
+                    SheetPath = "Assets/_Project/Art/Characters/clue_walk.png",
+                    Position = new Vector3(3f, 0.5f, 4.6f),
+                    GivesClueId = "testimony_window"
+                },
+                new NpcSpec
+                {
+                    Name = "Clue-ette",
+                    SheetPath = "Assets/_Project/Art/Characters/clue_ette_walk.png",
+                    Position = new Vector3(8.6f, 0.5f, 3.2f),
+                    GivesClueId = "testimony_hands",
+                    Asks = true
+                }
+            },
+            Author = Case03Authoring.Author
+        };
+
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
         public static void BuildCase1() => Build(Case01);
 
         [MenuItem("Perfect Puzzle/Build Case 2 Playable Scene")]
         public static void BuildCase2() => Build(Case02);
+
+        [MenuItem("Perfect Puzzle/Build Case 3 Playable Scene")]
+        public static void BuildCase3() => Build(Case03);
 
         private static void Build(CaseScene spec)
         {
@@ -145,7 +216,7 @@ namespace PerfectPuzzle.EditorTools
             BuildLighting(root.transform);
             BuildCollision(root.transform);
             PlayerController player = BuildPlayer(root.transform);
-            NpcController npc = BuildNpc(root.transform, spec);
+            NpcController npc = BuildNpcs(root.transform, spec, caseDef);
             Camera cam = BuildCamera(root.transform, spec);
 
             if (player != null)
@@ -189,7 +260,7 @@ namespace PerfectPuzzle.EditorTools
             else
                 Debug.Log($"{spec.Label} playable scene built at {spec.ScenePath} with " +
                           $"{clueObjects.Count} clue objects" +
-                          $"{(npc != null ? $" and {spec.NpcName}" : $", but WITHOUT {spec.NpcName}")}. " +
+                          $"{(npc != null ? $" and {npc.displayName}" : ", but with NOBODY to ask")}. " +
                           "Press Play.");
         }
 
@@ -271,6 +342,9 @@ namespace PerfectPuzzle.EditorTools
 
         [MenuItem("Perfect Puzzle/Author and Build Case 2")]
         public static void AuthorAndBuildCase2() => AuthorAndBuild(Case02);
+
+        [MenuItem("Perfect Puzzle/Author and Build Case 3")]
+        public static void AuthorAndBuildCase3() => AuthorAndBuild(Case03);
 
         private static void AuthorAndBuild(CaseScene spec)
         {
@@ -395,7 +469,12 @@ namespace PerfectPuzzle.EditorTools
 
                 if (!placements.TryGetValue(clue.clueId, out var p))
                 {
-                    Debug.LogWarning($"{spec.Label} scene: no placement for clue '{clue.clueId}'.");
+                    // A clue carried by a character has no place in the room, and
+                    // that is deliberate rather than an omission.
+                    bool carried = spec.Npcs != null &&
+                                   spec.Npcs.Any(n => n != null && n.GivesClueId == clue.clueId);
+                    if (!carried)
+                        Debug.LogWarning($"{spec.Label} scene: no placement for clue '{clue.clueId}'.");
                     continue;
                 }
 
@@ -491,14 +570,38 @@ namespace PerfectPuzzle.EditorTools
         /// any closer, its glow blows out his red waistcoat and its sprite cuts
         /// across his flag, so he stops reading as a person at all.
         /// </summary>
-        private static NpcController BuildNpc(Transform parent, CaseScene spec)
+        /// <summary>
+        /// Builds every character in the room and returns the one who puts the
+        /// puzzle, which is the one the runner names in its prompts. Returns null
+        /// if nobody asks - a case with no one to answer to would strand the
+        /// player, so that is an error worth seeing.
+        /// </summary>
+        private static NpcController BuildNpcs(Transform parent, CaseScene spec, CaseDefinition def)
         {
-            Sprite[] frames = LoadCharacterFrames(spec.NpcSheetPath, spec.NpcName);
+            NpcController asker = null;
+
+            foreach (NpcSpec entry in spec.Npcs ?? System.Array.Empty<NpcSpec>())
+            {
+                NpcController built = BuildNpc(parent, entry, def, spec.Label);
+                if (built != null && entry.Asks) asker = built;
+            }
+
+            if (asker == null)
+                Debug.LogError($"{spec.Label} scene: no character is marked as asking the " +
+                               "question, so the puzzle can never be opened.");
+
+            return asker;
+        }
+
+        private static NpcController BuildNpc(Transform parent, NpcSpec entry,
+                                              CaseDefinition def, string label)
+        {
+            Sprite[] frames = LoadCharacterFrames(entry.SheetPath, entry.Name);
             if (frames == null) return null;
 
-            var go = new GameObject(spec.NpcName);
+            var go = new GameObject(entry.Name);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = spec.NpcPosition;
+            go.transform.localPosition = entry.Position;
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
@@ -512,7 +615,19 @@ namespace PerfectPuzzle.EditorTools
 
             var npc = go.AddComponent<NpcController>();
             npc.spriteRenderer = sr;
-            npc.displayName = spec.NpcName;
+                        npc.displayName = entry.Name;
+            npc.asksTheQuestion = entry.Asks;
+
+            if (!string.IsNullOrEmpty(entry.GivesClueId))
+            {
+                npc.givesClue = def.clues?.FirstOrDefault(
+                    c => c != null && c.clueId == entry.GivesClueId);
+
+                if (npc.givesClue == null)
+                    Debug.LogError($"{label} scene: {entry.Name} is set to hand over clue " +
+                                   $"'{entry.GivesClueId}' but the case has no such clue.");
+            }
+
             npc.downFrames  = Row(frames, 0);
             npc.leftFrames  = Row(frames, 1);
             npc.rightFrames = Row(frames, 2);
@@ -712,6 +827,7 @@ namespace PerfectPuzzle.EditorTools
                                           FontStyle.Normal, new Color(0.95f, 0.92f, 0.86f));
 
             runner.arrangementBoard = BuildArrangementBoard(dialogue, font);
+            runner.deductionBoard = BuildDeductionBoard(dialogue, font);
 
             var buttons = new List<Button>();
             var labels = new List<Text>();
@@ -810,6 +926,92 @@ namespace PerfectPuzzle.EditorTools
             checkLabel.alignment = TextAnchor.MiddleCenter;
 
             return board;
+        }
+
+        /// <summary>
+        /// The accusation board for deduction cases. Each suspect is a card
+        /// carrying their name and what is known about them, because the puzzle is
+        /// holding several descriptions against several clues at once and hiding
+        /// any of them behind a click turns deduction into memory work.
+        ///
+        /// The cards are built here rather than through MakeButton: that helper
+        /// puts a ContentSizeFitter on its label, which is right for a one-word
+        /// tile and wrong for a paragraph - the text grew straight out through the
+        /// top and bottom of the card and collided with the question above it.
+        /// </summary>
+        private static DeductionBoard BuildDeductionBoard(Transform dialogue, Font font)
+        {
+            var boardGo = new GameObject("DeductionBoard", typeof(RectTransform));
+            boardGo.transform.SetParent(dialogue, false);
+
+            var boardLayout = boardGo.AddComponent<VerticalLayoutGroup>();
+            boardLayout.spacing = 12;
+            boardLayout.childControlHeight = true;
+            boardLayout.childForceExpandHeight = false;
+            boardLayout.childControlWidth = true;
+            boardLayout.childForceExpandWidth = true;
+
+            var board = boardGo.AddComponent<DeductionBoard>();
+
+            var row = new GameObject("Suspects", typeof(RectTransform));
+            row.transform.SetParent(boardGo.transform, false);
+            var rowLayout = row.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = 16;
+            rowLayout.childAlignment = TextAnchor.UpperCenter;
+            // These must be true, or the LayoutElement sizes below are ignored and
+            // every card collapses to its default 100x100.
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = false;
+
+            var rowElement = row.AddComponent<LayoutElement>();
+            rowElement.minHeight = 190f;
+            rowElement.preferredHeight = 190f;
+
+            var buttons = new List<Button>();
+            var labels = new List<Text>();
+            for (int i = 0; i < 5; i++)
+            {
+                buttons.Add(MakeSuspectCard(row.transform, $"Suspect{i}", font, out Text label));
+                labels.Add(label);
+            }
+            board.suspectButtons = buttons.ToArray();
+            board.suspectLabels = labels.ToArray();
+
+            board.feedbackText = MakeText(boardGo.transform, "Feedback", "", font, 21,
+                                          FontStyle.Normal, new Color(0.95f, 0.88f, 0.72f));
+            return board;
+        }
+
+        private static Button MakeSuspectCard(Transform parent, string name, Font font,
+                                              out Text label)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f, 1f);
+
+            var le = go.AddComponent<LayoutElement>();
+            le.minWidth = 250f;
+            le.preferredWidth = 250f;
+            le.minHeight = 180f;
+            le.preferredHeight = 180f;
+
+            var labelGo = new GameObject("Label", typeof(RectTransform));
+            labelGo.transform.SetParent(go.transform, false);
+
+            label = labelGo.AddComponent<Text>();
+            label.font = font;
+            label.fontSize = 18;
+            label.color = new Color(0.95f, 0.93f, 0.88f);
+            label.alignment = TextAnchor.UpperLeft;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // Truncate, not Overflow: a card is a fixed box and text that runs past
+            // it should be cut off inside, never drawn over its neighbours.
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            StretchToParent(label.rectTransform, 14f);
+
+            return go.GetComponent<Button>();
         }
 
         private static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,

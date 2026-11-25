@@ -62,6 +62,12 @@ namespace PerfectPuzzle.EditorTools
 
             // --- the puzzle ----------------------------------------------
             var puzzle = ScriptableObject.CreateInstance<DeductionPuzzle>();
+            puzzle.question =
+                "Clue-ette snaps her notebook shut. \"Three of them were about that morning, " +
+                "and your notebook rules out all but one. Who went through the window?\"";
+            puzzle.solvedLine =
+                "Clue and Clue-ette look at each other, then back at you. \"Every clue pointed " +
+                "the same way. You just had to follow them.\"";
             puzzle.suspects = new[] { cook, gardener, butler };
             puzzle.correctSuspectId = "gardener";
             puzzle.wrongAnswerResponses = new[]

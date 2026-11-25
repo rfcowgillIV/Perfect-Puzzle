@@ -28,3 +28,8 @@ _None yet._
 ## Tools
 - Unity 6000.3.28f1, Universal Render Pipeline
 - Developed with Claude (Anthropic)
+
+## Generated character art
+Detective, Gola Goalsworth, Captain Constraint, Clue and Clue-ette are drawn by
+the scripts in `Tools/` (`gen_detective.py`, `gen_gola.py`, `gen_captain.py`,
+`gen_clue_twins.py`). Original to this project, no third-party source.
