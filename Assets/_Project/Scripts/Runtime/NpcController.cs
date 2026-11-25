@@ -27,6 +27,13 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("True for the character who puts this case's puzzle to the player.")]
         public bool asksTheQuestion;
 
+        [Header("Voice")]
+        [Tooltip("The blip played as this character's lines type out.")]
+        public AudioClip voice;
+
+        [Tooltip("Pitch multiplier on the blip. Lets one clip serve a range of registers.")]
+        public float voicePitch = 1f;
+
         [Header("Animation")]
         public SpriteRenderer spriteRenderer;
         public Sprite[] downFrames;

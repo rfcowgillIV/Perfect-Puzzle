@@ -1,6 +1,7 @@
 using PerfectPuzzle.Runtime;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PerfectPuzzle.EditorTools
 {
@@ -46,8 +47,34 @@ namespace PerfectPuzzle.EditorTools
             return manager;
         }
 
+        /// <summary>
+        /// Attaches a typewriter to a label, with its own AudioSource.
+        ///
+        /// Its own, not the shared effects source: a line types dozens of blips
+        /// in a second and each one sets the pitch, so sharing a source with the
+        /// sound effects would detune every clue chime that happened to overlap
+        /// a line of dialogue.
+        /// </summary>
+        public static Typewriter AddTypewriter(Text target)
+        {
+            var writer = target.gameObject.AddComponent<Typewriter>();
+            writer.target = target;
+
+            var source = target.gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            writer.voiceSource = source;
+
+            return writer;
+        }
+
+        /// <summary>Loads one clip by name, or null with a warning.</summary>
+        public static AudioClip LoadClip(string clipName) => Load(clipName);
+
         private static AudioClip Load(string clipName)
         {
+            if (string.IsNullOrEmpty(clipName)) return null;
+
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Folder}/{clipName}.wav");
             if (clip == null)
                 Debug.LogWarning($"Audio: no clip at {Folder}/{clipName}.wav. " +

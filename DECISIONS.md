@@ -375,3 +375,37 @@ built by hand and never had one.
 Continue button was inserted after an anchor that did not exist, so it was never
 added at all, and the symptom - a case that solves and then strands you - looked
 like a UI bug. Every scripted edit to this project should assert its anchor.
+
+## 2026-11-25 - Dialogue types out, and each character has a voice
+
+Lines now reveal a letter at a time with a short blip every few letters, in a
+tone that belongs to one character. Not speech, and not pretending to be: the
+player's ear fills that in. Gola is bright and quick, the Captain low and
+clipped, Clue and Clue-ette a near-matched pair a little apart, with a plain
+narrator tone for lines nobody in particular is speaking.
+
+This was chosen over recorded voice acting as the FIRST step on purpose. It costs
+nothing when a line changes, and lines are still changing weekly - Gola's
+dialogue has been rewritten three times. Recording now would mean re-recording.
+The plan is to record properly once the script stops moving, with the whole cast
+voiced by one person and pitch-shifted for range.
+
+Two rules taken from games that get this wrong:
+
+**It must always be skippable.** A player who reads faster than the typewriter,
+or who has already read the line, should never be made to wait. E, space or
+return completes the line instantly. Keyboard only, deliberately - skipping on
+mouse clicks too would mean the click that finishes a line also presses whatever
+button is under the cursor.
+
+**Spaces and punctuation do not blip.** Blipping every character produces an even
+mechanical buzz; skipping the gaps gives it the rhythm of someone talking. Full
+stops and question marks also add a short pause, so a line breathes where a
+person reading it aloud would.
+
+Each typewriter gets its own AudioSource rather than sharing the effects source.
+A line fires dozens of blips a second and each sets the pitch, so sharing would
+detune any clue chime unlucky enough to overlap a line of dialogue.
+
+System messages stay silent and instant. "Added to the notebook: Birthday card"
+is a label, not speech, and typing it out would be both slow and faintly absurd.

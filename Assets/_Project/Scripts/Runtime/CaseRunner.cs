@@ -39,6 +39,13 @@ namespace PerfectPuzzle.Runtime
         public Text hintText;
         public Button continueButton;
         public Text continueLabel;
+
+        [Header("Dialogue")]
+        public Typewriter speakerTypewriter;
+        public Typewriter promptTypewriter;
+
+        [Tooltip("Used for lines nobody in particular is speaking.")]
+        public AudioClip narratorVoice;
         public Font uiFont;
 
         [Tooltip("Used by cases whose puzzle is an arrangement. Harmless when unused.")]
@@ -133,6 +140,8 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            if (SkipRequested()) CompleteTyping();
+
             if (_solved || _dialogueOpen) return;
             if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
@@ -193,7 +202,7 @@ namespace PerfectPuzzle.Runtime
                 AudioManager.ClueFound();
                 RefreshNotebook();
                 hintTimer.ResetStuckTimer();
-                Say($"{npc.displayName}: {npc.givesClue.description}");
+                Say($"{npc.displayName}: {npc.givesClue.description}", npc);
                 return;
             }
 
@@ -201,7 +210,7 @@ namespace PerfectPuzzle.Runtime
 
             if (!npc.asksTheQuestion)
             {
-                Say($"{npc.displayName} has nothing else to add.");
+                Say($"{npc.displayName} has nothing else to add.", npc);
                 return;
             }
 
@@ -216,16 +225,69 @@ namespace PerfectPuzzle.Runtime
 
             Say(remaining == 1
                 ? $"{npc.displayName} folds his arms. \"There's one more thing here you haven't looked at.\""
-                : $"{npc.displayName} folds his arms. \"You've still got {remaining} things to look at before I'll take you seriously.\"");
+                : $"{npc.displayName} folds his arms. \"You've still got {remaining} things to look at before I'll take you seriously.\"",
+                npc);
         }
 
         /// <summary>
         /// Puts a line on screen and keeps it there long enough to be read.
         /// </summary>
-        private void Say(string line)
+        /// <summary>
+        /// Puts a line on the prompt and keeps it there long enough to be read.
+        /// With a speaker it types out in their voice; without one it simply
+        /// appears, because "Added to the notebook" is a label, not speech, and
+        /// typing it out would be slow and faintly absurd.
+        /// </summary>
+        private void Say(string line, NpcController speaker = null)
         {
-            promptText.text = line;
             _messageHoldUntil = Time.time + messageHoldSeconds;
+
+            if (promptTypewriter == null)
+            {
+                promptText.text = line;
+                return;
+            }
+
+            if (speaker != null)
+                promptTypewriter.Show(line, speaker.voice, speaker.voicePitch);
+            else
+                promptTypewriter.ShowInstantly(line);
+        }
+
+        /// <summary>Speaks a line in the voice of whoever is running this case.</summary>
+        private void SpeakerSays(string line)
+        {
+            if (speakerTypewriter == null)
+            {
+                speakerText.text = line;
+                return;
+            }
+
+            AudioClip voice = caseNpc != null && caseNpc.voice != null
+                ? caseNpc.voice
+                : narratorVoice;
+            float pitch = caseNpc != null ? caseNpc.voicePitch : 1f;
+
+            speakerTypewriter.Show(line, voice, pitch);
+        }
+
+        /// <summary>
+        /// Keyboard only, deliberately. Skipping on mouse clicks too would mean
+        /// the click that finishes a line also presses whatever button is under
+        /// the cursor.
+        /// </summary>
+        private static bool SkipRequested()
+        {
+            Keyboard k = Keyboard.current;
+            return k != null && (k.eKey.wasPressedThisFrame ||
+                                 k.spaceKey.wasPressedThisFrame ||
+                                 k.enterKey.wasPressedThisFrame);
+        }
+
+        private void CompleteTyping()
+        {
+            if (speakerTypewriter != null) speakerTypewriter.CompleteNow();
+            if (promptTypewriter != null) promptTypewriter.CompleteNow();
         }
 
         private void RefreshNotebook()
@@ -280,7 +342,7 @@ namespace PerfectPuzzle.Runtime
 
             _dialogueOpen = true;
             dialoguePanel.SetActive(true);
-            speakerText.text = puzzle.question;
+            SpeakerSays(puzzle.question);
             promptText.text = string.Empty;
 
             switch (puzzle)
@@ -359,8 +421,8 @@ namespace PerfectPuzzle.Runtime
                 ? caseDefinition.puzzle.solvedLine
                 : "That's it.";
 
-            speakerText.text = $"{line}\n\n" +
-                               $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}";
+            SpeakerSays($"{line}\n\n" +
+                        $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}");
 
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
 
@@ -395,7 +457,7 @@ namespace PerfectPuzzle.Runtime
             // rules the option out, and the option stays on screen to try again.
             AudioManager.Wrong();
             if (!_wrongAnswers.Contains(optionId)) _wrongAnswers.Add(optionId);
-            speakerText.text = result.Explanation + "\n\n\"So - what are we trying to do?\"";
+            SpeakerSays(result.Explanation + "\n\n\"So - what are we trying to do?\"");
             optionButtons[index].interactable = false;
         }
 

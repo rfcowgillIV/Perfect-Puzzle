@@ -1,0 +1,128 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.Runtime
+{
+    /// <summary>
+    /// Reveals a line of dialogue a letter at a time, blipping in the speaker's
+    /// voice as it goes.
+    ///
+    /// This is the layer that makes written dialogue feel spoken. The blip is not
+    /// speech and is not pretending to be: it is a short tone per few letters, in
+    /// a register and timbre that belongs to one character, and the player's ear
+    /// does the rest. Animal Crossing and Undertale both work this way.
+    ///
+    /// Two rules learned from games that get this wrong:
+    ///   - It must always be skippable. A player who reads faster than the
+    ///     typewriter, or who has read the line already, should never be made to
+    ///     wait. Any key or click completes the line instantly.
+    ///   - Spaces and punctuation do not blip. Blipping on every character makes
+    ///     an even mechanical buzz; skipping the gaps gives it the rhythm of
+    ///     someone talking.
+    /// </summary>
+    public class Typewriter : MonoBehaviour
+    {
+        [Tooltip("The label this typewriter writes into.")]
+        public Text target;
+
+        [Tooltip("Letters per second. Around 45 reads as brisk speech.")]
+        public float charactersPerSecond = 45f;
+
+        [Tooltip("A blip every this many spoken letters.")]
+        public int lettersPerBlip = 3;
+
+        [Tooltip("How much the pitch wanders, so it does not sound like a metronome.")]
+        public float pitchJitter = 0.07f;
+
+        public AudioSource voiceSource;
+
+        public bool IsTyping { get; private set; }
+
+        private Coroutine _running;
+        private string _full = string.Empty;
+
+        /// <summary>
+        /// Types out a line. A null clip types silently, which is what system
+        /// messages want - "Added to the notebook" is not someone speaking.
+        /// </summary>
+        public void Show(string line, AudioClip voice, float basePitch = 1f)
+        {
+            if (target == null) return;
+
+            Stop();
+            _full = line ?? string.Empty;
+
+            if (!isActiveAndEnabled)
+            {
+                // Cannot run a coroutine on a disabled object, and a line that
+                // never appears is worse than one that appears all at once.
+                target.text = _full;
+                return;
+            }
+
+            _running = StartCoroutine(Type(voice, basePitch));
+        }
+
+        /// <summary>Shows a line with no typing at all, for prompts and labels.</summary>
+        public void ShowInstantly(string line)
+        {
+            Stop();
+            _full = line ?? string.Empty;
+            if (target != null) target.text = _full;
+        }
+
+        /// <summary>Finishes the current line immediately.</summary>
+        public void CompleteNow()
+        {
+            if (!IsTyping) return;
+            Stop();
+            if (target != null) target.text = _full;
+        }
+
+        private void Stop()
+        {
+            if (_running != null) StopCoroutine(_running);
+            _running = null;
+            IsTyping = false;
+        }
+
+        private IEnumerator Type(AudioClip voice, float basePitch)
+        {
+            IsTyping = true;
+            target.text = string.Empty;
+
+            float perCharacter = 1f / Mathf.Max(1f, charactersPerSecond);
+            int spoken = 0;
+
+            for (int i = 0; i < _full.Length; i++)
+            {
+                char c = _full[i];
+                target.text = _full.Substring(0, i + 1);
+
+                bool audible = !char.IsWhiteSpace(c) && !char.IsPunctuation(c);
+                if (audible)
+                {
+                    spoken++;
+                    if (voice != null && voiceSource != null && spoken % lettersPerBlip == 0)
+                    {
+                        voiceSource.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
+                        voiceSource.PlayOneShot(voice);
+                    }
+                }
+
+                // A short pause on sentence endings, so a line breathes where a
+                // person reading it aloud would.
+                float wait = perCharacter;
+                if (c == '.' || c == '?' || c == '!') wait += 0.16f;
+                else if (c == ',' || c == '-') wait += 0.07f;
+
+                yield return new WaitForSeconds(wait);
+            }
+
+            target.text = _full;
+            IsTyping = false;
+            _running = null;
+        }
+    }
+}

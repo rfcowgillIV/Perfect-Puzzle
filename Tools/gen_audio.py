@@ -251,3 +251,30 @@ write("sfx_talk",     sfx_talk(),    peak=0.42)
 write("sfx_swap",     sfx_swap(),    peak=0.40)
 write("sfx_click",    sfx_click(),   peak=0.34)
 write("sfx_step",     sfx_step(),    peak=0.20)
+
+# ---------------------------------------------------------------- voices
+
+def voice_blip(freq, kind="tri", seconds=0.06, bite=0.0):
+    """
+    One character's speaking blip, played once every few letters as a line
+    types out. Not speech - the brain fills that in - so the only job here is
+    to be instantly identifiable and completely inoffensive at a thousand
+    repetitions. Hence: very short, no sustain, and a soft attack. `bite` adds
+    a touch of the octave above to make a voice sound sharper without making
+    it louder.
+    """
+    out = tone(freq, seconds, kind, amp=0.5, adsr=(0.004, 0.02, 0.25, 0.03))
+    if bite > 0:
+        out = out + tone(freq * 2, seconds, "sine", amp=0.5 * bite,
+                         adsr=(0.004, 0.02, 0.2, 0.03))
+    return out
+
+
+# Each voice is a timbre plus a register, so the cast is distinguishable with
+# your eyes shut: Gola bright and quick, the Captain low and clipped, the twins
+# a near-matched pair a little apart, the narrator plain and out of the way.
+write("voice_gola",      voice_blip(523, "tri", 0.055, bite=0.35), peak=0.30)
+write("voice_captain",   voice_blip(185, "square", 0.075),          peak=0.28)
+write("voice_clue",      voice_blip(392, "tri", 0.060, bite=0.15), peak=0.26)
+write("voice_clue_ette", voice_blip(466, "tri", 0.060, bite=0.20), peak=0.26)
+write("voice_narrator",  voice_blip(330, "sine", 0.060),            peak=0.22)

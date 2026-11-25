@@ -63,6 +63,10 @@ namespace PerfectPuzzle.EditorTools
             public string GivesClueId;
 
             public bool Asks;
+
+            /// <summary>Blip clip name in Assets/_Project/Audio, without .wav.</summary>
+            public string VoiceClip;
+            public float VoicePitch;
         }
 
         private static readonly CaseScene Case01 = new CaseScene
@@ -83,6 +87,8 @@ namespace PerfectPuzzle.EditorTools
                 new NpcSpec
                 {
                     Name = "Gola Goalsworth",
+                    VoiceClip = "voice_gola",
+                    VoicePitch = 1.06f,
                     SheetPath = "Assets/_Project/Art/Characters/gola_walk.png",
                     Position = new Vector3(6.8f, 0.45f, 4.3f),
                     Asks = true
@@ -112,6 +118,8 @@ namespace PerfectPuzzle.EditorTools
                 new NpcSpec
                 {
                     Name = "Captain Constraint",
+                    VoiceClip = "voice_captain",
+                    VoicePitch = 0.96f,
                     SheetPath = "Assets/_Project/Art/Characters/captain_walk.png",
                     Position = new Vector3(6.8f, 0.5f, 4.3f),
                     Asks = true
@@ -167,6 +175,8 @@ namespace PerfectPuzzle.EditorTools
                 new NpcSpec
                 {
                     Name = "Clue",
+                    VoiceClip = "voice_clue",
+                    VoicePitch = 1f,
                     SheetPath = "Assets/_Project/Art/Characters/clue_walk.png",
                     Position = new Vector3(3f, 0.5f, 4.6f),
                     GivesClueId = "testimony_window"
@@ -174,6 +184,8 @@ namespace PerfectPuzzle.EditorTools
                 new NpcSpec
                 {
                     Name = "Clue-ette",
+                    VoiceClip = "voice_clue_ette",
+                    VoicePitch = 1.04f,
                     SheetPath = "Assets/_Project/Art/Characters/clue_ette_walk.png",
                     Position = new Vector3(8.6f, 0.5f, 3.2f),
                     GivesClueId = "testimony_hands",
@@ -618,6 +630,8 @@ namespace PerfectPuzzle.EditorTools
             npc.spriteRenderer = sr;
                         npc.displayName = entry.Name;
             npc.asksTheQuestion = entry.Asks;
+            npc.voice = AudioKit.LoadClip(entry.VoiceClip);
+            npc.voicePitch = entry.VoicePitch > 0f ? entry.VoicePitch : 1f;
 
             if (!string.IsNullOrEmpty(entry.GivesClueId))
             {
@@ -804,6 +818,7 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(900f, 56f), new Color(0f, 0f, 0f, 0.42f));
             runner.promptText = MakeText(promptHolder, "PromptText", "", font, 24,
                                          FontStyle.Normal, Color.white);
+            runner.promptTypewriter = AudioKit.AddTypewriter(runner.promptText);
             StretchToParent(runner.promptText.rectTransform, 16f);
             runner.promptText.alignment = TextAnchor.MiddleCenter;
 
@@ -829,6 +844,8 @@ namespace PerfectPuzzle.EditorTools
 
             runner.speakerText = MakeText(dialogue, "SpeakerText", "", font, 25,
                                           FontStyle.Normal, new Color(0.95f, 0.92f, 0.86f));
+            runner.speakerTypewriter = AudioKit.AddTypewriter(runner.speakerText);
+            runner.narratorVoice = AudioKit.LoadClip("voice_narrator");
 
             runner.arrangementBoard = BuildArrangementBoard(dialogue, font);
             runner.deductionBoard = BuildDeductionBoard(dialogue, font);
