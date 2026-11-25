@@ -209,7 +209,10 @@ namespace PerfectPuzzle.Runtime
             {
                 _solved = true;
                 _selected = -1;
-                if (checkButton != null) checkButton.interactable = false;
+                // Hidden rather than just disabled: a greyed-out button next to a
+                // finished puzzle reads as something you failed to press.
+                if (checkButton != null) checkButton.gameObject.SetActive(false);
+                if (feedbackText != null) feedbackText.text = string.Empty;
                 Redraw();
                 Solved?.Invoke();
                 return;

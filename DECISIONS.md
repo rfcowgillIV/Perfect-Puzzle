@@ -280,3 +280,30 @@ Worth recording how these surfaced: both were found by walking the case the way 
 player would, not by testing a function. The empty-study bug earlier the same day
 was the opposite - invisible while playing, obvious in the log. Neither kind of
 looking substitutes for the other.
+
+## 2026-11-25 - Case 2 plays end to end, and three more bugs playing found
+
+Both cases now run start to finish. Case 1: three clues, a wrong answer that gets
+rebutted by name, then solved. Case 2: four rule cards, the Captain's tile row,
+a rejected check that names the broken rule, then solved.
+
+Three fixes, all found by watching the screen rather than reading code:
+
+**The prompt named Gola in every case.** "Gola is waiting by the desk" was a
+literal string in CaseRunner, so Case 2 sent the player to someone who was not in
+the room. CaseRunner now holds a reference to the case's own character and uses
+their name. Second time this class has been caught knowing about Case 1
+specifically; the first was the victory line.
+
+**The solved message overlapped the rules list.** The dialogue panel kept its
+authored height while its contents grew. It now has a ContentSizeFitter and grows
+upward from its bottom pivot.
+
+**A greyed-out Check button next to a finished puzzle** reads as something you
+failed to press, so it is hidden rather than disabled once the row is right.
+
+Note for anyone automating a playtest: synthetic mouse clicks do not reach the new
+Input System's world raycast, so clues cannot be collected by clicking from a
+script - but uGUI buttons DO receive them, so the dialogue and tile board are
+clickable. Keyboard works throughout. A debug "collect all clues" key would make
+this much less tedious.

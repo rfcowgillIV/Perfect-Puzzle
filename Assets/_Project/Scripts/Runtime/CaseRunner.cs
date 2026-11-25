@@ -41,6 +41,9 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Used by cases whose puzzle is an arrangement. Harmless when unused.")]
         public ArrangementBoard arrangementBoard;
 
+        [Tooltip("The character who asks this case's question. Named in prompts.")]
+        public NpcController caseNpc;
+
         [Header("Pacing")]
         [Tooltip("How long a spoken line stays up before the proximity prompt returns.")]
         public float messageHoldSeconds = 4.5f;
@@ -138,8 +141,15 @@ namespace PerfectPuzzle.Runtime
             hintTimer.ResetStuckTimer();
             RefreshNotebook();
 
+            // Name whoever is actually in this room. This line said "Gola" in
+            // every case until Case 2 put the Captain in the study and the
+            // prompt cheerfully sent the player to someone who was not there.
+            string waiting = caseNpc != null
+                ? $" {caseNpc.displayName} is waiting."
+                : string.Empty;
+
             Say(notebook.CanAttemptSolution()
-                ? $"Added to the notebook: {clueObject.clue.title}. Gola is waiting by the desk."
+                ? $"Added to the notebook: {clueObject.clue.title}.{waiting}"
                 : $"Added to the notebook: {clueObject.clue.title}");
 
             return true;

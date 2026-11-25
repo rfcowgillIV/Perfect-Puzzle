@@ -172,6 +172,7 @@ namespace PerfectPuzzle.EditorTools
             BuildUI(root.transform, runner);
 
             runner.caseDefinition = caseDef;
+            runner.caseNpc = npc;
             runner.notebook = notebook;
             runner.hintTimer = hintTimer;
             runner.gameCamera = cam;
@@ -692,6 +693,12 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(1180f, 380f), new Color(0.11f, 0.12f, 0.17f, 0.96f));
             runner.dialoguePanel = dialogue.gameObject;
+
+            // Without this the panel keeps its authored height and the solved
+            // message overlaps the rules list underneath it. Its pivot is at the
+            // bottom, so it grows upward and stays anchored above the screen edge.
+            var dialogueFitter = dialogue.gameObject.AddComponent<ContentSizeFitter>();
+            dialogueFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var dialogueLayout = dialogue.gameObject.AddComponent<VerticalLayoutGroup>();
             dialogueLayout.padding = new RectOffset(28, 28, 24, 24);
