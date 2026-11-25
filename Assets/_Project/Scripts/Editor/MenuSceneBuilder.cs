@@ -1,0 +1,219 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PerfectPuzzle.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.EditorTools
+{
+    /// <summary>
+    /// Builds the two scenes that are not cases: the title and the epilogue.
+    ///
+    /// They are built by script for the same reason the cases are - so a change
+    /// is a diff rather than a half-remembered afternoon in the Inspector - and
+    /// they borrow the same UiKit, so a button here looks like a button there.
+    ///
+    /// Both put the detective on screen rather than being text on a colour. He
+    /// is the one the player is about to be, and at 16 pixels he costs nothing.
+    /// </summary>
+    public static class MenuSceneBuilder
+    {
+        private const string TitlePath = "Assets/_Project/Scenes/Title.unity";
+        private const string EpiloguePath = "Assets/_Project/Scenes/Epilogue.unity";
+        private const string DetectiveSheet =
+            "Assets/_Project/Art/Characters/detective_walk.png";
+        private const string GolaSheet = "Assets/_Project/Art/Characters/gola_walk.png";
+
+        private static readonly Color Ink = new Color(0.95f, 0.93f, 0.88f);
+        private static readonly Color Dim = new Color(0.66f, 0.67f, 0.72f);
+        private static readonly Color Backdrop = new Color(0.055f, 0.06f, 0.09f);
+
+        [MenuItem("Perfect Puzzle/Build Title Scene")]
+        public static void BuildTitle()
+        {
+            Scene scene = NewScene();
+            var root = new GameObject("Title");
+            AudioKit.Build("music_title");
+
+            MakeCamera(root.transform);
+            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.1f, -0.05f, 0f));
+            PlaceCharacter(root.transform, GolaSheet, new Vector3(1.1f, -0.12f, 0f));
+
+            Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
+
+            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
+                                        font, 86, FontStyle.Bold, Ink);
+            Centre(title.rectTransform, new Vector2(0f, 300f), new Vector2(1200f, 120f));
+
+            Text tagline = UiKit.MakeText(canvas.transform, "Tagline",
+                "A detective goes looking for the perfect puzzle, and learns what one is made of.",
+                font, 24, FontStyle.Italic, Dim);
+            Centre(tagline.rectTransform, new Vector2(0f, 215f), new Vector2(1100f, 60f));
+
+            Button start = UiKit.MakeButton(canvas.transform, "StartButton", font,
+                                            out Text startLabel);
+            startLabel.text = "Start the first case";
+            startLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -330f),
+                   new Vector2(420f, 76f));
+            // Wired by MenuScreen at runtime, not here: a listener added from an
+            // editor script is not serialised and vanishes when the scene saves.
+            root.AddComponent<MenuScreen>().startGameButton = start;
+
+            Text footer = UiKit.MakeText(canvas.transform, "Footer",
+                "WASD or arrow keys to walk.  E to examine and to talk.",
+                font, 19, FontStyle.Normal, Dim);
+            Centre(footer.rectTransform, new Vector2(0f, -405f), new Vector2(900f, 40f));
+
+            Save(scene, TitlePath, "Title");
+        }
+
+        [MenuItem("Perfect Puzzle/Build Epilogue Scene")]
+        public static void BuildEpilogue()
+        {
+            Scene scene = NewScene();
+            var root = new GameObject("Epilogue");
+            AudioKit.Build("music_title");
+
+            MakeCamera(root.transform);
+            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(0f, -0.35f, 0f));
+
+            Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
+
+            Text heading = UiKit.MakeText(canvas.transform, "Heading", "Case closed",
+                                          font, 72, FontStyle.Bold, Ink);
+            Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(1000f, 110f));
+
+            Text body = UiKit.MakeText(canvas.transform, "Body",
+                "A clear goal. Rules worth obeying. Clues that connect and can be found.\n\n" +
+                "You have everything the perfect puzzle is made of. Time to go home and " +
+                "give it to them.",
+                font, 26, FontStyle.Normal, Dim);
+            Centre(body.rectTransform, new Vector2(0f, 170f), new Vector2(1000f, 200f));
+            body.alignment = TextAnchor.UpperCenter;
+
+            Button back = UiKit.MakeButton(canvas.transform, "TitleButton", font,
+                                           out Text backLabel);
+            backLabel.text = "Back to the title";
+            backLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -360f),
+                   new Vector2(380f, 72f));
+            root.AddComponent<MenuScreen>().backToTitleButton = back;
+
+            Save(scene, EpiloguePath, "Epilogue");
+        }
+
+        /// <summary>
+        /// Builds every scene and writes the build list in play order.
+        ///
+        /// GameFlow loads scenes by name, and a name that is not in Build
+        /// Settings fails at runtime with an error most people read as "the
+        /// scene is missing". Registering them here means the list cannot drift
+        /// away from the order the game is actually played in.
+        /// </summary>
+        [MenuItem("Perfect Puzzle/Build All Scenes")]
+        public static void BuildAll()
+        {
+            BuildTitle();
+            CaseSceneBuilder.AuthorAndBuildCase1();
+            CaseSceneBuilder.AuthorAndBuildCase2();
+            CaseSceneBuilder.AuthorAndBuildCase3();
+            BuildEpilogue();
+
+            var order = new List<string> { TitlePath };
+            order.AddRange(GameFlow.CaseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
+            order.Add(EpiloguePath);
+
+            var missing = order.Where(p => !File.Exists(p)).ToList();
+            if (missing.Count > 0)
+            {
+                Debug.LogError("Build list: these scenes were not produced - " +
+                               string.Join(", ", missing));
+                return;
+            }
+
+            EditorBuildSettings.scenes = order
+                .Select(p => new EditorBuildSettingsScene(p, true))
+                .ToArray();
+
+            Debug.Log($"Build list set, {order.Count} scenes in play order: " +
+                      string.Join(" -> ", order.Select(Path.GetFileNameWithoutExtension)));
+        }
+
+        // ---------- shared pieces ----------
+
+        private static Scene NewScene()
+        {
+            Directory.CreateDirectory("Assets/_Project/Scenes");
+            return EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
+        private static void MakeCamera(Transform parent)
+        {
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(parent, false);
+            camGo.transform.localPosition = new Vector3(0f, 0f, -10f);
+
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 3.2f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Backdrop;
+            cam.transparencySortMode = TransparencySortMode.Perspective;
+
+            // Without this Unity logs "there are no audio listeners in the
+            // scene" every frame and plays nothing at all.
+            camGo.AddComponent<AudioListener>();
+        }
+
+        /// <summary>
+        /// Drops a character's standing frame into the scene, scaled up so a
+        /// 16-pixel sprite reads at title size.
+        /// </summary>
+        private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position)
+        {
+            Sprite standing = AssetDatabase.LoadAllAssetRepresentationsAtPath(sheetPath)
+                .OfType<Sprite>()
+                .FirstOrDefault(s => s.name.EndsWith("_0_0"));
+
+            if (standing == null)
+            {
+                Debug.LogWarning($"Menu scene: no standing frame in {sheetPath}. " +
+                                 "Run Perfect Puzzle > Slice Character Sheets.");
+                return;
+            }
+
+            var go = new GameObject(Path.GetFileNameWithoutExtension(sheetPath));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = Vector3.one * 2.6f;
+            go.AddComponent<SpriteRenderer>().sprite = standing;
+        }
+
+        private static void Centre(RectTransform rt, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+
+            var text = rt.GetComponent<Text>();
+            if (text != null && text.alignment == TextAnchor.UpperLeft)
+                text.alignment = TextAnchor.MiddleCenter;
+        }
+
+        private static void Save(Scene scene, string path, string label)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, path);
+            AssetDatabase.Refresh();
+            Debug.Log($"{label} scene built at {path}.");
+        }
+    }
+}

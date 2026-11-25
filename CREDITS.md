@@ -33,3 +33,7 @@ _None yet._
 Detective, Gola Goalsworth, Captain Constraint, Clue and Clue-ette are drawn by
 the scripts in `Tools/` (`gen_detective.py`, `gen_gola.py`, `gen_captain.py`,
 `gen_clue_twins.py`). Original to this project, no third-party source.
+
+## Generated audio
+All music and sound effects are produced by `Tools/gen_audio.py`. Original to this
+project, no third-party source and no licence to track.

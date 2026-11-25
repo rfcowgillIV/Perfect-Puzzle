@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using PerfectPuzzle.Cases;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace PerfectPuzzle.Runtime
@@ -36,6 +37,8 @@ namespace PerfectPuzzle.Runtime
         public Text[] optionLabels;
         public Button hintButton;
         public Text hintText;
+        public Button continueButton;
+        public Text continueLabel;
         public Font uiFont;
 
         [Tooltip("Used by cases whose puzzle is an arrangement. Harmless when unused.")]
@@ -69,6 +72,7 @@ namespace PerfectPuzzle.Runtime
             hintTimer.BeginCase(caseDefinition);
 
             dialoguePanel.SetActive(false);
+            if (continueButton != null) continueButton.gameObject.SetActive(false);
             if (arrangementBoard != null) arrangementBoard.Hide();
             if (deductionBoard != null) deductionBoard.Hide();
             hintButton.gameObject.SetActive(false);
@@ -84,6 +88,10 @@ namespace PerfectPuzzle.Runtime
             }
 
             hintButton.onClick.AddListener(OnHintPressed);
+
+            if (continueButton != null)
+                continueButton.onClick.AddListener(
+                    () => GameFlow.ContinueFrom(SceneManager.GetActiveScene().name));
             hintTimer.HintBecameAvailable += () => hintButton.gameObject.SetActive(true);
 
             if (arrangementBoard != null)
@@ -148,6 +156,7 @@ namespace PerfectPuzzle.Runtime
             if (!notebook.Collect(clueObject.clue)) return false;
 
             clueObject.MarkCollected();
+            AudioManager.ClueFound();
             hintTimer.ResetStuckTimer();
             RefreshNotebook();
 
@@ -181,11 +190,14 @@ namespace PerfectPuzzle.Runtime
             if (npc.givesClue != null && !notebook.Has(npc.givesClue))
             {
                 notebook.Collect(npc.givesClue);
+                AudioManager.ClueFound();
                 RefreshNotebook();
                 hintTimer.ResetStuckTimer();
                 Say($"{npc.displayName}: {npc.givesClue.description}");
                 return;
             }
+
+            AudioManager.Talk();
 
             if (!npc.asksTheQuestion)
             {
@@ -338,6 +350,7 @@ namespace PerfectPuzzle.Runtime
         private void Solve()
         {
             _solved = true;
+            AudioManager.Solved();
             hintTimer.EndCase();
             hintButton.gameObject.SetActive(false);
 
@@ -350,6 +363,18 @@ namespace PerfectPuzzle.Runtime
                                $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}";
 
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+
+            // The way onward is part of finishing a case. Without it the player
+            // solves the thing and is left standing in a room with nothing to do.
+            if (continueButton == null) return;
+
+            string scene = SceneManager.GetActiveScene().name;
+            if (continueLabel != null)
+                continueLabel.text = GameFlow.IsFinalCase(scene)
+                    ? "Take it home"
+                    : "On to the next case";
+
+            continueButton.gameObject.SetActive(true);
         }
 
         private void OnOptionChosen(int index)
@@ -368,6 +393,7 @@ namespace PerfectPuzzle.Runtime
 
             // Wrong answers are never dead ends: the rebuttal names the clue that
             // rules the option out, and the option stays on screen to try again.
+            AudioManager.Wrong();
             if (!_wrongAnswers.Contains(optionId)) _wrongAnswers.Add(optionId);
             speakerText.text = result.Explanation + "\n\n\"So - what are we trying to do?\"";
             optionButtons[index].interactable = false;

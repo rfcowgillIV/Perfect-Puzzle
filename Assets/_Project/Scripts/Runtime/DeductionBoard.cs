@@ -122,6 +122,7 @@ namespace PerfectPuzzle.Runtime
                 return;
             }
 
+            AudioManager.Wrong();
             _cleared.Add(suspect.suspectId);
             if (feedbackText != null) feedbackText.text = result.Explanation;
             Redraw();

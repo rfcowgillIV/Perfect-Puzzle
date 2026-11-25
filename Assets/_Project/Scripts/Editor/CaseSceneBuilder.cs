@@ -210,6 +210,7 @@ namespace PerfectPuzzle.EditorTools
             if (!LoadSprites()) return;
 
             var root = new GameObject(spec.Label.Replace(" ", ""));
+            AudioKit.Build("music_case");
 
             BuildRoom(root.transform);
             Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef, spec);
@@ -719,6 +720,9 @@ namespace PerfectPuzzle.EditorTools
             cam.transparencySortMode = TransparencySortMode.Perspective;
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
+            // Every scene needs exactly one of these or nothing is audible.
+            camGo.AddComponent<AudioListener>();
+
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, spec.ProfilePath);
 
@@ -858,6 +862,17 @@ namespace PerfectPuzzle.EditorTools
 
             runner.hintButton = MakeButton(hintHolder, "HintButton", font, out Text hintLabel);
             hintLabel.text = "Ask for a hint";
+
+            // --- the way onward, shown only once the case is solved ---
+            // The way onward lives inside the dialogue panel, as its last row.
+            // A case ends in this panel, so that is where the player is already
+            // looking; a button floating in a screen corner is both easy to miss
+            // and the first thing to fall outside a cropped viewport.
+            runner.continueButton = MakeButton(dialogue, "ContinueButton", font,
+                                               out Text continueLabel);
+            runner.continueButton.image.color = new Color(0.18f, 0.36f, 0.28f, 0.98f);
+            continueLabel.alignment = TextAnchor.MiddleCenter;
+            runner.continueLabel = continueLabel;
         }
 
 
@@ -1016,62 +1031,17 @@ namespace PerfectPuzzle.EditorTools
 
         private static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,
                                                Vector2 anchorMax, Vector2 anchoredPos,
-                                               Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = anchorMin;
-            rt.anchorMax = anchorMax;
-            rt.pivot = new Vector2(anchorMin.x, anchorMax.y);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = size;
-            go.GetComponent<Image>().color = color;
-            return rt;
-        }
+                                               Vector2 size, Color color) =>
+            UiKit.MakePanel(parent, name, anchorMin, anchorMax, anchoredPos, size, color);
 
         private static Text MakeText(Transform parent, string name, string content, Font font,
-                                     int size, FontStyle style, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var text = go.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
-            text.fontStyle = style;
-            text.color = color;
-            text.text = content;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            var fitter = go.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            return text;
-        }
+                                     int size, FontStyle style, Color color) =>
+            UiKit.MakeText(parent, name, content, font, size, style, color);
 
-        private static Button MakeButton(Transform parent, string name, Font font, out Text label)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f, 1f);
+        private static Button MakeButton(Transform parent, string name, Font font, out Text label) =>
+            UiKit.MakeButton(parent, name, font, out label);
 
-            var le = go.AddComponent<LayoutElement>();
-            le.minHeight = 56f;
-
-            label = MakeText(go.transform, "Label", "", font, 22, FontStyle.Normal,
-                             new Color(0.95f, 0.93f, 0.88f));
-            StretchToParent(label.rectTransform, 14f);
-            label.alignment = TextAnchor.MiddleLeft;
-
-            return go.GetComponent<Button>();
-        }
-
-        private static void StretchToParent(RectTransform rt, float padding)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.offsetMin = new Vector2(padding, padding);
-            rt.offsetMax = new Vector2(-padding, -padding);
-        }
+        private static void StretchToParent(RectTransform rt, float padding) =>
+            UiKit.StretchToParent(rt, padding);
     }
 }

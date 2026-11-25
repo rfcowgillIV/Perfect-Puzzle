@@ -160,14 +160,17 @@ namespace PerfectPuzzle.Runtime
             if (_selected < 0)
             {
                 _selected = index;
+                AudioManager.Click();
             }
             else if (_selected == index)
             {
                 _selected = -1;           // clicking the held tile puts it back down
+                AudioManager.Click();
             }
             else
             {
                 (_order[_selected], _order[index]) = (_order[index], _order[_selected]);
+                AudioManager.Swap();
                 _selected = -1;
                 if (feedbackText != null) feedbackText.text = string.Empty;
             }
@@ -218,6 +221,7 @@ namespace PerfectPuzzle.Runtime
                 return;
             }
 
+            AudioManager.Wrong();
             if (feedbackText != null) feedbackText.text = $"Not yet - {broken.playerFacing}";
             Rejected?.Invoke(broken);
         }
