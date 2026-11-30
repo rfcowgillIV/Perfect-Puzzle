@@ -22,3 +22,4 @@ MonoBehaviour:
   eliminates:
   - buy_new
   required: 1
+  discreditedBy: 

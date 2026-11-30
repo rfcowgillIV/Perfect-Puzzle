@@ -21,3 +21,4 @@ MonoBehaviour:
   eliminates:
   - find_lid
   required: 1
+  discreditedBy: 

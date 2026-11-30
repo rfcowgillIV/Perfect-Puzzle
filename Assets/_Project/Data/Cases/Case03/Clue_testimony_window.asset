@@ -21,3 +21,4 @@ MonoBehaviour:
   eliminates:
   - butler
   required: 1
+  discreditedBy: 

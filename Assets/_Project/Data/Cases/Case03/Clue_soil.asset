@@ -22,3 +22,4 @@ MonoBehaviour:
   - cook
   - butler
   required: 1
+  discreditedBy: 

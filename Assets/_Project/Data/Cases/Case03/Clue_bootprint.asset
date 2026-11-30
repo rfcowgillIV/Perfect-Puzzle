@@ -21,3 +21,4 @@ MonoBehaviour:
   eliminates:
   - cook
   required: 1
+  discreditedBy: 

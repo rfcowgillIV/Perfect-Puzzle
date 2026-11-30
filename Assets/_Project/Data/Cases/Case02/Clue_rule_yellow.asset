@@ -20,3 +20,4 @@ MonoBehaviour:
   icon: {fileID: 0}
   eliminates: []
   required: 1
+  discreditedBy: 
