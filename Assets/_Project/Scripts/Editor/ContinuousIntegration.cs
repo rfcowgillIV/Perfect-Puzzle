@@ -134,6 +134,19 @@ namespace PerfectPuzzle.EditorTools
 
             Directory.CreateDirectory(WebGlOutput);
 
+            // GitHub Pages is a plain static host: it will not send the
+            // "Content-Encoding: br" header a Brotli build needs, so the player
+            // downloads WebGL.framework.js.br, fails to parse it, and shows a red
+            // error box instead of the game. The deployment itself succeeds, which
+            // makes this easy to miss from CI alone.
+            //
+            // The fallback makes Unity ship a decompressor in JavaScript and use it
+            // when the header is absent. That beats turning compression off, which
+            // would roughly triple the download, and it still takes the fast path on
+            // a server that is configured properly.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+            PlayerSettings.WebGL.decompressionFallback = true;
+
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
