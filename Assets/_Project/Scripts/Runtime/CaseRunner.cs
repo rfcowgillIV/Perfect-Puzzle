@@ -296,10 +296,28 @@ namespace PerfectPuzzle.Runtime
 
             foreach (Clue clue in notebook.Collected)
             {
-                MakeLabel(notebookList, clue.title, 22, FontStyle.Bold,
-                          new Color(0.16f, 0.14f, 0.11f));
-                MakeLabel(notebookList, clue.description, 17, FontStyle.Normal,
-                          new Color(0.34f, 0.3f, 0.25f));
+                Clue exposedBy = DiscreditedBy(clue);
+
+                // A discredited clue is struck down rather than deleted. Removing it
+                // would hide the thing the case is about - the player needs to see
+                // the lie sitting in the notebook next to what disproves it, or the
+                // lesson is just "the game took a clue away".
+                if (exposedBy != null)
+                {
+                    MakeLabel(notebookList, $"{clue.title}  -  discredited", 22, FontStyle.Italic,
+                              new Color(0.58f, 0.44f, 0.40f));
+                    MakeLabel(notebookList, clue.description, 17, FontStyle.Italic,
+                              new Color(0.62f, 0.56f, 0.50f));
+                    MakeLabel(notebookList, $"Contradicted by: {exposedBy.title}", 16,
+                              FontStyle.Bold, new Color(0.52f, 0.30f, 0.24f));
+                }
+                else
+                {
+                    MakeLabel(notebookList, clue.title, 22, FontStyle.Bold,
+                              new Color(0.16f, 0.14f, 0.11f));
+                    MakeLabel(notebookList, clue.description, 17, FontStyle.Normal,
+                              new Color(0.34f, 0.3f, 0.25f));
+                }
             }
 
             int remaining = 0;
@@ -310,6 +328,23 @@ namespace PerfectPuzzle.Runtime
                 MakeLabel(notebookList, $"\n{remaining} still to find.", 17, FontStyle.Italic,
                           new Color(0.45f, 0.4f, 0.34f));
             }
+        }
+
+        /// <summary>
+        /// The clue that exposes this one as a lie, if the player is holding it.
+        /// Null for an honest clue, and null for a herring the player has not yet
+        /// seen through - which is the whole point of the case.
+        /// </summary>
+        private Clue DiscreditedBy(Clue clue)
+        {
+            if (clue == null || !clue.IsRedHerring || caseDefinition.clues == null) return null;
+
+            foreach (Clue candidate in caseDefinition.clues)
+                if (candidate != null && candidate.clueId == clue.discreditedBy &&
+                    notebook.Has(candidate))
+                    return candidate;
+
+            return null;
         }
 
         private void MakeLabel(RectTransform parent, string content, int size,

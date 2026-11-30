@@ -123,6 +123,7 @@ namespace PerfectPuzzle.EditorTools
             CaseSceneBuilder.AuthorAndBuildCase1();
             CaseSceneBuilder.AuthorAndBuildCase2();
             CaseSceneBuilder.AuthorAndBuildCase3();
+            CaseSceneBuilder.AuthorAndBuildCase4();
             BuildEpilogue();
 
             var order = new List<string> { TitlePath };

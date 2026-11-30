@@ -24,6 +24,7 @@ namespace PerfectPuzzle.Runtime
             "Case01_Playable",
             "Case02_Playable",
             "Case03_Playable",
+            "Case04_Playable",
         };
 
         public static void StartGame() => SceneManager.LoadScene(CaseScenes[0]);

@@ -195,6 +195,52 @@ namespace PerfectPuzzle.EditorTools
             Author = Case03Authoring.Author
         };
 
+        private static readonly CaseScene Case04 = new CaseScene
+        {
+            Label = "Case 4",
+            CaseFolder = "Assets/_Project/Data/Cases/Case04",
+            CasePath = "Assets/_Project/Data/Cases/Case04/Case04_RedHerrings.asset",
+            ScenePath = "Assets/_Project/Scenes/Case04_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case04_PostProcess.asset",
+            // Four physical clues in the room. Both testimonies come from Madame
+            // herself - including the one that exposes her own planted stub, which
+            // is the joke: she tells you the truth if you bother to ask twice.
+            Placements = new Dictionary<string, (string, Vector3)>
+            {
+                ["back_latch"] = (Corkboard, new Vector3(6f, 2.4f, 7.48f)),
+                ["glove_fibre"] = (Papers, new Vector3(8.4f, 1.4f, 5.4f)),
+                ["scuffs"] = (Crate, new Vector3(2.6f, 0.5f, 2.2f)),
+                ["ticket_stub"] = (Papers, new Vector3(4.6f, 1.4f, 4.5f))
+            },
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Madame Misdirection",
+                    VoiceClip = "voice_misdirection",
+                    VoicePitch = 1f,
+                    SheetPath = "Assets/_Project/Art/Characters/misdirection_walk.png",
+                    Position = new Vector3(7.2f, 0.5f, 3.0f),
+                    GivesClueId = "overture"
+                },
+                // She is in the room twice on purpose: one of her is the witness
+                // you talk to, the other is the version of her that admits the
+                // stub was planted. Mechanically it is two characters; in the
+                // fiction it is her mirror, which suits a case about appearances.
+                new NpcSpec
+                {
+                    Name = "Madame Misdirection (in the mirror)",
+                    VoiceClip = "voice_misdirection",
+                    VoicePitch = 0.94f,
+                    SheetPath = "Assets/_Project/Art/Characters/misdirection_walk.png",
+                    Position = new Vector3(3.4f, 0.5f, 5.6f),
+                    GivesClueId = "madame_pocket",
+                    Asks = true
+                }
+            },
+            Author = Case04Authoring.Author
+        };
+
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
         public static void BuildCase1() => Build(Case01);
 
@@ -203,6 +249,9 @@ namespace PerfectPuzzle.EditorTools
 
         [MenuItem("Perfect Puzzle/Build Case 3 Playable Scene")]
         public static void BuildCase3() => Build(Case03);
+
+        [MenuItem("Perfect Puzzle/Build Case 4 Playable Scene")]
+        public static void BuildCase4() => Build(Case04);
 
         private static void Build(CaseScene spec)
         {
@@ -358,6 +407,9 @@ namespace PerfectPuzzle.EditorTools
 
         [MenuItem("Perfect Puzzle/Author and Build Case 3")]
         public static void AuthorAndBuildCase3() => AuthorAndBuild(Case03);
+
+        [MenuItem("Perfect Puzzle/Author and Build Case 4")]
+        public static void AuthorAndBuildCase4() => AuthorAndBuild(Case04);
 
         private static void AuthorAndBuild(CaseScene spec)
         {

@@ -278,3 +278,6 @@ write("voice_captain",   voice_blip(185, "square", 0.075),          peak=0.28)
 write("voice_clue",      voice_blip(392, "tri", 0.060, bite=0.15), peak=0.26)
 write("voice_clue_ette", voice_blip(466, "tri", 0.060, bite=0.20), peak=0.26)
 write("voice_narrator",  voice_blip(330, "sine", 0.060),            peak=0.22)
+# Madame Misdirection: low and smooth where the Captain is low and clipped, with
+# a little shimmer on top. She should sound like she is enjoying herself.
+write("voice_misdirection", voice_blip(294, "sine", 0.070, bite=0.45), peak=0.27)
