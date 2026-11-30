@@ -1,0 +1,81 @@
+# Asks Unity for a licence that belongs to CI.
+#
+# Run this by hand (Actions > Request a CI licence file > Run workflow) when
+# activation fails. It produces a .alf request file as an artifact. Upload that
+# at https://license.unity3d.com/manual, download the .ulf you get back, and
+# paste its contents over the UNITY_LICENSE secret.
+#
+# Why this exists: the Unity_lic.ulf on a developer's own machine is bound to
+# that machine's hardware ID. Copying it into a container does not work - Unity
+# reads it, finds the binding does not match, and falls back to logging in with
+# a username and password, which fails outright on any account with two-factor
+# authentication. A licence obtained this way needs no login at all, so CI stops
+# depending on account credentials entirely.
+name: Request a CI licence file
+
+on:
+  workflow_dispatch:
+
+env:
+  UNITY_STREAM: "6000.3"
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Work out which Unity image to use
+        id: image
+        run: |
+          want=$(grep -m1 '^m_EditorVersion:' ProjectSettings/ProjectVersion.txt | awk '{print $2}')
+          url="https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&name=${UNITY_STREAM}"
+          tags=$(curl -fsSL "$url" | jq -r '.results[].name')
+
+          pick() {
+            echo "$tags" | grep -E "^ubuntu-${1//./\\.}-webgl-[0-9]+$" \
+              | sed -E 's/.*-webgl-([0-9]+)$/\1/' | sort -n -r -u | head -1
+          }
+
+          ver=$(pick "$want")
+          if [ -n "$ver" ]; then
+            unity="$want"
+          else
+            unity=$(echo "$tags" \
+              | grep -E "^ubuntu-${UNITY_STREAM//./\\.}\.[0-9]+f[0-9]+-webgl-[0-9]+$" \
+              | sed -E 's/^ubuntu-(.*)-webgl-[0-9]+$/\1/' | sort -V -r -u | head -1)
+            [ -n "$unity" ] || { echo "::error::No unityci/editor webgl image for ${UNITY_STREAM}"; exit 1; }
+            ver=$(pick "$unity")
+          fi
+          echo "Requesting a licence for Unity $unity (GameCI image v$ver)"
+          echo "image=unityci/editor:ubuntu-$unity-webgl-$ver" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the activation request
+        run: |
+          mkdir -p licence
+          docker run --rm \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -v "$GITHUB_WORKSPACE/licence":/licence -w /licence \
+            "${{ steps.image.outputs.image }}" \
+            bash -c '
+              # This command always exits non-zero: it has no licence, which is
+              # the whole point. The file it leaves behind is what we want, so
+              # judge it on that and not on the exit code.
+              unity-editor -batchmode -nographics -quit \
+                -createManualActivationFile -logFile /dev/stdout || true
+              chown -R "$HOST_UID:$HOST_GID" /licence
+            '
+          ls -la licence
+          [ -n "$(find licence -name '*.alf' -print -quit)" ] \
+            || { echo "::error title=No activation file::Unity did not produce a .alf. Check the log above."; exit 1; }
+
+      - name: Upload the request file
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-activation-request
+          path: licence/*.alf
+          if-no-files-found: error
+
+      - name: What to do next
+        run: |
+          echo "::notice title=Next steps::Download the unity-activation-request artifact, upload the .alf at https://license.unity3d.com/manual, then paste the .ulf you get back over the UNITY_LICENSE secret."
