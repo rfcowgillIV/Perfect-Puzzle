@@ -40,5 +40,17 @@ namespace PerfectPuzzle.Cases
 
         [Tooltip("If true, the case cannot be solved without collecting this clue.")]
         public bool required = true;
+
+        [Tooltip("Id of the clue that proves this one misleading. Set this to make a red " +
+                 "herring: its eliminations are FALSE, and the named clue is how the player " +
+                 "can find that out. Leave empty for an honest clue.")]
+        public string discreditedBy;
+
+        /// <summary>
+        /// A red herring is a clue whose eliminations are lies. It is only fair if
+        /// something else in the case can expose it, which is exactly what
+        /// discreditedBy names - so the two are the same field.
+        /// </summary>
+        public bool IsRedHerring => !string.IsNullOrEmpty(discreditedBy);
     }
 }

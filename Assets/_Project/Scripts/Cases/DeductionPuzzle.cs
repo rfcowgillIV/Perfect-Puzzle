@@ -60,19 +60,19 @@ namespace PerfectPuzzle.Cases
                     ids.Add(s.suspectId);
             }
 
-            // Count the required clues that rule each suspect out.
-            var eliminations = ids.ToDictionary(id => id, _ => 0);
-            foreach (Clue c in owner.clues ?? Array.Empty<Clue>())
-            {
-                if (c == null || !c.required || c.eliminates == null) continue;
-                foreach (string target in c.eliminates.Distinct())
-                {
-                    if (eliminations.ContainsKey(target)) eliminations[target]++;
-                    else problems.Add($"Clue '{c.clueId}' eliminates unknown suspect '{target}'.");
-                }
-            }
+            Clue[] clues = owner.clues?.Where(c => c != null).ToArray() ?? Array.Empty<Clue>();
 
-            List<string> survivors = ids.Where(id => eliminations[id] == 0).ToList();
+            // Two different readings of the same evidence.
+            //
+            // "True" is what a player who has seen through every red herring knows.
+            // "Believed" is what a player holding every clue at face value thinks.
+            // A case has to be solvable under the first and misleading under the
+            // second; checking only one of them is how an unfair case ships.
+            Dictionary<string, int> trueEliminations = Count(clues.Where(c => !c.IsRedHerring), ids, problems);
+            Dictionary<string, int> believedEliminations = Count(clues, ids, null);
+
+            List<string> survivors = ids.Where(id => trueEliminations[id] == 0).ToList();
+            List<string> believedSurvivors = ids.Where(id => believedEliminations[id] == 0).ToList();
 
             if (survivors.Count == 0)
                 problems.Add("Unsolvable: every suspect is eliminated.");
@@ -83,11 +83,13 @@ namespace PerfectPuzzle.Cases
                 problems.Add($"correctSuspectId is '{correctSuspectId}' but the clues point " +
                              $"to '{survivors[0]}'.");
 
+            ValidateRedHerrings(clues, believedSurvivors, correctSuspectId, problems);
+
             foreach (string id in ids)
             {
                 if (id == correctSuspectId) continue;
 
-                int count = eliminations[id];
+                int count = trueEliminations[id];
                 if (count > 0 && count < RequiredRedundancy)
                     problems.Add($"Suspect '{id}' is ruled out by only {count} clue. Needs " +
                                  $"{RequiredRedundancy}, so missing one clue doesn't block the case.");
@@ -100,6 +102,81 @@ namespace PerfectPuzzle.Cases
             }
 
             return problems;
+        }
+
+        private static Dictionary<string, int> Count(IEnumerable<Clue> clues, List<string> ids,
+                                                     List<string> problems)
+        {
+            var counts = ids.ToDictionary(id => id, _ => 0);
+
+            foreach (Clue c in clues)
+            {
+                if (!c.required || c.eliminates == null) continue;
+                foreach (string target in c.eliminates.Distinct())
+                {
+                    if (counts.ContainsKey(target)) counts[target]++;
+                    else problems?.Add($"Clue '{c.clueId}' eliminates unknown suspect '{target}'.");
+                }
+            }
+
+            return counts;
+        }
+
+        /// <summary>
+        /// Misdirection is only fair when the player can see through it, and it is
+        /// only misdirection when it actually bites. Both are checkable.
+        ///
+        /// The second rule is the interesting one. A red herring has to remove the
+        /// true culprit from the board - otherwise a player taking every clue at
+        /// face value still reaches the right answer, and the "herring" is a
+        /// decoration that cost the player nothing but reading time.
+        ///
+        /// Note what this does NOT require: that believing the herring leads to a
+        /// single wrong suspect. It cannot, because every wrong suspect already has
+        /// to be ruled out twice over (the redundancy rule), so there is no room
+        /// for a clean false accusation. Believing the herring leaves nobody
+        /// standing instead - the player hits a wall, realises something they hold
+        /// must be wrong, and goes looking for which. That is a better lesson than
+        /// a gotcha, and it is why these two rules can coexist.
+        /// </summary>
+        private static void ValidateRedHerrings(Clue[] clues, List<string> believedSurvivors,
+                                                string correctSuspect, List<string> problems)
+        {
+            Clue[] herrings = clues.Where(c => c.IsRedHerring).ToArray();
+            if (herrings.Length == 0) return;
+
+            foreach (Clue herring in herrings)
+            {
+                Clue discreditor = clues.FirstOrDefault(c => c.clueId == herring.discreditedBy);
+
+                if (discreditor == null)
+                {
+                    problems.Add($"Red herring '{herring.clueId}' says it is discredited by " +
+                                 $"'{herring.discreditedBy}', which is not a clue in this case. " +
+                                 "A herring the player cannot see through is just a lie.");
+                    continue;
+                }
+
+                if (!discreditor.required)
+                    problems.Add($"Clue '{discreditor.clueId}' discredits red herring " +
+                                 $"'{herring.clueId}' but is not required, so the case can be " +
+                                 "reached with no way to see through the herring.");
+
+                if (discreditor.IsRedHerring)
+                    problems.Add($"Red herring '{herring.clueId}' is discredited by " +
+                                 $"'{discreditor.clueId}', which is itself a red herring. " +
+                                 "Nothing in the chain can be trusted.");
+
+                if (herring.eliminates == null || herring.eliminates.Length == 0)
+                    problems.Add($"Red herring '{herring.clueId}' eliminates nobody, so it " +
+                                 "misleads nobody. Either give it a false elimination or " +
+                                 "clear discreditedBy.");
+            }
+
+            if (believedSurvivors.Contains(correctSuspect))
+                problems.Add("The red herrings do not bite: a player who believes every clue " +
+                             "still arrives at the correct suspect. A herring has to remove the " +
+                             "true answer from the board, or it is only decoration.");
         }
     }
 }
