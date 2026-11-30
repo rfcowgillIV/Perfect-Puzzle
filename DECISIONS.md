@@ -409,3 +409,40 @@ detune any clue chime unlucky enough to overlap a line of dialogue.
 
 System messages stay silent and instant. "Added to the notebook: Birthday card"
 is a label, not speech, and typing it out would be both slow and faintly absurd.
+
+## 2026-11-30 - CI, so the project can be checked without the Mac
+
+Every push to main now rebuilds every scene from source, validates every case,
+and builds for the web - inside a GameCI container, with no Mac involved. The
+whole thing is one Unity launch: each launch costs a license activation and
+several minutes, so doing it twice would be waste.
+
+This catches exactly the class of bug that has cost this project the most time
+and that playing does NOT reveal: a scene that builds with zero clue objects, a
+case with two valid answers, a script that stopped compiling. It catches nothing
+about whether the game is any good. That still needs a person.
+
+The existing menu items were written for someone watching the console - they
+report trouble with Debug.LogError and carry on, which is useless to a build
+machine that only sees an exit code. ContinuousIntegration subscribes to the log
+and turns any error into a non-zero exit.
+
+Three things learned setting it up:
+
+**Match image names by pattern, never by a fixed suffix.** This is the lesson
+already in build-lessons.md from the GameCI 3-to-4 move, applied up front rather
+than after a breakage.
+
+**GameCI does not publish an image for every Unity patch release.** The project
+is 6000.3.28f1; the published webgl images are 0f1, 10f1 and 29f1. So CI builds
+with 29f1 and Unity silently upgrades the project inside the container. Harmless
+for a patch bump, but it means CI is not testing quite what the Mac has, so the
+workflow prefers an exact match and prints a loud warning when it cannot get
+one. Moving the Mac to 29f1 would make them agree.
+
+**GitHub scopes concurrency groups per repository.** The `unity-license` group
+stops two Perfect-Puzzle builds overlapping, but does nothing about a
+Frogs-N-Logs build running at the same moment and competing for the same license
+seat. Both workflows return the seat when they finish, so the usual symptom is a
+slow run rather than a failure - but it is the first thing to check if a build
+dies on licensing.

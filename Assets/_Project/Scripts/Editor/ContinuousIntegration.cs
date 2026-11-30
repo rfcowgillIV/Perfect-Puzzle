@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PerfectPuzzle.Cases;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace PerfectPuzzle.EditorTools
+{
+    /// <summary>
+    /// What CI runs. One entry point, one Unity launch, one license activation.
+    ///
+    /// The menu items this calls were written for a person watching the console:
+    /// they report trouble with Debug.LogError and carry on. That is useless to a
+    /// build machine, which only sees an exit code, so this class listens for
+    /// errors as they happen and turns them into one.
+    ///
+    /// Worth saying plainly: this does not replace playing the game. It catches
+    /// the things that are invisible while playing - a scene that builds with no
+    /// clues in it, a case with two valid answers, a script that stopped
+    /// compiling - which is precisely the class of bug that has cost this project
+    /// the most time.
+    /// </summary>
+    public static class ContinuousIntegration
+    {
+        private const string WebGlOutput = "Builds/WebGL";
+
+        private static readonly List<string> Errors = new List<string>();
+
+        /// <summary>
+        /// Rebuilds every scene from source, validates every case, then builds
+        /// for the web. Exits non-zero if any step reported an error.
+        ///
+        /// Called from CI as:
+        ///   -executeMethod PerfectPuzzle.EditorTools.ContinuousIntegration.VerifyAndBuild
+        /// </summary>
+        public static void VerifyAndBuild()
+        {
+            Application.logMessageReceived += Collect;
+            try
+            {
+                Step("Building every scene from source", MenuSceneBuilder.BuildAll);
+                Step("Validating every case", ValidateAllCases);
+
+                if (Errors.Count > 0)
+                {
+                    Report("Verification failed before the web build was attempted.");
+                    Finish(1);
+                    return;
+                }
+
+                Step("Building for the web", BuildWebGl);
+                Report(Errors.Count == 0 ? "All checks passed." : "The web build reported errors.");
+                Finish(Errors.Count == 0 ? 0 : 1);
+            }
+            catch (Exception e)
+            {
+                // An exception here is still a CI failure, and the stack trace is
+                // the most useful thing in the log, so it goes out in full.
+                Debug.LogError($"[CI] Unhandled exception: {e}");
+                Report("Unhandled exception.");
+                Finish(1);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Collect;
+            }
+        }
+
+        private static void Step(string what, Action action)
+        {
+            Debug.Log($"[CI] {what}...");
+            action();
+        }
+
+        private static void Collect(string condition, string stackTrace, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+                Errors.Add(condition);
+        }
+
+        /// <summary>
+        /// Runs the validator over every case and reports each one. Unlike the
+        /// menu version this counts failures rather than only printing them.
+        /// </summary>
+        private static void ValidateAllCases()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:CaseDefinition");
+            if (guids.Length == 0)
+            {
+                Debug.LogError("[CI] No CaseDefinition assets found. Authoring did not run.");
+                return;
+            }
+
+            int failed = 0;
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(path);
+                if (def == null) continue;
+
+                List<string> problems = CaseValidator.Validate(def);
+                if (problems.Count == 0)
+                {
+                    Debug.Log($"[CI] PASS  {def.title}  ({path})");
+                    continue;
+                }
+
+                failed++;
+                Debug.LogError($"[CI] FAIL  {def.title}  ({path})\n  - " +
+                               string.Join("\n  - ", problems));
+            }
+
+            Debug.Log($"[CI] Cases: {guids.Length - failed} passed, {failed} failed.");
+        }
+
+        private static void BuildWebGl()
+        {
+            string[] scenes = EditorBuildSettings.scenes
+                .Where(s => s != null && s.enabled)
+                .Select(s => s.path)
+                .ToArray();
+
+            if (scenes.Length == 0)
+            {
+                Debug.LogError("[CI] The build list is empty, so there is nothing to build.");
+                return;
+            }
+
+            Debug.Log($"[CI] Web build of {scenes.Length} scenes: " +
+                      string.Join(" -> ", scenes.Select(Path.GetFileNameWithoutExtension)));
+
+            Directory.CreateDirectory(WebGlOutput);
+
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = WebGlOutput,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            });
+
+            BuildSummary summary = report.summary;
+            if (summary.result == BuildResult.Succeeded)
+                Debug.Log($"[CI] Web build succeeded: {summary.totalSize / (1024 * 1024)} MB " +
+                          $"in {summary.totalTime.TotalMinutes:F1} min.");
+            else
+                Debug.LogError($"[CI] Web build {summary.result}: {summary.totalErrors} errors.");
+        }
+
+        private static void Report(string headline)
+        {
+            Debug.Log($"[CI] ===== {headline} =====");
+            foreach (string e in Errors.Distinct().Take(40))
+                Debug.Log($"[CI] error: {e}");
+        }
+
+        private static void Finish(int code)
+        {
+            Debug.Log($"[CI] exit {code}");
+            EditorApplication.Exit(code);
+        }
+    }
+}
