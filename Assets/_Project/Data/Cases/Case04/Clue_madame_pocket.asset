@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baef3c7d86ba2457f8f938dbd74c6517, type: 3}
+  m_Name: Clue_madame_pocket
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.Clue
+  clueId: madame_pocket
+  title: Madame's pocket
+  description: '"That stub? I tore it myself before the doors opened, darling, and
+    it sat in my pocket until the interval. It was never dropped. Somebody put it
+    there for you to find."'
+  kind: 1
+  foundWhere: Talk to Madame Misdirection
+  icon: {fileID: 0}
+  eliminates: []
+  required: 1
+  discreditedBy: 
