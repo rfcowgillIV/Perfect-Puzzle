@@ -50,3 +50,9 @@ crashlytics-build.properties
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 /[Ss]treamingAssets/aa.meta
 /[Ss]treamingAssets/aa/*
+
+# Unity 6.3.29 started writing this: an obfuscated Package Manager policy blob.
+# Its contents are opaque, so rather than commit something we cannot read or
+# diff, leave it out and let each machine regenerate it. Revisit if a build
+# ever behaves differently with and without it.
+/ProjectSettings/PackageManager.policy
