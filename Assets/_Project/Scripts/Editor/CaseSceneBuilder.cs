@@ -441,6 +441,43 @@ namespace PerfectPuzzle.EditorTools
             return null;
         }
 
+        /// <summary>
+        /// Puts a sprite into the 3D lighting. Every SpriteRenderer in the game
+        /// goes through here.
+        ///
+        /// A SpriteRenderer defaults to an unlit material that neither casts
+        /// nor receives shadows, so on the 3D renderer it would render as a
+        /// flat sticker floating in a lit room - the exact "2D-looking" problem
+        /// this migration exists to fix. The shared HD2D material makes it take
+        /// part properly.
+        ///
+        /// Shadow casting is TwoSided because a billboard is a single plane: a
+        /// one-sided caster vanishes from the shadow map whenever the light
+        /// happens to be behind it, and characters would flicker in and out of
+        /// having a shadow as they walked around a lamp.
+        /// </summary>
+        private static void Dress(SpriteRenderer sr, bool castsShadows = true)
+        {
+            Material shared = RenderPipelineSetup.SpriteMaterial;
+            if (shared != null)
+            {
+                sr.sharedMaterial = shared;
+            }
+            else
+            {
+                // Loud, because the symptom (everything flat and unlit) looks
+                // like an art problem rather than a missing asset.
+                Debug.LogError("Scene builder: the HD2D sprite material is missing. " +
+                               "Run Perfect Puzzle > Rendering > Switch to 3D Renderer (HD-2D) first, " +
+                               "or every sprite will render unlit.");
+            }
+
+            sr.shadowCastingMode = castsShadows
+                ? UnityEngine.Rendering.ShadowCastingMode.TwoSided
+                : UnityEngine.Rendering.ShadowCastingMode.Off;
+            sr.receiveShadows = true;
+        }
+
         private static GameObject PlaceFlat(Transform parent, string key, float x, float z, string name)
         {
             Sprite sprite = Get(key);
@@ -449,7 +486,13 @@ namespace PerfectPuzzle.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(x, 0f, z);
             go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+
+            // The floor receives shadows but must not cast them: a flat plane
+            // lying on the ground casts a shadow onto itself and the whole
+            // floor goes black in bands.
+            Dress(sr, castsShadows: false);
             return go;
         }
 
@@ -461,7 +504,9 @@ namespace PerfectPuzzle.EditorTools
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(x, baseY + 0.5f, z);
-            go.AddComponent<SpriteRenderer>().sprite = sprite;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            Dress(sr);
             return go;
         }
 
@@ -549,7 +594,9 @@ namespace PerfectPuzzle.EditorTools
                 var go = new GameObject($"Clue_{clue.clueId}");
                 go.transform.SetParent(holder.transform, false);
                 go.transform.localPosition = p.pos;
-                go.AddComponent<SpriteRenderer>().sprite = sprite;
+                var clueSr = go.AddComponent<SpriteRenderer>();
+                clueSr.sprite = sprite;
+                Dress(clueSr);
 
                 // Generous hit box - hunting for pixels is not the puzzle.
                 var box = go.AddComponent<BoxCollider>();
@@ -608,6 +655,7 @@ namespace PerfectPuzzle.EditorTools
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
+            Dress(sr);
 
             var controller = go.AddComponent<CharacterController>();
             controller.radius = 0.28f;
@@ -670,6 +718,7 @@ namespace PerfectPuzzle.EditorTools
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
+            Dress(sr);
 
             // A trigger, not a solid: he is something to walk up to, and a short
             // round man you can get wedged behind is not charming.
@@ -737,36 +786,72 @@ namespace PerfectPuzzle.EditorTools
             var lights = new GameObject("Lighting");
             lights.transform.SetParent(parent, false);
 
-            var globalGo = new GameObject("Global Light 2D");
-            globalGo.transform.SetParent(lights.transform, false);
-            var global = globalGo.AddComponent<Light2D>();
-            global.lightType = Light2D.LightType.Global;
-            global.color = new Color(0.46f, 0.5f, 0.7f);
-            global.intensity = 0.62f;
+            // The key light. This is the one that casts the shadows which put
+            // characters ON the floor instead of in front of it - the single
+            // biggest difference between this and the old 2D-renderer look.
+            // Angled from the front-left and well off vertical, because a
+            // shadow directly under a sprite reads as a smudge, while one
+            // thrown sideways reads as a body standing in a room.
+            var keyGo = new GameObject("Light_Key");
+            keyGo.transform.SetParent(lights.transform, false);
+            keyGo.transform.localRotation = Quaternion.Euler(52f, -34f, 0f);
+            var key = keyGo.AddComponent<Light>();
+            key.type = LightType.Directional;
+            key.color = new Color(0.82f, 0.86f, 1f);
+            key.intensity = 0.85f;
+            key.shadows = LightShadows.Soft;
+            key.shadowStrength = 0.62f;   // suggestion, not a hard black hole
+            key.shadowBias = 0.02f;
+            key.shadowNormalBias = 0.12f;
+
+            // Ambient fills the shadow side. Cool, so the warm lamps below read
+            // as warm by contrast - the room is doing the colour work, not a
+            // colour-grade filter.
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor    = new Color(0.30f, 0.34f, 0.47f);
+            RenderSettings.ambientEquatorColor = new Color(0.22f, 0.24f, 0.34f);
+            RenderSettings.ambientGroundColor  = new Color(0.14f, 0.14f, 0.20f);
+
+            // Light fog pushes the back of the diorama away from the front and
+            // is most of why a miniature reads as having depth.
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.07f, 0.08f, 0.12f);
+            RenderSettings.fogStartDistance = 11f;
+            RenderSettings.fogEndDistance = 26f;
 
             AddPoint(lights.transform, "Light_Fireplace", new Vector3(9f, 1.2f, RoomDepth - 1.2f),
-                     new Color(1f, 0.62f, 0.28f), 2.0f, 6.5f);
+                     new Color(1f, 0.62f, 0.28f), 6.0f, 6.5f, shadows: true);
             AddPoint(lights.transform, "Light_Candle", new Vector3(7.5f, 1f, 2.5f),
-                     new Color(1f, 0.78f, 0.45f), 1.4f, 4f);
+                     new Color(1f, 0.78f, 0.45f), 2.6f, 4f);
             AddPoint(lights.transform, "Light_Window", new Vector3(2f, 2.5f, RoomDepth - 1f),
-                     new Color(0.66f, 0.8f, 1f), 1.3f, 5.5f);
+                     new Color(0.66f, 0.8f, 1f), 3.2f, 5.5f, shadows: true);
             AddPoint(lights.transform, "Light_Desk", new Vector3(5f, 1.5f, 4.2f),
-                     new Color(1f, 0.86f, 0.62f), 1.0f, 3.4f);
+                     new Color(1f, 0.86f, 0.62f), 2.0f, 3.4f);
         }
 
+        /// <summary>
+        /// A room lamp. Intensities are much higher than the Light2D values
+        /// they replaced because real point lights fall off with the square of
+        /// distance, where a Light2D simply faded to its outer radius.
+        /// Only a couple of these cast shadows: each shadow-casting light costs
+        /// a shadow map, and four overlapping sets of sprite shadows reads as
+        /// mess rather than richness.
+        /// </summary>
         private static void AddPoint(Transform parent, string name, Vector3 pos, Color color,
-                                     float intensity, float radius)
+                                     float intensity, float radius, bool shadows = false)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
-            var light = go.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Point;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
             light.color = color;
             light.intensity = intensity;
-            light.pointLightOuterRadius = radius;
-            light.pointLightInnerRadius = radius * 0.15f;
-            light.falloffIntensity = 0.7f;
+            light.range = radius;
+            light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            light.shadowStrength = 0.45f;
+            light.shadowNormalBias = 0.2f;
         }
 
         private static Camera BuildCamera(Transform parent, CaseScene spec)
@@ -796,6 +881,26 @@ namespace PerfectPuzzle.EditorTools
             bloom.intensity.Override(1.0f);
             bloom.threshold.Override(0.78f);
             bloom.tint.Override(new Color(1f, 0.92f, 0.78f));
+
+            // Depth of field. This is the signature HD-2D effect and the reason
+            // the whole renderer migration happened: the 2D Renderer had no
+            // depth buffer, so this silently did nothing and got written off as
+            // "dropped" weeks ago.
+            //
+            // Bokeh, not Gaussian, because Gaussian only blurs beyond a far
+            // plane and cannot soften the foreground. Tuned so the player and
+            // the clues stay sharp while the back wall goes soft - that near-
+            // sharp/far-soft gradient is exactly what makes the eye read a
+            // scene as a lit miniature rather than a flat picture. The camera
+            // sits 6.5 units back and the room is 8 deep, so focus lands a
+            // little in front of the room's middle.
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Bokeh);
+            dof.focusDistance.Override(9.5f);
+            dof.focalLength.Override(38f);
+            dof.aperture.Override(7.5f);   // higher = gentler; a tiny f-number
+                                           // here turns the room to soup
+            dof.bladeCount.Override(6);
 
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.32f);

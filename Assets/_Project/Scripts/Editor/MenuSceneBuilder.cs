@@ -193,6 +193,15 @@ namespace PerfectPuzzle.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
             go.transform.localScale = Vector3.one * 2.6f;
+
+            // Deliberately left on the default UNLIT sprite material, unlike
+            // every sprite in the case scenes.
+            //
+            // The title and epilogue are flat presentation screens with no
+            // lights in them at all. Giving these the lit HD2D material would
+            // render them at its minimum-light floor - a dim grey smear - and
+            // the fix would be to add lights to a screen that does not want
+            // any. Flat and crisp is correct here.
             go.AddComponent<SpriteRenderer>().sprite = standing;
         }
 
