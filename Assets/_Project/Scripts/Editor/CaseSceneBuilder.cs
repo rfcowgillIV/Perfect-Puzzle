@@ -276,6 +276,7 @@ namespace PerfectPuzzle.EditorTools
             BuildRoom(root.transform);
             Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef, spec);
             BuildLighting(root.transform);
+            BuildDust(root.transform);
             BuildCollision(root.transform);
             PlayerController player = BuildPlayer(root.transform);
             NpcController npc = BuildNpcs(root.transform, spec, caseDef);
@@ -512,6 +513,30 @@ namespace PerfectPuzzle.EditorTools
 
         // ---------- world ----------
 
+        /// <summary>
+        /// The walls and floor ship as near-white tiles, which is why the room
+        /// read as a clean grey box no matter how warm the lamps were: a white
+        /// surface reflects whatever hits it, and there is a lot of cool
+        /// ambient hitting it. Tinting the surfaces themselves means the room
+        /// has a colour of its own that the lamps warm up, rather than a
+        /// neutral one the lamps have to fight.
+        ///
+        /// Walls go darker than the floor. The floor is what the lamps pool on
+        /// and the eye should travel across; the walls are what the room
+        /// recedes into, and a wall brighter than the floor it meets reads as
+        /// a studio backdrop.
+        /// </summary>
+        private static readonly Color FloorTint = new Color(0.78f, 0.66f, 0.52f);
+        private static readonly Color WallTint  = new Color(0.46f, 0.42f, 0.44f);
+        private static readonly Color TrimTint  = new Color(0.56f, 0.49f, 0.46f);
+
+        private static void Tint(GameObject go, Color c)
+        {
+            if (go == null) return;
+            var sr = go.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.color = c;
+        }
+
         private static void BuildRoom(Transform parent)
         {
             var room = new GameObject("Room");
@@ -519,22 +544,28 @@ namespace PerfectPuzzle.EditorTools
 
             for (int x = 0; x < RoomWidth; x++)
                 for (int z = -FloorOverhang; z < RoomDepth; z++)
-                    PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}");
+                    Tint(PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}"), FloorTint);
 
             float backZ = RoomDepth - 0.5f;
             for (int x = 0; x < RoomWidth; x++)
                 for (int y = 0; y < WallHeight; y++)
-                    PlaceUpright(room.transform, y == WallHeight - 1 ? WallTrim : Wall,
-                                 x, backZ, y, $"wall_{x}_{y}");
+                {
+                    bool isTrim = y == WallHeight - 1;
+                    Tint(PlaceUpright(room.transform, isTrim ? WallTrim : Wall,
+                                      x, backZ, y, $"wall_{x}_{y}"),
+                         isTrim ? TrimTint : WallTint);
+                }
 
             for (int z = -FloorOverhang; z < RoomDepth; z++)
                 for (int y = 0; y < WallHeight; y++)
                 {
                     GameObject l = PlaceUpright(room.transform, Wall, -0.5f, z, y, $"wallL_{z}_{y}");
                     if (l != null) l.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                    Tint(l, WallTint);
                     GameObject r = PlaceUpright(room.transform, Wall, RoomWidth - 0.5f, z, y,
                                                 $"wallR_{z}_{y}");
                     if (r != null) r.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+                    Tint(r, WallTint);
                 }
 
             PlaceUpright(room.transform, Window, 2, backZ - 0.01f, 2, "Window");
@@ -797,10 +828,10 @@ namespace PerfectPuzzle.EditorTools
             keyGo.transform.localRotation = Quaternion.Euler(52f, -34f, 0f);
             var key = keyGo.AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = new Color(0.82f, 0.86f, 1f);
-            key.intensity = 0.85f;
+            key.color = new Color(0.42f, 0.50f, 0.72f);
+            key.intensity = 0.30f;
             key.shadows = LightShadows.Soft;
-            key.shadowStrength = 0.62f;   // suggestion, not a hard black hole
+            key.shadowStrength = 0.85f;   // suggestion, not a hard black hole
             key.shadowBias = 0.02f;
             key.shadowNormalBias = 0.12f;
 
@@ -808,26 +839,134 @@ namespace PerfectPuzzle.EditorTools
             // as warm by contrast - the room is doing the colour work, not a
             // colour-grade filter.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor    = new Color(0.30f, 0.34f, 0.47f);
-            RenderSettings.ambientEquatorColor = new Color(0.22f, 0.24f, 0.34f);
-            RenderSettings.ambientGroundColor  = new Color(0.14f, 0.14f, 0.20f);
+            RenderSettings.ambientSkyColor     = new Color(0.14f, 0.16f, 0.24f);
+            RenderSettings.ambientEquatorColor = new Color(0.10f, 0.10f, 0.15f);
+            RenderSettings.ambientGroundColor  = new Color(0.08f, 0.07f, 0.09f);
 
             // Light fog pushes the back of the diorama away from the front and
             // is most of why a miniature reads as having depth.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.07f, 0.08f, 0.12f);
-            RenderSettings.fogStartDistance = 11f;
-            RenderSettings.fogEndDistance = 26f;
+            RenderSettings.fogColor = new Color(0.05f, 0.05f, 0.08f);
+            RenderSettings.fogStartDistance = 8f;
+            RenderSettings.fogEndDistance = 20f;
 
             AddPoint(lights.transform, "Light_Fireplace", new Vector3(9f, 1.2f, RoomDepth - 1.2f),
-                     new Color(1f, 0.62f, 0.28f), 6.0f, 6.5f, shadows: true);
+                     new Color(1f, 0.55f, 0.22f), 7.5f, 7f, shadows: true,
+                     mood: LightMood.Mood.Fire);
             AddPoint(lights.transform, "Light_Candle", new Vector3(7.5f, 1f, 2.5f),
-                     new Color(1f, 0.78f, 0.45f), 2.6f, 4f);
+                     new Color(1f, 0.74f, 0.38f), 3.0f, 4f,
+                     mood: LightMood.Mood.Candle);
             AddPoint(lights.transform, "Light_Window", new Vector3(2f, 2.5f, RoomDepth - 1f),
-                     new Color(0.66f, 0.8f, 1f), 3.2f, 5.5f, shadows: true);
+                     new Color(0.58f, 0.72f, 1f), 3.0f, 5.5f, shadows: true,
+                     mood: LightMood.Mood.Daylight);
             AddPoint(lights.transform, "Light_Desk", new Vector3(5f, 1.5f, 4.2f),
-                     new Color(1f, 0.86f, 0.62f), 2.0f, 3.4f);
+                     new Color(1f, 0.84f, 0.56f), 2.2f, 3.4f);
+        }
+
+        /// <summary>
+        /// Slow dust drifting through the room.
+        ///
+        /// This is the other half of "alive", and it does something the
+        /// flicker cannot: it makes the air itself visible. A room where only
+        /// solid objects exist reads as a diagram of a room. A few dozen motes
+        /// catching the light tell you there is atmosphere between the camera
+        /// and the back wall, which is most of what "cozy" means in a picture.
+        ///
+        /// Deliberately few and deliberately slow. Dust you notice is snow.
+        /// </summary>
+        private static void BuildDust(Transform parent)
+        {
+            var go = new GameObject("DustMotes");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(RoomWidth / 2f - 0.5f, 1.6f, RoomDepth / 2f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+
+            ParticleSystem.MainModule main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 26f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.012f, 0.05f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.045f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1f, 0.93f, 0.78f, 0.5f), new Color(1f, 0.86f, 0.66f, 0.16f));
+            main.maxParticles = 90;
+            main.gravityModifier = -0.004f;   // the faintest rise, as warm air does
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.playOnAwake = true;
+
+            // Prewarm, or the player walks into a room where the dust has not
+            // arrived yet and watches it fade in - which reads as a bug.
+            main.prewarm = true;
+
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.rateOverTime = 4.5f;
+
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(RoomWidth - 1.5f, 2.8f, RoomDepth - 1f);
+
+            // Drift, so motes wander instead of falling in straight lines.
+            ParticleSystem.NoiseModule noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.09f;
+            noise.frequency = 0.22f;
+            noise.scrollSpeed = 0.06f;
+            noise.damping = true;
+
+            // Fade in and out at the ends of life, so nothing pops.
+            ParticleSystem.ColorOverLifetimeModule fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f),
+                    new GradientAlphaKey(1f, 0.8f), new GradientAlphaKey(0f, 1f)
+                });
+            fade.color = new ParticleSystem.MinMaxGradient(grad);
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.sortingOrder = 50;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            // Additive and unlit: a mote is a speck catching light, not a
+            // surface being lit. Lighting them would make them grey smudges.
+            renderer.sharedMaterial = DustMaterial();
+        }
+
+        private const string DustMaterialPath = "Assets/_Project/Art/Shaders/DustMote.mat";
+
+        /// <summary>
+        /// One shared dust material for every scene. Creating it per scene
+        /// would fail on the second one, because the asset path is already
+        /// taken - and five identical materials is five things to keep in step.
+        /// </summary>
+        private static Material DustMaterial()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(DustMaterialPath);
+            if (existing != null) return existing;
+
+            // Additive and unlit: a mote is a speck catching light, not a
+            // surface being lit. Lighting them would make them grey smudges.
+            Shader add = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (add == null)
+            {
+                Debug.LogWarning("Scene builder: no URP particle shader found; dust will use " +
+                                 "the default particle material and may look wrong.");
+                return null;
+            }
+
+            var mat = new Material(add) { name = "DustMote" };
+            mat.SetFloat("_Surface", 1f);   // transparent
+            mat.SetFloat("_Blend", 1f);     // additive
+            mat.renderQueue = 3000;
+            Directory.CreateDirectory(Path.GetDirectoryName(DustMaterialPath));
+            AssetDatabase.CreateAsset(mat, DustMaterialPath);
+            return mat;
         }
 
         /// <summary>
@@ -839,7 +978,8 @@ namespace PerfectPuzzle.EditorTools
         /// mess rather than richness.
         /// </summary>
         private static void AddPoint(Transform parent, string name, Vector3 pos, Color color,
-                                     float intensity, float radius, bool shadows = false)
+                                     float intensity, float radius, bool shadows = false,
+                                     LightMood.Mood mood = LightMood.Mood.Steady)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -850,8 +990,17 @@ namespace PerfectPuzzle.EditorTools
             light.intensity = intensity;
             light.range = radius;
             light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
-            light.shadowStrength = 0.45f;
+            light.shadowStrength = 0.6f;
             light.shadowNormalBias = 0.2f;
+
+            if (mood != LightMood.Mood.Steady)
+            {
+                var m = go.AddComponent<LightMood>();
+                m.mood = mood;
+                // Daylight through a window comes from a fixed hole in a wall,
+                // so it must not wander; flame may.
+                m.driftRadius = mood == LightMood.Mood.Daylight ? 0f : 0.06f;
+            }
         }
 
         private static Camera BuildCamera(Transform parent, CaseScene spec)
@@ -903,8 +1052,8 @@ namespace PerfectPuzzle.EditorTools
             dof.bladeCount.Override(6);
 
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.32f);
-            vignette.smoothness.Override(0.55f);
+            vignette.intensity.Override(0.46f);
+            vignette.smoothness.Override(0.62f);
 
             var grade = profile.Add<ColorAdjustments>(true);
             grade.postExposure.Override(0.16f);
