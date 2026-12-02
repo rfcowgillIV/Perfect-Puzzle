@@ -688,6 +688,26 @@ namespace PerfectPuzzle.EditorTools
             sr.sprite = frames[0];
             Dress(sr);
 
+            // A small warm light carried by the detective.
+            //
+            // The room is deliberately dark, which is most of why it reads as
+            // cozy and mysterious - but the player character must stay legible
+            // wherever they walk, including the corners no lamp reaches. The
+            // alternative is raising ambient until the whole room is readable,
+            // which flattens it and throws away the mood we just bought.
+            //
+            // Short range, low intensity, no shadows: it should feel like the
+            // detective is simply present, not like he is holding a torch.
+            var glowGo = new GameObject("PresenceLight");
+            glowGo.transform.SetParent(go.transform, false);
+            glowGo.transform.localPosition = new Vector3(0f, 0.35f, -0.35f);
+            var glow = glowGo.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.color = new Color(1f, 0.92f, 0.80f);
+            glow.intensity = 1.5f;
+            glow.range = 2.6f;
+            glow.shadows = LightShadows.None;
+
             var controller = go.AddComponent<CharacterController>();
             controller.radius = 0.28f;
             controller.height = 0.9f;
@@ -839,9 +859,9 @@ namespace PerfectPuzzle.EditorTools
             // as warm by contrast - the room is doing the colour work, not a
             // colour-grade filter.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor     = new Color(0.14f, 0.16f, 0.24f);
-            RenderSettings.ambientEquatorColor = new Color(0.10f, 0.10f, 0.15f);
-            RenderSettings.ambientGroundColor  = new Color(0.08f, 0.07f, 0.09f);
+            RenderSettings.ambientSkyColor     = new Color(0.20f, 0.22f, 0.31f);
+            RenderSettings.ambientEquatorColor = new Color(0.16f, 0.15f, 0.19f);
+            RenderSettings.ambientGroundColor  = new Color(0.12f, 0.10f, 0.11f);
 
             // Light fog pushes the back of the diorama away from the front and
             // is most of why a miniature reads as having depth.
