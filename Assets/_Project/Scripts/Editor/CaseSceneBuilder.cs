@@ -898,7 +898,11 @@ namespace PerfectPuzzle.EditorTools
         /// catching the light tell you there is atmosphere between the camera
         /// and the back wall, which is most of what "cozy" means in a picture.
         ///
-        /// Deliberately few and deliberately slow. Dust you notice is snow.
+        /// Deliberately few and deliberately slow. Dust you notice is snow -
+        /// and the first pass was snow: 90 motes at half alpha, clearly
+        /// visible as a field of white specks drifting across the room. These
+        /// numbers are roughly a quarter of that, and the test is whether you
+        /// can see them without looking for them. You should not be able to.
         /// </summary>
         private static void BuildDust(Transform parent)
         {
@@ -912,10 +916,10 @@ namespace PerfectPuzzle.EditorTools
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 26f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.012f, 0.05f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.045f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.010f, 0.026f);
             main.startColor = new ParticleSystem.MinMaxGradient(
-                new Color(1f, 0.93f, 0.78f, 0.5f), new Color(1f, 0.86f, 0.66f, 0.16f));
-            main.maxParticles = 90;
+                new Color(1f, 0.93f, 0.78f, 0.16f), new Color(1f, 0.86f, 0.66f, 0.05f));
+            main.maxParticles = 32;
             main.gravityModifier = -0.004f;   // the faintest rise, as warm air does
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
             main.playOnAwake = true;
@@ -925,7 +929,7 @@ namespace PerfectPuzzle.EditorTools
             main.prewarm = true;
 
             ParticleSystem.EmissionModule emission = ps.emission;
-            emission.rateOverTime = 4.5f;
+            emission.rateOverTime = 1.3f;
 
             ParticleSystem.ShapeModule shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
