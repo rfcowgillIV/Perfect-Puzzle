@@ -45,6 +45,60 @@ namespace PerfectPuzzle.EditorTools
             public NpcSpec[] Npcs;
 
             public System.Action Author;
+
+            /// <summary>
+            /// The place this case happens in. Defaults to the study, which is
+            /// where every case used to happen regardless of what its script
+            /// said - Case 4's theatre murder included.
+            /// </summary>
+            public RoomStyle Room = Study;
+        }
+
+        /// <summary>One lamp in a room. See AddPoint for why intensities are high.</summary>
+        private sealed class Lamp
+        {
+            public string Name;
+            public Vector3 Pos;
+            public Color Color;
+            public float Intensity;
+            public float Range;
+            public bool Shadows;
+            public LightMood.Mood Mood = LightMood.Mood.Steady;
+        }
+
+        /// <summary>
+        /// Everything that makes one case's room a different place.
+        ///
+        /// Every case used to share one hard-coded study, which was fine while
+        /// we were proving the puzzle logic and became a real problem the
+        /// moment the scripts started describing somewhere else. Case 4 talks
+        /// about a foyer ticket stub, an usher, and a latch you can only reach
+        /// from backstage, and rendered it all in a panelled study with a
+        /// crackling fire. The words and the picture told different stories.
+        ///
+        /// Light is part of the place, not a layer on top of it, so a style
+        /// carries its own lamps, ambient, fog and key direction. A drill hall
+        /// is not the study with different furniture; it is cold, high and
+        /// evenly lit, and that is most of what makes it feel like a drill hall.
+        /// </summary>
+        private sealed class RoomStyle
+        {
+            public string Name;
+
+            public Color FloorTint, WallTint, TrimTint;
+            public Color AmbientSky, AmbientEquator, AmbientGround;
+            public Color FogColor;
+            public float FogStart, FogEnd;
+
+            public Color KeyColor;
+            public float KeyIntensity;
+            public Vector3 KeyEuler;
+            public float KeyShadowStrength;
+
+            public Lamp[] Lamps = System.Array.Empty<Lamp>();
+
+            /// <summary>Furniture and fittings, placed into the Room object.</summary>
+            public System.Action<Transform> Props;
         }
 
         /// <summary>
@@ -147,6 +201,17 @@ namespace PerfectPuzzle.EditorTools
         private const string Papers = "31_2";      // the birthday card
         private const string Crate = "27_0";       // the lidless jigsaw box
 
+        // Backstage fittings. Picked by eye off a labelled contact sheet of the
+        // Kenney grid rather than guessed: a wrong index here is a silently
+        // wrong object in the room, which is the kind of thing nobody notices
+        // until a screenshot looks odd for reasons they cannot name.
+        private const string CurtainArch = "54_4";  // draped stage curtain
+        private const string Drape = "49_2";        // hanging cloth
+        private const string TallMirror = "25_8";   // full-length dressing mirror
+        private const string Candelabra = "21_8";
+        private const string WallTorch = "18_7";
+        private const string Sack = "26_2";
+
         private const int RoomWidth = 11;
         private const int RoomDepth = 8;
         private const int WallHeight = 4;
@@ -202,6 +267,7 @@ namespace PerfectPuzzle.EditorTools
             CasePath = "Assets/_Project/Data/Cases/Case04/Case04_RedHerrings.asset",
             ScenePath = "Assets/_Project/Scenes/Case04_Playable.unity",
             ProfilePath = "Assets/_Project/Scenes/Case04_PostProcess.asset",
+            Room = Backstage,
             // Four physical clues in the room. Both testimonies come from Madame
             // herself - including the one that exposes her own planted stub, which
             // is the joke: she tells you the truth if you bother to ask twice.
@@ -273,9 +339,9 @@ namespace PerfectPuzzle.EditorTools
             var root = new GameObject(spec.Label.Replace(" ", ""));
             AudioKit.Build("music_case");
 
-            BuildRoom(root.transform);
+            BuildRoom(root.transform, spec.Room);
             Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef, spec);
-            BuildLighting(root.transform);
+            BuildLighting(root.transform, spec.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
             PlayerController player = BuildPlayer(root.transform);
@@ -526,10 +592,6 @@ namespace PerfectPuzzle.EditorTools
         /// recedes into, and a wall brighter than the floor it meets reads as
         /// a studio backdrop.
         /// </summary>
-        private static readonly Color FloorTint = new Color(0.78f, 0.66f, 0.52f);
-        private static readonly Color WallTint  = new Color(0.46f, 0.42f, 0.44f);
-        private static readonly Color TrimTint  = new Color(0.56f, 0.49f, 0.46f);
-
         private static void Tint(GameObject go, Color c)
         {
             if (go == null) return;
@@ -537,14 +599,14 @@ namespace PerfectPuzzle.EditorTools
             if (sr != null) sr.color = c;
         }
 
-        private static void BuildRoom(Transform parent)
+        private static void BuildRoom(Transform parent, RoomStyle style)
         {
             var room = new GameObject("Room");
             room.transform.SetParent(parent, false);
 
             for (int x = 0; x < RoomWidth; x++)
                 for (int z = -FloorOverhang; z < RoomDepth; z++)
-                    Tint(PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}"), FloorTint);
+                    Tint(PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}"), style.FloorTint);
 
             float backZ = RoomDepth - 0.5f;
             for (int x = 0; x < RoomWidth; x++)
@@ -553,7 +615,7 @@ namespace PerfectPuzzle.EditorTools
                     bool isTrim = y == WallHeight - 1;
                     Tint(PlaceUpright(room.transform, isTrim ? WallTrim : Wall,
                                       x, backZ, y, $"wall_{x}_{y}"),
-                         isTrim ? TrimTint : WallTint);
+                         isTrim ? style.TrimTint : style.WallTint);
                 }
 
             for (int z = -FloorOverhang; z < RoomDepth; z++)
@@ -561,27 +623,169 @@ namespace PerfectPuzzle.EditorTools
                 {
                     GameObject l = PlaceUpright(room.transform, Wall, -0.5f, z, y, $"wallL_{z}_{y}");
                     if (l != null) l.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
-                    Tint(l, WallTint);
+                    Tint(l, style.WallTint);
                     GameObject r = PlaceUpright(room.transform, Wall, RoomWidth - 0.5f, z, y,
                                                 $"wallR_{z}_{y}");
                     if (r != null) r.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
-                    Tint(r, WallTint);
+                    Tint(r, style.WallTint);
                 }
 
-            PlaceUpright(room.transform, Window, 2, backZ - 0.01f, 2, "Window");
-            PlaceUpright(room.transform, Fireplace, 9, RoomDepth - 1.2f, 0, "Fireplace");
-            PlaceUpright(room.transform, CandleTall, 7.5f, 2.5f, 0, "Candle");
-
-            for (int x = 4; x <= 6; x++)
-                for (int z = 2; z <= 4; z++)
-                {
-                    GameObject tile = PlaceFlat(room.transform, RugC, x, z, $"rug_{x}_{z}");
-                    if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
-                }
-
-            PlaceUpright(room.transform, Desk, 5, 4.6f, 0, "Desk");
-            PlaceUpright(room.transform, Chair, 5, 3.2f, 0, "Chair");
+            style.Props?.Invoke(room.transform);
         }
+
+        // ---------- the places ----------
+
+        /// <summary>
+        /// Case 1's study, and the look the other rooms are measured against:
+        /// warm, cluttered, fire-lit, somewhere a person actually sits.
+        /// </summary>
+        // Declared as lazy properties, not fields, and that is load-bearing.
+        // The CaseScene specs above are static field initialisers, and C# runs
+        // those in declaration order - so a plain `static readonly RoomStyle
+        // Study` declared down here would still be null when Case01 captured
+        // it, and every room would throw at build time. A property defers the
+        // construction to first use, which is after everything is loaded.
+        private static RoomStyle _study;
+        private static RoomStyle Study => _study ??= new RoomStyle
+        {
+            Name = "the study",
+            FloorTint = new Color(0.78f, 0.66f, 0.52f),
+            WallTint  = new Color(0.46f, 0.42f, 0.44f),
+            TrimTint  = new Color(0.56f, 0.49f, 0.46f),
+
+            AmbientSky     = new Color(0.20f, 0.22f, 0.31f),
+            AmbientEquator = new Color(0.16f, 0.15f, 0.19f),
+            AmbientGround  = new Color(0.12f, 0.10f, 0.11f),
+            FogColor = new Color(0.05f, 0.05f, 0.08f),
+            FogStart = 8f, FogEnd = 20f,
+
+            KeyColor = new Color(0.42f, 0.50f, 0.72f),
+            KeyIntensity = 0.30f,
+            KeyEuler = new Vector3(52f, -34f, 0f),
+            KeyShadowStrength = 0.85f,
+
+            Lamps = new[]
+            {
+                new Lamp { Name = "Light_Fireplace", Pos = new Vector3(9f, 1.2f, RoomDepth - 1.2f),
+                           Color = new Color(1f, 0.55f, 0.22f), Intensity = 7.5f, Range = 7f,
+                           Shadows = true, Mood = LightMood.Mood.Fire },
+                new Lamp { Name = "Light_Candle", Pos = new Vector3(7.5f, 1f, 2.5f),
+                           Color = new Color(1f, 0.74f, 0.38f), Intensity = 3.0f, Range = 4f,
+                           Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_Window", Pos = new Vector3(2f, 2.5f, RoomDepth - 1f),
+                           Color = new Color(0.58f, 0.72f, 1f), Intensity = 3.0f, Range = 5.5f,
+                           Shadows = true, Mood = LightMood.Mood.Daylight },
+                new Lamp { Name = "Light_Desk", Pos = new Vector3(5f, 1.5f, 4.2f),
+                           Color = new Color(1f, 0.84f, 0.56f), Intensity = 2.2f, Range = 3.4f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+                PlaceUpright(room, Window, 2, backZ - 0.01f, 2, "Window");
+                PlaceUpright(room, Fireplace, 9, RoomDepth - 1.2f, 0, "Fireplace");
+                PlaceUpright(room, CandleTall, 7.5f, 2.5f, 0, "Candle");
+
+                for (int x = 4; x <= 6; x++)
+                    for (int z = 2; z <= 4; z++)
+                    {
+                        GameObject tile = PlaceFlat(room, RugC, x, z, $"rug_{x}_{z}");
+                        if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
+                    }
+
+                PlaceUpright(room, Desk, 5, 4.6f, 0, "Desk");
+                PlaceUpright(room, Chair, 5, 3.2f, 0, "Chair");
+            }
+        };
+
+        /// <summary>
+        /// Backstage, for Case 4. The case has always been set here - a foyer
+        /// ticket stub, an usher who never came back, scuffs in the dust behind
+        /// the case, a latch reachable only from backstage - and until now it
+        /// rendered in a cosy study with a fireplace.
+        ///
+        /// The look is the opposite of the study on purpose. Backstage is not
+        /// cosy: it is a dark working space immediately behind somewhere
+        /// glamorous. So the room is nearly black, the warm light comes from
+        /// offstage rather than from anything in the room, and the only local
+        /// light is a hard work lamp and a dressing mirror's candles. Clutter
+        /// is crates and trunks, not armchairs.
+        ///
+        /// The dressing mirror earns its place twice: it dresses the room, and
+        /// it is where Madame's reflection tells you she planted the stub.
+        /// Until now she spoke from a mirror that was not there.
+        /// </summary>
+        private static RoomStyle _backstage;
+        private static RoomStyle Backstage => _backstage ??= new RoomStyle
+        {
+            Name = "backstage",
+            FloorTint = new Color(0.40f, 0.34f, 0.30f),   // scuffed boards
+            WallTint  = new Color(0.17f, 0.16f, 0.20f),   // flats, nearly black
+            TrimTint  = new Color(0.22f, 0.20f, 0.24f),
+
+            // Colder and darker than the study, and the ground bounce is almost
+            // nothing: there is no carpet back here to throw light around.
+            AmbientSky     = new Color(0.13f, 0.14f, 0.20f),
+            AmbientEquator = new Color(0.10f, 0.10f, 0.14f),
+            AmbientGround  = new Color(0.06f, 0.06f, 0.08f),
+            FogColor = new Color(0.03f, 0.03f, 0.05f),
+            FogStart = 6f, FogEnd = 17f,
+
+            KeyColor = new Color(0.36f, 0.42f, 0.62f),
+            KeyIntensity = 0.22f,
+            KeyEuler = new Vector3(58f, 22f, 0f),
+            KeyShadowStrength = 0.92f,   // harder shadows than the study
+
+            Lamps = new[]
+            {
+                // The stage, offstage left. Warm, bright, and the reason the
+                // room has any glamour at all - it is spill, not illumination.
+                new Lamp { Name = "Light_Stage", Pos = new Vector3(0.4f, 2.2f, 3.2f),
+                           Color = new Color(1f, 0.78f, 0.42f), Intensity = 9f, Range = 9f,
+                           Shadows = true, Mood = LightMood.Mood.Daylight },
+
+                // A bare work lamp. Cold, unflattering, the light people
+                // actually work by back here.
+                new Lamp { Name = "Light_Work", Pos = new Vector3(8.6f, 2.6f, 6.4f),
+                           Color = new Color(0.86f, 0.90f, 1f), Intensity = 4.5f, Range = 6f,
+                           Shadows = true },
+
+                // The dressing mirror's candles, where Madame holds court.
+                new Lamp { Name = "Light_Mirror", Pos = new Vector3(3.2f, 1.3f, 5.4f),
+                           Color = new Color(1f, 0.80f, 0.52f), Intensity = 3.4f, Range = 4.2f,
+                           Mood = LightMood.Mood.Candle }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                // The back of the stage flats, hung across the rear wall.
+                PlaceUpright(room, CurtainArch, 1.5f, backZ - 0.01f, 1, "StageCurtainL");
+                PlaceUpright(room, CurtainArch, 1.5f, backZ - 0.01f, 2, "StageCurtainL_upper");
+                PlaceUpright(room, Drape, 5f, backZ - 0.01f, 2, "DrapeC");
+                PlaceUpright(room, Drape, 7f, backZ - 0.01f, 2, "DrapeR");
+
+                // Madame's dressing mirror, full length, against the back wall.
+                PlaceUpright(room, TallMirror, 3.2f, 5.9f, 0, "DressingMirror");
+                PlaceUpright(room, Candelabra, 4.1f, 5.7f, 0, "MirrorCandles");
+
+                // Crates and trunks: the clutter of a working space. Deliberately
+                // off the grid and at mixed heights - a tidy row of boxes reads
+                // as a shop display, a leaning stack reads as somewhere people
+                // dump things between shows.
+                PlaceUpright(room, Crate, 8.7f, 6.4f, 0, "Crate_a");
+                PlaceUpright(room, Crate, 8.2f, 6.9f, 0, "Crate_b");
+                PlaceUpright(room, Crate, 8.75f, 6.5f, 1, "Crate_c");
+                PlaceUpright(room, Crate, 1.4f, 1.1f, 0, "Crate_d");
+                PlaceUpright(room, Sack, 2.3f, 1.4f, 0, "Sack_a");
+                PlaceUpright(room, Sack, 9.3f, 2.1f, 0, "Sack_b");
+
+                // A wall torch by the stage door, because a corridor off a
+                // stage always has one and it gives the right wall something.
+                PlaceUpright(room, WallTorch, 10f, 4.4f, 1, "StageDoorTorch");
+            }
+        };
 
         /// <summary>The three clues, each clickable.</summary>
         private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def, CaseScene spec)
@@ -837,7 +1041,7 @@ namespace PerfectPuzzle.EditorTools
             return null;
         }
 
-        private static void BuildLighting(Transform parent)
+        private static void BuildLighting(Transform parent, RoomStyle style)
         {
             var lights = new GameObject("Lighting");
             lights.transform.SetParent(parent, false);
@@ -850,13 +1054,13 @@ namespace PerfectPuzzle.EditorTools
             // thrown sideways reads as a body standing in a room.
             var keyGo = new GameObject("Light_Key");
             keyGo.transform.SetParent(lights.transform, false);
-            keyGo.transform.localRotation = Quaternion.Euler(52f, -34f, 0f);
+            keyGo.transform.localRotation = Quaternion.Euler(style.KeyEuler);
             var key = keyGo.AddComponent<Light>();
             key.type = LightType.Directional;
-            key.color = new Color(0.42f, 0.50f, 0.72f);
-            key.intensity = 0.30f;
+            key.color = style.KeyColor;
+            key.intensity = style.KeyIntensity;
             key.shadows = LightShadows.Soft;
-            key.shadowStrength = 0.85f;   // suggestion, not a hard black hole
+            key.shadowStrength = style.KeyShadowStrength;   // suggestion, not a hard black hole
             key.shadowBias = 0.02f;
             key.shadowNormalBias = 0.12f;
 
@@ -864,29 +1068,21 @@ namespace PerfectPuzzle.EditorTools
             // as warm by contrast - the room is doing the colour work, not a
             // colour-grade filter.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor     = new Color(0.20f, 0.22f, 0.31f);
-            RenderSettings.ambientEquatorColor = new Color(0.16f, 0.15f, 0.19f);
-            RenderSettings.ambientGroundColor  = new Color(0.12f, 0.10f, 0.11f);
+            RenderSettings.ambientSkyColor     = style.AmbientSky;
+            RenderSettings.ambientEquatorColor = style.AmbientEquator;
+            RenderSettings.ambientGroundColor  = style.AmbientGround;
 
             // Light fog pushes the back of the diorama away from the front and
             // is most of why a miniature reads as having depth.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.05f, 0.05f, 0.08f);
-            RenderSettings.fogStartDistance = 8f;
-            RenderSettings.fogEndDistance = 20f;
+            RenderSettings.fogColor = style.FogColor;
+            RenderSettings.fogStartDistance = style.FogStart;
+            RenderSettings.fogEndDistance = style.FogEnd;
 
-            AddPoint(lights.transform, "Light_Fireplace", new Vector3(9f, 1.2f, RoomDepth - 1.2f),
-                     new Color(1f, 0.55f, 0.22f), 7.5f, 7f, shadows: true,
-                     mood: LightMood.Mood.Fire);
-            AddPoint(lights.transform, "Light_Candle", new Vector3(7.5f, 1f, 2.5f),
-                     new Color(1f, 0.74f, 0.38f), 3.0f, 4f,
-                     mood: LightMood.Mood.Candle);
-            AddPoint(lights.transform, "Light_Window", new Vector3(2f, 2.5f, RoomDepth - 1f),
-                     new Color(0.58f, 0.72f, 1f), 3.0f, 5.5f, shadows: true,
-                     mood: LightMood.Mood.Daylight);
-            AddPoint(lights.transform, "Light_Desk", new Vector3(5f, 1.5f, 4.2f),
-                     new Color(1f, 0.84f, 0.56f), 2.2f, 3.4f);
+            foreach (Lamp lamp in style.Lamps)
+                AddPoint(lights.transform, lamp.Name, lamp.Pos, lamp.Color,
+                         lamp.Intensity, lamp.Range, lamp.Shadows, lamp.Mood);
         }
 
         /// <summary>
