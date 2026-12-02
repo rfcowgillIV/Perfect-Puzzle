@@ -20,6 +20,10 @@ namespace PerfectPuzzle.Runtime
     public class CaseRunner : MonoBehaviour
     {
         [Header("Case")]
+        [Tooltip("What to call this room in the prompt, e.g. \"the study\" or " +
+                 "\"backstage\". Set by the scene builder from the room's style.")]
+        public string roomName = "the room";
+
         public CaseDefinition caseDefinition;
         public Notebook notebook;
         public HintTimer hintTimer;
@@ -85,7 +89,12 @@ namespace PerfectPuzzle.Runtime
             hintButton.gameObject.SetActive(false);
             hintText.text = string.Empty;
 
-            promptText.text = "Walk around the study. Press E near anything that catches your eye.";
+            // Named by the scene builder from the room's own style. It said
+            // "the study" in every case, including the one set backstage at a
+            // theatre, which quietly told the player the picture was wrong.
+            promptText.text =
+                $"Walk around {(string.IsNullOrEmpty(roomName) ? "the room" : roomName)}. " +
+                "Press E near anything that catches your eye.";
             RefreshNotebook();
 
             for (int i = 0; i < optionButtons.Length; i++)

@@ -372,6 +372,7 @@ namespace PerfectPuzzle.EditorTools
             BuildUI(root.transform, runner);
 
             runner.caseDefinition = caseDef;
+            runner.roomName = spec.Room.Name;
             runner.caseNpc = npc;
             runner.notebook = notebook;
             runner.hintTimer = hintTimer;
@@ -725,11 +726,11 @@ namespace PerfectPuzzle.EditorTools
 
             // Colder and darker than the study, and the ground bounce is almost
             // nothing: there is no carpet back here to throw light around.
-            AmbientSky     = new Color(0.13f, 0.14f, 0.20f),
-            AmbientEquator = new Color(0.10f, 0.10f, 0.14f),
-            AmbientGround  = new Color(0.06f, 0.06f, 0.08f),
-            FogColor = new Color(0.03f, 0.03f, 0.05f),
-            FogStart = 6f, FogEnd = 17f,
+            AmbientSky     = new Color(0.19f, 0.20f, 0.28f),
+            AmbientEquator = new Color(0.15f, 0.15f, 0.20f),
+            AmbientGround  = new Color(0.10f, 0.09f, 0.11f),
+            FogColor = new Color(0.04f, 0.04f, 0.06f),
+            FogStart = 8f, FogEnd = 21f,
 
             KeyColor = new Color(0.36f, 0.42f, 0.62f),
             KeyIntensity = 0.22f,
@@ -741,19 +742,26 @@ namespace PerfectPuzzle.EditorTools
                 // The stage, offstage left. Warm, bright, and the reason the
                 // room has any glamour at all - it is spill, not illumination.
                 new Lamp { Name = "Light_Stage", Pos = new Vector3(0.4f, 2.2f, 3.2f),
-                           Color = new Color(1f, 0.78f, 0.42f), Intensity = 9f, Range = 9f,
+                           Color = new Color(1f, 0.78f, 0.42f), Intensity = 16f, Range = 13f,
                            Shadows = true, Mood = LightMood.Mood.Daylight },
 
                 // A bare work lamp. Cold, unflattering, the light people
                 // actually work by back here.
                 new Lamp { Name = "Light_Work", Pos = new Vector3(8.6f, 2.6f, 6.4f),
-                           Color = new Color(0.86f, 0.90f, 1f), Intensity = 4.5f, Range = 6f,
+                           Color = new Color(0.86f, 0.90f, 1f), Intensity = 9f, Range = 9f,
                            Shadows = true },
 
                 // The dressing mirror's candles, where Madame holds court.
                 new Lamp { Name = "Light_Mirror", Pos = new Vector3(3.2f, 1.3f, 5.4f),
-                           Color = new Color(1f, 0.80f, 0.52f), Intensity = 3.4f, Range = 4.2f,
-                           Mood = LightMood.Mood.Candle }
+                           Color = new Color(1f, 0.80f, 0.52f), Intensity = 4.5f, Range = 5f,
+                           Mood = LightMood.Mood.Candle },
+
+                // The near half of the room had no source at all, so the player
+                // crossed a black band to reach anything. A second rigged lamp,
+                // dimmer and further forward, without shadows so it does not
+                // fight the work lamp's.
+                new Lamp { Name = "Light_Work_Front", Pos = new Vector3(5.5f, 2.8f, 1.2f),
+                           Color = new Color(0.80f, 0.84f, 0.96f), Intensity = 6f, Range = 8f }
             },
 
             Props = room =>
