@@ -704,8 +704,13 @@ namespace PerfectPuzzle.EditorTools
             var glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(1f, 0.92f, 0.80f);
-            glow.intensity = 1.5f;
-            glow.range = 2.6f;
+            // Dim and wide, not bright and tight. At 1.5/2.6 this read as a
+            // spotlight following him around: his face blew out white and the
+            // floorboards under him had a visible hot spot. Spreading the same
+            // idea over a larger radius at a third the strength lifts him off
+            // the dark floor without announcing itself as a light at all.
+            glow.intensity = 0.55f;
+            glow.range = 3.4f;
             glow.shadows = LightShadows.None;
 
             var controller = go.AddComponent<CharacterController>();
