@@ -158,6 +158,7 @@ namespace PerfectPuzzle.EditorTools
             CasePath = "Assets/_Project/Data/Cases/Case02/Case02_TheRules.asset",
             ScenePath = "Assets/_Project/Scenes/Case02_Playable.unity",
             ProfilePath = "Assets/_Project/Scenes/Case02_PostProcess.asset",
+            Room = DrillHall,
             // The four rule cards are spread so the player has to cross the room
             // for them; the Captain withholds nothing the player cannot reach.
             Placements = new Dictionary<string, (string, Vector3)>
@@ -212,6 +213,18 @@ namespace PerfectPuzzle.EditorTools
         private const string WallTorch = "18_7";
         private const string Sack = "26_2";
 
+        // Drill hall
+        private const string Banner = "49_0";
+
+        // Greenhouse
+        private const string Planter = "19_10";     // long green trough
+        private const string PottedTree = "18_11";  // dark conifer
+        private const string Bush = "28_11";
+        private const string FlowersWarm = "29_9";
+        private const string FlowersCool = "30_9";
+        private const string FlowersPale = "31_9";
+        private const string FruitTree = "23_10";
+
         private const int RoomWidth = 11;
         private const int RoomDepth = 8;
         private const int WallHeight = 4;
@@ -226,6 +239,7 @@ namespace PerfectPuzzle.EditorTools
             CasePath = "Assets/_Project/Data/Cases/Case03/Case03_TheClues.asset",
             ScenePath = "Assets/_Project/Scenes/Case03_Playable.unity",
             ProfilePath = "Assets/_Project/Scenes/Case03_PostProcess.asset",
+            Room = Greenhouse,
             // Only the physical clues are placed. The two testimonies are carried
             // by Clue and Clue-ette and reach the notebook by talking to them,
             // which is what their "found where" already says.
@@ -696,6 +710,149 @@ namespace PerfectPuzzle.EditorTools
 
                 PlaceUpright(room, Desk, 5, 4.6f, 0, "Desk");
                 PlaceUpright(room, Chair, 5, 3.2f, 0, "Chair");
+            }
+        };
+
+        /// <summary>
+        /// The Captain's drill hall, for Case 2 (The Rules).
+        ///
+        /// The room argues the case's point before a word is spoken. Case 2 is
+        /// about constraints, so this room is the only one where everything is
+        /// symmetrical and square on the grid: banners in matched pairs, crates
+        /// at equal distances in all four corners, no clutter anywhere. It is
+        /// the exact opposite of backstage, where nothing lines up, and the
+        /// contrast is the point - you should feel the difference between a
+        /// room that obeys rules and a room that does not.
+        ///
+        /// Cold, high and evenly lit. No hearth, no candles, nothing cosy:
+        /// drill halls are not for sitting in.
+        /// </summary>
+        private static RoomStyle _drillHall;
+        private static RoomStyle DrillHall => _drillHall ??= new RoomStyle
+        {
+            Name = "the drill hall",
+            FloorTint = new Color(0.56f, 0.54f, 0.52f),   // grey flagstones
+            WallTint  = new Color(0.40f, 0.41f, 0.46f),
+            TrimTint  = new Color(0.48f, 0.49f, 0.54f),
+
+            // Brighter and flatter than anywhere else. A drill hall has no
+            // corners to hide in, which is itself a kind of statement.
+            AmbientSky     = new Color(0.34f, 0.37f, 0.46f),
+            AmbientEquator = new Color(0.28f, 0.29f, 0.35f),
+            AmbientGround  = new Color(0.20f, 0.20f, 0.24f),
+            FogColor = new Color(0.10f, 0.11f, 0.15f),
+            FogStart = 14f, FogEnd = 30f,
+
+            KeyColor = new Color(0.78f, 0.82f, 0.95f),
+            KeyIntensity = 0.85f,
+            KeyEuler = new Vector3(66f, -8f, 0f),   // near overhead, little drama
+            KeyShadowStrength = 0.55f,
+
+            Lamps = new[]
+            {
+                // A matched pair of high windows, because of course they are a
+                // matched pair.
+                new Lamp { Name = "Light_HighWindow_L", Pos = new Vector3(2.5f, 3.2f, RoomDepth - 1f),
+                           Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
+                           Shadows = true, Mood = LightMood.Mood.Daylight },
+                new Lamp { Name = "Light_HighWindow_R", Pos = new Vector3(7.5f, 3.2f, RoomDepth - 1f),
+                           Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
+                           Mood = LightMood.Mood.Daylight },
+                new Lamp { Name = "Light_Hall_Front", Pos = new Vector3(5f, 3.4f, 1.5f),
+                           Color = new Color(0.84f, 0.88f, 1f), Intensity = 6f, Range = 9f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                PlaceUpright(room, Window, 2.5f, backZ - 0.01f, 2, "HighWindowL");
+                PlaceUpright(room, Window, 7.5f, backZ - 0.01f, 2, "HighWindowR");
+
+                // Matched banners. Mirrored about the room's centre line.
+                PlaceUpright(room, Banner, 0.6f, backZ - 0.01f, 2, "BannerL");
+                PlaceUpright(room, Banner, 9.4f, backZ - 0.01f, 2, "BannerR");
+
+                // Crates at equal distances in all four corners. A sloppy
+                // stack here would undercut the whole room.
+                PlaceUpright(room, Crate, 0.6f, 0.6f, 0, "Crate_FL");
+                PlaceUpright(room, Crate, 9.4f, 0.6f, 0, "Crate_FR");
+                PlaceUpright(room, Crate, 0.6f, 6.6f, 0, "Crate_BL");
+                PlaceUpright(room, Crate, 9.4f, 6.6f, 0, "Crate_BR");
+            }
+        };
+
+        /// <summary>
+        /// The greenhouse, for Case 3 (The Clues).
+        ///
+        /// Case 3's evidence has been describing this room all along and
+        /// nobody built it: soil, a bootprint, an apron string. Those are
+        /// gardener's clues, and they make far more sense among potting
+        /// benches than on a study carpet.
+        ///
+        /// It is also the only daylit room in the game, which gives the middle
+        /// of the sequence somewhere to breathe before Case 4 goes dark. Light
+        /// comes from above through glass, green-tinged from bouncing off
+        /// leaves - the one room where the bounce colour does real work.
+        /// </summary>
+        private static RoomStyle _greenhouse;
+        private static RoomStyle Greenhouse => _greenhouse ??= new RoomStyle
+        {
+            Name = "the greenhouse",
+            FloorTint = new Color(0.62f, 0.58f, 0.50f),   // damp flagstone
+            WallTint  = new Color(0.52f, 0.58f, 0.56f),   // glass and pale frame
+            TrimTint  = new Color(0.62f, 0.68f, 0.66f),
+
+            // Bright, and green from below: light bouncing off a room full of
+            // leaves is the thing that makes a greenhouse feel like one.
+            AmbientSky     = new Color(0.44f, 0.50f, 0.54f),
+            AmbientEquator = new Color(0.32f, 0.38f, 0.34f),
+            AmbientGround  = new Color(0.20f, 0.26f, 0.20f),
+            FogColor = new Color(0.16f, 0.21f, 0.20f),
+            FogStart = 15f, FogEnd = 32f,
+
+            KeyColor = new Color(1f, 0.97f, 0.86f),
+            KeyIntensity = 1.05f,
+            KeyEuler = new Vector3(72f, -18f, 0f),   // sun almost overhead
+            KeyShadowStrength = 0.5f,                // soft, diffused by glass
+
+            Lamps = new[]
+            {
+                new Lamp { Name = "Light_Glass_Back", Pos = new Vector3(5f, 3.6f, RoomDepth - 1.2f),
+                           Color = new Color(1f, 0.98f, 0.88f), Intensity = 8f, Range = 11f,
+                           Shadows = true, Mood = LightMood.Mood.Daylight },
+                new Lamp { Name = "Light_Glass_Front", Pos = new Vector3(5f, 3.4f, 1.8f),
+                           Color = new Color(0.94f, 0.98f, 0.92f), Intensity = 6f, Range = 10f,
+                           Mood = LightMood.Mood.Daylight },
+                // A green uplight among the planters, so the leaves feel like
+                // they are throwing colour around rather than just being green.
+                new Lamp { Name = "Light_Foliage", Pos = new Vector3(8.6f, 0.6f, 6f),
+                           Color = new Color(0.55f, 0.90f, 0.55f), Intensity = 2.4f, Range = 4.5f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                PlaceUpright(room, Window, 3f, backZ - 0.01f, 2, "GlassBackL");
+                PlaceUpright(room, Window, 6f, backZ - 0.01f, 2, "GlassBackR");
+
+                // Potting benches down the right side, clear of the clue at
+                // (8.0, 2.4, 7.48) and Clue's spot at (8.6, 0.5, 3.2).
+                PlaceUpright(room, Planter, 9.6f, 6.4f, 0, "Planter_a");
+                PlaceUpright(room, Planter, 9.6f, 5.4f, 0, "Planter_b");
+                PlaceUpright(room, Planter, 0.5f, 6.2f, 0, "Planter_c");
+                PlaceUpright(room, Planter, 0.5f, 5.2f, 0, "Planter_d");
+
+                PlaceUpright(room, PottedTree, 1.1f, 7.0f, 0, "Tree_a");
+                PlaceUpright(room, FruitTree, 9.9f, 7.1f, 0, "Tree_b");
+
+                PlaceUpright(room, Bush, 0.6f, 1.2f, 0, "Bush_a");
+                PlaceUpright(room, Bush, 10.1f, 1.4f, 0, "Bush_b");
+
+                PlaceUpright(room, FlowersWarm, 1.6f, 5.9f, 0, "Flowers_a");
+                PlaceUpright(room, FlowersCool, 9.0f, 6.9f, 0, "Flowers_b");
+                PlaceUpright(room, FlowersPale, 0.9f, 2.4f, 0, "Flowers_c");
             }
         };
 
