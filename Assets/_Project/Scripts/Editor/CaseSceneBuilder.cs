@@ -85,6 +85,15 @@ namespace PerfectPuzzle.EditorTools
         {
             public string Name;
 
+            /// <summary>
+            /// The floor tile itself, not just its colour. Tint multiplies the
+            /// texture, so it can darken or warm a surface but cannot change
+            /// what the surface is made of: a grey tint over wooden boards is
+            /// just darker boards, which is exactly how the drill hall ended up
+            /// reading as a parlour with the lights up.
+            /// </summary>
+            public string FloorSprite = Floor;
+
             public Color FloorTint, WallTint, TrimTint;
             public Color AmbientSky, AmbientEquator, AmbientGround;
             public Color FogColor;
@@ -189,7 +198,9 @@ namespace PerfectPuzzle.EditorTools
             "Assets/_Project/Art/Characters/detective_walk.png";
 
         // cell keys written col_row
-        private const string Floor = "6_4";
+        private const string Floor = "6_4";          // wooden boards
+        private const string FloorStone = "7_0";     // grey flagstone
+        private const string FloorPale = "8_0";      // pale flagstone
         private const string Wall = "14_12";
         private const string WallTrim = "13_12";
         private const string RugC = "11_14";
@@ -621,7 +632,8 @@ namespace PerfectPuzzle.EditorTools
 
             for (int x = 0; x < RoomWidth; x++)
                 for (int z = -FloorOverhang; z < RoomDepth; z++)
-                    Tint(PlaceFlat(room.transform, Floor, x, z, $"floor_{x}_{z}"), style.FloorTint);
+                    Tint(PlaceFlat(room.transform, style.FloorSprite, x, z, $"floor_{x}_{z}"),
+                         style.FloorTint);
 
             float backZ = RoomDepth - 0.5f;
             for (int x = 0; x < RoomWidth; x++)
@@ -731,7 +743,8 @@ namespace PerfectPuzzle.EditorTools
         private static RoomStyle DrillHall => _drillHall ??= new RoomStyle
         {
             Name = "the drill hall",
-            FloorTint = new Color(0.56f, 0.54f, 0.52f),   // grey flagstones
+            FloorSprite = FloorStone,
+            FloorTint = new Color(0.82f, 0.83f, 0.86f),   // barely tinted; the tile is already stone
             WallTint  = new Color(0.40f, 0.41f, 0.46f),
             TrimTint  = new Color(0.48f, 0.49f, 0.54f),
 
@@ -799,7 +812,8 @@ namespace PerfectPuzzle.EditorTools
         private static RoomStyle Greenhouse => _greenhouse ??= new RoomStyle
         {
             Name = "the greenhouse",
-            FloorTint = new Color(0.62f, 0.58f, 0.50f),   // damp flagstone
+            FloorSprite = FloorPale,
+            FloorTint = new Color(0.86f, 0.88f, 0.80f),   // pale flagstone, a touch green
             WallTint  = new Color(0.52f, 0.58f, 0.56f),   // glass and pale frame
             TrimTint  = new Color(0.62f, 0.68f, 0.66f),
 
