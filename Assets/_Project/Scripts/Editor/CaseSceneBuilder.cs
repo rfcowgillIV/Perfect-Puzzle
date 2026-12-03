@@ -244,7 +244,11 @@ namespace PerfectPuzzle.EditorTools
         private const string SmallCrate  = "13_7";
         private const string Brazier     = "15_8";   // standing fire bowl
         private const string DeadTwig    = "14_5";   // broom-ish; reads as swept-up
-        private const string Bench       = "10_4";
+        // Was 10_4, a table drawn side-on. Billboarded upright and viewed from
+        // this camera angle it showed its top surface edge-on and read as a
+        // plank lying on the floor, in all three rooms that used it. The chair
+        // tile has a tall back, so it still reads as furniture at this angle.
+        private const string Bench       = "21_3";
 
         private const int RoomWidth = 11;
         private const int RoomDepth = 8;
