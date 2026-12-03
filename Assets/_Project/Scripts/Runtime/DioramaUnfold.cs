@@ -142,9 +142,6 @@ namespace PerfectPuzzle.Runtime
             }
 
             _running = true;
-            Debug.Log($"[Unfold] start: {_pieces.Count} pieces, {_castScales.Count} cast, " +
-                      $"duration={duration} piece={pieceDuration} leadIn={leadIn} " +
-                      $"lastDelay={(_pieces.Count > 0 ? _pieces[_pieces.Count - 1].Delay : -1f)}");
         }
 
         private void Update()
@@ -204,7 +201,6 @@ namespace PerfectPuzzle.Runtime
 
             _running = false;
             enabled = false;
-            Debug.Log($"[Unfold] finished after {_elapsed:F2}s");
         }
 
         /// <summary>
