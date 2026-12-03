@@ -51,8 +51,8 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How far above its place each piece starts.")]
         public float dropHeight = 0.7f;
 
-        [Tooltip("How small each piece starts, as a fraction of its real size.")]
-        public float startScale = 0.55f;
+        [Tooltip("Seconds before the first piece lands, so the room is empty for a beat.")]
+        public float leadIn = 0.12f;
 
         private struct Piece
         {
@@ -93,7 +93,7 @@ namespace PerfectPuzzle.Runtime
 
             // Spread the starts across the window, leaving room for the last
             // piece to finish its own drop inside the total duration.
-            float window = Mathf.Max(0.01f, duration - pieceDuration);
+            float window = Mathf.Max(0.01f, duration - pieceDuration - leadIn);
 
             for (int i = 0; i < found.Count; i++)
             {
@@ -103,11 +103,18 @@ namespace PerfectPuzzle.Runtime
                     T = t,
                     Home = t.localPosition,
                     Scale = t.localScale,
-                    Delay = window * (i / (float)found.Count)
+                    Delay = leadIn + window * (i / (float)found.Count)
                 };
 
+                // Scale zero, not a small scale. A piece waiting its turn has
+                // to be genuinely ABSENT: left at 55% it sat there visibly,
+                // floating and undersized, and the whole floor read as a
+                // checkerboard of shrunken tiles with gaps instead of a room
+                // coming together. Our shader is alpha-clipped so there is no
+                // fade to hide behind - zero scale is the only way to be
+                // invisible.
                 t.localPosition = p.Home + new Vector3(0f, dropHeight, 0f);
-                t.localScale = p.Scale * startScale;
+                t.localScale = Vector3.zero;
 
                 _pieces.Add(p);
             }
@@ -135,6 +142,7 @@ namespace PerfectPuzzle.Runtime
 
                 if (t <= 0f)
                 {
+                    p.T.localScale = Vector3.zero;
                     anyLeft = true;
                     continue;
                 }
@@ -153,7 +161,7 @@ namespace PerfectPuzzle.Runtime
                 float e = 1f - Mathf.Pow(1f - t, 3f);
                 p.T.localPosition = Vector3.LerpUnclamped(
                     p.Home + new Vector3(0f, dropHeight, 0f), p.Home, e);
-                p.T.localScale = Vector3.LerpUnclamped(p.Scale * startScale, p.Scale, e);
+                p.T.localScale = Vector3.LerpUnclamped(Vector3.zero, p.Scale, e);
             }
 
             if (!anyLeft) Finish();
