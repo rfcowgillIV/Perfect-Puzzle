@@ -197,7 +197,12 @@ namespace PerfectPuzzle.Runtime
                 p.T.localScale = p.Scale;
             }
             for (int i = 0; i < cast.Count && i < _castScales.Count; i++)
-                if (cast[i] != null) cast[i].localScale = _castScales[i];
+            {
+                if (cast[i] == null) continue;
+                cast[i].localScale = _castScales[i];
+                Debug.Log($"[Unfold] restored '{cast[i].name}' scale={_castScales[i]} " +
+                          $"pos={cast[i].position} active={cast[i].gameObject.activeInHierarchy}");
+            }
 
             _running = false;
             enabled = false;
