@@ -236,6 +236,16 @@ namespace PerfectPuzzle.EditorTools
         private const string FlowersPale = "31_9";
         private const string FruitTree = "23_10";
 
+        // Small clutter. The point of these is that nobody looks at them
+        // directly: they are the difference between a room and a set.
+        private const string TableBottle = "12_5";   // bottle on a side table
+        private const string TablePlate  = "11_4";   // plate, half eaten
+        private const string TablePapers = "11_6";   // papers left out
+        private const string SmallCrate  = "13_7";
+        private const string Brazier     = "15_8";   // standing fire bowl
+        private const string DeadTwig    = "14_5";   // broom-ish; reads as swept-up
+        private const string Bench       = "10_4";
+
         private const int RoomWidth = 11;
         private const int RoomDepth = 8;
         private const int WallHeight = 4;
@@ -722,6 +732,16 @@ namespace PerfectPuzzle.EditorTools
 
                 PlaceUpright(room, Desk, 5, 4.6f, 0, "Desk");
                 PlaceUpright(room, Chair, 5, 3.2f, 0, "Chair");
+
+                // Somebody lives here. A side table with a bottle that has
+                // been poured from, papers nobody filed, a bench pulled out of
+                // line. All clear of the clues at (5,4.5), (3.2,1.4) and the
+                // back wall, and none of it on the player's path from (5,0.5).
+                PlaceUpright(room, TableBottle, 1.3f, 5.8f, 0, "SideTable");
+                PlaceUpright(room, TablePapers, 2.1f, 6.6f, 0, "LoosePapers");
+                PlaceUpright(room, Bench, 9.5f, 2.6f, 0, "Bench");
+                PlaceUpright(room, SmallCrate, 0.7f, 3.4f, 0, "Box");
+                PlaceUpright(room, TablePlate, 7.9f, 6.5f, 0, "Supper");
             }
         };
 
@@ -792,6 +812,17 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Crate, 9.4f, 0.6f, 0, "Crate_FR");
                 PlaceUpright(room, Crate, 0.6f, 6.6f, 0, "Crate_BL");
                 PlaceUpright(room, Crate, 9.4f, 6.6f, 0, "Crate_BR");
+
+                // "Lived in" here cannot mean mess, or the room stops making
+                // its argument. It means USED - and used things in a drill
+                // hall come in matched pairs, placed where a quartermaster
+                // would put them. Everything below is mirrored about x = 4.5.
+                PlaceUpright(room, Brazier, 1.6f, 5.4f, 0, "Brazier_L");
+                PlaceUpright(room, Brazier, 8.4f, 5.4f, 0, "Brazier_R");
+                PlaceUpright(room, Bench, 1.6f, 2.2f, 0, "Bench_L");
+                PlaceUpright(room, Bench, 8.4f, 2.2f, 0, "Bench_R");
+                PlaceUpright(room, SmallCrate, 2.6f, 6.6f, 0, "Kit_L");
+                PlaceUpright(room, SmallCrate, 7.4f, 6.6f, 0, "Kit_R");
             }
         };
 
@@ -840,8 +871,13 @@ namespace PerfectPuzzle.EditorTools
                            Mood = LightMood.Mood.Daylight },
                 // A green uplight among the planters, so the leaves feel like
                 // they are throwing colour around rather than just being green.
-                new Lamp { Name = "Light_Foliage", Pos = new Vector3(8.6f, 0.6f, 6f),
-                           Color = new Color(0.55f, 0.90f, 0.55f), Intensity = 2.4f, Range = 4.5f }
+                // Foliage bounce. At 2.4 over 4.5 units this was a bright
+                // green blob on the floor rather than light coming off leaves.
+                // Bounce is weak and broad by nature: a third the strength
+                // over nearly twice the radius reads as the room being green
+                // rather than as a lamp someone left on.
+                new Lamp { Name = "Light_Foliage", Pos = new Vector3(8.6f, 1.1f, 6f),
+                           Color = new Color(0.62f, 0.88f, 0.60f), Intensity = 0.9f, Range = 7.5f }
             },
 
             Props = room =>
@@ -867,6 +903,15 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, FlowersWarm, 1.6f, 5.9f, 0, "Flowers_a");
                 PlaceUpright(room, FlowersCool, 9.0f, 6.9f, 0, "Flowers_b");
                 PlaceUpright(room, FlowersPale, 0.9f, 2.4f, 0, "Flowers_c");
+
+                // Somebody gardens here: a bench mid-job, a pot put down and
+                // not picked up, swept cuttings in the corner. Clear of the
+                // clues at (2.6,1.8) and (4.2,4.5) and of both Clues' spots.
+                PlaceUpright(room, TablePapers, 6.6f, 6.8f, 0, "PottingBench");
+                PlaceUpright(room, SmallCrate, 5.9f, 6.3f, 0, "SeedBox");
+                PlaceUpright(room, DeadTwig, 0.6f, 4.0f, 0, "Cuttings");
+                PlaceUpright(room, Bush, 9.8f, 4.2f, 0, "Bush_c");
+                PlaceUpright(room, FlowersWarm, 10.1f, 5.9f, 0, "Flowers_d");
             }
         };
 
@@ -963,6 +1008,19 @@ namespace PerfectPuzzle.EditorTools
                 // A wall torch by the stage door, because a corridor off a
                 // stage always has one and it gives the right wall something.
                 PlaceUpright(room, WallTorch, 10f, 4.4f, 1, "StageDoorTorch");
+
+                // Backstage was the emptiest room in the game, which is the
+                // wrong note: the space behind a stage is where everything
+                // gets dumped between scenes. Clear of the four clues and both
+                // Madames.
+                PlaceUpright(room, TableBottle, 2.2f, 6.6f, 0, "DressingTable");
+                PlaceUpright(room, TablePapers, 1.2f, 4.6f, 0, "CueSheets");
+                PlaceUpright(room, SmallCrate, 0.6f, 3.2f, 0, "PropBox_a");
+                PlaceUpright(room, SmallCrate, 7.2f, 6.9f, 0, "PropBox_b");
+                PlaceUpright(room, Bench, 9.6f, 3.4f, 0, "WaitingBench");
+                PlaceUpright(room, DeadTwig, 10.1f, 6.2f, 0, "Broom");
+                PlaceUpright(room, Sack, 6.6f, 1.3f, 0, "Sack_c");
+                PlaceUpright(room, Crate, 0.8f, 6.1f, 0, "Crate_e");
             }
         };
 
