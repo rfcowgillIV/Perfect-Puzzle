@@ -819,8 +819,8 @@ namespace PerfectPuzzle.EditorTools
                 // would put them. Everything below is mirrored about x = 4.5.
                 PlaceUpright(room, Brazier, 1.6f, 5.4f, 0, "Brazier_L");
                 PlaceUpright(room, Brazier, 8.4f, 5.4f, 0, "Brazier_R");
-                PlaceUpright(room, Bench, 1.6f, 2.2f, 0, "Bench_L");
-                PlaceUpright(room, Bench, 8.4f, 2.2f, 0, "Bench_R");
+                PlaceUpright(room, Bench, 1.6f, 3.4f, 0, "Bench_L");
+                PlaceUpright(room, Bench, 8.4f, 3.4f, 0, "Bench_R");
                 PlaceUpright(room, SmallCrate, 2.6f, 6.6f, 0, "Kit_L");
                 PlaceUpright(room, SmallCrate, 7.4f, 6.6f, 0, "Kit_R");
             }
@@ -889,19 +889,19 @@ namespace PerfectPuzzle.EditorTools
 
                 // Potting benches down the right side, clear of the clue at
                 // (8.0, 2.4, 7.48) and Clue's spot at (8.6, 0.5, 3.2).
-                PlaceUpright(room, Planter, 9.6f, 6.4f, 0, "Planter_a");
-                PlaceUpright(room, Planter, 9.6f, 5.4f, 0, "Planter_b");
+                PlaceUpright(room, Planter, 9.7f, 6.6f, 0, "Planter_a");
+                PlaceUpright(room, Planter, 9.7f, 5.2f, 0, "Planter_b");
                 PlaceUpright(room, Planter, 0.5f, 6.2f, 0, "Planter_c");
                 PlaceUpright(room, Planter, 0.5f, 5.2f, 0, "Planter_d");
 
                 PlaceUpright(room, PottedTree, 1.1f, 7.0f, 0, "Tree_a");
-                PlaceUpright(room, FruitTree, 9.9f, 7.1f, 0, "Tree_b");
+                PlaceUpright(room, FruitTree, 8.3f, 7.2f, 0, "Tree_b");
 
                 PlaceUpright(room, Bush, 0.6f, 1.2f, 0, "Bush_a");
                 PlaceUpright(room, Bush, 10.1f, 1.4f, 0, "Bush_b");
 
                 PlaceUpright(room, FlowersWarm, 1.6f, 5.9f, 0, "Flowers_a");
-                PlaceUpright(room, FlowersCool, 9.0f, 6.9f, 0, "Flowers_b");
+                PlaceUpright(room, FlowersCool, 10.2f, 7.4f, 0, "Flowers_b");
                 PlaceUpright(room, FlowersPale, 0.9f, 2.4f, 0, "Flowers_c");
 
                 // Somebody gardens here: a bench mid-job, a pot put down and
@@ -910,8 +910,8 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, TablePapers, 6.6f, 6.8f, 0, "PottingBench");
                 PlaceUpright(room, SmallCrate, 5.9f, 6.3f, 0, "SeedBox");
                 PlaceUpright(room, DeadTwig, 0.6f, 4.0f, 0, "Cuttings");
-                PlaceUpright(room, Bush, 9.8f, 4.2f, 0, "Bush_c");
-                PlaceUpright(room, FlowersWarm, 10.1f, 5.9f, 0, "Flowers_d");
+                PlaceUpright(room, Bush, 9.5f, 2.6f, 0, "Bush_c");
+                PlaceUpright(room, FlowersWarm, 10.2f, 4.0f, 0, "Flowers_d");
             }
         };
 
@@ -1002,7 +1002,7 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Crate, 8.2f, 6.9f, 0, "Crate_b");
                 PlaceUpright(room, Crate, 8.75f, 6.5f, 1, "Crate_c");
                 PlaceUpright(room, Crate, 1.4f, 1.1f, 0, "Crate_d");
-                PlaceUpright(room, Sack, 2.3f, 1.4f, 0, "Sack_a");
+                PlaceUpright(room, Sack, 3.4f, 0.9f, 0, "Sack_a");
                 PlaceUpright(room, Sack, 9.3f, 2.1f, 0, "Sack_b");
 
                 // A wall torch by the stage door, because a corridor off a
