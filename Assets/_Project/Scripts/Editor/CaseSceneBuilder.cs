@@ -387,6 +387,28 @@ namespace PerfectPuzzle.EditorTools
             NpcController npc = BuildNpcs(root.transform, spec, caseDef);
             Camera cam = BuildCamera(root.transform, spec);
 
+            // The room assembles itself when the case begins. Attached here
+            // rather than inside BuildRoom because it needs the cast, which
+            // does not exist until the player, the clues and the NPCs are
+            // built - and the set has to be finished before anyone stands on
+            // it.
+            Transform roomT = root.transform.Find("Room");
+            if (roomT != null)
+            {
+                var unfold = roomT.gameObject.AddComponent<DioramaUnfold>();
+                unfold.cast = new List<Transform>();
+
+                Transform clues = root.transform.Find("Clues");
+                if (clues != null) unfold.cast.Add(clues);
+                if (player != null) unfold.cast.Add(player.transform);
+                foreach (NpcController n in root.GetComponentsInChildren<NpcController>())
+                    unfold.cast.Add(n.transform);
+            }
+            else
+            {
+                Debug.LogError("Scene builder: no Room to attach the unfold to.");
+            }
+
             if (player != null)
             {
                 var follow = cam.gameObject.AddComponent<CameraFollow>();
@@ -673,11 +695,6 @@ namespace PerfectPuzzle.EditorTools
 
             style.Props?.Invoke(room.transform);
 
-            // The room assembles itself when the case begins. Only the Room
-            // gets this: the player, the clues and the cast are not part of
-            // the set, and a clue that materialises is one the player watches
-            // arrive rather than finds.
-            room.AddComponent<DioramaUnfold>();
         }
 
         // ---------- the places ----------

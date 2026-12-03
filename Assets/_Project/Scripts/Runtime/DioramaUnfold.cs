@@ -54,6 +54,10 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Seconds before the first piece lands, so the room is empty for a beat.")]
         public float leadIn = 0.12f;
 
+        [Tooltip("The cast and the evidence: hidden until the set is built, then " +
+                 "brought in together. Set by the scene builder.")]
+        public List<Transform> cast = new List<Transform>();
+
         private struct Piece
         {
             public Transform T;
@@ -63,6 +67,7 @@ namespace PerfectPuzzle.Runtime
         }
 
         private readonly List<Piece> _pieces = new List<Piece>();
+        private readonly List<Vector3> _castScales = new List<Vector3>();
         private float _elapsed;
         private bool _running;
 
@@ -117,6 +122,23 @@ namespace PerfectPuzzle.Runtime
                 t.localScale = Vector3.zero;
 
                 _pieces.Add(p);
+            }
+
+            // The set is built before anyone is standing on it. Without this
+            // the detective, the cast and the clues hovered in black space for
+            // the whole unfold, waiting for a floor to arrive under them -
+            // which looks like the room failed to load rather than like a
+            // scene being set.
+            //
+            // They come back all at once when the room finishes, so no single
+            // clue is singled out by arriving on its own. Scale zero rather
+            // than SetActive(false): a disabled object stops its scripts, and
+            // these have controllers and triggers that expect to be awake.
+            foreach (Transform c in cast)
+            {
+                if (c == null) continue;
+                _castScales.Add(c.localScale);
+                c.localScale = Vector3.zero;
             }
 
             _running = true;
@@ -174,6 +196,9 @@ namespace PerfectPuzzle.Runtime
                 p.T.localPosition = p.Home;
                 p.T.localScale = p.Scale;
             }
+            for (int i = 0; i < cast.Count && i < _castScales.Count; i++)
+                if (cast[i] != null) cast[i].localScale = _castScales[i];
+
             _running = false;
             enabled = false;
         }
