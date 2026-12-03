@@ -672,6 +672,12 @@ namespace PerfectPuzzle.EditorTools
                 }
 
             style.Props?.Invoke(room.transform);
+
+            // The room assembles itself when the case begins. Only the Room
+            // gets this: the player, the clues and the cast are not part of
+            // the set, and a clue that materialises is one the player watches
+            // arrive rather than finds.
+            room.AddComponent<DioramaUnfold>();
         }
 
         // ---------- the places ----------
