@@ -25,7 +25,8 @@ BUILDER = Path(__file__).resolve().parent.parent / \
     "Assets/_Project/Scripts/Editor/CaseSceneBuilder.cs"
 
 CASE_ROOM = {"Case01": "Study", "Case02": "DrillHall",
-             "Case03": "Greenhouse", "Case04": "Backstage"}
+             "Case03": "Greenhouse", "Case04": "Backstage",
+             "Case05": "Workshop"}
 
 PROP_MIN = 0.85   # closer than this and two props visibly interpenetrate
 CLUE_MIN = 1.00   # closer than this and a prop can hide a floor clue

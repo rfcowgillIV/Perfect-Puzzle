@@ -281,3 +281,9 @@ write("voice_narrator",  voice_blip(330, "sine", 0.060),            peak=0.22)
 # Madame Misdirection: low and smooth where the Captain is low and clipped, with
 # a little shimmer on top. She should sound like she is enjoying herself.
 write("voice_misdirection", voice_blip(294, "sine", 0.070, bite=0.45), peak=0.27)
+# Dial: a tick rather than a tone. He is a gauge, so his voice is the shortest
+# and driest in the cast - a square wave cut off almost immediately, with no
+# bite and no shimmer. Pitched between the Captain's growl and the narrator's
+# middle so he is distinguishable from both with your eyes shut. In the game he
+# is also played at 0.92 pitch, which drops him a little further still.
+write("voice_dial", voice_blip(247, "square", 0.042), peak=0.24)

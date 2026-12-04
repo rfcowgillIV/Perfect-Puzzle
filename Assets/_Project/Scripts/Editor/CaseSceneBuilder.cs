@@ -382,6 +382,54 @@ namespace PerfectPuzzle.EditorTools
             Author = Case04Authoring.Author
         };
 
+        private static readonly CaseScene Case05 = new CaseScene
+        {
+            Label = "Case 5",
+            CaseFolder = "Assets/_Project/Data/Cases/Case05",
+            CasePath = "Assets/_Project/Data/Cases/Case05/Case05_TheCurve.asset",
+            ScenePath = "Assets/_Project/Scenes/Case05_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case05_PostProcess.asset",
+            Room = Workshop,
+            // Six findable clues, more than any other case, because this one is
+            // played in three rounds and the player is in here far longer. Two of
+            // them - the tray and the welded box - are the objects round one asks
+            // about, so the first question is answered by things the player has
+            // already picked up and turned over.
+            //
+            // The case's other two clues are not here on purpose: the_box and
+            // the_setting are awarded by solving rounds 1 and 2, and are what make
+            // round 3 need them.
+            Placements = new Dictionary<string, (string, Vector3)>
+            {
+                ["empty_tray"] = (SmallCrate, new Vector3(3.4f, 1.4f, 5.6f)),
+                ["welded_box"] = (Chest, new Vector3(6.6f, 1.4f, 5.6f)),
+                ["logbook"] = (BooksOpen, new Vector3(4.6f, 1.4f, 5.2f)),
+                ["bench_note"] = (SealedNote, new Vector3(5.6f, 1.4f, 5.2f)),
+                ["tool_rack"] = (Corkboard, new Vector3(2.6f, 1.45f, 7.48f)),
+                ["shavings"] = (Papers, new Vector3(2.2f, 0.5f, 2.6f))
+            },
+            Npcs = new[]
+            {
+                // Dial hands over nothing. Every clue in this case is in the room
+                // or earned by solving a round, which suits him: he is not a
+                // witness, he is the person setting the test.
+                new NpcSpec
+                {
+                    Name = "Dial",
+                    VoiceClip = "voice_dial",
+                    VoicePitch = 0.92f,
+                    SheetPath = "Assets/_Project/Art/Characters/dial_walk.png",
+                    // Clear of the right-hand stool. At (7.4, 2.8) he stood close
+                    // enough to it that the layout checker flagged him as hideable,
+                    // and an NPC behind a stool is a conversation the player cannot
+                    // find.
+                    Position = new Vector3(6.8f, 0.5f, 2.4f),
+                    Asks = true
+                }
+            },
+            Author = Case05Authoring.Author
+        };
+
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
         public static void BuildCase1() => Build(Case01);
 
@@ -393,6 +441,9 @@ namespace PerfectPuzzle.EditorTools
 
         [MenuItem("Perfect Puzzle/Build Case 4 Playable Scene")]
         public static void BuildCase4() => Build(Case04);
+
+        [MenuItem("Perfect Puzzle/Build Case 5 Playable Scene")]
+        public static void BuildCase5() => Build(Case05);
 
         private static void Build(CaseScene spec)
         {
@@ -585,6 +636,9 @@ namespace PerfectPuzzle.EditorTools
 
         [MenuItem("Perfect Puzzle/Author and Build Case 4")]
         public static void AuthorAndBuildCase4() => AuthorAndBuild(Case04);
+
+        [MenuItem("Perfect Puzzle/Author and Build Case 5")]
+        public static void AuthorAndBuildCase5() => AuthorAndBuild(Case05);
 
         private static void AuthorAndBuild(CaseScene spec)
         {
@@ -1184,6 +1238,114 @@ namespace PerfectPuzzle.EditorTools
             }
         };
 
+        /// <summary>
+        /// Dial's workshop, for Case 5 (The Difficulty Curve).
+        ///
+        /// The first room designed for the diorama system rather than retrofitted
+        /// into it, and the only one where the case is played in three rounds, so
+        /// the player stands here far longer than anywhere else. That changes what
+        /// the room has to do: it is not a backdrop for one conversation, it is
+        /// somewhere to be for twenty minutes.
+        ///
+        /// It argues the case's point the way the others do. Case 5 is about a
+        /// curve - each step needing the last - so this is a room full of
+        /// mechanisms, every one of them a thing that only works in an order.
+        /// Gauges on the wall, a bench of parts, a brazier for the brass. It is
+        /// also the warmest room in the game after the study, because Dial is
+        /// precise rather than cold and the room should say so before he does.
+        /// </summary>
+        private static RoomStyle _workshop;
+        private static RoomStyle Workshop => _workshop ??= new RoomStyle
+        {
+            Name = "the workshop",
+            FloorSprite = FloorStone,
+            FloorTint = new Color(0.46f, 0.42f, 0.38f),   // warm grey flags
+            WallTint  = new Color(0.20f, 0.21f, 0.26f),
+            TrimTint  = new Color(0.30f, 0.26f, 0.22f),   // brass-ish trim
+
+            AmbientSky     = new Color(0.22f, 0.23f, 0.30f),
+            AmbientEquator = new Color(0.20f, 0.19f, 0.21f),
+            AmbientGround  = new Color(0.14f, 0.12f, 0.11f),
+            FogColor = new Color(0.05f, 0.05f, 0.07f),
+            FogStart = 9f, FogEnd = 22f,
+
+            KeyColor = new Color(0.44f, 0.48f, 0.64f),
+            KeyIntensity = 0.24f,
+            KeyEuler = new Vector3(54f, -28f, 0f),
+            KeyShadowStrength = 0.86f,
+
+            Lamps = new[]
+            {
+                // The bench lamp. Hard, white and close: this is the light the
+                // work is actually done by, and it is the brightest thing in the
+                // room by a long way because that is how a workbench looks.
+                new Lamp { Name = "Light_Bench", Pos = new Vector3(5f, 2.3f, 5.4f),
+                           Color = new Color(0.92f, 0.95f, 1f), Intensity = 13f, Range = 9f,
+                           Shadows = true },
+
+                // The brazier he heats brass over. Warm, alive, and the reason
+                // the room reads as somebody's rather than a laboratory.
+                new Lamp { Name = "Light_Brazier", Pos = new Vector3(9.2f, 1.1f, 6.2f),
+                           Color = new Color(1f, 0.64f, 0.30f), Intensity = 7f, Range = 8f,
+                           Shadows = true, Mood = LightMood.Mood.Fire },
+
+                // Daylight through the one window, cool against all that brass.
+                new Lamp { Name = "Light_Window", Pos = new Vector3(1.8f, 1.7f, 6.6f),
+                           Color = new Color(0.68f, 0.78f, 1f), Intensity = 5f, Range = 8f,
+                           Mood = LightMood.Mood.Daylight },
+
+                // The near half again. Without this the player walks in through a
+                // black band, which every room here has needed and none of them
+                // wants to be reminded of.
+                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.6f, 1.4f),
+                           Color = new Color(0.86f, 0.84f, 0.88f), Intensity = 5.5f, Range = 8f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                PlaceUpright(room, Window, 1.8f, backZ - 0.01f, 1, "Window");
+
+                // Gauges. The round mirror tile is the only circular face in the
+                // set and at this size reads as a dial rather than a mirror, which
+                // is exactly what a gauge-maker's wall should be covered in. The
+                // cuckoo clock earns its place here more than anywhere: it is the
+                // one object in the game that is a mechanism AND tells you a
+                // reading, which is Dial's whole job.
+                PlaceUpright(room, RoundMirror, 4.2f, backZ - 0.01f, 2, "Gauge_a");
+                PlaceUpright(room, RoundMirror, 5.4f, backZ - 0.01f, 2, "Gauge_b");
+                PlaceUpright(room, CuckooClock, 7.6f, backZ - 0.01f, 2, "WorkshopClock");
+
+                // The bench, running across the middle of the room. The clues of
+                // round one sit on it, so nothing else may.
+                PlaceUpright(room, Desk, 5f, 5.6f, 0, "Bench");
+                PlaceUpright(room, Chair, 5f, 4.2f, 0, "Stool_centre");
+                PlaceUpright(room, Bench, 2.2f, 3.6f, 0, "Stool_left");
+                PlaceUpright(room, Bench, 7.8f, 3.6f, 0, "Stool_right");
+
+                // The hot end. Brass is worked here, which is the reason there
+                // are brass shavings under a stool for the player to find.
+                PlaceUpright(room, Brazier, 9.2f, 6.2f, 0, "Brazier");
+                PlaceUpright(room, Anvil, 8.4f, 4.8f, 0, "Anvil");
+                PlaceUpright(room, SmallCrate, 9.8f, 3.4f, 0, "Offcuts");
+
+                // Stock and storage down the cold side.
+                PlaceUpright(room, WallRack, 0.5f, 4.4f, 1, "ToolShelf");
+                PlaceUpright(room, BottleShelf, 0.5f, 2.6f, 1, "OilShelf");
+                PlaceUpright(room, Crate, 0.7f, 6.4f, 0, "StockCrate");
+                PlaceUpright(room, Chest, 1.9f, 1.4f, 0, "PartsChest");
+
+                // The things that make it his. A gauge-maker keeps notes, and a
+                // man who calibrates for a living owns more than one timepiece.
+                PlaceUpright(room, Inkwell, 4.2f, 5.6f, 1, "Inkwell");
+                PlaceUpright(room, Scroll, 7.0f, 6.6f, 0, "RolledPlans");
+                PlaceUpright(room, BookBlue, 8.8f, 1.2f, 0, "Manual");
+                PlaceUpright(room, Candlestand, 3.2f, 1.2f, 0, "Candlestand");
+                PlaceUpright(room, Thistle, 10.1f, 5.4f, 0, "DriedSprig");
+            }
+        };
+
         /// <summary>The three clues, each clickable.</summary>
         private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def, CaseScene spec)
         {
@@ -1215,7 +1377,10 @@ namespace PerfectPuzzle.EditorTools
                     // that is deliberate rather than an omission.
                     bool carried = spec.Npcs != null &&
                                    spec.Npcs.Any(n => n != null && n.GivesClueId == clue.clueId);
-                    if (!carried)
+                    // An awarded clue is handed over by solving an earlier round.
+                    // It has no place in the room by design, and warning about it
+                    // every build would train us to ignore this warning.
+                    if (!carried && !clue.awardedOnSolve)
                         Debug.LogWarning($"{spec.Label} scene: no placement for clue '{clue.clueId}'.");
                     continue;
                 }
