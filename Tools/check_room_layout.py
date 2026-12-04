@@ -45,6 +45,35 @@ ALLOWED = {
 }
 
 
+SCRIPTS = Path(__file__).resolve().parent.parent / "Assets/_Project/Scripts"
+
+
+def check_braces() -> list:
+    """Catch a scripted edit that dropped or doubled a brace.
+
+    Every edit to these files is made by a script applying string
+    replacements, and twice now one has landed mid-block and left the file
+    one brace out. Unity reports that as `CS1022: Type or namespace
+    definition, or end-of-file expected` at the LAST line of the file,
+    which points nowhere near the actual damage - and only after a pull,
+    a refresh and a twenty-second recompile on the other machine.
+
+    Counting braces is crude: it cannot see a brace inside a string or a
+    comment, and it would miss two errors that cancel out. It does not
+    need to be clever. It needs to run in a tenth of a second and catch
+    the one mistake that actually happens.
+    """
+    issues = []
+    for f in sorted(SCRIPTS.rglob("*.cs")):
+        text = f.read_text()
+        opened, closed = text.count("{"), text.count("}")
+        if opened != closed:
+            issues.append(
+                f"[braces] {f.relative_to(SCRIPTS)}: {opened} open, {closed} close "
+                f"({opened - closed:+d})")
+    return issues
+
+
 def main() -> int:
     src = BUILDER.read_text()
 
@@ -76,7 +105,7 @@ def main() -> int:
         pts.append(("PLAYER_START", 5.0, 0.5, 0.5))
         fixed[room] = pts
 
-    issues = []
+    issues = check_braces()
     for room, props in rooms.items():
         for i, a in enumerate(props):
             for b in props[i + 1:]:

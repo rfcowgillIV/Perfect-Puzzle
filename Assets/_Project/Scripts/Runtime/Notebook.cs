@@ -73,6 +73,5 @@ namespace PerfectPuzzle.Runtime
         /// the player out of the very round that hands it over.
         /// </summary>
         private static bool Gating(Clue c) => c != null && c.required && !c.awardedOnSolve;
-        }
     }
 }
