@@ -414,7 +414,17 @@ namespace PerfectPuzzle.EditorTools
                 var follow = cam.gameObject.AddComponent<CameraFollow>();
                 follow.target = player.transform;
                 follow.offset = new Vector3(0f, 7f, -6.5f);
-                follow.minXZ = new Vector2(2f, -4f);
+                // The near clamp has to let the camera pull back as far as its
+                // own offset wants, or the player walks off the BOTTOM of the
+                // screen. The detective starts at z = 0.5 and the offset is
+                // -6.5, so the camera wants z = -6; clamped at -4 it eased
+                // forward and left him below the view entirely.
+                //
+                // This was always broken. It stayed hidden because the editor
+                // does not run while it is in the background, so every
+                // screenshot caught the camera still parked at its authored
+                // position with the detective correctly in shot.
+                follow.minXZ = new Vector2(2f, -6.5f);
                 // The far clamp has to let the camera reach the back of the room.
                 // At 2f it stopped a third of the way up and the detective walked
                 // off the top of the screen on his way to the corkboard. RoomDepth
@@ -736,7 +746,7 @@ namespace PerfectPuzzle.EditorTools
                 new Lamp { Name = "Light_Candle", Pos = new Vector3(7.5f, 1f, 2.5f),
                            Color = new Color(1f, 0.74f, 0.38f), Intensity = 3.0f, Range = 4f,
                            Mood = LightMood.Mood.Candle },
-                new Lamp { Name = "Light_Window", Pos = new Vector3(2f, 2.5f, RoomDepth - 1f),
+                new Lamp { Name = "Light_Window", Pos = new Vector3(2f, 1.6f, RoomDepth - 1f),
                            Color = new Color(0.58f, 0.72f, 1f), Intensity = 3.0f, Range = 5.5f,
                            Shadows = true, Mood = LightMood.Mood.Daylight },
                 new Lamp { Name = "Light_Desk", Pos = new Vector3(5f, 1.5f, 4.2f),
@@ -746,7 +756,7 @@ namespace PerfectPuzzle.EditorTools
             Props = room =>
             {
                 float backZ = RoomDepth - 0.5f;
-                PlaceUpright(room, Window, 2, backZ - 0.01f, 2, "Window");
+                PlaceUpright(room, Window, 2, backZ - 0.01f, 1, "Window");
                 PlaceUpright(room, Fireplace, 9, RoomDepth - 1.2f, 0, "Fireplace");
                 PlaceUpright(room, CandleTall, 7.5f, 2.5f, 0, "Candle");
 
@@ -812,10 +822,10 @@ namespace PerfectPuzzle.EditorTools
             {
                 // A matched pair of high windows, because of course they are a
                 // matched pair.
-                new Lamp { Name = "Light_HighWindow_L", Pos = new Vector3(2.5f, 3.2f, RoomDepth - 1f),
+                new Lamp { Name = "Light_HighWindow_L", Pos = new Vector3(2.5f, 2.1f, RoomDepth - 1f),
                            Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
                            Shadows = true, Mood = LightMood.Mood.Daylight },
-                new Lamp { Name = "Light_HighWindow_R", Pos = new Vector3(7.5f, 3.2f, RoomDepth - 1f),
+                new Lamp { Name = "Light_HighWindow_R", Pos = new Vector3(7.5f, 2.1f, RoomDepth - 1f),
                            Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
                            Mood = LightMood.Mood.Daylight },
                 new Lamp { Name = "Light_Hall_Front", Pos = new Vector3(5f, 3.4f, 1.5f),
@@ -826,8 +836,8 @@ namespace PerfectPuzzle.EditorTools
             {
                 float backZ = RoomDepth - 0.5f;
 
-                PlaceUpright(room, Window, 2.5f, backZ - 0.01f, 2, "HighWindowL");
-                PlaceUpright(room, Window, 7.5f, backZ - 0.01f, 2, "HighWindowR");
+                PlaceUpright(room, Window, 2.5f, backZ - 0.01f, 1, "HighWindowL");
+                PlaceUpright(room, Window, 7.5f, backZ - 0.01f, 1, "HighWindowR");
 
                 // Matched banners. Mirrored about the room's centre line.
                 PlaceUpright(room, Banner, 0.6f, backZ - 0.01f, 2, "BannerL");
@@ -911,8 +921,8 @@ namespace PerfectPuzzle.EditorTools
             {
                 float backZ = RoomDepth - 0.5f;
 
-                PlaceUpright(room, Window, 3f, backZ - 0.01f, 2, "GlassBackL");
-                PlaceUpright(room, Window, 6f, backZ - 0.01f, 2, "GlassBackR");
+                PlaceUpright(room, Window, 3f, backZ - 0.01f, 1, "GlassBackL");
+                PlaceUpright(room, Window, 6f, backZ - 0.01f, 1, "GlassBackR");
 
                 // Potting benches down the right side, clear of the clue at
                 // (8.0, 2.4, 7.48) and Clue's spot at (8.6, 0.5, 3.2).
