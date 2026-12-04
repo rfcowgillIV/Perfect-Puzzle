@@ -143,7 +143,12 @@ namespace PerfectPuzzle.EditorTools
             {
                 ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),      // on the desk
                 ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),       // under the table
-                ["partner_note"] = (Corkboard, new Vector3(7f, 2.4f, 7.48f))    // on the back wall
+                // Eye level, not ceiling level. Every wall-mounted clue used to
+                // hang at 2.4 - above the detective's head, which made them
+                // read as architecture rather than as something to walk up to
+                // and read. Reach is measured on the floor plane and ignores
+                // height, so this changes how they look, not how they play.
+                ["partner_note"] = (Corkboard, new Vector3(7f, 1.45f, 7.48f))    // on the back wall
             },
             Npcs = new[]
             {
@@ -172,7 +177,7 @@ namespace PerfectPuzzle.EditorTools
             // for them; the Captain withholds nothing the player cannot reach.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["rule_count"] = (Corkboard, new Vector3(4f, 2.4f, 7.48f)),
+                ["rule_count"] = (Corkboard, new Vector3(4f, 1.45f, 7.48f)),
                 ["rule_red_blue"] = (Papers, new Vector3(8.3f, 1.4f, 5.2f)),
                 ["rule_green_end"] = (Papers, new Vector3(2.4f, 0.5f, 2.1f)),
                 ["rule_yellow"] = (Papers, new Vector3(5f, 1.4f, 4.5f))
@@ -281,7 +286,7 @@ namespace PerfectPuzzle.EditorTools
             Placements = new Dictionary<string, (string, Vector3)>
             {
                 ["bootprint"] = (Crate, new Vector3(2.6f, 0.5f, 1.8f)),
-                ["soil"] = (Corkboard, new Vector3(8f, 2.4f, 7.48f)),
+                ["soil"] = (Corkboard, new Vector3(8f, 1.45f, 7.48f)),
                 ["apron_string"] = (Papers, new Vector3(4.2f, 1.4f, 4.5f))
             },
             Npcs = new[]
@@ -322,7 +327,7 @@ namespace PerfectPuzzle.EditorTools
             // is the joke: she tells you the truth if you bother to ask twice.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["back_latch"] = (Corkboard, new Vector3(6f, 2.4f, 7.48f)),
+                ["back_latch"] = (Corkboard, new Vector3(6f, 1.45f, 7.48f)),
                 ["glove_fibre"] = (Papers, new Vector3(8.4f, 1.4f, 5.4f)),
                 ["scuffs"] = (Crate, new Vector3(2.6f, 0.5f, 2.2f)),
                 ["ticket_stub"] = (Papers, new Vector3(4.6f, 1.4f, 4.5f))
