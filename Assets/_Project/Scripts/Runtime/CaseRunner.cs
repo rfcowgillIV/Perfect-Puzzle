@@ -41,6 +41,17 @@ namespace PerfectPuzzle.Runtime
         public Text[] optionLabels;
         public Button hintButton;
         public Text hintText;
+
+        /// <summary>
+        /// The box the hint lives in, hidden until there is a hint to ask for.
+        ///
+        /// The button inside it was already hidden until HintTimer offered
+        /// one, but the panel behind it was not, so every case opened with an
+        /// empty teal rectangle parked in the top-right corner for the first
+        /// minute of play. An empty container is worse than no container: the
+        /// player reads it as a thing that failed to load.
+        /// </summary>
+        public GameObject hintPanel;
         public Button continueButton;
         public Text continueLabel;
 
@@ -88,6 +99,7 @@ namespace PerfectPuzzle.Runtime
             if (deductionBoard != null) deductionBoard.Hide();
             hintButton.gameObject.SetActive(false);
             hintText.text = string.Empty;
+            if (hintPanel != null) hintPanel.SetActive(false);
 
             // Named by the scene builder from the room's own style. It said
             // "the study" in every case, including the one set backstage at a
@@ -108,7 +120,11 @@ namespace PerfectPuzzle.Runtime
             if (continueButton != null)
                 continueButton.onClick.AddListener(
                     () => GameFlow.ContinueFrom(SceneManager.GetActiveScene().name));
-            hintTimer.HintBecameAvailable += () => hintButton.gameObject.SetActive(true);
+            hintTimer.HintBecameAvailable += () =>
+            {
+                if (hintPanel != null) hintPanel.SetActive(true);
+                hintButton.gameObject.SetActive(true);
+            };
 
             if (arrangementBoard != null)
             {

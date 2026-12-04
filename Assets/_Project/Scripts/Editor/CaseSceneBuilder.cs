@@ -864,7 +864,12 @@ namespace PerfectPuzzle.EditorTools
                 // 2, corkboard at 7, fireplace at 9 - and is the one object in
                 // the room that implies the time is passing.
                 PlaceUpright(room, Inkwell, 4.4f, 4.6f, 1, "Inkwell");
-                PlaceUpright(room, SealedNote, 2.1f, 6.6f, 1, "SealedLetter");
+                // Not on the papers table at (2.1, 6.6). Placed there it stood
+                // at eye height half a metre in front of the window and read
+                // as a card taped over the glass, blacking out the one cool
+                // light source in a warm room. On the floor by the desk it is
+                // a letter somebody dropped, which is the image anyway.
+                PlaceUpright(room, SealedNote, 6.0f, 2.9f, 0, "SealedLetter");
                 PlaceUpright(room, CuckooClock, 4.5f, backZ - 0.01f, 2, "CuckooClock");
             }
         };
@@ -1802,6 +1807,7 @@ namespace PerfectPuzzle.EditorTools
 
             runner.hintButton = MakeButton(hintHolder, "HintButton", font, out Text hintLabel);
             hintLabel.text = "Ask for a hint";
+            runner.hintPanel = hintHolder.gameObject;
 
             // --- the way onward, shown only once the case is solved ---
             // The way onward lives inside the dialogue panel, as its last row.
