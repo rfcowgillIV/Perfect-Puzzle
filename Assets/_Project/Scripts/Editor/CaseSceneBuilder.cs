@@ -834,6 +834,7 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Books, 9.6f, 5.3f, 0, "Books_floor");
                 PlaceUpright(room, Thistle, 7.0f, 6.6f, 0, "DriedThistle");
                 PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
+            }
         };
 
         /// <summary>
