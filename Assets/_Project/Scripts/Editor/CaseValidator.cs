@@ -199,12 +199,27 @@ namespace PerfectPuzzle.EditorTools
                 stripped.hintLadder = def.hintLadder;
                 stripped.clues = clues.Where(c => !c.awardedOnSolve).ToArray();
 
-                if (last.Validate(stripped).Count == 0)
+                // The rounds come across too. Without them the stripped case has
+                // no vocabulary, so a clue naming another round's answer id reads
+                // as a typo - and the round would then "fail" for a reason
+                // created by the stripping, which would pass this rule for
+                // exactly the wrong reason.
+                stripped.rounds = def.rounds;
+
+                // And the pass condition is specific rather than "reported
+                // something". The question is whether taking the awarded clues
+                // away leaves the round without a single answer - not whether it
+                // leaves it imperfect in some other way.
+                bool broke = last.Validate(stripped).Any(
+                    p => p.StartsWith("Ambiguous") || p.StartsWith("Unsolvable"));
+
+                if (!broke)
                     problems.Add(
-                        $"The last round is solvable without the {grantedBy.Count} clue(s) the " +
-                        "earlier rounds hand over, so the rounds do not build on each other. " +
-                        "Either make the final round depend on what was just proved, or this " +
-                        "is three puzzles sharing a room rather than a curve.");
+                        $"The last round still has exactly one answer without the " +
+                        $"{grantedBy.Count} clue(s) the earlier rounds hand over, so the rounds " +
+                        "do not build on each other. Either make the final round depend on what " +
+                        "was just proved, or this is several puzzles sharing a room rather than " +
+                        "a curve.");
             }
             finally
             {

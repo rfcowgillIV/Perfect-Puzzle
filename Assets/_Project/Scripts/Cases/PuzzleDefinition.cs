@@ -51,6 +51,16 @@ namespace PerfectPuzzle.Cases
         public string[] grantsClueIds;
 
         /// <summary>
+        /// Every id an answer to this puzzle could be: suspects, options, items.
+        ///
+        /// Needed because a clue's `eliminates` is a flat list of ids and, in a
+        /// case played in rounds, those ids belong to different rounds. A
+        /// deduction scanning the whole case's clues sees the ids of a choice
+        /// round and cannot otherwise tell them from a mistyped suspect name.
+        /// </summary>
+        public abstract IEnumerable<string> AnswerIds { get; }
+
+        /// <summary>
         /// Returns everything wrong with this puzzle. An empty list means sound.
         /// The owning case is passed in because most checks need its clue list.
         /// </summary>

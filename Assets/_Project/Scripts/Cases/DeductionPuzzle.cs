@@ -38,6 +38,9 @@ namespace PerfectPuzzle.Cases
         [Tooltip("One per wrong suspect, naming the clue that rules them out.")]
         public WrongAnswerResponse[] wrongAnswerResponses;
 
+        public override IEnumerable<string> AnswerIds =>
+            suspects?.Where(s => s != null).Select(s => s.suspectId) ?? Enumerable.Empty<string>();
+
         public override List<string> Validate(CaseDefinition owner)
         {
             var problems = new List<string>();
@@ -68,8 +71,16 @@ namespace PerfectPuzzle.Cases
             // "Believed" is what a player holding every clue at face value thinks.
             // A case has to be solvable under the first and misleading under the
             // second; checking only one of them is how an unfair case ships.
-            Dictionary<string, int> trueEliminations = Count(clues.Where(c => !c.IsRedHerring), ids, problems);
-            Dictionary<string, int> believedEliminations = Count(clues, ids, null);
+            // Ids that belong to a different round of the same case are not
+            // typos. In Case 5 the clues that rule out the empty tray and the
+            // welded box name options from round one; this round has never heard
+            // of them and must not report them as mistyped suspects.
+            var elsewhere = new HashSet<string>(
+                owner.Rounds.Where(r => r != null && r != this).SelectMany(r => r.AnswerIds));
+
+            Dictionary<string, int> trueEliminations =
+                Count(clues.Where(c => !c.IsRedHerring), ids, elsewhere, problems);
+            Dictionary<string, int> believedEliminations = Count(clues, ids, elsewhere, null);
 
             List<string> survivors = ids.Where(id => trueEliminations[id] == 0).ToList();
             List<string> believedSurvivors = ids.Where(id => believedEliminations[id] == 0).ToList();
@@ -105,6 +116,7 @@ namespace PerfectPuzzle.Cases
         }
 
         private static Dictionary<string, int> Count(IEnumerable<Clue> clues, List<string> ids,
+                                                     HashSet<string> answeredElsewhere,
                                                      List<string> problems)
         {
             var counts = ids.ToDictionary(id => id, _ => 0);
@@ -115,7 +127,9 @@ namespace PerfectPuzzle.Cases
                 foreach (string target in c.eliminates.Distinct())
                 {
                     if (counts.ContainsKey(target)) counts[target]++;
-                    else problems?.Add($"Clue '{c.clueId}' eliminates unknown suspect '{target}'.");
+                    else if (!answeredElsewhere.Contains(target))
+                        problems?.Add($"Clue '{c.clueId}' eliminates '{target}', which is not a " +
+                                      "suspect here and not an answer to any other round.");
                 }
             }
 

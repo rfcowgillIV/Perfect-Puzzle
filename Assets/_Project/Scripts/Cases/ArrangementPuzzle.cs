@@ -94,6 +94,8 @@ namespace PerfectPuzzle.Cases
         [Tooltip("The intended solution, left to right.")]
         public string[] solution;
 
+        public override IEnumerable<string> AnswerIds => items ?? Enumerable.Empty<string>();
+
         public override List<string> Validate(CaseDefinition owner)
         {
             var problems = new List<string>();

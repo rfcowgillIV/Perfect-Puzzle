@@ -34,6 +34,9 @@ namespace PerfectPuzzle.Cases
 
         public string correctOptionId;
 
+        public override IEnumerable<string> AnswerIds =>
+            options?.Where(o => o != null).Select(o => o.optionId) ?? Enumerable.Empty<string>();
+
         public override List<string> Validate(CaseDefinition owner)
         {
             var problems = new List<string>();
