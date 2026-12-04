@@ -243,13 +243,34 @@ namespace PerfectPuzzle.EditorTools
 
         // Character props: the ones doing the work of making a room feel like
         // somebody's rather than a set. Each implies a habit.
-        private const string Books      = "12_2";
-        private const string BooksOpen  = "13_2";
+        // Every one of these was read off a rendered contact sheet of the
+        // spritesheet rather than guessed from its grid position. The four
+        // that used to live here - 12_2, 13_2, 12_1 and 15_7 - were guesses,
+        // and all four were wrong: the first two are green cloth banners, the
+        // third an orange panel and the fourth a floor grate. They had been
+        // scattered through three rooms as "books", "a barrel" and "a shelf"
+        // for days, which is how a study ends up decorated with green
+        // rectangles. Look at the tile.
+        private const string BookRed    = "46_15";
+        private const string BookGreen  = "48_15";
+        private const string BookBlue   = "49_15";
+        private const string BooksOpen  = "50_15";  // open, face up
         private const string Chest      = "14_7";
         private const string Anvil      = "15_0";
-        private const string Barrel     = "12_1";
-        private const string Shelf      = "15_7";
+        private const string Shelf      = "41_14";  // short wall shelf, full
+        private const string WallRack   = "46_13";  // the same shelf, empty
         private const string Thistle    = "15_5";
+
+        // Quirky by intention. A room is made personal by the things nobody
+        // would have bothered to put in it: the clock somebody wound, the pen
+        // somebody left open, the letter somebody never finished.
+        private const string Inkwell    = "45_15";  // quill still standing in it
+        private const string SealedNote = "42_15";  // wax still on the corner
+        private const string Scroll     = "44_15";
+        private const string CuckooClock = "26_8";
+        private const string Candlestand = "19_8";  // five-armed, unlit
+        private const string RoundMirror = "24_8";
+        private const string BottleShelf = "29_2";  // shelf with bottles on top
 
         // Small clutter. The point of these is that nobody looks at them
         // directly: they are the difference between a room and a set.
@@ -829,11 +850,22 @@ namespace PerfectPuzzle.EditorTools
                 // Books in three places, none of them a shelf: stacked by the
                 // chair, left open on a side table, and a floor pile that has
                 // clearly been growing a while.
-                PlaceUpright(room, Books, 3.0f, 6.4f, 0, "Books_stack");
+                PlaceUpright(room, BookRed, 3.0f, 6.4f, 0, "Books_stack");
                 PlaceUpright(room, BooksOpen, 1.3f, 5.8f, 1, "Books_open");
-                PlaceUpright(room, Books, 9.6f, 5.3f, 0, "Books_floor");
+                PlaceUpright(room, BookGreen, 9.6f, 5.3f, 0, "Books_floor");
+                PlaceUpright(room, BookBlue, 0.7f, 3.4f, 1, "Books_onBox");
                 PlaceUpright(room, Thistle, 7.0f, 6.6f, 0, "DriedThistle");
                 PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
+
+                // The three that do the most work. The inkwell sits on the far
+                // end of the desk from the clue, so it dresses the desk
+                // without competing with the thing the player has to find. The
+                // clock takes the only empty stretch of back wall - window at
+                // 2, corkboard at 7, fireplace at 9 - and is the one object in
+                // the room that implies the time is passing.
+                PlaceUpright(room, Inkwell, 4.4f, 4.6f, 1, "Inkwell");
+                PlaceUpright(room, SealedNote, 2.1f, 6.6f, 1, "SealedLetter");
+                PlaceUpright(room, CuckooClock, 4.5f, backZ - 0.01f, 2, "CuckooClock");
             }
         };
 
@@ -921,10 +953,10 @@ namespace PerfectPuzzle.EditorTools
                 // because a thing that heavy could not possibly be permitted
                 // to sit off-centre. Everything else arrives in pairs.
                 PlaceUpright(room, Anvil, 4.5f, 6.5f, 0, "Anvil_dead_centre");
-                PlaceUpright(room, Barrel, 2.6f, 0.7f, 0, "Barrel_L");
-                PlaceUpright(room, Barrel, 6.4f, 0.7f, 0, "Barrel_R");
-                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Rack_L");
-                PlaceUpright(room, Shelf, 9.5f, 4.4f, 1, "Rack_R");
+                PlaceUpright(room, Sack, 2.6f, 0.7f, 0, "Sandbag_L");
+                PlaceUpright(room, Sack, 6.4f, 0.7f, 0, "Sandbag_R");
+                PlaceUpright(room, WallRack, 0.5f, 4.4f, 1, "Rack_L");
+                PlaceUpright(room, WallRack, 9.5f, 4.4f, 1, "Rack_R");
             }
         };
 
@@ -1018,7 +1050,8 @@ namespace PerfectPuzzle.EditorTools
                 // Somebody is losing to this greenhouse. A barrel catching
                 // drips, a chest of bulbs nobody got round to planting, and a
                 // bush that has decided the path is also the bed.
-                PlaceUpright(room, Barrel, 3.0f, 6.9f, 0, "WaterBarrel");
+                PlaceUpright(room, Sack, 3.0f, 6.9f, 0, "SoilSack");
+                PlaceUpright(room, BottleShelf, 9.5f, 4.4f, 1, "FeedShelf");
                 PlaceUpright(room, Chest, 7.4f, 6.3f, 0, "BulbChest");
                 PlaceUpright(room, Bush, 5.2f, 6.9f, 0, "Bush_escaped");
                 PlaceUpright(room, Thistle, 2.0f, 6.9f, 0, "Thistle_dried");
@@ -1138,8 +1171,11 @@ namespace PerfectPuzzle.EditorTools
                 // things across three different productions.
                 PlaceUpright(room, Chest, 5.6f, 6.4f, 0, "CostumeTrunk");
                 PlaceUpright(room, Anvil, 9.4f, 1.1f, 0, "PropAnvil");
-                PlaceUpright(room, Barrel, 1.6f, 2.7f, 0, "PropBarrel");
-                PlaceUpright(room, Books, 1.1f, 6.9f, 0, "PromptBooks");
+                PlaceUpright(room, Crate, 1.6f, 2.7f, 0, "PropCrate");
+                PlaceUpright(room, BookRed, 1.1f, 6.9f, 0, "PromptBook");
+                PlaceUpright(room, Scroll, 4.2f, 1.6f, 0, "RolledScript");
+                PlaceUpright(room, RoundMirror, 0.5f, 4.4f, 1, "GreenRoomMirror");
+                PlaceUpright(room, Candlestand, 6.3f, 4.4f, 0, "Candlestand");
             }
         };
 
