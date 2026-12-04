@@ -236,6 +236,16 @@ namespace PerfectPuzzle.EditorTools
         private const string FlowersPale = "31_9";
         private const string FruitTree = "23_10";
 
+        // Character props: the ones doing the work of making a room feel like
+        // somebody's rather than a set. Each implies a habit.
+        private const string Books      = "12_2";
+        private const string BooksOpen  = "13_2";
+        private const string Chest      = "14_7";
+        private const string Anvil      = "15_0";
+        private const string Barrel     = "12_1";
+        private const string Shelf      = "15_7";
+        private const string Thistle    = "15_5";
+
         // Small clutter. The point of these is that nobody looks at them
         // directly: they are the difference between a room and a set.
         private const string TableBottle = "12_5";   // bottle on a side table
@@ -809,7 +819,16 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Bench, 9.5f, 2.6f, 0, "Bench");
                 PlaceUpright(room, SmallCrate, 0.7f, 3.4f, 0, "Box");
                 PlaceUpright(room, TablePlate, 7.9f, 6.5f, 0, "Supper");
-            }
+
+                // The study belongs to somebody who reads and does not tidy.
+                // Books in three places, none of them a shelf: stacked by the
+                // chair, left open on a side table, and a floor pile that has
+                // clearly been growing a while.
+                PlaceUpright(room, Books, 3.0f, 6.4f, 0, "Books_stack");
+                PlaceUpright(room, BooksOpen, 1.3f, 5.8f, 1, "Books_open");
+                PlaceUpright(room, Books, 9.6f, 5.3f, 0, "Books_floor");
+                PlaceUpright(room, Thistle, 7.0f, 6.6f, 0, "DriedThistle");
+                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
         };
 
         /// <summary>
@@ -890,6 +909,16 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Bench, 8.4f, 3.4f, 0, "Bench_R");
                 PlaceUpright(room, SmallCrate, 2.6f, 6.6f, 0, "Kit_L");
                 PlaceUpright(room, SmallCrate, 7.4f, 6.6f, 0, "Kit_R");
+
+                // The joke of this room is that it is funny on purpose: the
+                // Captain has an anvil placed exactly on the centre line,
+                // because a thing that heavy could not possibly be permitted
+                // to sit off-centre. Everything else arrives in pairs.
+                PlaceUpright(room, Anvil, 4.5f, 6.5f, 0, "Anvil_dead_centre");
+                PlaceUpright(room, Barrel, 2.6f, 0.7f, 0, "Barrel_L");
+                PlaceUpright(room, Barrel, 6.4f, 0.7f, 0, "Barrel_R");
+                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Rack_L");
+                PlaceUpright(room, Shelf, 9.5f, 4.4f, 1, "Rack_R");
             }
         };
 
@@ -979,6 +1008,14 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, DeadTwig, 0.6f, 4.0f, 0, "Cuttings");
                 PlaceUpright(room, Bush, 9.5f, 2.6f, 0, "Bush_c");
                 PlaceUpright(room, FlowersWarm, 10.2f, 4.0f, 0, "Flowers_d");
+
+                // Somebody is losing to this greenhouse. A barrel catching
+                // drips, a chest of bulbs nobody got round to planting, and a
+                // bush that has decided the path is also the bed.
+                PlaceUpright(room, Barrel, 3.0f, 6.9f, 0, "WaterBarrel");
+                PlaceUpright(room, Chest, 7.4f, 6.3f, 0, "BulbChest");
+                PlaceUpright(room, Bush, 5.2f, 6.9f, 0, "Bush_escaped");
+                PlaceUpright(room, Thistle, 2.0f, 6.9f, 0, "Thistle_dried");
             }
         };
 
@@ -1088,6 +1125,15 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, DeadTwig, 10.1f, 6.2f, 0, "Broom");
                 PlaceUpright(room, Sack, 6.6f, 1.3f, 0, "Sack_c");
                 PlaceUpright(room, Crate, 0.8f, 6.1f, 0, "Crate_e");
+
+                // A theatre's junk is more interesting than a house's: a
+                // costume trunk left open, an anvil that is almost certainly a
+                // painted prop, and a barrel that has been three different
+                // things across three different productions.
+                PlaceUpright(room, Chest, 5.6f, 6.4f, 0, "CostumeTrunk");
+                PlaceUpright(room, Anvil, 9.4f, 1.1f, 0, "PropAnvil");
+                PlaceUpright(room, Barrel, 1.6f, 2.7f, 0, "PropBarrel");
+                PlaceUpright(room, Books, 1.1f, 6.9f, 0, "PromptBooks");
             }
         };
 
