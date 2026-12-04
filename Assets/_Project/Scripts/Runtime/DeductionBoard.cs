@@ -111,7 +111,7 @@ namespace PerfectPuzzle.Runtime
             Suspect suspect = _puzzle.suspects[index];
             if (suspect == null || _cleared.Contains(suspect.suspectId)) return;
 
-            AccusationResult result = Deduction.Accuse(_case, suspect.suspectId);
+            AccusationResult result = Deduction.Accuse(_case, _puzzle, suspect.suspectId);
 
             if (result.Correct)
             {

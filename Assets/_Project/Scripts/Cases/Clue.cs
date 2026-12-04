@@ -41,6 +41,11 @@ namespace PerfectPuzzle.Cases
         [Tooltip("If true, the case cannot be solved without collecting this clue.")]
         public bool required = true;
 
+        [Tooltip("True when this clue is handed over by solving an earlier round rather " +
+                 "than found in the room. It still counts as evidence - it is simply " +
+                 "earned instead of discovered.")]
+        public bool awardedOnSolve;
+
         [Tooltip("Id of the clue that proves this one misleading. Set this to make a red " +
                  "herring: its eliminations are FALSE, and the named clue is how the player " +
                  "can find that out. Leave empty for an honest clue.")]

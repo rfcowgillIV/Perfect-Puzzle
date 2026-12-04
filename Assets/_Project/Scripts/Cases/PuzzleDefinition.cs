@@ -39,6 +39,18 @@ namespace PerfectPuzzle.Cases
         public string solvedLine;
 
         /// <summary>
+        /// Clue ids this round hands the player when it is solved.
+        ///
+        /// This is what makes a multi-round case more than several cases stapled
+        /// together. Round 1's answer becomes evidence; round 3 cannot be solved
+        /// without it. Each named clue must be in the owning case's clue list and
+        /// marked awardedOnSolve, so it is not also lying on a table somewhere.
+        ///
+        /// Empty for a single-round case, which is every case but the fifth.
+        /// </summary>
+        public string[] grantsClueIds;
+
+        /// <summary>
         /// Returns everything wrong with this puzzle. An empty list means sound.
         /// The owning case is passed in because most checks need its clue list.
         /// </summary>

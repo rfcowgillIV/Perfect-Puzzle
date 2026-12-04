@@ -22,9 +22,17 @@ namespace PerfectPuzzle.Runtime
 
     public static class Deduction
     {
-        public static AccusationResult Accuse(CaseDefinition def, string suspectId)
+        /// <summary>
+        /// The puzzle is passed in rather than read off the case.
+        ///
+        /// It used to be fetched as `def.puzzle`, which is right for a case that
+        /// is one puzzle and silently wrong for a case played in rounds: it would
+        /// always have judged the answer against round one. The caller already
+        /// knows which round is on screen, so it says so.
+        /// </summary>
+        public static AccusationResult Accuse(CaseDefinition def, DeductionPuzzle puzzle,
+                                              string suspectId)
         {
-            var puzzle = def != null ? def.puzzle as DeductionPuzzle : null;
             if (puzzle == null || string.IsNullOrEmpty(suspectId))
                 return new AccusationResult(false, string.Empty);
 
@@ -52,9 +60,9 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>The multiple-choice equivalent, for cases like Case 1.</summary>
-        public static AccusationResult Choose(CaseDefinition def, string optionId)
+        public static AccusationResult Choose(CaseDefinition def, MultipleChoicePuzzle puzzle,
+                                              string optionId)
         {
-            var puzzle = def != null ? def.puzzle as MultipleChoicePuzzle : null;
             if (puzzle == null || string.IsNullOrEmpty(optionId))
                 return new AccusationResult(false, string.Empty);
 

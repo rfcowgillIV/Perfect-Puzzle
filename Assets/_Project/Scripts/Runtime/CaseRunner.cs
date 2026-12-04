@@ -81,6 +81,20 @@ namespace PerfectPuzzle.Runtime
         private bool _dialogueOpen;
         private bool _solved;
 
+        /// <summary>
+        /// Which round of the case is being played. Cases 1-4 have one round and
+        /// never move off zero; Case 5 is three.
+        /// </summary>
+        private int _round;
+
+        private IReadOnlyList<PuzzleDefinition> _rounds;
+
+        /// <summary>The puzzle the player is being asked right now.</summary>
+        private PuzzleDefinition CurrentPuzzle =>
+            _rounds != null && _round < _rounds.Count ? _rounds[_round] : null;
+
+        private bool OnLastRound => _rounds == null || _round >= _rounds.Count - 1;
+
         private void Start()
         {
             if (caseDefinition == null)
@@ -101,6 +115,12 @@ namespace PerfectPuzzle.Runtime
             hintText.text = string.Empty;
             if (hintPanel != null) hintPanel.SetActive(false);
 
+            _rounds = caseDefinition.Rounds;
+            _round = 0;
+            if (_rounds.Count == 0)
+                Debug.LogError($"CaseRunner: case '{caseDefinition.caseId}' has no puzzle " +
+                               "in either 'puzzle' or 'rounds'. Nothing to play.");
+
             // Named by the scene builder from the room's own style. It said
             // "the study" in every case, including the one set backstage at a
             // theatre, which quietly told the player the picture was wrong.
@@ -118,8 +138,7 @@ namespace PerfectPuzzle.Runtime
             hintButton.onClick.AddListener(OnHintPressed);
 
             if (continueButton != null)
-                continueButton.onClick.AddListener(
-                    () => GameFlow.ContinueFrom(SceneManager.GetActiveScene().name));
+                continueButton.onClick.AddListener(OnContinuePressed);
             hintTimer.HintBecameAvailable += () =>
             {
                 if (hintPanel != null) hintPanel.SetActive(true);
@@ -393,10 +412,11 @@ namespace PerfectPuzzle.Runtime
 
         private void OpenDialogue()
         {
-            PuzzleDefinition puzzle = caseDefinition.puzzle;
+            PuzzleDefinition puzzle = CurrentPuzzle;
             if (puzzle == null)
             {
-                Debug.LogError($"CaseRunner: case '{caseDefinition.caseId}' has no puzzle.");
+                Debug.LogError($"CaseRunner: case '{caseDefinition.caseId}' has no puzzle " +
+                               $"for round {_round + 1}.");
                 return;
             }
 
@@ -466,46 +486,118 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>
-        /// Shared ending for every kind of puzzle. What the character says comes
-        /// from the puzzle asset, so this stays case-agnostic.
+        /// Shared ending for every kind of puzzle: the round is right.
+        ///
+        /// A case that is one puzzle ends here. A case played in rounds hands
+        /// over whatever that round proved, says its line, and waits - the same
+        /// button that leaves a finished case moves on to the next round, so
+        /// both paths look identical to the player and there is one place that
+        /// decides which happened.
         /// </summary>
         private void Solve()
         {
-            _solved = true;
             AudioManager.Solved();
+            foreach (Button b in optionButtons) b.gameObject.SetActive(false);
+
+            PuzzleDefinition puzzle = CurrentPuzzle;
+            string line = puzzle != null && !string.IsNullOrWhiteSpace(puzzle.solvedLine)
+                ? puzzle.solvedLine
+                : "That's it.";
+
+            AwardCluesFor(puzzle);
+
+            if (!OnLastRound)
+            {
+                // Not solved - between rounds. The stuck timer starts again
+                // because the next round is a fresh problem, not a continuation
+                // of the one the player just cracked.
+                SpeakerSays(line);
+                hintTimer.ResetStuckTimer();
+                ShowContinue(NextRoundLabel());
+                return;
+            }
+
+            _solved = true;
             hintTimer.EndCase();
             hintButton.gameObject.SetActive(false);
-
-            string line = caseDefinition.puzzle != null &&
-                          !string.IsNullOrWhiteSpace(caseDefinition.puzzle.solvedLine)
-                ? caseDefinition.puzzle.solvedLine
-                : "That's it.";
+            if (hintPanel != null) hintPanel.SetActive(false);
 
             SpeakerSays($"{line}\n\n" +
                         $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}");
 
-            foreach (Button b in optionButtons) b.gameObject.SetActive(false);
-
             // The way onward is part of finishing a case. Without it the player
             // solves the thing and is left standing in a room with nothing to do.
+            ShowContinue(GameFlow.IsFinalCase(SceneManager.GetActiveScene().name)
+                ? "Take it home"
+                : "On to the next case");
+        }
+
+        /// <summary>
+        /// Hands over the evidence a solved round proves.
+        ///
+        /// These clues are in the case's clue list like any other and are marked
+        /// awardedOnSolve, which keeps them out of the room and out of the gate
+        /// on attempting a solution. They are evidence the player earned rather
+        /// than found, and the later rounds are built to need them.
+        /// </summary>
+        private void AwardCluesFor(PuzzleDefinition puzzle)
+        {
+            if (puzzle?.grantsClueIds == null || caseDefinition.clues == null) return;
+
+            foreach (string id in puzzle.grantsClueIds)
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+
+                Clue clue = System.Array.Find(caseDefinition.clues,
+                                              c => c != null && c.clueId == id);
+                if (clue == null)
+                {
+                    Debug.LogError($"CaseRunner: round {_round + 1} of " +
+                                   $"'{caseDefinition.caseId}' grants clue '{id}', which is " +
+                                   "not in this case. The later rounds will be unsolvable.");
+                    continue;
+                }
+
+                if (notebook.Collect(clue)) AudioManager.ClueFound();
+            }
+
+            RefreshNotebook();
+        }
+
+        private string NextRoundLabel() => $"Round {_round + 2} of {_rounds.Count}";
+
+        private void ShowContinue(string label)
+        {
             if (continueButton == null) return;
-
-            string scene = SceneManager.GetActiveScene().name;
-            if (continueLabel != null)
-                continueLabel.text = GameFlow.IsFinalCase(scene)
-                    ? "Take it home"
-                    : "On to the next case";
-
+            if (continueLabel != null) continueLabel.text = label;
             continueButton.gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// The one button, doing whichever of its two jobs applies: start the
+        /// next round, or leave a finished case.
+        /// </summary>
+        private void OnContinuePressed()
+        {
+            if (_solved)
+            {
+                GameFlow.ContinueFrom(SceneManager.GetActiveScene().name);
+                return;
+            }
+
+            _round++;
+            continueButton.gameObject.SetActive(false);
+            OpenDialogue();
         }
 
         private void OnOptionChosen(int index)
         {
-            var choice = caseDefinition.puzzle as MultipleChoicePuzzle;
+            var choice = CurrentPuzzle as MultipleChoicePuzzle;
             if (choice == null || choice.options == null || index >= choice.options.Length) return;
 
             string optionId = choice.options[index].optionId;
-            AccusationResult result = Deduction.Choose(caseDefinition, optionId);
+            AccusationResult result = Deduction.Choose(
+                caseDefinition, CurrentPuzzle as MultipleChoicePuzzle, optionId);
 
             if (result.Correct)
             {

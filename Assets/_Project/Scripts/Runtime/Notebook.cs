@@ -52,7 +52,7 @@ namespace PerfectPuzzle.Runtime
             if (currentCase == null || currentCase.clues == null) return false;
 
             return currentCase.clues
-                .Where(c => c != null && c.required)
+                .Where(Gating)
                 .All(collected.Contains);
         }
 
@@ -62,7 +62,17 @@ namespace PerfectPuzzle.Runtime
                 return Enumerable.Empty<Clue>();
 
             return currentCase.clues
-                .Where(c => c != null && c.required && !collected.Contains(c));
+                .Where(c => Gating(c) && !collected.Contains(c));
+        }
+
+        /// <summary>
+        /// Clues that must be in hand before the player may attempt a solution.
+        ///
+        /// Required, and findable. A clue awarded by solving an earlier round is
+        /// required evidence but cannot be held yet, so gating on it would lock
+        /// the player out of the very round that hands it over.
+        /// </summary>
+        private static bool Gating(Clue c) => c != null && c.required && !c.awardedOnSolve;
         }
     }
 }

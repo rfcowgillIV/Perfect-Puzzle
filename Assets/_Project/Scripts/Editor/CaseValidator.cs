@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PerfectPuzzle.Cases;
 using UnityEditor;
@@ -45,7 +46,9 @@ namespace PerfectPuzzle.EditorTools
                 List<string> problems = Validate(def);
                 if (problems.Count == 0)
                 {
-                    string kind = def.puzzle != null ? def.puzzle.PuzzleKind : "none";
+                    string kind = def.Rounds.Count == 0
+                        ? "none"
+                        : string.Join(" -> ", def.Rounds.Select(r => r == null ? "?" : r.PuzzleKind));
                     Debug.Log($"PASS  {def.title}  [{kind}]  ({path})", def);
                 }
                 else
@@ -99,12 +102,114 @@ namespace PerfectPuzzle.EditorTools
                         problems.Add($"Hint step {i + 1} is empty.");
             }
 
-            if (def.puzzle == null)
-                problems.Add("No puzzle assigned.");
-            else
-                problems.AddRange(def.puzzle.Validate(def));
+            IReadOnlyList<PuzzleDefinition> rounds = def.Rounds;
+            if (rounds.Count == 0)
+            {
+                problems.Add("No puzzle assigned, in either 'puzzle' or 'rounds'.");
+                return problems;
+            }
+
+            for (int i = 0; i < rounds.Count; i++)
+            {
+                if (rounds[i] == null)
+                {
+                    problems.Add($"Round {i + 1} is empty.");
+                    continue;
+                }
+
+                problems.AddRange(rounds.Count == 1
+                    ? rounds[i].Validate(def)
+                    : rounds[i].Validate(def).Select(p => $"Round {i + 1}: {p}"));
+            }
+
+            ValidateRounds(def, rounds, problems);
 
             return problems;
+        }
+
+        /// <summary>
+        /// The rules that only apply to a case played in several rounds.
+        ///
+        /// The one that matters is the last: the final round must be unsolvable
+        /// without what the earlier rounds hand over. A case can otherwise be
+        /// three puzzles in a row that happen to share a room, and the ramp the
+        /// player is supposed to FEEL is decorative - which is precisely the
+        /// failure Case 5 exists to avoid. It is the same shape of check as the
+        /// red-herring rule in DeductionPuzzle: not "is this well formed" but
+        /// "does this actually do the thing it claims to".
+        ///
+        /// It is checked by taking the awarded clues away and asking the last
+        /// round to validate itself. A round that still reports a single sound
+        /// answer never needed them.
+        /// </summary>
+        private static void ValidateRounds(CaseDefinition def,
+                                           IReadOnlyList<PuzzleDefinition> rounds,
+                                           List<string> problems)
+        {
+            Clue[] clues = def.clues?.Where(c => c != null).ToArray() ?? System.Array.Empty<Clue>();
+
+            var grantedBy = new Dictionary<string, int>();
+            for (int i = 0; i < rounds.Count; i++)
+            {
+                if (rounds[i]?.grantsClueIds == null) continue;
+
+                foreach (string id in rounds[i].grantsClueIds.Where(x => !string.IsNullOrWhiteSpace(x)))
+                {
+                    Clue clue = clues.FirstOrDefault(c => c.clueId == id);
+                    if (clue == null)
+                    {
+                        problems.Add($"Round {i + 1} grants clue '{id}', which is not a clue " +
+                                     "in this case.");
+                        continue;
+                    }
+
+                    if (!clue.awardedOnSolve)
+                        problems.Add($"Round {i + 1} grants clue '{id}', but it is not marked " +
+                                     "awardedOnSolve - so it is also lying in the room and the " +
+                                     "player can have it before earning it.");
+
+                    if (grantedBy.TryGetValue(id, out int first))
+                        problems.Add($"Clue '{id}' is granted by both round {first + 1} and " +
+                                     $"round {i + 1}.");
+                    else
+                        grantedBy[id] = i;
+
+                    if (i == rounds.Count - 1)
+                        problems.Add($"The last round grants clue '{id}'. Nothing comes after " +
+                                     "it, so the clue can never be used.");
+                }
+            }
+
+            foreach (Clue orphan in clues.Where(c => c.awardedOnSolve && !grantedBy.ContainsKey(c.clueId)))
+                problems.Add($"Clue '{orphan.clueId}' is marked awardedOnSolve but no round " +
+                             "grants it, so the player can never obtain it.");
+
+            if (rounds.Count < 2 || grantedBy.Count == 0) return;
+
+            // Take the awarded clues away and ask the last round to check itself.
+            PuzzleDefinition last = rounds[rounds.Count - 1];
+            if (last == null) return;
+
+            var stripped = ScriptableObject.CreateInstance<CaseDefinition>();
+            try
+            {
+                stripped.caseId = def.caseId;
+                stripped.title = def.title;
+                stripped.teaches = def.teaches;
+                stripped.hintLadder = def.hintLadder;
+                stripped.clues = clues.Where(c => !c.awardedOnSolve).ToArray();
+
+                if (last.Validate(stripped).Count == 0)
+                    problems.Add(
+                        $"The last round is solvable without the {grantedBy.Count} clue(s) the " +
+                        "earlier rounds hand over, so the rounds do not build on each other. " +
+                        "Either make the final round depend on what was just proved, or this " +
+                        "is three puzzles sharing a room rather than a curve.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(stripped);
+            }
         }
     }
 }
