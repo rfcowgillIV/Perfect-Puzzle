@@ -704,7 +704,37 @@ namespace PerfectPuzzle.EditorTools
                 }
 
             style.Props?.Invoke(room.transform);
+            MakePropsSolid(room.transform);
+        }
 
+        /// <summary>
+        /// Gives the furniture collision, so the detective walks around the
+        /// desk instead of through it.
+        ///
+        /// Only the four outer walls were solid before, which made every room
+        /// a bare box with pictures of furniture painted on the floor.
+        ///
+        /// Floor tiles and wall panels are skipped - the floor would trap the
+        /// player, and the walls already have their own collision. So is
+        /// anything mounted up a wall: a banner, a curtain or a window hangs
+        /// above head height and should not be a post in the middle of the
+        /// room.
+        ///
+        /// The box is deliberately narrower than the sprite. A collider that
+        /// matches the art exactly feels sticky, because the player catches on
+        /// corners they can see past; a little under plays better.
+        /// </summary>
+        private static void MakePropsSolid(Transform room)
+        {
+            foreach (Transform child in room)
+            {
+                if (child.name.StartsWith("floor_") || child.name.StartsWith("wall")) continue;
+                if (child.localPosition.y > 0.9f) continue;   // hung on a wall
+
+                var box = child.gameObject.AddComponent<BoxCollider>();
+                box.size = new Vector3(0.62f, 1.1f, 0.62f);
+                box.center = new Vector3(0f, 0.05f, 0f);
+            }
         }
 
         // ---------- the places ----------
