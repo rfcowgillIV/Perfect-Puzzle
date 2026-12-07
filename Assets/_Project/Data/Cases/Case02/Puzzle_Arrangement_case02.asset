@@ -16,6 +16,7 @@ MonoBehaviour:
     and rules about both. Lay them out properly and I'll let you past."
   solvedLine: The Captain inspects the row, then salutes. "Every rule obeyed and
     only one way to do it. THAT is a puzzle."
+  grantsClueIds: []
   items:
   - green
   - red

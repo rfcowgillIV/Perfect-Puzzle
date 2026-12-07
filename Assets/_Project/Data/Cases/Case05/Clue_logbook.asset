@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baef3c7d86ba2457f8f938dbd74c6517, type: 3}
+  m_Name: Clue_logbook
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.Clue
+  clueId: logbook
+  title: The calibration log
+  description: 'Dial''s log, a column per day. Baskett''s name appears once, beside
+    Tuesday, and Tuesday''s entry reads: WELDED BOX - NO MECHANISM - SCRAP.'
+  kind: 2
+  foundWhere: Open on the bench
+  icon: {fileID: 0}
+  eliminates:
+  - baskett
+  required: 1
+  awardedOnSolve: 0
+  discreditedBy: 

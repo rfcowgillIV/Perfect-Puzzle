@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1438b67e0f9474cf8abac5bb1172f17f, type: 2}
   - {fileID: 11400000, guid: af013a909b8d940da9da8feaa63623b0, type: 2}
   puzzle: {fileID: 11400000, guid: 4b18eb855abf547a280616cae3974b1c, type: 2}
+  rounds: []
   hintLadder:
   - Two of your clues describe the person's body - their feet and their clothes.
     Start with those.

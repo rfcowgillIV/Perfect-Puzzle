@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bf8573ed70e9d4059a2ecb73f3251651, type: 2}
   - {fileID: 11400000, guid: 66a170ec9e29c45ab800bf2a3c6846dc, type: 2}
   puzzle: {fileID: 11400000, guid: 05377e3411ddc4d588136b465bd82917, type: 2}
+  rounds: []
   hintLadder:
   - Gola keeps pointing at the corkboard. What did your partner say about lids?
   - The note rules out one of these answers. The card rules out another.

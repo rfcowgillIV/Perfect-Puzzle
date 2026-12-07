@@ -23,4 +23,5 @@ MonoBehaviour:
   - understudy
   - assistant
   required: 1
+  awardedOnSolve: 0
   discreditedBy: madame_pocket

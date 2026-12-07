@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baef3c7d86ba2457f8f938dbd74c6517, type: 3}
+  m_Name: Clue_the_box
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.Clue
+  clueId: the_box
+  title: Which box it is
+  description: 'The only real puzzle on the bench is the third one: a dial, a slot
+    and a catch. Tare builds beautiful boxes and has never once put a dial on any
+    of them.'
+  kind: 3
+  foundWhere: Proved by setting round one straight
+  icon: {fileID: 0}
+  eliminates:
+  - tare
+  required: 1
+  awardedOnSolve: 1
+  discreditedBy: 

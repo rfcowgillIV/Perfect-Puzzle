@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2433f34d94ec641d78c6d31af1afa148, type: 3}
+  m_Name: Puzzle_Choice_case05_r1
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.MultipleChoicePuzzle
+  question: Dial turns a brass gauge over in his fingers and doesn't look up. "Three
+    things on that bench. Before we go anywhere - which one of them is a puzzle?"
+  solvedLine: '"Mm." The gauge stops turning. "Too easy. I know. I wanted to see
+    whether you still had case one in you." He slides the box across the bench. "Now."'
+  grantsClueIds:
+  - the_box
+  options:
+  - optionId: tray
+    text: The open tray with nothing in it.
+    rebuttal: '"Nothing to find and nothing to do." Dial taps the rim. "No goal.
+      You knew that in the study."'
+  - optionId: welded
+    text: The box that's been welded shut.
+    rebuttal: '"No way in at all." He doesn''t look up. "A goal you can''t reach
+      isn''t a goal. It''s a wall with a goal painted on it."'
+  - optionId: dialbox
+    text: The box with a dial, a slot and a catch.
+    rebuttal: 
+  correctOptionId: dialbox

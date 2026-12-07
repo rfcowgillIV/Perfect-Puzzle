@@ -21,4 +21,5 @@ MonoBehaviour:
   eliminates:
   - cook
   required: 1
+  awardedOnSolve: 0
   discreditedBy: 

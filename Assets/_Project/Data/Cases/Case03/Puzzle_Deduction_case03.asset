@@ -16,6 +16,7 @@ MonoBehaviour:
     and your notebook rules out all but one. Who went through the window?"
   solvedLine: Clue and Clue-ette look at each other, then back at you. "Every clue
     pointed the same way. You just had to follow them."
+  grantsClueIds: []
   suspects:
   - {fileID: 11400000, guid: b0752b7403d56453dbf2a4d4d420a895, type: 2}
   - {fileID: 11400000, guid: 5c9008f41d3014fb18bf6535ed9f4b1f, type: 2}

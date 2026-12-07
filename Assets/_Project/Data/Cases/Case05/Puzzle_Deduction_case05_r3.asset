@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b963b904e174501b60d990d4907658, type: 3}
+  m_Name: Puzzle_Deduction_case05_r3
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.DeductionPuzzle
+  question: '"Last thing." Dial sets the box down between you. "Four of mine were
+    in this room this week. One of them set that box. Which one?"'
+  solvedLine: '"Nim." Dial nods slowly, the way a gauge settles. "You couldn''t have
+    said that twenty minutes ago. You didn''t know which box, and you didn''t know
+    where the dial sat." He taps the bench twice. "That''s all difficulty is. Not
+    making it hard. Making the next thing need the last thing."'
+  grantsClueIds: []
+  suspects:
+  - {fileID: 11400000, guid: 77340576a117e44c4868de68bd19864a, type: 2}
+  - {fileID: 11400000, guid: f26cd21ae77c1464fb2ad2e104345040, type: 2}
+  - {fileID: 11400000, guid: 3860efbfcbf1149bc9c4b753a2e6fc9a, type: 2}
+  - {fileID: 11400000, guid: 35000571422704670b9d278c79e62fde, type: 2}
+  correctSuspectId: nim
+  wrongAnswerResponses:
+  - suspectId: baskett
+    response: '"Baskett." Dial almost smiles. "The log has him on the welded box,
+      and those are brass shavings under the stool. He''d tell you himself - brass
+      blunts him."'
+  - suspectId: quillon
+    response: '"Quillon''s never held a fine pick, and the fine pick is the one thing
+      missing off that rack." He turns the log round. "Also he was away. It''s in
+      the margin. He''d have mentioned it."'
+  - suspectId: tare
+    response: '"Tare?" The gauge stops. "Tare doesn''t put dials on boxes, and when
+      she meets one she sets it to seven. You know both of those now. You didn''t
+      an hour ago."'

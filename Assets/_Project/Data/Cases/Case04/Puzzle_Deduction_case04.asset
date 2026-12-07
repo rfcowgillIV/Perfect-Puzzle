@@ -18,6 +18,7 @@ MonoBehaviour:
   solvedLine: Madame Misdirection claps once, delighted. "You doubted the right thing.
     Anybody can follow evidence, darling. The trick is knowing which piece of it
     is lying to you."
+  grantsClueIds: []
   suspects:
   - {fileID: 11400000, guid: ebd628d3c4a9f4fcead7b97951e45a49, type: 2}
   - {fileID: 11400000, guid: 6c7557b49ffbc41e2b1943ed062f4bbb, type: 2}

@@ -15,6 +15,7 @@ MonoBehaviour:
   question: Gola plants himself in front of the table. "Before you touch a single
     piece - what are we actually trying to do?"
   solvedLine: Gola straightens up, delighted. "THAT is the goal. Now we can start."
+  grantsClueIds: []
   options:
   - optionId: find_lid
     text: Find the missing lid.

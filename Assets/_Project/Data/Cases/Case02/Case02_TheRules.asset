@@ -21,6 +21,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 21d4125c8217c47c9af2b051bd3c73ef, type: 2}
   - {fileID: 11400000, guid: f14d4dbdf79ca4cd199700180a544cbb, type: 2}
   puzzle: {fileID: 11400000, guid: dc23bc8886b274ac695146bd26178a3c, type: 2}
+  rounds: []
   hintLadder:
   - The Captain said green has to sit at the left end. Start there.
   - Green is on the left. Red and blue can't touch, so something has to sit between

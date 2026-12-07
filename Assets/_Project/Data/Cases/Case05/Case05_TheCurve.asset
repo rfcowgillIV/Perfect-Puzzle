@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caad1e8a76f5453bb23ee9e8edb8ccd, type: 3}
+  m_Name: Case05_TheCurve
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.CaseDefinition
+  caseId: case05
+  title: The Difficulty Curve
+  teaches: 'Difficulty is a shape, not a setting: each step should need the last.'
+  clues:
+  - {fileID: 11400000, guid: 2d4150ee2b81f406bb70cc115360949b, type: 2}
+  - {fileID: 11400000, guid: 74e3c5dceda42447bb704de3d6091bd6, type: 2}
+  - {fileID: 11400000, guid: 19e6d5180222946979bf38a4752d6c45, type: 2}
+  - {fileID: 11400000, guid: af56b1cf7ba1740908e764de0a5fe93d, type: 2}
+  - {fileID: 11400000, guid: 7d0e0aae09270467ab2c3c60ba7442c7, type: 2}
+  - {fileID: 11400000, guid: 7de5f60b214f64729be7e7299f8bbaf5, type: 2}
+  - {fileID: 11400000, guid: a4d78c0cca249419d9fe5f7b90d75458, type: 2}
+  - {fileID: 11400000, guid: 0ad388375b3ae49acb594e3d0b612ae3, type: 2}
+  puzzle: {fileID: 0}
+  rounds:
+  - {fileID: 11400000, guid: 85b5c29c0088746bb838fd7c2cafc44a, type: 2}
+  - {fileID: 11400000, guid: b8e348cdd0a2d4bc59b5d8f2dc1013d9, type: 2}
+  - {fileID: 11400000, guid: c5f26fdc15fcc4d86beb8147f76bd221, type: 2}
+  hintLadder:
+  - Four of the things you found in here point at people. Two of them name the same
+    man, and two name another. That only leaves two standing.
+  - 'Of the two left, one of them you can only rule out with what the first two rounds
+    proved: which box it was, and where the dial came to rest.'
+  - Tare doesn't build boxes with dials, and sets any she meets to seven. This box
+    has a dial and it rests at four.
+  secondsBeforeHintOffered: 150
