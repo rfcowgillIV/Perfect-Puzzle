@@ -178,7 +178,18 @@ namespace PerfectPuzzle.Runtime
                 promptText.text = npc.Prompt;
             else if (near != null && near.clue != null)
                 promptText.text = $"Examine {near.clue.title}   [E]";
-            else if (promptText.text.EndsWith("[E]"))
+            else
+                // Clear whatever is there, not only a prompt.
+                //
+                // This used to clear the line only when it ended in "[E]", so
+                // the last "Added to the notebook: ..." stayed on screen
+                // indefinitely once the player walked away from everything.
+                // That is worse than untidy: the stale line looks like live
+                // feedback, so standing next to something and seeing the old
+                // message reads as "this object is not interactive" rather
+                // than "nothing is in reach". It cost me twenty minutes of
+                // believing a clue was unreachable when I was simply stood in
+                // the wrong corner.
                 promptText.text = string.Empty;
         }
 

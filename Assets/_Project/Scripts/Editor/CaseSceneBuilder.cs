@@ -1445,9 +1445,33 @@ namespace PerfectPuzzle.EditorTools
                      new Vector3(RoomWidth - 0.25f, 1f, midZ), new Vector3(t, 3f, depth));
         }
 
+        /// <summary>
+        /// An invisible slab that keeps the player inside the room.
+        ///
+        /// On the Ignore Raycast layer, which is not optional. Wall_Back spans
+        /// z 7.25 to 7.75, and every case pins a clue to the back wall at
+        /// z 7.48 - inside it. Clicking that clue cast a ray that hit the
+        /// collision slab first, found no ClueObject on it and silently did
+        /// nothing, in all five cases: the corkboard note in the study, the
+        /// Captain's rule card, the soil, the stage-door latch, the tool rack.
+        /// Each case has exactly one clue that cannot be clicked.
+        ///
+        /// It was invisible twice over - the slab has no renderer, and the
+        /// failure has no symptom. Nothing logs, the cursor does not change,
+        /// the clue just does not respond, so it reads as a misclick and the
+        /// natural response is to click again. The clues were still reachable
+        /// by walking up and pressing E, which is why four cases shipped like
+        /// this: the bug costs you the mouse, not the case.
+        ///
+        /// Ignore Raycast changes nothing about physical collision - a
+        /// CharacterController still stops dead against these - because layer
+        /// masks on Physics.Raycast and the collision matrix are separate
+        /// things. It only takes the slab out of the default raycast mask,
+        /// which is exactly what is wanted.
+        /// </summary>
         private static void MakeWall(Transform parent, string name, Vector3 centre, Vector3 size)
         {
-            var go = new GameObject(name);
+            var go = new GameObject(name) { layer = 2 };   // 2 = Ignore Raycast
             go.transform.SetParent(parent, false);
             go.transform.localPosition = centre;
             go.AddComponent<BoxCollider>().size = size;
