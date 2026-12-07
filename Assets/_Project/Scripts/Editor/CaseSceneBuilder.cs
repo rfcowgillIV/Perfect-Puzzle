@@ -1580,6 +1580,30 @@ namespace PerfectPuzzle.EditorTools
 
             // A trigger, not a solid: he is something to walk up to, and a short
             // round man you can get wedged behind is not charming.
+            // The same presence light the detective carries, at two thirds the
+            // strength.
+            //
+            // Only the player had one, which was fine while every character
+            // happened to stand near a lamp. Dial does not: his spot in the
+            // workshop is between the front lamp and the brazier and is about
+            // the darkest floor in the room, so the character you have to talk
+            // to was the hardest one to see - his new face included, which is
+            // how a sprite that reads perfectly at 16x can still look like a
+            // smudge in the game.
+            //
+            // Two thirds rather than equal: the player should still be the
+            // brightest thing on screen, because the player is who you are
+            // looking for when the screen gets busy.
+            var npcGlow = new GameObject("PresenceLight");
+            npcGlow.transform.SetParent(go.transform, false);
+            npcGlow.transform.localPosition = new Vector3(0f, 0.35f, -0.35f);
+            var ng = npcGlow.AddComponent<Light>();
+            ng.type = LightType.Point;
+            ng.color = new Color(1f, 0.92f, 0.80f);
+            ng.intensity = 0.36f;
+            ng.range = 3.0f;
+            ng.shadows = LightShadows.None;
+
             var trigger = go.AddComponent<CapsuleCollider>();
             trigger.isTrigger = true;
             trigger.radius = 0.3f;
