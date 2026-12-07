@@ -118,16 +118,14 @@ namespace PerfectPuzzle.EditorTools
             Clue theBox = MakeClue("the_box", "Which box it is",
                 "The only real puzzle on the bench is the third one: a dial, a slot and a " +
                 "catch. Tare builds beautiful boxes and has never once put a dial on any of them.",
-                ClueKind.Observation, "Proved by setting round one straight", new[] { "tare" });
-            theBox.awardedOnSolve = true;
-            EditorUtility.SetDirty(theBox);
+                ClueKind.Observation, "Proved by setting round one straight", new[] { "tare" },
+                awarded: true);
 
             Clue theSetting = MakeClue("the_setting", "Where the dial rests",
                 "Set in the order the log gives, the dial comes to rest at four. Tare sets " +
                 "everything to seven. She will tell you why at length.",
-                ClueKind.Physical, "Proved by setting the mechanism", new[] { "tare" });
-            theSetting.awardedOnSolve = true;
-            EditorUtility.SetDirty(theSetting);
+                ClueKind.Physical, "Proved by setting the mechanism", new[] { "tare" },
+                awarded: true);
 
             // ---------- round 1: trivial ----------
             // This has to be GENUINELY free, not merely easy. If the player has
@@ -293,8 +291,21 @@ namespace PerfectPuzzle.EditorTools
             return s;
         }
 
+        /// <summary>
+        /// Every field is set BEFORE CreateAsset, which is the whole point.
+        ///
+        /// awardedOnSolve used to be assigned to the returned Clue afterwards,
+        /// with EditorUtility.SetDirty to have it written at the next
+        /// SaveAssets. That worked twice and then silently did not: the third
+        /// author run wrote `awardedOnSolve: 0` to both files, the validator
+        /// correctly reported that the awarded clues were not marked, and
+        /// nothing about the script had changed. Mutating an object after it has
+        /// been serialised and trusting a later save is a race, and a race that
+        /// usually wins is worse than one that always loses.
+        /// </summary>
         private static Clue MakeClue(string id, string title, string description,
-                                     ClueKind kind, string foundWhere, string[] eliminates)
+                                     ClueKind kind, string foundWhere, string[] eliminates,
+                                     bool awarded = false)
         {
             var c = ScriptableObject.CreateInstance<Clue>();
             c.clueId = id;
@@ -304,6 +315,7 @@ namespace PerfectPuzzle.EditorTools
             c.foundWhere = foundWhere;
             c.eliminates = eliminates;
             c.required = true;
+            c.awardedOnSolve = awarded;
             AssetDatabase.CreateAsset(c, $"{Folder}/Clue_{id}.asset");
             return c;
         }
