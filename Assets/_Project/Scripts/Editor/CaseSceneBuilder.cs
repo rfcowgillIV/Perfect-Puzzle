@@ -1307,15 +1307,27 @@ namespace PerfectPuzzle.EditorTools
 
                 PlaceUpright(room, Window, 1.8f, backZ - 0.01f, 1, "Window");
 
-                // Gauges. The round mirror tile is the only circular face in the
-                // set and at this size reads as a dial rather than a mirror, which
-                // is exactly what a gauge-maker's wall should be covered in. The
-                // cuckoo clock earns its place here more than anywhere: it is the
-                // one object in the game that is a mechanism AND tells you a
-                // reading, which is Dial's whole job.
-                PlaceUpright(room, RoundMirror, 4.2f, backZ - 0.01f, 2, "Gauge_a");
-                PlaceUpright(room, RoundMirror, 5.4f, backZ - 0.01f, 2, "Gauge_b");
-                PlaceUpright(room, CuckooClock, 7.6f, backZ - 0.01f, 2, "WorkshopClock");
+                // A wall of clocks, hung at slightly different heights so it
+                // reads as a collection somebody added to rather than a row
+                // somebody aligned. For a man whose job is calibration this is
+                // the most characterising thing the room can own: a clock is the
+                // one object in the set that is a mechanism AND gives a reading.
+                //
+                // This was two round mirrors and one clock, on the reasoning that
+                // the round mirror is the only circular face in the tileset and
+                // would read as a gauge at this size. Seen in the running game it
+                // did not: it reads as an oval mirror with a diagonal shine on
+                // it, because that is what it is, and a workshop wall hung with
+                // two mirrors reads as a dressing room. Tiles do not become other
+                // things by being put somewhere suggestive.
+                PlaceUpright(room, CuckooClock, 3.4f, backZ - 0.01f, 2.05f, "Clock_a");
+                PlaceUpright(room, CuckooClock, 5.2f, backZ - 0.01f, 1.85f, "Clock_b");
+                PlaceUpright(room, CuckooClock, 7.6f, backZ - 0.01f, 2.1f, "Clock_c");
+
+                // One mirror, kept and given its real job: a bench mirror for
+                // seeing the back of a mechanism without taking it apart is a
+                // tool, not decoration. Off the clock wall so it reads as one.
+                PlaceUpright(room, RoundMirror, 10.2f, 4.4f, 1, "InspectionMirror");
 
                 // The bench, running across the middle of the room. The clues of
                 // round one sit on it, so nothing else may.
