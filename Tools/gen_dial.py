@@ -48,6 +48,7 @@ FACE     = (226, 232, 226, 255)   # the dial face, pale so the needle reads
 SKIN     = (238, 198, 160, 255)
 SKIN_SH  = (204, 160, 122, 255)
 HAIR     = (56, 48, 44, 255)
+MOUTH    = (150, 100, 88, 255)
 
 
 def hline(px, x0, x1, y, c):
@@ -63,8 +64,15 @@ def dot(px, x, y, c):
 
 # The body is a circle. Each entry is (y, x0, x1) and the widths are chosen
 # so the edge reads as curved at this size - 6, 8, 10, 10, 10, 8, 6.
-CIRCLE = ((5, 5, 10), (6, 4, 11), (7, 3, 12),
-          (8, 3, 12), (9, 3, 12), (10, 4, 11), (11, 5, 10))
+#
+# It sits one row lower than it used to, and so does the head, because the
+# head used to start on row 0 with nothing above it. The walk bobs the body
+# up a pixel on two frames in four, and on those frames the top row of hair
+# was simply clipped off the top of the cell - so his head changed shape
+# twice a cycle. At sixteen pixels that does not read as a bob, it reads as
+# a head that is not quite there.
+CIRCLE = ((6, 5, 10), (7, 4, 11), (8, 3, 12),
+          (9, 3, 12), (10, 3, 12), (11, 4, 11), (12, 5, 10))
 
 # Where the needle points, per frame. It never repeats inside a cycle, so the
 # gauge looks like it is reacting rather than ticking.
@@ -73,22 +81,62 @@ NEEDLE = ((-2, -4), (0, -4), (2, -4), (1, -4))
 
 
 def head(px, dy, facing):
-    hline(px, 6, 9, 0 + dy, HAIR)
-    hline(px, 5, 10, 1 + dy, HAIR)
-    for y in (2, 3):
-        hline(px, 6, 9, y + dy, SKIN)
-    dot(px, 5, 2 + dy, HAIR)
-    dot(px, 10, 2 + dy, HAIR)
+    """
+    Five rows of head, three of them face.
 
+    It was four rows with two of face, and the face was four pixels wide
+    with both eyes crammed into the same row as the hair that framed them.
+    There is no arrangement of two rows that reads as a face: you get a
+    forehead and a pair of dots, and the eye gives up and goes to the big
+    pale dial instead. Three rows buys a brow, an eye line and a mouth,
+    which is the minimum a face needs to be a face.
+
+    Widening it from four pixels to six matters as much. Eyes two pixels
+    apart are a single smudge; three apart are two eyes.
+    """
+    hline(px, 5, 10, 1 + dy, HAIR)        # crown
+
+    # Row 2 is hair at the temples and skin in the middle: a hairline that
+    # has gone back a bit, which buys a row of forehead above the eyes
+    # without costing a row anywhere else. Eyes sitting directly under a
+    # solid band of hair read as part of the fringe rather than as eyes,
+    # and there was no row to spare to separate them.
+    hline(px, 6, 9, 2 + dy, SKIN)
+    for x in (4, 5, 10, 11):
+        dot(px, x, 2 + dy, HAIR)
+
+    for y in (3, 4, 5):                   # the face block
+        hline(px, 5, 10, y + dy, SKIN)
+    for y in (3, 4):                      # hair down both sides
+        dot(px, 4, y + dy, HAIR)
+        dot(px, 11, y + dy, HAIR)
+
+    # Eyes on the top face row, mouth on the bottom one, and the row
+    # between them left as plain skin.
+    #
+    # The first attempt put the eyes and the mouth on adjacent rows and
+    # shaded the bridge between the eyes. Every dark pixel in the face was
+    # then touching another one, and four pixels of varying darkness in a
+    # row do not read as two eyes - they read as one bar, and the whole
+    # face reads as a mask. Dark marks need light between them or they
+    # merge. That is the entire trick at this size.
     if facing == "down":
-        dot(px, 7, 2 + dy, OUTLINE)
-        dot(px, 9, 2 + dy, OUTLINE)
-        dot(px, 8, 3 + dy, SKIN_SH)
+        dot(px, 6, 3 + dy, OUTLINE)       # eyes, three apart, nothing between
+        dot(px, 9, 3 + dy, OUTLINE)
+        hline(px, 7, 8, 5 + dy, MOUTH)
     elif facing == "right":
-        dot(px, 10, 2 + dy, SKIN)      # nose
-        dot(px, 9, 2 + dy, OUTLINE)
-        dot(px, 5, 2 + dy, SKIN_SH)
-    # 'up' is the back of the head
+        dot(px, 4, 3 + dy, HAIR)          # back of the head
+        dot(px, 4, 4 + dy, HAIR)
+        dot(px, 9, 3 + dy, OUTLINE)       # the one eye you can see
+        dot(px, 11, 4 + dy, SKIN)         # nose, past the cheek
+        dot(px, 8, 5 + dy, MOUTH)
+    else:
+        # Facing away: the back of his head, all hair and no face.
+        hline(px, 6, 9, 2 + dy, HAIR)
+        for y in (3, 4, 5):
+            hline(px, 5, 10, y + dy, HAIR)
+        dot(px, 4, 3 + dy, HAIR)
+        dot(px, 11, 3 + dy, HAIR)
 
 
 def dial(px, dy, facing, frame):
@@ -102,7 +150,7 @@ def dial(px, dy, facing, frame):
         # the measurement is something Dial shows you, not something he wears.
         for y, x0, x1 in CIRCLE[1:-1]:
             hline(px, x0 + 1, x1 - 1, y + dy, TEAL)
-        hline(px, 5, 10, 8 + dy, TEAL_SH)
+        hline(px, 5, 10, 9 + dy, TEAL_SH)
         return
 
     for y, x0, x1 in CIRCLE[1:-1]:
@@ -114,10 +162,10 @@ def dial(px, dy, facing, frame):
     # once they had seen it. Pareidolia wins every argument at this size, so
     # the fix is to leave no pair of marks sitting where eyes would be.
 
-    dot(px, 4, 8 + dy, TEAL_SH)
-    dot(px, 6, 6 + dy, TEAL_SH)
-    dot(px, 9, 6 + dy, TEAL_SH)
-    dot(px, 11, 8 + dy, TEAL_SH)
+    dot(px, 4, 9 + dy, TEAL_SH)
+    dot(px, 6, 7 + dy, TEAL_SH)
+    dot(px, 9, 7 + dy, TEAL_SH)
+    dot(px, 11, 9 + dy, TEAL_SH)
 
     # The needle pivots at the BOTTOM of the face and sweeps the top half,
     # the way a real gauge does. Pivoting it from the centre let it swing
@@ -125,7 +173,7 @@ def dial(px, dy, facing, frame):
     # circle reads as a mouth. Dark, not brass: brass on cream is nearly the
     # same value and the needle vanished at size. The needle is the whole
     # character, so it gets the strongest contrast in the sprite.
-    cx, cy = 7, 10 + dy
+    cx, cy = 7, 11 + dy
     dx, dy_n = NEEDLE[frame]
     step_x = (1 if dx > 0 else -1 if dx < 0 else 0)
     step_y = (1 if dy_n > 0 else -1 if dy_n < 0 else 0)
@@ -138,10 +186,10 @@ def dial(px, dy, facing, frame):
 
 def legs(px, step):
     """Short and stumpy, because a circle on long legs reads as a lollipop."""
-    hline(px, 5, 6, 12, TEAL_SH)
-    hline(px, 9, 10, 12, TEAL_SH)
-    hline(px, 5, 6, 13 + max(0, step), OUTLINE)
-    hline(px, 9, 10, 13 - min(0, step), OUTLINE)
+    hline(px, 5, 6, 13, TEAL_SH)
+    hline(px, 9, 10, 13, TEAL_SH)
+    hline(px, 5, 6, 14 + max(0, step), OUTLINE)
+    hline(px, 9, 10, 14 - min(0, step), OUTLINE)
 
 
 def make(facing, step, dy, frame, mirror):
