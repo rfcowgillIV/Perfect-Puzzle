@@ -141,11 +141,11 @@ namespace PerfectPuzzle.Cases
                 }
 
                 problems.AddRange(rounds.Count == 1
-                    ? rounds[i].Validate(def)
-                    : rounds[i].Validate(def).Select(p => $"Round {i + 1}: {p}"));
+                    ? rounds[i].Validate(this)
+                    : rounds[i].Validate(this).Select(p => $"Round {i + 1}: {p}"));
             }
 
-            ValidateRounds(def, rounds, problems);
+            ValidateRounds(rounds, problems);
 
             return problems;
         }
@@ -226,7 +226,7 @@ namespace PerfectPuzzle.Cases
                 // as a typo - and the round would then "fail" for a reason
                 // created by the stripping, which would pass this rule for
                 // exactly the wrong reason.
-                stripped.rounds = rounds;
+                stripped.rounds = this.rounds;
 
                 // And the pass condition is specific rather than "reported
                 // something". The question is whether taking the awarded clues
@@ -246,9 +246,9 @@ namespace PerfectPuzzle.Cases
             finally
             {
 #if UNITY_EDITOR
-                Object.DestroyImmediate(stripped);
+                UnityEngine.Object.DestroyImmediate(stripped);
 #else
-                Object.Destroy(stripped);
+                UnityEngine.Object.Destroy(stripped);
 #endif
             }
         }
