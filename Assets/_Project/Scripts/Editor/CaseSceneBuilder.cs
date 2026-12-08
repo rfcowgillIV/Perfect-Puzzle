@@ -480,7 +480,7 @@ namespace PerfectPuzzle.EditorTools
         {
             string path = spec.ScenePath.Replace(".unity", "_RoomPreview.unity");
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             if (!LoadSprites()) return;
 
             var root = new GameObject("RoomPreview");
