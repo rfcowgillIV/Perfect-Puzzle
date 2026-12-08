@@ -1344,11 +1344,20 @@ namespace PerfectPuzzle.EditorTools
             WallTint  = new Color(0.17f, 0.19f, 0.26f),
             TrimTint  = new Color(0.26f, 0.28f, 0.34f),
 
-            AmbientSky     = new Color(0.22f, 0.26f, 0.36f),
-            AmbientEquator = new Color(0.17f, 0.19f, 0.25f),
-            AmbientGround  = new Color(0.10f, 0.11f, 0.15f),
-            FogColor = new Color(0.04f, 0.05f, 0.08f),
-            FogStart = 10f, FogEnd = 24f,
+            // Brighter than any other room, and colder than all of them.
+            //
+            // The first pass read "cold" as "dim" and made the near half of
+            // the floor almost black, which is wrong twice: the player walks
+            // in through it, and a room for checking your work should be the
+            // best-lit in the game. Cold and dark is a cellar. Cold and CLEAR
+            // is a place where nothing can hide, and that is the one this
+            // room is - the only room where the detective is being examined
+            // rather than examining.
+            AmbientSky     = new Color(0.30f, 0.35f, 0.47f),
+            AmbientEquator = new Color(0.23f, 0.26f, 0.33f),
+            AmbientGround  = new Color(0.14f, 0.15f, 0.19f),
+            FogColor = new Color(0.05f, 0.06f, 0.10f),
+            FogStart = 12f, FogEnd = 26f,
 
             KeyColor = new Color(0.50f, 0.58f, 0.80f),
             KeyIntensity = 0.26f,
@@ -1362,7 +1371,7 @@ namespace PerfectPuzzle.EditorTools
                 // moves, so the room feels still rather than alive. That is the
                 // difference between somewhere you live and somewhere you think.
                 new Lamp { Name = "Light_Window", Pos = new Vector3(1.9f, 2.4f, 6.4f),
-                           Color = new Color(0.64f, 0.75f, 1f), Intensity = 14f, Range = 13f,
+                           Color = new Color(0.64f, 0.75f, 1f), Intensity = 19f, Range = 17f,
                            Shadows = true, Mood = LightMood.Mood.Daylight },
 
                 // One candle on the lectern. The only warm thing in the room,
@@ -1371,8 +1380,8 @@ namespace PerfectPuzzle.EditorTools
                            Color = new Color(1f, 0.70f, 0.40f), Intensity = 4.5f, Range = 5f,
                            Shadows = true, Mood = LightMood.Mood.Candle },
 
-                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.6f, 1.2f),
-                           Color = new Color(0.58f, 0.63f, 0.78f), Intensity = 4f, Range = 8f }
+                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.8f, 1.2f),
+                           Color = new Color(0.58f, 0.64f, 0.80f), Intensity = 8f, Range = 11f }
             },
 
             Props = room =>
