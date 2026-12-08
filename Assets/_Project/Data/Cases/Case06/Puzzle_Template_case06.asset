@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b963b904e174501b60d990d4907658, type: 3}
+  m_Name: Puzzle_Template_case06
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.DeductionPuzzle
+  question: Who took the chalk?
+  solvedLine: 
+  grantsClueIds: []
+  suspects:
+  - {fileID: 11400000, guid: b92e66b9098c6440983ab5f67a7f2419, type: 2}
+  - {fileID: 11400000, guid: 10e2a08dac4ae43f4a7ff38d53c1bce5, type: 2}
+  - {fileID: 11400000, guid: c3eb084804de845118d27b52b64f0dd1, type: 2}
+  - {fileID: 11400000, guid: 68a1ca4bfcbba4bb7a566d085961b6fd, type: 2}
+  - {fileID: 11400000, guid: bc7edcd1dbb0e4390ba7ad7d58ef9ab1, type: 2}
+  - {fileID: 11400000, guid: 81ffc61f649c14046923213a802f4246, type: 2}
+  correctSuspectId: 
+  wrongAnswerResponses:
+  - suspectId: porter
+    response: '"Not the Porter," says Aha. "Look at what you planted."'
+  - suspectId: bursar
+    response: '"The Bursar is already out, by your own evidence."'
+  - suspectId: fellow
+    response: '"Your own clues clear the Fellow. Read them again."'
+  - suspectId: cook
+    response: '"The Cook? You ruled her out yourself, twice over."'
+  - suspectId: verger
+    response: '"The Verger. Yes. Nothing in your puzzle touches him at all - which
+      is exactly the trouble with him."'
+  - suspectId: student
+    response: '"The Student is in the same position as the Verger: entirely unaccounted
+      for."'

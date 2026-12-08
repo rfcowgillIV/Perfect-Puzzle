@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caad1e8a76f5453bb23ee9e8edb8ccd, type: 3}
+  m_Name: Case06_TheAha
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.CaseDefinition
+  caseId: case06
+  title: The Aha!
+  teaches: A puzzle is five decisions, and all five have to hold at once.
+  clues:
+  - {fileID: 11400000, guid: e97c80c2aac424007a9a5fb096b850f2, type: 2}
+  - {fileID: 11400000, guid: faf1cd276925946abb2adc629a105d7a, type: 2}
+  - {fileID: 11400000, guid: e10d09996d0f446e89de234d3b983ac5, type: 2}
+  - {fileID: 11400000, guid: b818d8b4529674f86933beeb85063e42, type: 2}
+  - {fileID: 11400000, guid: bc2e3155314ef4d2e80e5fc9eff84d27, type: 2}
+  - {fileID: 11400000, guid: 0886d3f248e884a8ba905ae36ed06536, type: 2}
+  - {fileID: 11400000, guid: d0fbd9deec4b3438f8b871ef73e91b78, type: 2}
+  - {fileID: 11400000, guid: 6b465e59b4bb44cf8a4e4f337be0c0ac, type: 2}
+  puzzle: {fileID: 11400000, guid: 0353aa6a584bd4e6db46f922c65479f2, type: 2}
+  rounds: []
+  hintLadder:
+  - Aha is not being difficult. Read what he says as a list of what is wrong, and
+    fix one thing at a time.
+  - If he keeps saying you have ruled out everybody, you are planting clues that
+    accuse the person you chose.
+  - Decide who did it first. Then plant only the clues that do not accuse them.
+  secondsBeforeHintOffered: 180

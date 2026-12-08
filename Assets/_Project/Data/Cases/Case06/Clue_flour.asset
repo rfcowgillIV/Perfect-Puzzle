@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baef3c7d86ba2457f8f938dbd74c6517, type: 3}
+  m_Name: Clue_flour
+  m_EditorClassIdentifier: Assembly-CSharp::PerfectPuzzle.Cases.Clue
+  clueId: flour
+  title: Flour on the tray
+  description: Flour, unmistakably, across the chalk tray. The Porter and the Fellow
+    were nowhere near the kitchens today and can both prove it.
+  kind: 0
+  foundWhere: On Aha's bench, waiting to be planted
+  icon: {fileID: 0}
+  eliminates:
+  - porter
+  - fellow
+  required: 1
+  awardedOnSolve: 0
+  discreditedBy: 
