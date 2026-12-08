@@ -67,7 +67,8 @@ namespace PerfectPuzzle.Runtime
                        "without either of the first two. That is not a curve, it is three " +
                        "puzzles sharing a room. Make the last thing NEED the first thing.\"";
 
-            if (p.Contains("no suspects") || p.Contains("No puzzle"))
+            if (p.Contains("at least two suspects") || p.Contains("no suspects") ||
+                p.Contains("No puzzle"))
                 return "\"There is nothing here to find out,\" Aha says, not unkindly. \"A room " +
                        "to look at is not a puzzle. What do they WANT?\"";
 
@@ -86,7 +87,10 @@ namespace PerfectPuzzle.Runtime
 
         private static readonly string[] Order =
         {
-            "Unsolvable", "Ambiguous", "ruled out by only",
+            // "at least two suspects" leads: a room with no question in it is
+            // the most basic thing that can be wrong, and nothing else Aha
+            // could say about such a puzzle would mean anything yet.
+            "at least two suspects", "Unsolvable", "Ambiguous", "ruled out by only",
             "Red herring", "discredits red herring", "do not build on each other",
         };
 

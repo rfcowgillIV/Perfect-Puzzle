@@ -73,8 +73,11 @@ namespace PerfectPuzzle.EditorTools
             {
                 Button b = UiKit.MakeButton(panel, $"Option{i}", font, out Text label);
                 label.fontSize = 19;
+                // 56 apart rather than 62: seven rows at the old pitch ran
+                // under the Ready button, which only shows up on the clue
+                // step - where there are exactly seven rows.
                 Place(b.GetComponent<RectTransform>(),
-                      new Vector2(0f, 110f - i * 62f), new Vector2(1080f, 56f));
+                      new Vector2(0f, 120f - i * 56f), new Vector2(1080f, 52f));
                 options.Add(b);
             }
 

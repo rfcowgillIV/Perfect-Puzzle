@@ -146,8 +146,18 @@ namespace PerfectPuzzle.Runtime
             final.suspects = cast;
 
             // No goal means no answer to find, which is exactly what Case 1
-            // was about. The validator reports it as unsolvable, because it is.
+            // was about.
+            //
+            // Modelled by emptying the cast, not by blanking the culprit. A
+            // puzzle with suspects but no named answer is a puzzle with a
+            // TYPO - the validator rightly reports that the clues point at
+            // someone the author did not name, which is a different mistake
+            // and gets a different sentence out of Aha. "Nothing in
+            // particular" is not a mis-set field; it is a room with no
+            // question in it, and the honest way to say that is to have
+            // nobody to accuse.
             final.correctSuspectId = c.HasGoal ? c.CulpritId : string.Empty;
+            if (!c.HasGoal) final.suspects = System.Array.Empty<Suspect>();
 
             if (c.Rounds <= 1 || earned.Count == 0)
             {

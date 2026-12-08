@@ -145,6 +145,7 @@ namespace PerfectPuzzle.EditorTools
             if (p.Contains("ruled out by only")) return Verdict.Thin;
             if (p.Contains("Red herring")) return Verdict.Herring;
             if (p.Contains("do not build on each other")) return Verdict.Curve;
+            if (p.Contains("at least two suspects")) return Verdict.NoGoal;
             return Verdict.Other;
         }
 
@@ -166,7 +167,8 @@ namespace PerfectPuzzle.EditorTools
             var wanted = new (Verdict v, string lesson)[]
             {
                 (Verdict.Valid, "a puzzle that holds"),
-                (Verdict.Unsolvable, "case 1 - no answer to find"),
+                (Verdict.NoGoal, "case 1 - no question in the room"),
+                (Verdict.Unsolvable, "case 1 - every suspect ruled out"),
                 (Verdict.Ambiguous, "case 1/3 - more than one answer"),
                 (Verdict.Thin, "case 3 - a suspect ruled out only once"),
                 (Verdict.Herring, "case 4 - a lie with nothing to expose it"),
