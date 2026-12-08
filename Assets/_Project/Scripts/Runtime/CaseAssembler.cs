@@ -71,13 +71,35 @@ namespace PerfectPuzzle.Runtime
             built.hintLadder = box.hintLadder;
             built.secondsBeforeHintOffered = box.secondsBeforeHintOffered;
 
+            // Who is actually in this puzzle. Needed before the clues, because
+            // a clue's eliminations have to be trimmed to the cast.
+            var template = (DeductionPuzzle)box.puzzle;
+            Suspect[] cast = template.suspects
+                .Take(Mathf.Clamp(c.CastSize, 1, template.suspects.Length)).ToArray();
+            var castIds = new HashSet<string>(cast.Select(s => s.suspectId));
+
             // ---- the clues the player planted, cloned ----
             var clues = new List<Clue>();
             foreach (string id in c.ClueIds ?? new List<string>())
             {
                 Clue source = box.clues.FirstOrDefault(x => x != null && x.clueId == id);
                 if (source == null) continue;
-                clues.Add(Object.Instantiate(source));
+
+                Clue copy = Object.Instantiate(source);
+
+                // Drop eliminations naming people who are not in this cast.
+                //
+                // If the player says three suspects, a clue that clears the
+                // Cook clears nobody relevant - it is still a true thing about
+                // the world, it just has no work to do here. Without this the
+                // deduction reports "eliminates 'cook', which is not a suspect
+                // here", which is a rule for catching a mistyped name, not a
+                // lesson, and it would arrive in Aha's mouth as gibberish. It
+                // also made the whole three-suspect option unwinnable.
+                copy.eliminates = (copy.eliminates ?? new string[0])
+                    .Where(castIds.Contains).ToArray();
+
+                clues.Add(copy);
             }
 
             // A clue called a lie needs the thing that exposes it, or it is
@@ -120,10 +142,8 @@ namespace PerfectPuzzle.Runtime
             built.clues = clues.ToArray();
 
             // ---- the puzzle itself ----
-            var final = Object.Instantiate((DeductionPuzzle)box.puzzle);
-            final.suspects = box.puzzle is DeductionPuzzle src
-                ? src.suspects.Take(Mathf.Clamp(c.CastSize, 1, src.suspects.Length)).ToArray()
-                : final.suspects;
+            var final = Object.Instantiate(template);
+            final.suspects = cast;
 
             // No goal means no answer to find, which is exactly what Case 1
             // was about. The validator reports it as unsolvable, because it is.
@@ -137,7 +157,7 @@ namespace PerfectPuzzle.Runtime
 
             // The earlier rounds are Aha's own, and they exist to hand over
             // what the player decided to make the solver earn.
-            var warmUp = Object.Instantiate((DeductionPuzzle)box.puzzle);
+            var warmUp = Object.Instantiate(template);
             warmUp.suspects = final.suspects;
             warmUp.correctSuspectId = final.correctSuspectId;
             warmUp.grantsClueIds = earned.Select(e => e.clueId).ToArray();
