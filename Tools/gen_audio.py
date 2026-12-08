@@ -287,3 +287,8 @@ write("voice_misdirection", voice_blip(294, "sine", 0.070, bite=0.45), peak=0.27
 # middle so he is distinguishable from both with your eyes shut. In the game he
 # is also played at 0.92 pitch, which drops him a little further still.
 write("voice_dial", voice_blip(247, "square", 0.042), peak=0.24)
+
+# Aha: bright and quick, the highest voice in the cast. A triangle wave rather
+# than the Captain's square or Dial's tick - softer edged, so he sounds eager
+# rather than hard. Short, because he interrupts.
+write("voice_aha", voice_blip(392, "triangle", 0.048), peak=0.22)

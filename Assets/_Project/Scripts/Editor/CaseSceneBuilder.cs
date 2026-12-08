@@ -272,6 +272,12 @@ namespace PerfectPuzzle.EditorTools
         private const string RoundMirror = "24_8";
         private const string BottleShelf = "29_2";  // shelf with bottles on top
 
+        // For Aha's lecture room. Read off a contact sheet, as always.
+        private const string Blackboard  = "29_10"; // green chalkboard, framed
+        private const string TallWindow  = "47_3";  // tall multi-pane, cold glass
+        private const string RoundWindow = "46_1";  // porthole, cold glass
+        private const string BannerCool  = "51_3";
+
         // Small clutter. The point of these is that nobody looks at them
         // directly: they are the difference between a room and a set.
         private const string TableBottle = "12_5";   // bottle on a side table
@@ -429,6 +435,67 @@ namespace PerfectPuzzle.EditorTools
             },
             Author = Case05Authoring.Author
         };
+
+        /// <summary>
+        /// Case 6's scene. The case asset does not exist yet - this is here so
+        /// the room can be previewed and the layout checker can see it.
+        /// </summary>
+        private static readonly CaseScene Case06 = new CaseScene
+        {
+            Label = "Case 6",
+            CaseFolder = "Assets/_Project/Data/Cases/Case06",
+            CasePath = "Assets/_Project/Data/Cases/Case06/Case06_TheAha.asset",
+            ScenePath = "Assets/_Project/Scenes/Case06_Playable.unity",
+            ProfilePath = "Assets/_Project/Scenes/Case06_PostProcess.asset",
+            Room = Lecture,
+            Placements = new Dictionary<string, (string, Vector3)>(),
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Professor Aha",
+                    VoiceClip = "voice_aha",
+                    VoicePitch = 1.08f,
+                    SheetPath = "Assets/_Project/Art/Characters/aha_walk.png",
+                    Position = new Vector3(6.6f, 0.5f, 4.6f),
+                    Asks = true
+                }
+            }
+        };
+
+        /// <summary>
+        /// Builds a room on its own, with the player in it and nothing else.
+        ///
+        /// A room is worth looking at before there is a case to put in it, and
+        /// until now the only way to see one was to author a whole case first.
+        /// Two rooms in a row have had something wrong that no amount of
+        /// reading the code would have shown - a mirror standing in for a
+        /// gauge, a letter blacking out a window - so the cheap way to look
+        /// earns its place.
+        /// </summary>
+        [MenuItem("Perfect Puzzle/Preview Room (Aha's lecture room)")]
+        public static void PreviewLectureRoom() => PreviewRoom(Case06);
+
+        private static void PreviewRoom(CaseScene spec)
+        {
+            string path = spec.ScenePath.Replace(".unity", "_RoomPreview.unity");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            if (!LoadSprites()) return;
+
+            var root = new GameObject("RoomPreview");
+            BuildRoom(root.transform, spec.Room);
+            BuildLighting(root.transform, spec.Room);
+            BuildDust(root.transform);
+            BuildCollision(root.transform);
+            BuildPlayer(root.transform);
+            BuildCamera(root.transform, spec);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, path);
+            AssetDatabase.Refresh();
+            Debug.Log($"Room preview built at {path}. Press Play and walk around.");
+        }
 
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
         public static void BuildCase1() => Build(Case01);
@@ -1254,6 +1321,100 @@ namespace PerfectPuzzle.EditorTools
         /// also the warmest room in the game after the study, because Dial is
         /// precise rather than cold and the room should say so before he does.
         /// </summary>
+        /// <summary>
+        /// Professor Aha's lecture room, for Case 6 (The Aha!).
+        ///
+        /// The last room, and the only cold one. Every other room in the game
+        /// has a fire in it somewhere - a hearth, a brazier, footlights, a
+        /// stove - because every other room is somewhere the detective is
+        /// welcome. This one has a window and a single candle, and that is the
+        /// point: it is where you take a thing you have made to find out
+        /// whether it holds. You do not check your work by firelight.
+        ///
+        /// It is also the only room that is *about* the player rather than
+        /// about a suspect. The benches face the board, and in Case 6 the
+        /// player is the one standing at the front.
+        /// </summary>
+        private static RoomStyle _lecture;
+        private static RoomStyle Lecture => _lecture ??= new RoomStyle
+        {
+            Name = "the lecture room",
+            FloorSprite = FloorPale,
+            FloorTint = new Color(0.50f, 0.52f, 0.58f),   // scrubbed, institutional
+            WallTint  = new Color(0.17f, 0.19f, 0.26f),
+            TrimTint  = new Color(0.26f, 0.28f, 0.34f),
+
+            AmbientSky     = new Color(0.22f, 0.26f, 0.36f),
+            AmbientEquator = new Color(0.17f, 0.19f, 0.25f),
+            AmbientGround  = new Color(0.10f, 0.11f, 0.15f),
+            FogColor = new Color(0.04f, 0.05f, 0.08f),
+            FogStart = 10f, FogEnd = 24f,
+
+            KeyColor = new Color(0.50f, 0.58f, 0.80f),
+            KeyIntensity = 0.26f,
+            KeyEuler = new Vector3(58f, -18f, 0f),
+            KeyShadowStrength = 0.9f,
+
+            Lamps = new[]
+            {
+                // The window does nearly all the work here, which no other room
+                // allows. Cold, high and steady - the Daylight mood barely
+                // moves, so the room feels still rather than alive. That is the
+                // difference between somewhere you live and somewhere you think.
+                new Lamp { Name = "Light_Window", Pos = new Vector3(1.9f, 2.4f, 6.4f),
+                           Color = new Color(0.64f, 0.75f, 1f), Intensity = 14f, Range = 13f,
+                           Shadows = true, Mood = LightMood.Mood.Daylight },
+
+                // One candle on the lectern. The only warm thing in the room,
+                // and it should read as outnumbered.
+                new Lamp { Name = "Light_Candle", Pos = new Vector3(6.2f, 1.2f, 5.5f),
+                           Color = new Color(1f, 0.70f, 0.40f), Intensity = 4.5f, Range = 5f,
+                           Shadows = true, Mood = LightMood.Mood.Candle },
+
+                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.6f, 1.2f),
+                           Color = new Color(0.58f, 0.63f, 0.78f), Intensity = 4f, Range = 8f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                // A board four tiles wide, which is the biggest single object in
+                // any room in the game. It should dominate: it is what everyone
+                // in here is looking at.
+                for (int i = 0; i < 4; i++)
+                    PlaceUpright(room, Blackboard, 3.5f + i, backZ - 0.01f, 1.55f, $"Board_{i}");
+
+                PlaceUpright(room, TallWindow, 1.5f, backZ - 0.01f, 1, "Window");
+                PlaceUpright(room, RoundWindow, 9.4f, backZ - 0.01f, 2, "Porthole");
+                PlaceUpright(room, BannerCool, 2.6f, backZ - 0.01f, 2.1f, "Banner_L");
+                PlaceUpright(room, BannerCool, 8.2f, backZ - 0.01f, 2.1f, "Banner_R");
+
+                // The lectern, and the one candle.
+                PlaceUpright(room, Desk, 5f, 5.8f, 0, "Lectern");
+                PlaceUpright(room, Candlestand, 6.3f, 5.8f, 0, "Candle");
+                PlaceUpright(room, BooksOpen, 4.6f, 5.8f, 1, "OpenBook");
+                PlaceUpright(room, Scroll, 5.5f, 5.8f, 1, "Notes");
+
+                // Two rows of benches facing the board. Nothing else in the game
+                // is arranged in a grid, which is the room saying what it is
+                // before anybody speaks.
+                for (int i = 0; i < 4; i++)
+                {
+                    PlaceUpright(room, Bench, 2.5f + i * 1.6f, 3.7f, 0, $"Bench_back_{i}");
+                    PlaceUpright(room, Bench, 2.5f + i * 1.6f, 2.1f, 0, $"Bench_front_{i}");
+                }
+
+                // The edges: where the reading lives.
+                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf_L");
+                PlaceUpright(room, Shelf, 9.5f, 4.4f, 1, "Shelf_R");
+                PlaceUpright(room, Crate, 0.7f, 6.5f, 0, "PaperCrate");
+                PlaceUpright(room, Chest, 9.8f, 6.3f, 0, "SlideChest");
+                PlaceUpright(room, BookBlue, 0.8f, 1.3f, 0, "DroppedBook");
+                PlaceUpright(room, Papers, 9.7f, 1.4f, 0, "SweptPapers");
+            }
+        };
+
         private static RoomStyle _workshop;
         private static RoomStyle Workshop => _workshop ??= new RoomStyle
         {
