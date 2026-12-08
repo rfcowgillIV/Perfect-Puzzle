@@ -29,6 +29,11 @@ namespace PerfectPuzzle.Runtime
         public CaseDefinition ingredientBox;
         public string proofClueId = "second_box_still_full";
 
+        [Header("The room")]
+        [Tooltip("The builder stays shut until the player walks over and talks to him.")]
+        public PlayerController player;
+        public GameObject panel;
+
         [Header("UI, wired by the scene builder")]
         public Text headerText;
         public Text promptText;
@@ -58,6 +63,15 @@ namespace PerfectPuzzle.Runtime
             }
 
             if (readyButton != null) readyButton.onClick.AddListener(OnReady);
+
+            // Shut until spoken to. The lecture room is worth walking into,
+            // and a menu that appears over it before the player has looked at
+            // it wastes the one room in the game that is cold on purpose.
+            if (player != null && panel != null)
+            {
+                panel.SetActive(false);
+                player.Talked += _ => Open();
+            }
             for (int i = 0; i < optionButtons.Length; i++)
             {
                 int index = i;
@@ -65,6 +79,13 @@ namespace PerfectPuzzle.Runtime
             }
 
             Show(Step.Intro);
+        }
+
+        private void Open()
+        {
+            if (panel == null || panel.activeSelf) return;
+            panel.SetActive(true);
+            if (player != null) player.enabled = false;   // no walking mid-sentence
         }
 
         // ---------- the screens ----------

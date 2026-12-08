@@ -44,6 +44,17 @@ namespace PerfectPuzzle.Runtime
         public ClueObject NearestClue { get; private set; }
         public NpcController NearestNpc { get; private set; }
 
+        /// <summary>
+        /// Raised when the player presses examine beside someone.
+        ///
+        /// Cases 1 to 5 all run through a CaseRunner, and this controller has
+        /// always called it directly. Case 6 has no CaseRunner - the player
+        /// builds a puzzle rather than solving one - so it needs a way to hear
+        /// the same press without a case in the scene. The CaseRunner path is
+        /// untouched.
+        /// </summary>
+        public event System.Action<NpcController> Talked;
+
         private CharacterController _controller;
         private float _frameTimer;
         private int _frameIndex;
@@ -179,15 +190,21 @@ namespace PerfectPuzzle.Runtime
 
         private void HandleExamine()
         {
-            if (caseRunner == null) return;
             if (NearestClue == null && NearestNpc == null) return;
 
             Keyboard k = Keyboard.current;
             bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
             if (!pressed) return;
 
-            if (NearestNpc != null) caseRunner.TalkTo(NearestNpc);
-            else caseRunner.TryCollect(NearestClue);
+            if (NearestNpc != null)
+            {
+                Talked?.Invoke(NearestNpc);
+                if (caseRunner != null) caseRunner.TalkTo(NearestNpc);
+            }
+            else if (caseRunner != null)
+            {
+                caseRunner.TryCollect(NearestClue);
+            }
         }
     }
 }

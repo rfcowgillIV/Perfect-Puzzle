@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using System.IO;
+using PerfectPuzzle.Cases;
+using PerfectPuzzle.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.EditorTools
+{
+    /// <summary>
+    /// Builds Case 6's scene: Aha's lecture room, Aha in it, and the builder.
+    ///
+    /// Separate from CaseSceneBuilder because Case 6 is not a case in the
+    /// sense the other five are. There are no clues to place, no notebook, no
+    /// hint timer and no CaseRunner - the player is not finding anything out.
+    /// Trying to express that through the CaseScene machinery would have
+    /// meant five special cases inside a builder that currently has none.
+    ///
+    /// Perfect Puzzle > Build Case 6 Playable Scene
+    /// </summary>
+    public static class Case06SceneBuilder
+    {
+        private const string ScenePath = "Assets/_Project/Scenes/Case06_Playable.unity";
+        private const string BoxPath =
+            "Assets/_Project/Data/Cases/Case06/Case06_TheAha.asset";
+
+        private static readonly Color Ink = new Color(0.95f, 0.93f, 0.88f);
+        private static readonly Color Dim = new Color(0.72f, 0.74f, 0.80f);
+
+        [MenuItem("Perfect Puzzle/Build Case 6 Playable Scene")]
+        public static void Build()
+        {
+            var box = AssetDatabase.LoadAssetAtPath<CaseDefinition>(BoxPath);
+            if (box == null)
+            {
+                Debug.LogError("Case 6 is not authored. Run Perfect Puzzle > " +
+                               "Author Case 6 (The Aha) first.");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject root = CaseSceneBuilder.BuildCase6Room(box, out PlayerController player);
+            if (root == null) return;
+
+            Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
+
+            // One panel over the room rather than a full-screen takeover: the
+            // room stays visible behind, because the player is standing in it
+            // having a conversation, not reading a menu.
+            RectTransform panel = UiKit.MakePanel(canvas.transform, "BuilderPanel",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -40f), new Vector2(1180f, 700f),
+                new Color(0.07f, 0.08f, 0.12f, 0.95f));
+            panel.pivot = new Vector2(0.5f, 0.5f);
+
+            Text header = UiKit.MakeText(panel, "Header", "", font, 26, FontStyle.Bold, Ink);
+            Place(header.rectTransform, new Vector2(0f, 300f), new Vector2(1100f, 40f));
+
+            Text prompt = UiKit.MakeText(panel, "Prompt", "", font, 23, FontStyle.Normal, Ink);
+            Place(prompt.rectTransform, new Vector2(0f, 215f), new Vector2(1100f, 130f));
+            prompt.alignment = TextAnchor.UpperLeft;
+
+            // Seven, because the clue tray is seven and every option must be
+            // reachable. The builder logs an error if it is ever handed more
+            // labels than buttons, which is the kind of thing that otherwise
+            // silently hides the last choice.
+            var options = new List<Button>();
+            for (int i = 0; i < 7; i++)
+            {
+                Button b = UiKit.MakeButton(panel, $"Option{i}", font, out Text label);
+                label.fontSize = 19;
+                Place(b.GetComponent<RectTransform>(),
+                      new Vector2(0f, 110f - i * 62f), new Vector2(1080f, 56f));
+                options.Add(b);
+            }
+
+            Button ready = UiKit.MakeButton(panel, "Ready", font, out Text readyLabel);
+            readyLabel.alignment = TextAnchor.MiddleCenter;
+            Place(ready.GetComponent<RectTransform>(),
+                  new Vector2(0f, -300f), new Vector2(420f, 58f));
+            ready.GetComponent<Image>().color = new Color(0.20f, 0.42f, 0.30f);
+
+            var builder = root.AddComponent<CaseBuilderScreen>();
+            builder.ingredientBox = box;
+            builder.proofClueId = Case06Authoring.ProofClueId;
+            builder.player = player;
+            builder.panel = panel.gameObject;
+            builder.headerText = header;
+            builder.promptText = prompt;
+            builder.optionButtons = options.ToArray();
+            builder.readyButton = ready;
+            builder.readyLabel = readyLabel;
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.Refresh();
+            Debug.Log($"Case 6 scene built at {ScenePath}. Walk up to Aha and press E.");
+        }
+
+        private static void Place(RectTransform rt, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+        }
+    }
+}

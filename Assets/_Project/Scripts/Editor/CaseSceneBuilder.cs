@@ -476,6 +476,34 @@ namespace PerfectPuzzle.EditorTools
         [MenuItem("Perfect Puzzle/Preview Room (Aha's lecture room)")]
         public static void PreviewLectureRoom() => PreviewRoom(Case06);
 
+        /// <summary>
+        /// Builds Case 6's room, its lighting and its cast into the open
+        /// scene, and hands back the player so the builder screen can switch
+        /// them off mid-conversation.
+        ///
+        /// Case 6 has no clues, no notebook and no CaseRunner, so it cannot
+        /// use Build(CaseScene). It does want everything else this builder
+        /// knows how to make, which is why this is here rather than a second
+        /// copy of the room code in Case06SceneBuilder.
+        /// </summary>
+        public static GameObject BuildCase6Room(CaseDefinition box, out PlayerController player)
+        {
+            player = null;
+            if (!LoadSprites()) return null;
+
+            var root = new GameObject("Case6");
+            AudioKit.Build("music_case");
+
+            BuildRoom(root.transform, Case06.Room);
+            BuildLighting(root.transform, Case06.Room);
+            BuildDust(root.transform);
+            BuildCollision(root.transform);
+            player = BuildPlayer(root.transform);
+            BuildNpcs(root.transform, Case06, box);
+            BuildCamera(root.transform, Case06);
+            return root;
+        }
+
         private static void PreviewRoom(CaseScene spec)
         {
             string path = spec.ScenePath.Replace(".unity", "_RoomPreview.unity");
