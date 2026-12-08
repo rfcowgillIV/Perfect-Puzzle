@@ -101,7 +101,7 @@ namespace PerfectPuzzle.EditorTools
                 var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(path);
                 if (def == null) continue;
 
-                List<string> problems = CaseValidator.Validate(def);
+                List<string> problems = def.Validate();
                 if (problems.Count == 0)
                 {
                     Debug.Log($"[CI] PASS  {def.title}  ({path})");

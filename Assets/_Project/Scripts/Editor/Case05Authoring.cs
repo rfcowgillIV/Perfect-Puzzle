@@ -32,7 +32,7 @@ namespace PerfectPuzzle.EditorTools
     /// that only the awarded clues rule out - take them away and both Tare and
     /// Nim survive, so the case is ambiguous rather than merely less redundant.
     /// Without that, three rounds are three puzzles sharing a room and the ramp
-    /// is decorative. CaseValidator.ValidateRounds checks it by stripping the
+    /// is decorative. CaseDefinition.Validate checks it by stripping the
     /// awarded clues and asking round 3 to validate itself.
     ///
     /// Perfect Puzzle > Author Case 5 (The Curve)

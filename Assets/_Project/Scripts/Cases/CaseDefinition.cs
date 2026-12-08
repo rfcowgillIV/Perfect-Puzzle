@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace PerfectPuzzle.Cases
@@ -73,5 +74,184 @@ namespace PerfectPuzzle.Cases
 
         private void OnValidate() => _rounds = null;
         private void OnEnable() => _rounds = null;
+
+        /// <summary>
+        /// Everything wrong with this case. An empty list means it is sound.
+        ///
+        /// This lives on the case rather than in the editor's CaseValidator
+        /// because Case 6 needs it at RUNTIME: the player builds a puzzle and
+        /// Professor Aha judges it by running these same rules and reading the
+        /// results aloud. A second copy of the rules for him to use would be a
+        /// second copy to keep in step, and the first time they disagreed the
+        /// game would be teaching one thing and checking another.
+        ///
+        /// So there is exactly one set of rules, and the editor menu item is a
+        /// thin wrapper that prints what this returns.
+        /// </summary>
+        public List<string> Validate()
+        {
+            var problems = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(this.teaches))
+                problems.Add("'teaches' is empty. Every case must teach exactly one concept.");
+
+            if (this.clues == null || this.clues.Length == 0)
+            {
+                problems.Add("Has no clues.");
+            }
+            else
+            {
+                var clueIds = new List<string>();
+                foreach (Clue c in this.clues)
+                {
+                    if (c == null) { problems.Add("A clue slot is empty."); continue; }
+                    if (string.IsNullOrWhiteSpace(c.clueId))
+                        problems.Add($"Clue '{c.name}' has no clueId.");
+                    else if (clueIds.Contains(c.clueId))
+                        problems.Add($"Duplicate clueId '{c.clueId}'.");
+                    else
+                        clueIds.Add(c.clueId);
+                }
+            }
+
+            if (this.hintLadder == null || this.hintLadder.Length != 3)
+            {
+                problems.Add("Hint ladder must have exactly 3 steps.");
+            }
+            else
+            {
+                for (int i = 0; i < 3; i++)
+                    if (string.IsNullOrWhiteSpace(this.hintLadder[i]))
+                        problems.Add($"Hint step {i + 1} is empty.");
+            }
+
+            IReadOnlyList<PuzzleDefinition> rounds = Rounds;
+            if (rounds.Count == 0)
+            {
+                problems.Add("No puzzle assigned, in either 'puzzle' or 'rounds'.");
+                return problems;
+            }
+
+            for (int i = 0; i < rounds.Count; i++)
+            {
+                if (rounds[i] == null)
+                {
+                    problems.Add($"Round {i + 1} is empty.");
+                    continue;
+                }
+
+                problems.AddRange(rounds.Count == 1
+                    ? rounds[i].Validate(def)
+                    : rounds[i].Validate(def).Select(p => $"Round {i + 1}: {p}"));
+            }
+
+            ValidateRounds(def, rounds, problems);
+
+            return problems;
+        }
+
+        /// <summary>
+        /// The rules that only apply to a case played in several rounds.
+        ///
+        /// The one that matters is the last: the final round must be unsolvable
+        /// without what the earlier rounds hand over. A case can otherwise be
+        /// three puzzles in a row that happen to share a room, and the ramp the
+        /// player is supposed to FEEL is decorative - which is precisely the
+        /// failure Case 5 exists to avoid. It is the same shape of check as the
+        /// red-herring rule in DeductionPuzzle: not "is this well formed" but
+        /// "does this actually do the thing it claims to".
+        ///
+        /// It is checked by taking the awarded clues away and asking the last
+        /// round to validate itself. A round that still reports a single sound
+        /// answer never needed them.
+        /// </summary>
+        private void ValidateRounds(IReadOnlyList<PuzzleDefinition> rounds,
+                                    List<string> problems)
+        {
+            Clue[] clues = this.clues?.Where(c => c != null).ToArray() ?? System.Array.Empty<Clue>();
+
+            var grantedBy = new Dictionary<string, int>();
+            for (int i = 0; i < rounds.Count; i++)
+            {
+                if (rounds[i]?.grantsClueIds == null) continue;
+
+                foreach (string id in rounds[i].grantsClueIds.Where(x => !string.IsNullOrWhiteSpace(x)))
+                {
+                    Clue clue = clues.FirstOrDefault(c => c.clueId == id);
+                    if (clue == null)
+                    {
+                        problems.Add($"Round {i + 1} grants clue '{id}', which is not a clue " +
+                                     "in this case.");
+                        continue;
+                    }
+
+                    if (!clue.awardedOnSolve)
+                        problems.Add($"Round {i + 1} grants clue '{id}', but it is not marked " +
+                                     "awardedOnSolve - so it is also lying in the room and the " +
+                                     "player can have it before earning it.");
+
+                    if (grantedBy.TryGetValue(id, out int first))
+                        problems.Add($"Clue '{id}' is granted by both round {first + 1} and " +
+                                     $"round {i + 1}.");
+                    else
+                        grantedBy[id] = i;
+
+                    if (i == rounds.Count - 1)
+                        problems.Add($"The last round grants clue '{id}'. Nothing comes after " +
+                                     "it, so the clue can never be used.");
+                }
+            }
+
+            foreach (Clue orphan in clues.Where(c => c.awardedOnSolve && !grantedBy.ContainsKey(c.clueId)))
+                problems.Add($"Clue '{orphan.clueId}' is marked awardedOnSolve but no round " +
+                             "grants it, so the player can never obtain it.");
+
+            if (rounds.Count < 2 || grantedBy.Count == 0) return;
+
+            // Take the awarded clues away and ask the last round to check itself.
+            PuzzleDefinition last = rounds[rounds.Count - 1];
+            if (last == null) return;
+
+            var stripped = ScriptableObject.CreateInstance<CaseDefinition>();
+            try
+            {
+                stripped.caseId = caseId;
+                stripped.title = title;
+                stripped.teaches = teaches;
+                stripped.hintLadder = hintLadder;
+                stripped.clues = clues.Where(c => !c.awardedOnSolve).ToArray();
+
+                // The rounds come across too. Without them the stripped case has
+                // no vocabulary, so a clue naming another round's answer id reads
+                // as a typo - and the round would then "fail" for a reason
+                // created by the stripping, which would pass this rule for
+                // exactly the wrong reason.
+                stripped.rounds = rounds;
+
+                // And the pass condition is specific rather than "reported
+                // something". The question is whether taking the awarded clues
+                // away leaves the round without a single answer - not whether it
+                // leaves it imperfect in some other way.
+                bool broke = last.Validate(stripped).Any(
+                    p => p.StartsWith("Ambiguous") || p.StartsWith("Unsolvable"));
+
+                if (!broke)
+                    problems.Add(
+                        $"The last round still has exactly one answer without the " +
+                        $"{grantedBy.Count} clue(s) the earlier rounds hand over, so the rounds " +
+                        "do not build on each other. Either make the final round depend on what " +
+                        "was just proved, or this is several puzzles sharing a room rather than " +
+                        "a curve.");
+            }
+            finally
+            {
+#if UNITY_EDITOR
+                Object.DestroyImmediate(stripped);
+#else
+                Object.Destroy(stripped);
+#endif
+            }
+        }
+
     }
 }
