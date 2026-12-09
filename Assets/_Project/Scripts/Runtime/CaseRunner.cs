@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using PerfectPuzzle.Cases;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -198,9 +199,25 @@ namespace PerfectPuzzle.Runtime
             if (SkipRequested()) CompleteTyping();
 
             if (_solved || _dialogueOpen) return;
-            if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
-            Vector2 screenPos = Mouse.current.position.ReadValue();
+            // Pointer, not Mouse. Pointer is the base class that Mouse, Pen
+            // and Touchscreen all derive from, so one path covers a click, a
+            // stylus and a finger.
+            //
+            // Reading Mouse.current specifically meant a tap collected
+            // nothing at all on a touch device, because the Input System does
+            // not fake a mouse for touches - Mouse.current is simply null
+            // there. On a phone every clue in the game was unreachable by the
+            // only input the phone has.
+            Pointer pointer = Pointer.current;
+            if (pointer == null || !pointer.press.wasPressedThisFrame) return;
+
+            // Not through the UI. A tap on Resume should not also reach into
+            // the room behind the pause screen and pick something up.
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            Vector2 screenPos = pointer.position.ReadValue();
             Ray ray = gameCamera.ScreenPointToRay(screenPos);
 
             if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;

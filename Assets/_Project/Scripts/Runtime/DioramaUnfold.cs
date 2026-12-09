@@ -217,8 +217,10 @@ namespace PerfectPuzzle.Runtime
         {
             Keyboard k = Keyboard.current;
             if (k != null && k.anyKey.wasPressedThisFrame) return true;
-            Mouse m = Mouse.current;
-            return m != null && m.leftButton.wasPressedThisFrame;
+
+            // Any pointer, so a tap skips the unfold on a phone too.
+            Pointer p = Pointer.current;
+            return p != null && p.press.wasPressedThisFrame;
         }
 
     }
