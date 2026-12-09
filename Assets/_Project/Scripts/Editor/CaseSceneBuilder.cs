@@ -516,28 +516,56 @@ namespace PerfectPuzzle.EditorTools
         /// already made the last one.
         /// </summary>
         public static GameObject BuildHomeRoom(out PlayerController player,
-                                               out NpcController partner)
+                                               out NpcController partner,
+                                               bool prologue = false)
         {
             player = null;
             partner = null;
             if (!LoadSprites()) return null;
 
-            var root = new GameObject("Home");
+            CaseScene spec = prologue ? PrologueScene : HomeScene;
+
+            var root = new GameObject(prologue ? "Prologue" : "Home");
             AudioKit.Build("music_title");
 
-            BuildRoom(root.transform, HomeScene.Room);
-            BuildLighting(root.transform, HomeScene.Room);
+            BuildRoom(root.transform, spec.Room);
+            BuildLighting(root.transform, spec.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
             player = BuildPlayer(root.transform);
 
             // Built directly rather than through BuildNpcs, which logs an
             // error when nobody asks the question. Here nobody should.
-            partner = BuildNpc(root.transform, HomeScene.Npcs[0], null, "Home");
+            partner = BuildNpc(root.transform, spec.Npcs[0], null, spec.Label);
 
-            AttachFollow(BuildCamera(root.transform, HomeScene), player);
+            AttachFollow(BuildCamera(root.transform, spec), player);
             return root;
         }
+
+        /// <summary>
+        /// The same room as the ending, with its own scene and post-process
+        /// asset so the two do not overwrite each other's files.
+        /// </summary>
+        private static readonly CaseScene PrologueScene = new CaseScene
+        {
+            Label = "Prologue",
+            ScenePath = "Assets/_Project/Scenes/Prologue.unity",
+            ProfilePath = "Assets/_Project/Scenes/Prologue_PostProcess.asset",
+            Room = Home,
+            Placements = new Dictionary<string, (string, Vector3)>(),
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Brandon",
+                    VoiceClip = "voice_gola",
+                    VoicePitch = 0.92f,
+                    SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
+                    Position = new Vector3(5.6f, 0.5f, 4.6f),
+                    Asks = false
+                }
+            }
+        };
 
         private static readonly CaseScene HomeScene = new CaseScene
         {

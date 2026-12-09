@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Title.unity
     guid: e081a8203cd964be08717b6abccfbd97
   - enabled: 1
+    path: Assets/_Project/Scenes/Prologue.unity
+    guid: dcef71dbf6c634d63877cd8820bd546d
+  - enabled: 1
     path: Assets/_Project/Scenes/Case01_Playable.unity
     guid: 2d4fc9b8fcb0f4b4cb2bcba4741ade56
   - enabled: 1

@@ -26,6 +26,7 @@ namespace PerfectPuzzle.EditorTools
         private const string TitlePath = "Assets/_Project/Scenes/Title.unity";
         private const string EpiloguePath = "Assets/_Project/Scenes/Epilogue.unity";
         private const string HomePath = "Assets/_Project/Scenes/Home.unity";
+        private const string ProloguePath = "Assets/_Project/Scenes/Prologue.unity";
         private const string DetectiveSheet =
             "Assets/_Project/Art/Characters/detective_walk.png";
         private const string GolaSheet = "Assets/_Project/Art/Characters/gola_walk.png";
@@ -58,7 +59,7 @@ namespace PerfectPuzzle.EditorTools
 
             Button start = UiKit.MakeButton(canvas.transform, "StartButton", font,
                                             out Text startLabel);
-            startLabel.text = "Start the first case";
+            startLabel.text = "Take the case";
             startLabel.alignment = TextAnchor.MiddleCenter;
             Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -330f),
                    new Vector2(420f, 76f));
@@ -132,6 +133,7 @@ namespace PerfectPuzzle.EditorTools
         public static void BuildAll()
         {
             BuildTitle();
+            HomeSceneBuilder.BuildPrologue();
             CaseSceneBuilder.AuthorAndBuildCase1();
             CaseSceneBuilder.AuthorAndBuildCase2();
             CaseSceneBuilder.AuthorAndBuildCase3();
@@ -142,7 +144,7 @@ namespace PerfectPuzzle.EditorTools
             BuildHome();
             BuildEpilogue();
 
-            var order = new List<string> { TitlePath };
+            var order = new List<string> { TitlePath, ProloguePath };
             order.AddRange(GameFlow.CaseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
             order.Add(HomePath);
             order.Add(EpiloguePath);

@@ -27,21 +27,18 @@ namespace PerfectPuzzle.Runtime
     /// was a decision they made in Case 6. A puzzle that is solved correctly
     /// on the first read is a puzzle that proves nothing.
     /// </summary>
-    public class HomeEnding : MonoBehaviour
+    public class HomeEnding : StoryBeats
     {
-        [Header("The room")]
-        [Tooltip("The scene stays quiet until the player walks over and talks to him.")]
-        public PlayerController player;
-        public GameObject panel;
+        protected override (string body, string button)[] Beats => _beats;
 
-        [Header("UI, wired by the scene builder")]
-        public Text bodyText;
-        public Button continueButton;
-        public Text continueLabel;
+        protected override void Finish() => GameFlow.GoToEpilogue();
 
         /// <summary>One screen of the ending: what it says, and what the button says.</summary>
         private readonly (string body, string button)[] _beats =
         {
+            // "this morning" is literal now: the prologue is this same room,
+            // and the player walked out of it. The two pulled-out chairs are
+            // the only thing in the room that changed while they were gone.
             ("He has been at the table since you left.\n\n" +
              "There is a cleared space in front of him, which there was not this morning, and " +
              "two chairs pulled out, which there has not been for a while.",
@@ -83,43 +80,5 @@ namespace PerfectPuzzle.Runtime
              "The end"),
         };
 
-        private int _beat = -1;
-
-        private void Start()
-        {
-            if (continueButton != null) continueButton.onClick.AddListener(Next);
-
-            // Shut until spoken to, like Case 6's builder. The room is the
-            // last thing in the game worth standing still in.
-            if (player != null && panel != null)
-            {
-                panel.SetActive(false);
-                player.Talked += _ => Open();
-            }
-        }
-
-        private void Open()
-        {
-            if (panel == null || panel.activeSelf) return;
-            panel.SetActive(true);
-            if (player != null) player.enabled = false;
-            _beat = -1;
-            Next();
-        }
-
-        private void Next()
-        {
-            _beat++;
-
-            if (_beat >= _beats.Length)
-            {
-                GameFlow.GoToEpilogue();
-                return;
-            }
-
-            (string body, string button) = _beats[_beat];
-            if (bodyText != null) bodyText.text = body;
-            if (continueLabel != null) continueLabel.text = button;
-        }
     }
 }

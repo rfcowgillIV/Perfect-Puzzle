@@ -19,6 +19,12 @@ namespace PerfectPuzzle.Runtime
         public const string TitleScene = "Title";
 
         /// <summary>
+        /// The morning the case starts, in the same room as the ending. The
+        /// game leaves from the place it comes back to.
+        /// </summary>
+        public const string PrologueScene = "Prologue";
+
+        /// <summary>
         /// Where the last case leads. Not the epilogue: the detective goes
         /// home and gives the puzzle away, and THAT is the ending. The
         /// epilogue is the card that comes after it.
@@ -37,7 +43,7 @@ namespace PerfectPuzzle.Runtime
             "Case06_Playable",
         };
 
-        public static void StartGame() => SceneManager.LoadScene(CaseScenes[0]);
+        public static void StartGame() => SceneManager.LoadScene(PrologueScene);
 
         public static void GoToTitle() => SceneManager.LoadScene(TitleScene);
 

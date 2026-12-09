@@ -22,41 +22,62 @@ namespace PerfectPuzzle.EditorTools
     public static class HomeSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/Home.unity";
+        private const string ProloguePath = "Assets/_Project/Scenes/Prologue.unity";
         private static readonly Color Ink = new Color(0.96f, 0.92f, 0.86f);
 
         [MenuItem("Perfect Puzzle/Build Home Scene")]
-        public static void Build()
+        public static void Build() => BuildOne(false);
+
+        [MenuItem("Perfect Puzzle/Build Prologue Scene")]
+        public static void BuildPrologue() => BuildOne(true);
+
+        /// <summary>
+        /// Both scenes, because they are the same room with a different thing
+        /// said in it. The prologue opens its panel immediately and the ending
+        /// waits to be talked to, which is the only behavioural difference and
+        /// lives in the StoryBeats subclass rather than here.
+        /// </summary>
+        private static void BuildOne(bool prologue)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            string path = prologue ? ProloguePath : ScenePath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,
                                                       NewSceneMode.Single);
 
             GameObject root = CaseSceneBuilder.BuildHomeRoom(out PlayerController player,
-                                                             out NpcController partner);
+                                                             out NpcController partner,
+                                                             prologue);
             if (root == null) return;
             if (partner == null)
             {
-                Debug.LogError("Home scene: the partner did not build, so there is nobody " +
-                               "to give the puzzle to.");
+                Debug.LogError($"{(prologue ? "Prologue" : "Home")} scene: the partner did " +
+                               "not build, so there is nobody in the room.");
                 return;
             }
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            RectTransform panel = UiKit.MakePanel(canvas.transform, "EndingPanel",
+            // Shorter and lower in the prologue. The ending's longest beat
+            // needs the full height, but the prologue is about watching the
+            // man at the table, and a panel sized for the ending cut him off
+            // at the shoulders in the first shot of the game.
+            RectTransform panel = UiKit.MakePanel(canvas.transform,
+                prologue ? "ProloguePanel" : "EndingPanel",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -150f), new Vector2(1020f, 420f),
+                new Vector2(0f, prologue ? -215f : -150f),
+                new Vector2(1020f, prologue ? 350f : 420f),
                 new Color(0.10f, 0.07f, 0.07f, 0.93f));
             panel.pivot = new Vector2(0.5f, 0.5f);
 
             Text body = UiKit.MakeText(panel, "Body", "", font, 24, FontStyle.Normal, Ink);
-            Place(body.rectTransform, new Vector2(0f, 40f), new Vector2(940f, 280f));
+            Place(body.rectTransform, new Vector2(0f, prologue ? 30f : 40f),
+                  new Vector2(940f, prologue ? 230f : 280f));
             body.alignment = TextAnchor.UpperLeft;
             body.lineSpacing = 1.15f;
 
             Button go = UiKit.MakeButton(panel, "Continue", font, out Text label);
             label.alignment = TextAnchor.MiddleCenter;
-            Place(go.GetComponent<RectTransform>(), new Vector2(0f, -160f),
+            Place(go.GetComponent<RectTransform>(), new Vector2(0f, prologue ? -126f : -160f),
                   new Vector2(360f, 56f));
             go.GetComponent<Image>().color = new Color(0.34f, 0.22f, 0.20f);
 
@@ -75,17 +96,21 @@ namespace PerfectPuzzle.EditorTools
             nearby.label = prompt;
             nearby.hideWhileOpen = panel.gameObject;
 
-            var ending = root.AddComponent<HomeEnding>();
-            ending.player = player;
-            ending.panel = panel.gameObject;
-            ending.bodyText = body;
-            ending.continueButton = go;
-            ending.continueLabel = label;
+            StoryBeats beats = prologue
+                ? root.AddComponent<Prologue>()
+                : (StoryBeats)root.AddComponent<HomeEnding>();
+            beats.player = player;
+            beats.panel = panel.gameObject;
+            beats.bodyText = body;
+            beats.continueButton = go;
+            beats.continueLabel = label;
 
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorSceneManager.SaveScene(scene, path);
             AssetDatabase.Refresh();
-            Debug.Log($"Home scene built at {ScenePath}. Walk to the table and press E.");
+            Debug.Log(prologue
+                ? $"Prologue scene built at {path}. It opens on its own."
+                : $"Home scene built at {path}. Walk to the table and press E.");
         }
 
         private static void Place(RectTransform rt, Vector2 pos, Vector2 size)
