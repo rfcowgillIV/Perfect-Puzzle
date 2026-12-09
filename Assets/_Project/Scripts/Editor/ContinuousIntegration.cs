@@ -44,6 +44,14 @@ namespace PerfectPuzzle.EditorTools
                 Step("Building every scene from source", MenuSceneBuilder.BuildAll);
                 Step("Validating every case", ValidateAllCases);
 
+                // Case 6 is not validated by the sweep above - it has no case
+                // to validate, only parts. This is its equivalent, and it is
+                // the stronger check: it assembles 455 cases out of those
+                // parts and validates every one, so it fails if the player
+                // can no longer build a sound puzzle OR if any of the five
+                // lessons has stopped being reachable.
+                Step("Checking Case 6 is winnable", Case06Reachability.Check);
+
                 if (Errors.Count > 0)
                 {
                     Report("Verification failed before the web build was attempted.");
@@ -101,6 +109,13 @@ namespace PerfectPuzzle.EditorTools
                 var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(path);
                 if (def == null) continue;
 
+                if (def.isIngredientBox)
+                {
+                    Debug.Log($"[CI] SKIP  {def.title}  (parts, not a case - see the Case 6 " +
+                              $"reachability check)");
+                    continue;
+                }
+
                 List<string> problems = def.Validate();
                 if (problems.Count == 0)
                 {
@@ -113,7 +128,7 @@ namespace PerfectPuzzle.EditorTools
                                string.Join("\n  - ", problems));
             }
 
-            Debug.Log($"[CI] Cases: {guids.Length - failed} passed, {failed} failed.");
+            Debug.Log($"[CI] Cases: {guids.Length - failed} passed or skipped, {failed} failed.");
         }
 
         private static void BuildWebGl()

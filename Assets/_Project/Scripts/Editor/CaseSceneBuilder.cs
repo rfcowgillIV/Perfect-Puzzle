@@ -504,6 +504,64 @@ namespace PerfectPuzzle.EditorTools
             return root;
         }
 
+        /// <summary>
+        /// Home, with the detective at the door and his partner at the table.
+        ///
+        /// No case, no clues, nobody marked as asking a question - which is
+        /// why this does not go through Build(): that path exists to put a
+        /// puzzle in a room, and there is no puzzle left. The player has
+        /// already made the last one.
+        /// </summary>
+        public static GameObject BuildHomeRoom(out PlayerController player,
+                                               out NpcController partner)
+        {
+            player = null;
+            partner = null;
+            if (!LoadSprites()) return null;
+
+            var root = new GameObject("Home");
+            AudioKit.Build("music_title");
+
+            BuildRoom(root.transform, HomeScene.Room);
+            BuildLighting(root.transform, HomeScene.Room);
+            BuildDust(root.transform);
+            BuildCollision(root.transform);
+            player = BuildPlayer(root.transform);
+
+            // Built directly rather than through BuildNpcs, which logs an
+            // error when nobody asks the question. Here nobody should.
+            partner = BuildNpc(root.transform, HomeScene.Npcs[0], null, "Home");
+
+            BuildCamera(root.transform, HomeScene);
+            return root;
+        }
+
+        private static readonly CaseScene HomeScene = new CaseScene
+        {
+            Label = "Home",
+            ScenePath = "Assets/_Project/Scenes/Home.unity",
+            ProfilePath = "Assets/_Project/Scenes/Home_PostProcess.asset",
+            Room = Home,
+            Placements = new Dictionary<string, (string, Vector3)>(),
+            Npcs = new[]
+            {
+                new NpcSpec
+                {
+                    Name = "Brandon",
+                    VoiceClip = "voice_gola",
+                    VoicePitch = 0.92f,
+                    SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
+
+                    // At the end of the table, not behind it. The player
+                    // walks the length of the room to reach him, past the
+                    // fire and the two pulled-out chairs - the last walk in
+                    // the game, and one that must not end against a prop.
+                    Position = new Vector3(5.6f, 0.5f, 4.6f),
+                    Asks = false
+                }
+            }
+        };
+
         private static void PreviewRoom(CaseScene spec)
         {
             string path = spec.ScenePath.Replace(".unity", "_RoomPreview.unity");
@@ -1553,6 +1611,137 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, BookBlue, 8.8f, 1.2f, 0, "Manual");
                 PlaceUpright(room, Candlestand, 3.2f, 1.2f, 0, "Candlestand");
                 PlaceUpright(room, Thistle, 10.1f, 5.4f, 0, "DriedSprig");
+            }
+        };
+
+        /// <summary>
+        /// Home, for the ending.
+        ///
+        /// Every other room in this game is somewhere the detective went to
+        /// find something out. This is the one he comes back to, and the
+        /// whole style is built on one difference: it is the only room with
+        /// no cold light in it at all.
+        ///
+        /// Every case room has a window lamp - the drill hall is lit by them,
+        /// the lecture room is almost nothing else. Daylight is the game's
+        /// colour for being out in the world and on the clock. Taking it out
+        /// entirely is what makes this read as evening and as over, without a
+        /// line of dialogue doing that work.
+        ///
+        /// It is also the only room arranged for two people. The study has a
+        /// desk and one chair; this has a table and two, and both are pulled
+        /// out. That is the whole argument of the ending stated in furniture
+        /// before anybody speaks: the detective spent six rooms learning what
+        /// a puzzle is made of, and the answer involves somebody else.
+        /// </summary>
+        private static RoomStyle _home;
+        private static RoomStyle Home => _home ??= new RoomStyle
+        {
+            Name = "home",
+
+            // Warmer and lighter than the study, which is the same wood. The
+            // study is a warm room photographed at midnight; this one has the
+            // fire properly going.
+            FloorTint = new Color(0.86f, 0.70f, 0.53f),
+            WallTint  = new Color(0.40f, 0.33f, 0.33f),
+            TrimTint  = new Color(0.58f, 0.46f, 0.38f),
+
+            AmbientSky     = new Color(0.26f, 0.21f, 0.21f),
+            AmbientEquator = new Color(0.22f, 0.17f, 0.16f),
+            AmbientGround  = new Color(0.15f, 0.11f, 0.10f),
+
+            // Warm fog, close in. The far corners go soft rather than black,
+            // so the room reads as small and held rather than as a lit patch
+            // in a dark building - which is what every other room is.
+            FogColor = new Color(0.10f, 0.07f, 0.06f),
+            FogStart = 7f, FogEnd = 17f,
+
+            // The key is warm here. In every other room it is blue - the cold
+            // outside getting in. Nothing is getting in here.
+            KeyColor = new Color(0.72f, 0.56f, 0.44f),
+            KeyIntensity = 0.26f,
+            KeyEuler = new Vector3(50f, -28f, 0f),
+            KeyShadowStrength = 0.75f,
+
+            Lamps = new[]
+            {
+                // The hearth does most of it, and it is the biggest fire in
+                // the game: range 9 against the study's 7.
+                new Lamp { Name = "Light_Hearth", Pos = new Vector3(9.2f, 1.2f, RoomDepth - 1.2f),
+                           Color = new Color(1f, 0.56f, 0.24f), Intensity = 9.5f, Range = 9f,
+                           Shadows = true, Mood = LightMood.Mood.Fire },
+
+                // Over the table, where the puzzle is going to be solved. The
+                // brightest small light in the room, because that is where
+                // the player's eye has to end up.
+                new Lamp { Name = "Light_Table", Pos = new Vector3(4.6f, 1.5f, 4.4f),
+                           Color = new Color(1f, 0.86f, 0.62f), Intensity = 4.0f, Range = 4.6f,
+                           Shadows = true, Mood = LightMood.Mood.Candle },
+
+                new Lamp { Name = "Light_Mantel", Pos = new Vector3(7.4f, 1.6f, 6.6f),
+                           Color = new Color(1f, 0.78f, 0.46f), Intensity = 2.4f, Range = 3.8f,
+                           Mood = LightMood.Mood.Candle },
+
+                // By the door the detective walks in through, so he is lit
+                // from the moment the scene opens rather than stepping out of
+                // a black patch.
+                new Lamp { Name = "Light_Door", Pos = new Vector3(5f, 1.8f, 0.8f),
+                           Color = new Color(1f, 0.80f, 0.54f), Intensity = 2.6f, Range = 4.2f }
+            },
+
+            Props = room =>
+            {
+                float backZ = RoomDepth - 0.5f;
+
+                PlaceUpright(room, Fireplace, 9.2f, RoomDepth - 1.2f, 0, "Hearth");
+                PlaceUpright(room, CandleTall, 7.4f, 6.6f, 0, "MantelCandle");
+                PlaceUpright(room, Corkboard, 3f, backZ - 0.01f, 2, "FramedPicture");
+                PlaceUpright(room, CuckooClock, 6.2f, backZ - 0.01f, 2, "Clock");
+
+                // A rug four by three - bigger than the study's three by
+                // three, and centred under the table rather than under a
+                // desk. Rooms people sit down in have more floor covered.
+                for (int x = 2; x <= 5; x++)
+                    for (int z = 3; z <= 5; z++)
+                    {
+                        GameObject tile = PlaceFlat(room, RugC, x, z, $"rug_{x}_{z}");
+                        if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
+                    }
+
+                // The table and BOTH chairs, pulled out, facing each other.
+                // This is the one piece of staging in the room that matters.
+                //
+                // Set LEFT of centre, which is not decoration. MakePropsSolid
+                // puts a solid box on every floor prop, so a table between
+                // the door and the partner is a wall. The first build had him
+                // squarely behind it: still reachable - you can walk around
+                // the end - but the straight walk from the door stops dead at
+                // the table with the character 1.9 away and E doing nothing,
+                // which is indistinguishable from a broken scene. In the last
+                // room of the game the obvious walk has to arrive.
+                //
+                // The table sits at x 4 and he stands at the end of it, so it
+                // does.
+                PlaceUpright(room, Desk, 4.0f, 4.4f, 0, "Table");
+                PlaceUpright(room, Chair, 4.0f, 5.7f, 0, "Chair_his");
+                PlaceUpright(room, Chair, 4.0f, 3.1f, 0, "Chair_yours");
+
+                // On and around the table: the lidless jigsaw box that has
+                // been there since Case 1's study, and supper for two.
+                PlaceUpright(room, Crate, 2.8f, 4.4f, 0, "JigsawBox");
+                PlaceUpright(room, TablePlate, 2.6f, 6.5f, 0, "Supper");
+                PlaceUpright(room, TableBottle, 1.4f, 5.6f, 0, "SideTable");
+
+                // Lived in, but tidier than the study. Someone here puts
+                // books on the shelf.
+                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
+                PlaceUpright(room, BookRed, 0.8f, 3.1f, 0, "Books_floor");
+                PlaceUpright(room, BooksOpen, 1.4f, 5.6f, 1, "Books_open");
+                PlaceUpright(room, FlowersWarm, 8.0f, 2.4f, 0, "Flowers");
+                PlaceUpright(room, FlowersPale, 9.0f, 1.8f, 0, "Flowers_pale");
+                PlaceUpright(room, Papers, 9.6f, 3.4f, 0, "TheCard");
+                PlaceUpright(room, SmallCrate, 0.7f, 6.6f, 0, "Box");
+                PlaceUpright(room, Thistle, 9.9f, 5.6f, 0, "DriedSprig");
             }
         };
 

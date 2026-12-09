@@ -164,6 +164,11 @@ namespace PerfectPuzzle.EditorTools
             var def = ScriptableObject.CreateInstance<CaseDefinition>();
             def.caseId = "case06";
             def.title = "The Aha!";
+
+            // Set BEFORE CreateAsset. Mutating a ScriptableObject after
+            // CreateAsset has serialised it is the race that shipped
+            // awardedOnSolve: 0 to disk twice in Case 5.
+            def.isIngredientBox = true;
             def.teaches = "A puzzle is five decisions, and all five have to hold at once.";
             def.clues = LoadAll();
             def.puzzle = template;

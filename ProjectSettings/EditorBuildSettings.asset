@@ -24,6 +24,12 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Case05_Playable.unity
     guid: e325a1acf1aa445e9bcf42aafe877696
   - enabled: 1
+    path: Assets/_Project/Scenes/Case06_Playable.unity
+    guid: eff07b07993c1458f9fb8ca0c8b2b24b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Home.unity
+    guid: ea82db96554fb480d8e78a9af5857b84
+  - enabled: 1
     path: Assets/_Project/Scenes/Epilogue.unity
     guid: 7b2e64d23cc5b4bd28354f44e0a1fcd8
   m_configObjects:

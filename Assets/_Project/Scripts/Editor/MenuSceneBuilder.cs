@@ -25,6 +25,7 @@ namespace PerfectPuzzle.EditorTools
     {
         private const string TitlePath = "Assets/_Project/Scenes/Title.unity";
         private const string EpiloguePath = "Assets/_Project/Scenes/Epilogue.unity";
+        private const string HomePath = "Assets/_Project/Scenes/Home.unity";
         private const string DetectiveSheet =
             "Assets/_Project/Art/Characters/detective_walk.png";
         private const string GolaSheet = "Assets/_Project/Art/Characters/gola_walk.png";
@@ -81,18 +82,27 @@ namespace PerfectPuzzle.EditorTools
             AudioKit.Build("music_title");
 
             MakeCamera(root.transform);
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(0f, -0.35f, 0f));
+            // Lower than he used to stand. The epilogue now lists five things
+            // instead of three, and the extra line landed on his hat.
+            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(0f, -0.75f, 0f));
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            Text heading = UiKit.MakeText(canvas.transform, "Heading", "Case closed",
-                                          font, 72, FontStyle.Bold, Ink);
+            // This used to be the ending - "time to go home and give it to
+            // them" - and it stopped being the ending the moment going home
+            // became a scene you can walk around in. A card that tells the
+            // player to go and do the thing they have just finished doing
+            // reads as a bug in the writing, so the card now does what a
+            // card after an ending is for: it names what it was made of.
+            Text heading = UiKit.MakeText(canvas.transform, "Heading", "The Perfect Puzzle",
+                                          font, 64, FontStyle.Bold, Ink);
             Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(1000f, 110f));
 
             Text body = UiKit.MakeText(canvas.transform, "Body",
-                "A clear goal. Rules worth obeying. Clues that connect and can be found.\n\n" +
-                "You have everything the perfect puzzle is made of. Time to go home and " +
-                "give it to them.",
+                "A clear goal. Rules worth obeying. Clues that connect and can be found.\n" +
+                "A lie, and the thing that undoes it. A curve that makes the end need the " +
+                "beginning.\n\n" +
+                "And somebody to give it to.",
                 font, 26, FontStyle.Normal, Dim);
             Centre(body.rectTransform, new Vector2(0f, 170f), new Vector2(1000f, 200f));
             body.alignment = TextAnchor.UpperCenter;
@@ -107,6 +117,8 @@ namespace PerfectPuzzle.EditorTools
 
             Save(scene, EpiloguePath, "Epilogue");
         }
+
+        private static void BuildHome() => HomeSceneBuilder.Build();
 
         /// <summary>
         /// Builds every scene and writes the build list in play order.
@@ -125,10 +137,14 @@ namespace PerfectPuzzle.EditorTools
             CaseSceneBuilder.AuthorAndBuildCase3();
             CaseSceneBuilder.AuthorAndBuildCase4();
             CaseSceneBuilder.AuthorAndBuildCase5();
+            Case06Authoring.Author();
+            Case06SceneBuilder.Build();
+            BuildHome();
             BuildEpilogue();
 
             var order = new List<string> { TitlePath };
             order.AddRange(GameFlow.CaseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
+            order.Add(HomePath);
             order.Add(EpiloguePath);
 
             var missing = order.Where(p => !File.Exists(p)).ToList();

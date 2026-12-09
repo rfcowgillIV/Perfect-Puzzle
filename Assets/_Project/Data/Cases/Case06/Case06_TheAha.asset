@@ -15,6 +15,7 @@ MonoBehaviour:
   caseId: case06
   title: The Aha!
   teaches: A puzzle is five decisions, and all five have to hold at once.
+  isIngredientBox: 1
   clues:
   - {fileID: 11400000, guid: e97c80c2aac424007a9a5fb096b850f2, type: 2}
   - {fileID: 11400000, guid: faf1cd276925946abb2adc629a105d7a, type: 2}

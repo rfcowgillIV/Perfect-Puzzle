@@ -26,10 +26,27 @@ BUILDER = Path(__file__).resolve().parent.parent / \
 
 CASE_ROOM = {"Case01": "Study", "Case02": "DrillHall",
              "Case03": "Greenhouse", "Case04": "Backstage",
-             "Case05": "Workshop", "Case06": "Lecture"}
+             "Case05": "Workshop", "Case06": "Lecture",
+             # Not a case, but a room with props and a character standing in
+             # it, which is all this checker needs to be useful. The ending
+             # should not ship with the partner standing inside the table.
+             "HomeScene": "Home"}
 
 PROP_MIN = 0.85   # closer than this and two props visibly interpenetrate
 CLUE_MIN = 1.00   # closer than this and a prop can hide a floor clue
+
+# Reachability. MakePropsSolid puts a 0.62-wide box on every prop sitting on
+# the floor, so furniture is wall, and the CharacterController's radius is
+# 0.28. Distance checks alone cannot see this: the home room's first build
+# had every prop a comfortable distance from every other and the partner
+# standing half a metre behind a solid table, which made the last character
+# in the game impossible to talk to. Nothing but walking it would have
+# caught that, so this walks it.
+PROP_HALF = 0.31      # half of MakePropsSolid's 0.62 box
+PLAYER_RADIUS = 0.28  # BuildPlayer's CharacterController
+EXAMINE_RADIUS = 1.3  # PlayerController.examineRadius
+ROOM_W, ROOM_D = 11, 8
+STEP = 0.1
 
 # Pairs that are meant to be touching. Each needs a reason, because an
 # exemption without one is just a disabled test.
@@ -75,6 +92,63 @@ def check_braces() -> list:
     return issues
 
 
+def reachable_cells(props):
+    """Flood-fill the floor from the player's start, treating props as walls.
+
+    Props are inflated by the player's radius so the flood is over positions
+    the player's CENTRE can occupy, which is the thing that actually has to
+    reach the character.
+    """
+    pad = PROP_HALF + PLAYER_RADIUS
+    nx, nz = int(ROOM_W / STEP), int(ROOM_D / STEP)
+
+    def blocked(cx, cz):
+        x, z = cx * STEP, cz * STEP
+        for _, px, pz, lift in props:
+            if lift != 0:           # on a table or hung on a wall: not solid
+                continue
+            if abs(x - px) < pad and abs(z - pz) < pad:
+                return True
+        return False
+
+    start = (int(5.0 / STEP), int(0.5 / STEP))
+    if blocked(*start):
+        return set(), start
+
+    seen = {start}
+    stack = [start]
+    while stack:
+        cx, cz = stack.pop()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (cx + dx, cz + dz)
+            if n in seen or not (0 <= n[0] < nx and 0 <= n[1] < nz):
+                continue
+            if blocked(*n):
+                continue
+            seen.add(n)
+            stack.append(n)
+    return seen, start
+
+
+def check_reach(room, props, fixed_pts):
+    """Every character has to be talkable-to from somewhere the player can stand."""
+    issues = []
+    cells, start = reachable_cells(props)
+    if not cells:
+        return [f"[{room}] the player start is inside a prop"]
+
+    for name, x, z, _y in fixed_pts:
+        if name != "NPC":
+            continue
+        near = min(((x - cx * STEP) ** 2 + (z - cz * STEP) ** 2) for cx, cz in cells)
+        if near ** 0.5 > EXAMINE_RADIUS:
+            issues.append(
+                f"[{room}] a character at ({x}, {z}) cannot be reached: the closest the "
+                f"player can stand is {near ** 0.5:.2f} away, and E works within "
+                f"{EXAMINE_RADIUS}")
+    return issues
+
+
 def main() -> int:
     src = BUILDER.read_text()
 
@@ -108,6 +182,8 @@ def main() -> int:
 
     issues = check_braces()
     for room, props in rooms.items():
+        issues += check_reach(room, props, fixed.get(room, []))
+
         for i, a in enumerate(props):
             for b in props[i + 1:]:
                 if a[3] != b[3]:        # different shelf height, fine

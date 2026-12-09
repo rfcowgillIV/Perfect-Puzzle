@@ -39,8 +39,16 @@ PALETTE = {
     "s": (240, 208, 174, 255),  # skin
     "h": (206, 170, 136, 255),  # skin shadow
     "j": (30, 26, 34, 255),     # eyes
-    "b": (120, 100, 88, 255),   # beard
-    "B": (154, 138, 126, 255),  # beard, the grey coming through
+    # Cooled and greyed off the skin's hue, not just darkened.
+    #
+    # The first pass separated beard from skin by VALUE alone - both warm
+    # tans, one darker. At 16 pixels that reads as a heavy jaw, because a
+    # face is already darker under the cheekbones and the eye reads the
+    # band as shading. Pulling the hue towards grey is what makes it a
+    # beard: it stops being the same material as the face. It is also
+    # closer to the photograph, where the grey is the first thing you see.
+    "b": (104, 96, 92, 255),    # beard
+    "B": (146, 142, 138, 255),  # beard, the grey coming through
     "w": (216, 152, 156, 255),  # dusty rose sweater
     "v": (186, 122, 128, 255),  # sweater, cable shadow
     "d": (124, 154, 192, 255),  # light jeans

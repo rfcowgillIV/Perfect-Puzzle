@@ -17,6 +17,14 @@ namespace PerfectPuzzle.Runtime
     public static class GameFlow
     {
         public const string TitleScene = "Title";
+
+        /// <summary>
+        /// Where the last case leads. Not the epilogue: the detective goes
+        /// home and gives the puzzle away, and THAT is the ending. The
+        /// epilogue is the card that comes after it.
+        /// </summary>
+        public const string HomeScene = "Home";
+
         public const string EpilogueScene = "Epilogue";
 
         public static readonly string[] CaseScenes =
@@ -26,22 +34,25 @@ namespace PerfectPuzzle.Runtime
             "Case03_Playable",
             "Case04_Playable",
             "Case05_Playable",
+            "Case06_Playable",
         };
 
         public static void StartGame() => SceneManager.LoadScene(CaseScenes[0]);
 
         public static void GoToTitle() => SceneManager.LoadScene(TitleScene);
 
+        public static void GoToEpilogue() => SceneManager.LoadScene(EpilogueScene);
+
         /// <summary>
-        /// The scene to move to once the given case is solved: the next case, or
-        /// the epilogue after the last one. An unrecognised scene falls back to
+        /// The scene to move to once the given case is solved: the next case,
+        /// or home after the last one. An unrecognised scene falls back to
         /// the title rather than stranding the player on a finished case.
         /// </summary>
         public static string NextAfter(string currentScene)
         {
             int index = Array.IndexOf(CaseScenes, currentScene);
             if (index < 0) return TitleScene;
-            return index + 1 < CaseScenes.Length ? CaseScenes[index + 1] : EpilogueScene;
+            return index + 1 < CaseScenes.Length ? CaseScenes[index + 1] : HomeScene;
         }
 
         /// <summary>True when this is the last case, so the button can say so.</summary>

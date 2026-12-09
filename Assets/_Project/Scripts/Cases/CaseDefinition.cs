@@ -23,6 +23,19 @@ namespace PerfectPuzzle.Cases
         [Tooltip("The single puzzle concept this case teaches.")]
         public string teaches;
 
+        /// <summary>
+        /// True for Case 6's tray of parts, which is not a case.
+        ///
+        /// It holds six suspects, seven clues and no answer, because the
+        /// player supplies the answer. Run the validator over it and it fails
+        /// every rule in the book - correctly, since a box of parts is not a
+        /// puzzle - so anything that sweeps every CaseDefinition has to know
+        /// to leave it alone. What checks Case 6 is Case06Reachability, which
+        /// assembles real cases out of this and validates those.
+        /// </summary>
+        [Tooltip("Case 6's tray of parts. Not a case: the player builds the case from it.")]
+        public bool isIngredientBox;
+
         [Header("Evidence")]
         [Tooltip("Everything the player can collect. A clue rules out suspects or options by id.")]
         public Clue[] clues;

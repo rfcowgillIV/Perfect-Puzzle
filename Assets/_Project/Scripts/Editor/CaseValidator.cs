@@ -43,6 +43,16 @@ namespace PerfectPuzzle.EditorTools
                 var def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(path);
                 if (def == null) continue;
 
+                // Case 6's tray of parts. Validating it is meaningless - it
+                // has no answer because the player supplies one - so say what
+                // it is and where the real check lives.
+                if (def.isIngredientBox)
+                {
+                    Debug.Log($"PARTS {def.title}  (not a case - run Perfect Puzzle > " +
+                              $"Check Case 6 Is Winnable)  ({path})", def);
+                    continue;
+                }
+
                 List<string> problems = def.Validate();
                 if (problems.Count == 0)
                 {
@@ -61,7 +71,8 @@ namespace PerfectPuzzle.EditorTools
                 }
             }
 
-            Debug.Log($"Case validator: {guids.Length - failed} passed, {failed} failed.");
+            Debug.Log($"Case validator: {guids.Length - failed} passed or skipped, " +
+                      $"{failed} failed.");
         }
 
     }
