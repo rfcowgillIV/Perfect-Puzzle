@@ -127,6 +127,13 @@ namespace PerfectPuzzle.EditorTools
 
             public bool Asks;
 
+            /// <summary>
+            /// What the walk-up prompt says. "Talk to" for people; the dogs
+            /// get "Say hello to", because you do not talk to a chihuahua,
+            /// you address him.
+            /// </summary>
+            public string ExamineVerb;
+
             /// <summary>Blip clip name in Assets/_Project/Audio, without .wav.</summary>
             public string VoiceClip;
             public float VoicePitch;
@@ -538,9 +545,64 @@ namespace PerfectPuzzle.EditorTools
             // error when nobody asks the question. Here nobody should.
             partner = BuildNpc(root.transform, spec.Npcs[0], null, spec.Label);
 
+            // Ollie and Rufus, by the fire. Built after the partner and never
+            // marked as asking anything: the ending is keyed to the partner
+            // specifically, so these two can be talked to without starting it.
+            for (int i = 1; i < spec.Npcs.Length; i++)
+                BuildNpc(root.transform, spec.Npcs[i], null, spec.Label);
+
             AttachFollow(BuildCamera(root.transform, spec), player);
             return root;
         }
+
+        /// <summary>
+        /// Who is at home: the partner at the table, and the two dogs by the
+        /// fire. ONE array shared by the prologue and the ending, not a copy
+        /// in each - they are the same room on the same morning and evening,
+        /// and two literal lists would drift the first time one of them moved.
+        ///
+        /// Declared ABOVE both specs, and it has to stay there: C# runs static
+        /// field initialisers in declaration order, so moving this below them
+        /// hands both scenes a null cast and empties the room without a word.
+        /// That is the same trap the room styles avoid by being lazy
+        /// properties rather than fields.
+        /// </summary>
+        private static readonly NpcSpec[] HomeCast =
+        {
+            new NpcSpec
+            {
+                Name = "Brandon",
+                VoiceClip = "voice_gola",
+                VoicePitch = 0.92f,
+                SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
+
+                // At the end of the table, not behind it. See the Home room's
+                // table comment: the straight walk from the door has to
+                // arrive at him, not at a solid prop.
+                Position = new Vector3(5.6f, 0.5f, 4.6f),
+                Asks = false
+            },
+            new NpcSpec
+            {
+                Name = "Ollie",
+                ExamineVerb = "Say hello to",
+                VoiceClip = "voice_clue",
+                VoicePitch = 1.35f,
+                SheetPath = "Assets/_Project/Art/Characters/ollie_walk.png",
+                Position = new Vector3(8.4f, 0.5f, 5.2f),
+                Asks = false
+            },
+            new NpcSpec
+            {
+                Name = "Rufus",
+                ExamineVerb = "Say hello to",
+                VoiceClip = "voice_clue",
+                VoicePitch = 1.18f,
+                SheetPath = "Assets/_Project/Art/Characters/rufus_walk.png",
+                Position = new Vector3(8.9f, 0.5f, 4.2f),
+                Asks = false
+            },
+        };
 
         /// <summary>
         /// The same room as the ending, with its own scene and post-process
@@ -553,18 +615,7 @@ namespace PerfectPuzzle.EditorTools
             ProfilePath = "Assets/_Project/Scenes/Prologue_PostProcess.asset",
             Room = Home,
             Placements = new Dictionary<string, (string, Vector3)>(),
-            Npcs = new[]
-            {
-                new NpcSpec
-                {
-                    Name = "Brandon",
-                    VoiceClip = "voice_gola",
-                    VoicePitch = 0.92f,
-                    SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
-                    Position = new Vector3(5.6f, 0.5f, 4.6f),
-                    Asks = false
-                }
-            }
+            Npcs = HomeCast
         };
 
         private static readonly CaseScene HomeScene = new CaseScene
@@ -574,23 +625,7 @@ namespace PerfectPuzzle.EditorTools
             ProfilePath = "Assets/_Project/Scenes/Home_PostProcess.asset",
             Room = Home,
             Placements = new Dictionary<string, (string, Vector3)>(),
-            Npcs = new[]
-            {
-                new NpcSpec
-                {
-                    Name = "Brandon",
-                    VoiceClip = "voice_gola",
-                    VoicePitch = 0.92f,
-                    SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
-
-                    // At the end of the table, not behind it. The player
-                    // walks the length of the room to reach him, past the
-                    // fire and the two pulled-out chairs - the last walk in
-                    // the game, and one that must not end against a prop.
-                    Position = new Vector3(5.6f, 0.5f, 4.6f),
-                    Asks = false
-                }
-            }
+            Npcs = HomeCast
         };
 
         private static void PreviewRoom(CaseScene spec)
@@ -2021,6 +2056,7 @@ namespace PerfectPuzzle.EditorTools
             var npc = go.AddComponent<NpcController>();
             npc.spriteRenderer = sr;
                         npc.displayName = entry.Name;
+            if (!string.IsNullOrEmpty(entry.ExamineVerb)) npc.examineVerb = entry.ExamineVerb;
             npc.asksTheQuestion = entry.Asks;
             npc.voice = AudioKit.LoadClip(entry.VoiceClip);
             npc.voicePitch = entry.VoicePitch > 0f ? entry.VoicePitch : 1f;

@@ -100,6 +100,7 @@ namespace PerfectPuzzle.EditorTools
                 ? root.AddComponent<Prologue>()
                 : (StoryBeats)root.AddComponent<HomeEnding>();
             beats.player = player;
+            beats.speakTo = partner;
             beats.panel = panel.gameObject;
             beats.bodyText = body;
             beats.continueButton = go;

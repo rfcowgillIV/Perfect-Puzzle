@@ -158,353 +158,353 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: aha_walk_0
+      name: aha_walk_0_0
       rect:
         serializedVersion: 2
         x: 0
         y: 51
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 60572fc81fa51a350800000000000000
-      internalID: 6026197769896752390
+      spriteID: 9539e2d8af22c479facf87bfd52f8cb6
+      internalID: 940300657
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_1
-      rect:
-        serializedVersion: 2
-        x: 2
-        y: 34
-        width: 14
-        height: 16
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6e60454fe96ce08c0800000000000000
-      internalID: -4031066230443735322
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_2
+      name: aha_walk_0_1
       rect:
         serializedVersion: 2
         x: 17
-        y: 50
-        width: 14
-        height: 17
+        y: 51
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6d9962aa248cec750800000000000000
-      internalID: 6327214715150178774
+      spriteID: 14ecfdd08928946669dccc809cbceac9
+      internalID: 1978525650
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_3
-      rect:
-        serializedVersion: 2
-        x: 19
-        y: 33
-        width: 14
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2a1874fc7b55e5620800000000000000
-      internalID: 2764741469197009314
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_4
+      name: aha_walk_0_2
       rect:
         serializedVersion: 2
         x: 34
         y: 51
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7f5b0ddc51c665040800000000000000
-      internalID: 4636011707327624695
+      spriteID: a0b54e70839394660af50375bd169a66
+      internalID: -600070031
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_5
+      name: aha_walk_0_3
       rect:
         serializedVersion: 2
-        x: 36
+        x: 51
+        y: 51
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc5d1976a0fad42298ac438ae6230e3a
+      internalID: -1145322152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_1_0
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 34
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 809345b0ba47f8ef0800000000000000
-      internalID: -103735988427933432
+      spriteID: 1b32f4fb3c5d046689ede6f6d74434c0
+      internalID: 1731135579
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_6
+      name: aha_walk_1_1
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 34
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c7db9379ffe94190ab14d200db61071
+      internalID: -105468828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_1_2
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 34
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ab5bd04867ab43d4aa10d2284424b1d
+      internalID: 2031350954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_1_3
       rect:
         serializedVersion: 2
         x: 51
-        y: 50
-        width: 14
-        height: 17
+        y: 34
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: bc010f4d671669640800000000000000
-      internalID: 5086359992168091851
+      spriteID: db238339c522e4382b3685e9b5cc89c3
+      internalID: 1826647244
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_7
-      rect:
-        serializedVersion: 2
-        x: 53
-        y: 33
-        width: 14
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: bcab629cfcbafdcd0800000000000000
-      internalID: -2531115556637590837
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_8
+      name: aha_walk_2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 17
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 8adf3a8902dc10940800000000000000
-      internalID: 5260711379628981672
+      spriteID: 31982752641de41c3b021beb8e56bc39
+      internalID: -1617295586
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_9
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 14
-        height: 16
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b00ccb297b5c5d640800000000000000
-      internalID: 5104203144925855755
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_10
+      name: aha_walk_2_1
       rect:
         serializedVersion: 2
         x: 17
-        y: 16
-        width: 14
-        height: 18
+        y: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6417cf84f2491ca00800000000000000
-      internalID: 775063541693313350
+      spriteID: 9fcfc1e04bf7f4d4b91b67192303b233
+      internalID: 1349245116
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_11
-      rect:
-        serializedVersion: 2
-        x: 17
-        y: 0
-        width: 14
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: df4a2d2ac3a9a6000800000000000000
-      internalID: 30005932751758589
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_12
+      name: aha_walk_2_2
       rect:
         serializedVersion: 2
         x: 34
         y: 17
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e0380e486fdfb38d0800000000000000
-      internalID: -2865417502658100466
+      spriteID: 0a8d6202988c945bc8d430434b1dbc6f
+      internalID: -2039007759
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_13
+      name: aha_walk_2_3
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 17
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72282768c02004c7ea229328b8fad987
+      internalID: 1357598954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_3_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 353f32daae2b84089bdc0db66d0d5c41
+      internalID: 820363862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_3_1
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d9d34b15765349128e8c95ce6b16acc
+      internalID: 1594070934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: aha_walk_3_2
       rect:
         serializedVersion: 2
         x: 34
         y: 0
-        width: 14
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: bbd584a0e55002cf0800000000000000
-      internalID: -279217275439391301
+      spriteID: 0c19d2f7ba0fd43fe89cad960668a81a
+      internalID: 1784937997
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: aha_walk_14
-      rect:
-        serializedVersion: 2
-        x: 51
-        y: 16
-        width: 14
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d0eb34df989abbbb0800000000000000
-      internalID: -4919151757847446003
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: aha_walk_15
+      name: aha_walk_3_3
       rect:
         serializedVersion: 2
         x: 51
         y: 0
-        width: 14
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: d05e1df07bcfebee0800000000000000
-      internalID: -1243278583933049587
+      spriteID: 74a5f3e36c4ac4aa2887e576d7d8ca7c
+      internalID: 1208125442
       vertices: []
       indices: 
       edges: []
@@ -513,7 +513,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5982c5d26ad8641cbac3a4923dba9aad
     internalID: 0
     vertices: []
     indices: 
@@ -523,22 +523,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      aha_walk_0: 6026197769896752390
-      aha_walk_1: -4031066230443735322
-      aha_walk_10: 775063541693313350
-      aha_walk_11: 30005932751758589
-      aha_walk_12: -2865417502658100466
-      aha_walk_13: -279217275439391301
-      aha_walk_14: -4919151757847446003
-      aha_walk_15: -1243278583933049587
-      aha_walk_2: 6327214715150178774
-      aha_walk_3: 2764741469197009314
-      aha_walk_4: 4636011707327624695
-      aha_walk_5: -103735988427933432
-      aha_walk_6: 5086359992168091851
-      aha_walk_7: -2531115556637590837
-      aha_walk_8: 5260711379628981672
-      aha_walk_9: 5104203144925855755
+      aha_walk_0_0: 940300657
+      aha_walk_0_1: 1978525650
+      aha_walk_0_2: -600070031
+      aha_walk_0_3: -1145322152
+      aha_walk_1_0: 1731135579
+      aha_walk_1_1: -105468828
+      aha_walk_1_2: 2031350954
+      aha_walk_1_3: 1826647244
+      aha_walk_2_0: -1617295586
+      aha_walk_2_1: 1349245116
+      aha_walk_2_2: -2039007759
+      aha_walk_2_3: 1357598954
+      aha_walk_3_0: 820363862
+      aha_walk_3_1: 1594070934
+      aha_walk_3_2: 1784937997
+      aha_walk_3_3: 1208125442
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

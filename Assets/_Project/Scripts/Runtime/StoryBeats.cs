@@ -18,6 +18,9 @@ namespace PerfectPuzzle.Runtime
         public PlayerController player;
         public GameObject panel;
 
+        [Tooltip("Only this character starts the sequence. Null means anyone does.")]
+        public NpcController speakTo;
+
         [Header("UI, wired by the scene builder")]
         public Text bodyText;
         public Button continueButton;
@@ -49,7 +52,16 @@ namespace PerfectPuzzle.Runtime
                 // Shut until spoken to. The room is worth standing still in
                 // before anybody says anything.
                 panel.SetActive(false);
-                player.Talked += _ => Open();
+
+                // Only the person the scene is about. The ending used to open
+                // for ANY character talked to, which was fine while the room
+                // held one - and the moment two dogs moved in by the fire,
+                // saying hello to Ollie would have played the last scene of
+                // the game.
+                player.Talked += who =>
+                {
+                    if (speakTo == null || who == speakTo) Open();
+                };
             }
             else
             {

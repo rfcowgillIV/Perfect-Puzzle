@@ -182,529 +182,353 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: dial_walk_0
+      name: dial_walk_0_0
       rect:
         serializedVersion: 2
-        x: 2
-        y: 52
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 60202e6589c276ac0800000000000000
-      internalID: -3862069122642607610
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_1
-      rect:
-        serializedVersion: 2
-        x: 4
-        y: 62
-        width: 8
-        height: 5
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c72bc17b13bba26e0800000000000000
-      internalID: -1861469673764375940
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_2
-      rect:
-        serializedVersion: 2
-        x: 19
+        x: 0
         y: 51
-        width: 12
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4889efc77fed4c750800000000000000
-      internalID: 6324424931270367364
+      spriteID: 7e1081fa4974847e8a4fe7d454ad0c09
+      internalID: -1461645430
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_3
+      name: dial_walk_0_1
       rect:
         serializedVersion: 2
-        x: 36
-        y: 52
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 354153c51833b6a40800000000000000
-      internalID: 5362436412005487699
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_4
-      rect:
-        serializedVersion: 2
-        x: 38
-        y: 62
-        width: 8
-        height: 5
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9404001d73c045eb0800000000000000
-      internalID: -4732143874590359479
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_5
-      rect:
-        serializedVersion: 2
-        x: 53
+        x: 17
         y: 51
-        width: 12
+        width: 16
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 67c897735073e3f90800000000000000
-      internalID: -6972074677577872266
+      spriteID: 8c047a86bad564025a8c531abadb4df4
+      internalID: 1702456881
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_6
+      name: dial_walk_0_2
       rect:
         serializedVersion: 2
-        x: 2
-        y: 35
-        width: 12
-        height: 11
+        x: 34
+        y: 51
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a41cc6b929a0a5650800000000000000
-      internalID: 6222297459954860362
+      spriteID: 4e96871ed3f2942ff8400e089548a5af
+      internalID: -1870432885
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_7
+      name: dial_walk_0_3
       rect:
         serializedVersion: 2
-        x: 4
-        y: 45
-        width: 8
-        height: 6
+        x: 51
+        y: 51
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4cac1076e8434ba90800000000000000
-      internalID: -7299151309842560316
+      spriteID: ca74e5c6876434ff88b6440011b2cd06
+      internalID: 1516196445
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_8
+      name: dial_walk_1_0
       rect:
         serializedVersion: 2
-        x: 19
+        x: 0
         y: 34
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6f5c44e566b65e3a0800000000000000
-      internalID: -6636780388448156170
+      spriteID: 469d4e66babab473690ae547a8dcd3d5
+      internalID: 275343211
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_9
+      name: dial_walk_1_1
       rect:
         serializedVersion: 2
-        x: 36
-        y: 35
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c70a307f90058d470800000000000000
-      internalID: 8419567507098280060
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_10
-      rect:
-        serializedVersion: 2
-        x: 38
-        y: 45
-        width: 8
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3d349d2d00d0845b0800000000000000
-      internalID: -5384039057332812845
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_11
-      rect:
-        serializedVersion: 2
-        x: 53
+        x: 17
         y: 34
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b5d18665d03e94010800000000000000
-      internalID: 1173718824330468699
+      spriteID: 0af69c17c5c4f4960a1fc9947e95d522
+      internalID: 1505076763
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_12
+      name: dial_walk_1_2
       rect:
         serializedVersion: 2
-        x: 2
-        y: 18
-        width: 12
-        height: 11
+        x: 34
+        y: 34
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 88b537148c7154550800000000000000
-      internalID: 6144343415475886984
+      spriteID: ad20c635edf264555ad7491a6bbce091
+      internalID: 2123662227
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_13
+      name: dial_walk_1_3
       rect:
         serializedVersion: 2
-        x: 4
-        y: 28
-        width: 8
-        height: 6
+        x: 51
+        y: 34
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c5264be6bc2fc7080800000000000000
-      internalID: -9188202184193056164
+      spriteID: 1755d2a3d045c45c6ad934995e504100
+      internalID: -1042135237
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_14
+      name: dial_walk_2_0
       rect:
         serializedVersion: 2
-        x: 19
+        x: 0
         y: 17
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a0d637b387a7c5770800000000000000
-      internalID: 8600884045182889226
+      spriteID: dda73099483f94e7b8766e52f861c8f4
+      internalID: 1496996709
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_15
+      name: dial_walk_2_1
       rect:
         serializedVersion: 2
-        x: 36
-        y: 18
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4da0abb490fa54860800000000000000
-      internalID: 7513604007797590740
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_16
-      rect:
-        serializedVersion: 2
-        x: 38
-        y: 28
-        width: 8
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4b98f22b9a9664380800000000000000
-      internalID: -8987379828811396684
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_17
-      rect:
-        serializedVersion: 2
-        x: 53
+        x: 17
         y: 17
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: ad11e6fa06b39cf30800000000000000
-      internalID: 4596270181154427354
+      spriteID: f7c1ba415043c4581820ea99aedd3dbc
+      internalID: 1565589401
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_18
+      name: dial_walk_2_2
       rect:
         serializedVersion: 2
-        x: 2
-        y: 1
-        width: 12
-        height: 11
+        x: 34
+        y: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: f2140cc89b6d9e580800000000000000
-      internalID: -8797264304672849617
+      spriteID: 15d982c9106b14844a7a05a80467753b
+      internalID: -1814004760
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_19
+      name: dial_walk_2_3
       rect:
         serializedVersion: 2
-        x: 4
-        y: 11
-        width: 8
-        height: 6
+        x: 51
+        y: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9fcf564ce6a816d90800000000000000
-      internalID: -7106246528667878151
+      spriteID: 67ae60efd8ae74206a5026c1ebfd8161
+      internalID: -1296644861
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_20
+      name: dial_walk_3_0
       rect:
         serializedVersion: 2
-        x: 19
+        x: 0
         y: 0
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5712fe3ddab7e54d0800000000000000
-      internalID: -3143939503342804619
+      spriteID: 9e37564afe2834e898941fab413fd1e1
+      internalID: -1219858645
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dial_walk_21
+      name: dial_walk_3_1
       rect:
         serializedVersion: 2
-        x: 36
-        y: 1
-        width: 12
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d92a422ef487c5400800000000000000
-      internalID: 314258358500893341
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_22
-      rect:
-        serializedVersion: 2
-        x: 38
-        y: 11
-        width: 8
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: db8e81c21fc4d3810800000000000000
-      internalID: 1746636829200279741
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dial_walk_23
-      rect:
-        serializedVersion: 2
-        x: 53
+        x: 17
         y: 0
-        width: 12
-        height: 17
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3a9bb08e60ae25680800000000000000
-      internalID: -8767688209153148509
+      spriteID: e3d22eef19e55472f91cbea2194bf21a
+      internalID: -1395488299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dial_walk_3_2
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4faa3fb10b65e4bfe83fb44f78fba4ec
+      internalID: -29022139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dial_walk_3_3
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8c055a8af09c40649e4b2426c29bdbd
+      internalID: -1218549010
       vertices: []
       indices: 
       edges: []
@@ -713,7 +537,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 722ee7b3b9ba7463ba6ae5490698ac72
     internalID: 0
     vertices: []
     indices: 
@@ -723,30 +547,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      dial_walk_0: -3862069122642607610
-      dial_walk_1: -1861469673764375940
-      dial_walk_10: -5384039057332812845
-      dial_walk_11: 1173718824330468699
-      dial_walk_12: 6144343415475886984
-      dial_walk_13: -9188202184193056164
-      dial_walk_14: 8600884045182889226
-      dial_walk_15: 7513604007797590740
-      dial_walk_16: -8987379828811396684
-      dial_walk_17: 4596270181154427354
-      dial_walk_18: -8797264304672849617
-      dial_walk_19: -7106246528667878151
-      dial_walk_2: 6324424931270367364
-      dial_walk_20: -3143939503342804619
-      dial_walk_21: 314258358500893341
-      dial_walk_22: 1746636829200279741
-      dial_walk_23: -8767688209153148509
-      dial_walk_3: 5362436412005487699
-      dial_walk_4: -4732143874590359479
-      dial_walk_5: -6972074677577872266
-      dial_walk_6: 6222297459954860362
-      dial_walk_7: -7299151309842560316
-      dial_walk_8: -6636780388448156170
-      dial_walk_9: 8419567507098280060
+      dial_walk_0_0: -1461645430
+      dial_walk_0_1: 1702456881
+      dial_walk_0_2: -1870432885
+      dial_walk_0_3: 1516196445
+      dial_walk_1_0: 275343211
+      dial_walk_1_1: 1505076763
+      dial_walk_1_2: 2123662227
+      dial_walk_1_3: -1042135237
+      dial_walk_2_0: 1496996709
+      dial_walk_2_1: 1565589401
+      dial_walk_2_2: -1814004760
+      dial_walk_2_3: -1296644861
+      dial_walk_3_0: -1219858645
+      dial_walk_3_1: -1395488299
+      dial_walk_3_2: -29022139
+      dial_walk_3_3: -1218549010
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
