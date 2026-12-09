@@ -61,6 +61,16 @@ namespace PerfectPuzzle.Runtime
             return index + 1 < CaseScenes.Length ? CaseScenes[index + 1] : HomeScene;
         }
 
+        /// <summary>How many cases there are, for "Case 3 of 6".</summary>
+        public static int CaseCount => CaseScenes.Length;
+
+        /// <summary>
+        /// Which case a scene is, counting from one. Zero for the title, the
+        /// prologue, home and the epilogue, which are not cases.
+        /// </summary>
+        public static int CaseNumber(string sceneName) =>
+            Array.IndexOf(CaseScenes, sceneName) + 1;
+
         /// <summary>True when this is the last case, so the button can say so.</summary>
         public static bool IsFinalCase(string currentScene) =>
             Array.IndexOf(CaseScenes, currentScene) == CaseScenes.Length - 1;

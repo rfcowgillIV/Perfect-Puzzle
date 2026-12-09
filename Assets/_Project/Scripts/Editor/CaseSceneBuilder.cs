@@ -724,9 +724,12 @@ namespace PerfectPuzzle.EditorTools
             var hintTimer = systems.AddComponent<HintTimer>();
             var runner = systems.AddComponent<CaseRunner>();
 
-            BuildUI(root.transform, runner);
-
+            // Assigned BEFORE the UI is built. The pause screen reads the
+            // case's own title off this, and building the UI first handed it
+            // a null and a blank pause screen.
             runner.caseDefinition = caseDef;
+
+            BuildUI(root.transform, runner);
             runner.roomName = spec.Room.Name;
             runner.caseNpc = npc;
             runner.notebook = notebook;
@@ -2422,6 +2425,12 @@ namespace PerfectPuzzle.EditorTools
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             runner.uiFont = font;
+
+            // Escape to pause, and to be told which case this is. The scrim
+            // puts itself last in the canvas, so it covers the notebook and
+            // the boards however early it is built.
+            PauseMenu pause = UiKit.MakePauseMenu(canvasGo.transform, font);
+            pause.caseDefinition = runner.caseDefinition;
 
             // --- notebook ---
             RectTransform notebookPanel = MakePanel(canvasGo.transform, "NotebookPanel",

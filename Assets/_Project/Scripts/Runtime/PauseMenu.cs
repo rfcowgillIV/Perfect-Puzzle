@@ -1,0 +1,133 @@
+using PerfectPuzzle.Cases;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.Runtime
+{
+    /// <summary>
+    /// Escape to pause. Says which case you are on and what it is about.
+    ///
+    /// The second half is the point. A six-case game with no save and no
+    /// chapter headings asks the player to hold "which one is this and what
+    /// was it teaching" entirely in their head, and the answer matters here
+    /// more than in most games: Case 6 asks them to use all five lessons at
+    /// once. Being able to check is not a convenience, it is the difference
+    /// between a finale that tests what you learned and one that tests what
+    /// you happened to remember.
+    ///
+    /// It reads the case's own title and 'teaches' line rather than a list
+    /// kept here, so a case cannot be renamed into disagreeing with its own
+    /// pause screen.
+    /// </summary>
+    public class PauseMenu : MonoBehaviour
+    {
+        [Header("Content")]
+        [Tooltip("Null in the prologue, home and the epilogue, which are not cases.")]
+        public CaseDefinition caseDefinition;
+
+        [Tooltip("Shown where the case number would go, when there is no case.")]
+        public string sceneLabel = "";
+
+        [Header("UI, wired by the scene builder")]
+        public GameObject panel;
+        public Text headingText;
+        public Text titleText;
+        public Text teachesText;
+        public Button resumeButton;
+        public Button titleButton;
+
+        private bool _paused;
+
+        private void Start()
+        {
+            if (panel != null)
+            {
+                panel.SetActive(false);
+
+                // On top of whatever else the canvas holds, decided at run
+                // time rather than at build time. Put last when it was built,
+                // the scrim ended up UNDER the notebook and the hint panel,
+                // because those are created after it - so pausing dimmed the
+                // room and left two bright rectangles sitting over the top.
+                panel.transform.SetAsLastSibling();
+            }
+
+            // The builder usually hands this over, but it is also found here
+            // so the pause screen cannot be blanked by somebody reordering
+            // two lines in the scene builder. Which is exactly how it shipped
+            // blank the first time.
+            if (caseDefinition == null)
+            {
+                CaseRunner runner = FindFirstObjectByType<CaseRunner>();
+                if (runner != null) caseDefinition = runner.caseDefinition;
+            }
+
+            if (resumeButton != null)
+                resumeButton.onClick.AddListener(() => { AudioManager.Click(); Resume(); });
+
+            if (titleButton != null)
+                titleButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+
+                    // Unfreeze BEFORE leaving. Time.timeScale survives a scene
+                    // load, so quitting from a paused game to the title left
+                    // the title screen running at zero - a menu that renders
+                    // perfectly and never animates, which looks like a hang.
+                    Time.timeScale = 1f;
+                    GameFlow.GoToTitle();
+                });
+
+            Fill();
+        }
+
+        private void Update()
+        {
+            Keyboard k = Keyboard.current;
+            if (k == null) return;
+
+            if (k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)
+            {
+                if (_paused) Resume();
+                else Pause();
+            }
+        }
+
+        private void Fill()
+        {
+            int number = GameFlow.CaseNumber(SceneManager.GetActiveScene().name);
+
+            if (headingText != null)
+                headingText.text = number > 0
+                    ? $"Case {number} of {GameFlow.CaseCount}"
+                    : sceneLabel;
+
+            if (titleText != null)
+                titleText.text = caseDefinition != null ? caseDefinition.title : "";
+
+            if (teachesText != null)
+                teachesText.text = caseDefinition != null ? caseDefinition.teaches : "";
+        }
+
+        private void Pause()
+        {
+            _paused = true;
+            if (panel != null) panel.SetActive(true);
+            Time.timeScale = 0f;
+        }
+
+        private void Resume()
+        {
+            _paused = false;
+            if (panel != null) panel.SetActive(false);
+            Time.timeScale = 1f;
+        }
+
+        // Belt and braces: anything that destroys this while paused - a scene
+        // change from somewhere else, a case solved on the same frame - must
+        // not leave the game frozen for whatever comes next.
+        private void OnDestroy() => Time.timeScale = 1f;
+    }
+}

@@ -98,6 +98,87 @@ namespace PerfectPuzzle.EditorTools
             return go.GetComponent<Button>();
         }
 
+        /// <summary>
+        /// The pause screen, identical in every scene that has one.
+        ///
+        /// Built here rather than in each scene builder because there are
+        /// four of them now - the cases, Case 6, the prologue and home - and
+        /// a pause menu that looks slightly different depending on which
+        /// scene you pressed Escape in is worse than not having one.
+        ///
+        /// A full-screen scrim, not a panel: pausing should visibly stop the
+        /// world rather than put a card on top of it.
+        /// </summary>
+        public static PerfectPuzzle.Runtime.PauseMenu MakePauseMenu(Transform canvas, Font font)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var dim = new Color(0.68f, 0.68f, 0.72f);
+
+            RectTransform scrim = MakePanel(canvas, "PausePanel",
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.04f, 0.05f, 0.08f, 0.88f));
+            StretchToParent(scrim, 0f);
+
+            Text paused = MakeText(scrim, "Paused", "Paused", font, 64, FontStyle.Bold, ink);
+            Centre(paused.rectTransform, new Vector2(0f, 240f), new Vector2(1200f, 90f));
+
+            Text heading = MakeText(scrim, "Heading", "", font, 30, FontStyle.Bold, dim);
+            Centre(heading.rectTransform, new Vector2(0f, 130f), new Vector2(1200f, 50f));
+
+            Text title = MakeText(scrim, "CaseTitle", "", font, 44, FontStyle.Bold, ink);
+            Centre(title.rectTransform, new Vector2(0f, 70f), new Vector2(1200f, 70f));
+
+            Text teaches = MakeText(scrim, "Teaches", "", font, 24, FontStyle.Italic, dim);
+            Centre(teaches.rectTransform, new Vector2(0f, -10f), new Vector2(1000f, 90f));
+            teaches.alignment = TextAnchor.UpperCenter;
+
+            Button resume = MakeButton(scrim, "Resume", font, out Text resumeLabel);
+            resumeLabel.text = "Resume";
+            resumeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(resume.GetComponent<RectTransform>(), new Vector2(0f, -150f),
+                   new Vector2(380f, 64f));
+
+            Button quit = MakeButton(scrim, "BackToTitle", font, out Text quitLabel);
+            quitLabel.text = "Back to the title";
+            quitLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(quit.GetComponent<RectTransform>(), new Vector2(0f, -230f),
+                   new Vector2(380f, 64f));
+            quit.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            // Brighter than it looks like it needs to be. The scrim is only
+            // partly opaque, so this line sits over whatever the room has
+            // there - in Case 3 that is the detective himself, and at 0.5
+            // grey it vanished into him.
+            Text hint = MakeText(scrim, "Hint", "Escape or P to close", font, 18,
+                                 FontStyle.Normal, new Color(0.74f, 0.74f, 0.78f));
+            Centre(hint.rectTransform, new Vector2(0f, -320f), new Vector2(800f, 40f));
+
+            // On top of everything, whenever it happens to be built. Hanging
+            // this on call order would mean the scrim sits UNDER the notebook
+            // in the case scenes, where it is created before one.
+            scrim.SetAsLastSibling();
+
+            var menu = canvas.root.gameObject.AddComponent<PerfectPuzzle.Runtime.PauseMenu>();
+            menu.panel = scrim.gameObject;
+            menu.headingText = heading;
+            menu.titleText = title;
+            menu.teachesText = teaches;
+            menu.resumeButton = resume;
+            menu.titleButton = quit;
+            return menu;
+        }
+
+        private static void Centre(RectTransform rt, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            if (rt.GetComponent<Text>() != null)
+                rt.GetComponent<Text>().alignment = TextAnchor.MiddleCenter;
+        }
+
         public static void StretchToParent(RectTransform rt, float padding)
         {
             rt.anchorMin = Vector2.zero;

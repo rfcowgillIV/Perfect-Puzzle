@@ -105,6 +105,9 @@ namespace PerfectPuzzle.EditorTools
             nearby.label = walkUp;
             nearby.hideWhileOpen = panel.gameObject;
 
+            PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
+            pause.caseDefinition = box;
+
             var builder = root.AddComponent<CaseBuilderScreen>();
             builder.ingredientBox = box;
             builder.proofClueId = Case06Authoring.ProofClueId;

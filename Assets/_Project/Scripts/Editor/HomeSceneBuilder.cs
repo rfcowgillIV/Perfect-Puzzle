@@ -96,6 +96,9 @@ namespace PerfectPuzzle.EditorTools
             nearby.label = prompt;
             nearby.hideWhileOpen = panel.gameObject;
 
+            PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
+            pause.sceneLabel = prologue ? "Before the first case" : "After the last case";
+
             StoryBeats beats = prologue
                 ? root.AddComponent<Prologue>()
                 : (StoryBeats)root.AddComponent<HomeEnding>();
