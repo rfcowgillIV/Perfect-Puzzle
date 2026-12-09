@@ -87,6 +87,24 @@ namespace PerfectPuzzle.EditorTools
                   new Vector2(0f, -300f), new Vector2(420f, 58f));
             ready.GetComponent<Image>().color = new Color(0.20f, 0.42f, 0.30f);
 
+            // The walk-up prompt, at the foot of the screen rather than on
+            // the panel: it belongs to the room, and the panel is what it
+            // hides behind.
+            Text walkUp = UiKit.MakeText(canvas.transform, "NearbyPrompt", "", font, 22,
+                                         FontStyle.Normal, Ink);
+            var walkUpRt = walkUp.rectTransform;
+            walkUpRt.anchorMin = new Vector2(0.5f, 0f);
+            walkUpRt.anchorMax = new Vector2(0.5f, 0f);
+            walkUpRt.pivot = new Vector2(0.5f, 0f);
+            walkUpRt.anchoredPosition = new Vector2(0f, 48f);
+            walkUpRt.sizeDelta = new Vector2(900f, 40f);
+            walkUp.alignment = TextAnchor.MiddleCenter;
+
+            var nearby = root.AddComponent<NearbyPrompt>();
+            nearby.player = player;
+            nearby.label = walkUp;
+            nearby.hideWhileOpen = panel.gameObject;
+
             var builder = root.AddComponent<CaseBuilderScreen>();
             builder.ingredientBox = box;
             builder.proofClueId = Case06Authoring.ProofClueId;

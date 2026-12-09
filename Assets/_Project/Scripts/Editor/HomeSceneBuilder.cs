@@ -60,6 +60,21 @@ namespace PerfectPuzzle.EditorTools
                   new Vector2(360f, 56f));
             go.GetComponent<Image>().color = new Color(0.34f, 0.22f, 0.20f);
 
+            Text prompt = UiKit.MakeText(canvas.transform, "NearbyPrompt", "", font, 22,
+                                         FontStyle.Normal, Ink);
+            var promptRt = prompt.rectTransform;
+            promptRt.anchorMin = new Vector2(0.5f, 0f);
+            promptRt.anchorMax = new Vector2(0.5f, 0f);
+            promptRt.pivot = new Vector2(0.5f, 0f);
+            promptRt.anchoredPosition = new Vector2(0f, 48f);
+            promptRt.sizeDelta = new Vector2(900f, 40f);
+            prompt.alignment = TextAnchor.MiddleCenter;
+
+            var nearby = root.AddComponent<NearbyPrompt>();
+            nearby.player = player;
+            nearby.label = prompt;
+            nearby.hideWhileOpen = panel.gameObject;
+
             var ending = root.AddComponent<HomeEnding>();
             ending.player = player;
             ending.panel = panel.gameObject;
