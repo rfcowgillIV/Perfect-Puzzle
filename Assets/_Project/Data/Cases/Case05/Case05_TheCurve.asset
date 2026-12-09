@@ -15,6 +15,7 @@ MonoBehaviour:
   caseId: case05
   title: The Difficulty Curve
   teaches: 'Difficulty is a shape, not a setting: each step should need the last.'
+  isIngredientBox: 0
   clues:
   - {fileID: 11400000, guid: 2d4150ee2b81f406bb70cc115360949b, type: 2}
   - {fileID: 11400000, guid: 74e3c5dceda42447bb704de3d6091bd6, type: 2}

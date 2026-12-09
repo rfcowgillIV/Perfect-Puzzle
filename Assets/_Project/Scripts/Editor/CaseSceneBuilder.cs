@@ -297,6 +297,9 @@ namespace PerfectPuzzle.EditorTools
         private const int WallHeight = 4;
         private const int FloorOverhang = 4;
 
+        /// <summary>How far forward the player may walk. See BuildCollision.</summary>
+        private const float WalkableFrontZ = -1f;
+
         private static Dictionary<string, Sprite> _sprites;
 
         private static readonly CaseScene Case03 = new CaseScene
@@ -500,7 +503,7 @@ namespace PerfectPuzzle.EditorTools
             BuildCollision(root.transform);
             player = BuildPlayer(root.transform);
             BuildNpcs(root.transform, Case06, box);
-            BuildCamera(root.transform, Case06);
+            AttachFollow(BuildCamera(root.transform, Case06), player);
             return root;
         }
 
@@ -532,7 +535,7 @@ namespace PerfectPuzzle.EditorTools
             // error when nobody asks the question. Here nobody should.
             partner = BuildNpc(root.transform, HomeScene.Npcs[0], null, "Home");
 
-            BuildCamera(root.transform, HomeScene);
+            AttachFollow(BuildCamera(root.transform, HomeScene), player);
             return root;
         }
 
@@ -649,29 +652,7 @@ namespace PerfectPuzzle.EditorTools
                 Debug.LogError("Scene builder: no Room to attach the unfold to.");
             }
 
-            if (player != null)
-            {
-                var follow = cam.gameObject.AddComponent<CameraFollow>();
-                follow.target = player.transform;
-                follow.offset = new Vector3(0f, 7f, -6.5f);
-                // The near clamp has to let the camera pull back as far as its
-                // own offset wants, or the player walks off the BOTTOM of the
-                // screen. The detective starts at z = 0.5 and the offset is
-                // -6.5, so the camera wants z = -6; clamped at -4 it eased
-                // forward and left him below the view entirely.
-                //
-                // This was always broken. It stayed hidden because the editor
-                // does not run while it is in the background, so every
-                // screenshot caught the camera still parked at its authored
-                // position with the detective correctly in shot.
-                follow.minXZ = new Vector2(2f, -6.5f);
-                // The far clamp has to let the camera reach the back of the room.
-                // At 2f it stopped a third of the way up and the detective walked
-                // off the top of the screen on his way to the corkboard. RoomDepth
-                // - 4 is as far as it can go before the view starts showing the
-                // empty space above the back wall.
-                follow.maxXZ = new Vector2(RoomWidth - 3f, RoomDepth - 4f);
-            }
+            AttachFollow(cam, player);
 
             // --- systems ---
             var systems = new GameObject("Systems");
@@ -1823,8 +1804,21 @@ namespace PerfectPuzzle.EditorTools
             MakeWall(bounds.transform, "Wall_Back",
                      new Vector3(RoomWidth / 2f - 0.5f, 1f, RoomDepth - 0.5f),
                      new Vector3(RoomWidth, 3f, t));
+            // NOT at the floor's front edge, which is FloorOverhang tiles
+            // further forward. That overhang is a visual lip: it exists so the
+            // floor runs off the bottom of the frame instead of ending in a
+            // hard line, and the camera is never meant to see a player
+            // standing on it.
+            //
+            // Walling only the floor's edge let the detective walk four tiles
+            // past the point the camera can follow him to - the follow clamps
+            // at z -6.5 because that is its own offset, so he closed the gap
+            // himself and dropped off the bottom of the screen. The fix is
+            // not a looser clamp (that frames the room from the carpet); it
+            // is to stop him entering a strip there was never any reason to
+            // stand in. The nearest clue in any case sits at z 1.2.
             MakeWall(bounds.transform, "Wall_Front",
-                     new Vector3(RoomWidth / 2f - 0.5f, 1f, -FloorOverhang - 0.5f),
+                     new Vector3(RoomWidth / 2f - 0.5f, 1f, WalkableFrontZ),
                      new Vector3(RoomWidth, 3f, t));
             MakeWall(bounds.transform, "Wall_Left",
                      new Vector3(-0.75f, 1f, midZ), new Vector3(t, 3f, depth));
@@ -2235,6 +2229,45 @@ namespace PerfectPuzzle.EditorTools
                 // so it must not wander; flame may.
                 m.driftRadius = mood == LightMood.Mood.Daylight ? 0f : 0.06f;
             }
+        }
+
+        /// <summary>
+        /// The follow camera, identical in every scene that has a player.
+        ///
+        /// It holds its angle and distance and only slides, so the room never
+        /// spins and each one still reads as a lit diorama rather than a
+        /// third-person stage.
+        /// </summary>
+        private static void AttachFollow(Camera cam, PlayerController player)
+        {
+            if (cam == null || player == null) return;
+
+            var follow = cam.gameObject.AddComponent<CameraFollow>();
+            follow.target = player.transform;
+            follow.offset = new Vector3(0f, 7f, -6.5f);
+
+            // The near clamp has to let the camera pull back as far as its own
+            // offset wants, or the player walks off the BOTTOM of the screen.
+            // The detective starts at z 0.5 and the offset is -6.5, so the
+            // camera wants z -6; clamped at -4 it eased forward and left him
+            // below the view entirely.
+            //
+            // This was always broken. It stayed hidden because the editor does
+            // not run while it is in the background, so every screenshot
+            // caught the camera still parked at its authored position with the
+            // detective correctly in shot.
+            //
+            // Set from the walkable front rather than guessed, so the clamp and
+            // the wall can never drift apart again: wherever the player may
+            // stand, the camera may sit a full offset behind him.
+            follow.minXZ = new Vector2(2f, WalkableFrontZ - 6.5f);
+
+            // The far clamp has to let the camera reach the back of the room.
+            // At 2f it stopped a third of the way up and the detective walked
+            // off the top of the screen on his way to the corkboard. RoomDepth
+            // - 4 is as far as it can go before the view starts showing the
+            // empty space above the back wall.
+            follow.maxXZ = new Vector2(RoomWidth - 3f, RoomDepth - 4f);
         }
 
         private static Camera BuildCamera(Transform parent, CaseScene spec)

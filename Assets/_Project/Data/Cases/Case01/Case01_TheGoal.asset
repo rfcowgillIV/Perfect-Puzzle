@@ -15,6 +15,7 @@ MonoBehaviour:
   caseId: case01
   title: The Goal
   teaches: Every puzzle needs a clear goal.
+  isIngredientBox: 0
   clues:
   - {fileID: 11400000, guid: 60b7005a31bf2407b864a3ad586cc450, type: 2}
   - {fileID: 11400000, guid: bf8573ed70e9d4059a2ecb73f3251651, type: 2}

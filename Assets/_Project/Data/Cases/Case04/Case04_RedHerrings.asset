@@ -15,6 +15,7 @@ MonoBehaviour:
   caseId: case04
   title: Red Herrings
   teaches: Misdirection is fair when the player can see through it.
+  isIngredientBox: 0
   clues:
   - {fileID: 11400000, guid: 4d4dd7ee2bc6b472093934b128050647, type: 2}
   - {fileID: 11400000, guid: bbd98fc57a38b4bdfa368a5990ff2921, type: 2}
