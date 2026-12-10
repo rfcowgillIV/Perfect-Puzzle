@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace PerfectPuzzle.Runtime
@@ -59,6 +60,11 @@ namespace PerfectPuzzle.Runtime
         private float _frameTimer;
         private int _frameIndex;
 
+        /// <summary>Where a tap sent him, in world space. Null when not walking to anything.</summary>
+        private Vector3? _walkingTo;
+        private Vector3 _lastPosition;
+        private float _stuckFor;
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -68,11 +74,175 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            InputStyle.Sample();
+
             Vector2 input = ReadMoveInput();
+
+            // Keys win. A tap sets a destination and the detective walks to
+            // it on his own; the moment a key goes down the player is driving
+            // again and the destination is abandoned mid-stride. The iPad has
+            // a Magic Keyboard that comes and goes, so both have to work in
+            // the same session without a mode to switch.
+            if (input.sqrMagnitude > 0.0001f) _walkingTo = null;
+            else input = ReadTapWalk();
+
             Move(input);
             Animate(input);
             FindNearestInteractable();
             HandleExamine();
+            HandleTap();
+        }
+
+        /// <summary>
+        /// Tap to walk, for a phone with no keys at all.
+        ///
+        /// A virtual thumbstick was the obvious answer and the wrong one: it
+        /// puts a control pad over the corner of a room the whole game is
+        /// about looking at, to drive a character who walks slowly round a
+        /// space the size of a parlour. Tapping where you want to stand suits
+        /// a game about searching a room, and costs no screen.
+        ///
+        /// Returns a movement vector pointing at the destination, so the tap
+        /// path and the key path feed the same Move and the same walk
+        /// animation rather than being two ways to move.
+        /// </summary>
+        private Vector2 ReadTapWalk()
+        {
+            if (_walkingTo == null) return Vector2.zero;
+
+            Vector3 here = transform.position;
+            Vector3 to = _walkingTo.Value - here;
+            to.y = 0f;
+
+            float distance = to.magnitude;
+            if (distance < 0.12f)
+            {
+                _walkingTo = null;
+                return Vector2.zero;
+            }
+
+            Vector3 step = to.normalized;
+
+            // Walking straight at the destination is enough in an empty room
+            // and not enough in this one. Every prop on the floor is solid, so
+            // a detective told to cross to the fireplace walks into the side
+            // of the table and pushes at it forever.
+            //
+            // No pathfinding: these rooms are eleven tiles wide with furniture
+            // round the edges, and A* over that is machinery to solve a
+            // problem that one sidestep solves. When he stops making ground,
+            // he tries the same heading turned sixty degrees - consistently
+            // the same way per attempt, so he commits to going round one side
+            // rather than jittering between two - and gives up after a second
+            // of getting nowhere, which is roughly when a player would.
+            bool blocked = Vector3.SqrMagnitude(here - _lastPosition) < 0.000004f;
+            _lastPosition = here;
+
+            if (blocked)
+            {
+                _stuckFor += Time.deltaTime;
+                if (_stuckFor > 1f)
+                {
+                    _walkingTo = null;
+                    return Vector2.zero;
+                }
+
+                // One way for half a second, then the other. Picking a side
+                // from the geometry needs to know where the obstacle is, and
+                // the only thing actually known here is that he is not moving
+                // - so he tries left, then right, then stops. Two attempts
+                // clear a table corner, which is the obstacle that exists.
+                step = Quaternion.AngleAxis(_stuckFor < 0.5f ? 60f : -60f, Vector3.up) * step;
+            }
+            else
+            {
+                _stuckFor = 0f;
+            }
+
+            return new Vector2(step.x, step.z);
+        }
+
+        /// <summary>
+        /// Where a tap landed: a character to talk to, or a spot on the floor.
+        ///
+        /// Everything is resolved against the FLOOR POINT rather than against
+        /// what the ray physically hit. A character's collider is a capsule
+        /// around their feet, barely a third of the drawn sprite, so tapping
+        /// somebody squarely on the chest sailed over the top of them and
+        /// read as a tap on the floor behind - which looks, from the player's
+        /// side, exactly like the game ignoring them.
+        ///
+        /// Working from the floor point also makes tapping NEAR a character
+        /// walk to them, which is what a finger on a phone deserves.
+        /// </summary>
+        private void HandleTap()
+        {
+            Pointer pointer = Pointer.current;
+            if (pointer == null || !pointer.press.wasPressedThisFrame) return;
+
+            // Not through the UI - a tap on a dialogue button is not a request
+            // to walk to whatever is behind it.
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            Camera cam = Camera.main;
+            if (cam == null) return;
+
+            Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
+
+            // Against a mathematical plane at the detective's own height
+            // rather than against geometry, because the floor tiles carry no
+            // colliders - only the props and the walls do - so there is
+            // nothing down there to hit.
+            var ground = new Plane(Vector3.up, new Vector3(0f, transform.position.y, 0f));
+            if (!ground.Raycast(ray, out float enter)) return;
+
+            Vector3 point = ray.GetPoint(enter);
+
+            NpcController npc = NpcNear(point);
+            if (npc != null)
+            {
+                if (FloorDistanceSquared(npc.transform.position) <= examineRadius * examineRadius)
+                {
+                    Speak(npc);
+                    return;
+                }
+
+                GoTo(npc.transform.position);
+                return;
+            }
+
+            GoTo(point);
+        }
+
+        /// <summary>The character a tap at this floor point was probably meant for.</summary>
+        private NpcController NpcNear(Vector3 point)
+        {
+            const float reach = 0.7f;
+
+            NpcController best = null;
+            float bestDistance = reach * reach;
+
+            foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
+            {
+                Vector3 at = npc.transform.position;
+                float dx = at.x - point.x;
+                float dz = at.z - point.z;
+                float d = dx * dx + dz * dz;
+
+                if (d > bestDistance) continue;
+                bestDistance = d;
+                best = npc;
+            }
+
+            return best;
+        }
+
+        private void GoTo(Vector3 point)
+        {
+            _walkingTo = point;
+            _stuckFor = 0f;
+            _lastPosition = transform.position + Vector3.one;   // not "arrived"
         }
 
         private static Vector2 ReadMoveInput()
@@ -188,6 +358,18 @@ namespace PerfectPuzzle.Runtime
             return dx * dx + dz * dz;
         }
 
+        /// <summary>
+        /// Talking, from either input. Pressing E and tapping somebody have to
+        /// end up in the same place or they will drift the first time one of
+        /// them gains a step the other does not.
+        /// </summary>
+        private void Speak(NpcController npc)
+        {
+            _walkingTo = null;
+            Talked?.Invoke(npc);
+            if (caseRunner != null) caseRunner.TalkTo(npc);
+        }
+
         private void HandleExamine()
         {
             if (NearestClue == null && NearestNpc == null) return;
@@ -198,8 +380,7 @@ namespace PerfectPuzzle.Runtime
 
             if (NearestNpc != null)
             {
-                Talked?.Invoke(NearestNpc);
-                if (caseRunner != null) caseRunner.TalkTo(NearestNpc);
+                Speak(NearestNpc);
             }
             else if (caseRunner != null)
             {

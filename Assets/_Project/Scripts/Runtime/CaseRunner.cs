@@ -178,7 +178,7 @@ namespace PerfectPuzzle.Runtime
             if (npc != null)
                 promptText.text = npc.Prompt;
             else if (near != null && near.clue != null)
-                promptText.text = $"Examine {near.clue.title}   [E]";
+                promptText.text = $"Examine {near.clue.title}   {InputStyle.ExamineHint}";
             else
                 // Clear whatever is there, not only a prompt.
                 //

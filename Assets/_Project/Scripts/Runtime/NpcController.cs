@@ -104,6 +104,6 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>What the prompt reads when the player is in range.</summary>
-        public string Prompt => $"{examineVerb} {displayName}   [E]";
+        public string Prompt => $"{examineVerb} {displayName}   {InputStyle.ExamineHint}";
     }
 }
