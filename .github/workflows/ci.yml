@@ -70,6 +70,13 @@ jobs:
             exit 1
           fi
 
+      - name: Check the voice lines still match the game
+        run: |
+          # Recorded clips are found by the words on screen, so a reworded line
+          # silently loses its voice. Cheap to check here, and it needs no Unity.
+          python3 -m pip install --quiet pyyaml
+          python3 Tools/voice/verify.py
+
       - name: Work out which Unity image to use
         id: image
         run: |

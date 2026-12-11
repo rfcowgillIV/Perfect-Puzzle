@@ -53,6 +53,12 @@ namespace PerfectPuzzle.Runtime
             Stop();
             _full = line ?? string.Empty;
 
+            // A recording, if this line has one. It replaces the blip rather
+            // than playing over it, and the letters are then paced to the audio
+            // so the line finishes being written as it finishes being said.
+            float spoken = VoicePlayer.Speak(_full);
+            if (spoken <= 0f) VoicePlayer.Silence();
+
             if (!isActiveAndEnabled)
             {
                 // Cannot run a coroutine on a disabled object, and a line that
@@ -61,7 +67,7 @@ namespace PerfectPuzzle.Runtime
                 return;
             }
 
-            _running = StartCoroutine(Type(voice, basePitch));
+            _running = StartCoroutine(Type(voice, basePitch, spoken));
         }
 
         /// <summary>Shows a line with no typing at all, for prompts and labels.</summary>
@@ -70,6 +76,11 @@ namespace PerfectPuzzle.Runtime
             Stop();
             _full = line ?? string.Empty;
             if (target != null) target.text = _full;
+
+            // Clue descriptions arrive this way - they have no speaker, so they
+            // never typed out - and they are the detective's largest set of
+            // lines. If one is recorded it still gets spoken.
+            if (VoicePlayer.Speak(_full) <= 0f) VoicePlayer.Silence();
         }
 
         /// <summary>Finishes the current line immediately.</summary>
@@ -87,13 +98,23 @@ namespace PerfectPuzzle.Runtime
             IsTyping = false;
         }
 
-        private IEnumerator Type(AudioClip voice, float basePitch)
+        private IEnumerator Type(AudioClip voice, float basePitch, float voicedSeconds = 0f)
         {
             IsTyping = true;
             target.text = string.Empty;
 
-            float perCharacter = 1f / Mathf.Max(1f, charactersPerSecond);
-            int spoken = 0;
+            // Voiced lines are paced by the recording: spread the letters across
+            // it, finishing a little early so the last word is read before it is
+            // heard rather than after. The punctuation pauses below are switched
+            // off for the same reason - the performance already has them, and
+            // adding more would walk the text off the end of the audio.
+            bool voiced = voicedSeconds > 0f && _full.Length > 0;
+
+            float perCharacter = voiced
+                ? voicedSeconds * 0.92f / _full.Length
+                : 1f / Mathf.Max(1f, charactersPerSecond);
+
+            int spokenLetters = 0;
 
             for (int i = 0; i < _full.Length; i++)
             {
@@ -101,10 +122,10 @@ namespace PerfectPuzzle.Runtime
                 target.text = _full.Substring(0, i + 1);
 
                 bool audible = !char.IsWhiteSpace(c) && !char.IsPunctuation(c);
-                if (audible)
+                if (audible && !voiced)
                 {
-                    spoken++;
-                    if (voice != null && voiceSource != null && spoken % lettersPerBlip == 0)
+                    spokenLetters++;
+                    if (voice != null && voiceSource != null && spokenLetters % lettersPerBlip == 0)
                     {
                         voiceSource.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
                         voiceSource.PlayOneShot(voice);
@@ -114,8 +135,11 @@ namespace PerfectPuzzle.Runtime
                 // A short pause on sentence endings, so a line breathes where a
                 // person reading it aloud would.
                 float wait = perCharacter;
-                if (c == '.' || c == '?' || c == '!') wait += 0.16f;
-                else if (c == ',' || c == '-') wait += 0.07f;
+                if (!voiced)
+                {
+                    if (c == '.' || c == '?' || c == '!') wait += 0.16f;
+                    else if (c == ',' || c == '-') wait += 0.07f;
+                }
 
                 yield return new WaitForSeconds(wait);
             }

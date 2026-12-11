@@ -1,0 +1,9 @@
+# Hand-reviewed corrections to the automatic pairing.
+# id <tab> a distinctive substring of the displayed line it belongs to.
+# Needed where the script's performable text diverges too far from what the
+# game displays for similarity matching to land on the right line.
+dial_06	The catch drops with a sound like a knuckle cracking
+brandon_01	He turns the last piece over twice
+brandon_03	"You've been somewhere,"
+brandon_04	He reads it twice. The second time is slower.
+brandon_05	"The porter," he says.

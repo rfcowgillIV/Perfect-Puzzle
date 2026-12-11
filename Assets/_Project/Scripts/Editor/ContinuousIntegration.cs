@@ -51,6 +51,7 @@ namespace PerfectPuzzle.EditorTools
                 // can no longer build a sound puzzle OR if any of the five
                 // lessons has stopped being reachable.
                 Step("Checking Case 6 is winnable", Case06Reachability.Check);
+                Step("Building the voice bank", VoiceBankBuilder.Build);
 
                 if (Errors.Count > 0)
                 {
