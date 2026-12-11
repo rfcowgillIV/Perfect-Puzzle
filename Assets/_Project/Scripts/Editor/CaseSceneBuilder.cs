@@ -2458,6 +2458,38 @@ namespace PerfectPuzzle.EditorTools
             listLayout.childForceExpandWidth = true;
             runner.notebookList = listGo.GetComponent<RectTransform>();
 
+            // Openable, closable and draggable. The page is 430 wide against a
+            // 1920 reference: fine on a desktop, a third of an iPhone. On a
+            // narrow screen it starts closed with only its tab showing, which
+            // is the whole reason this exists.
+            NotebookPanel book = notebookPanel.gameObject.AddComponent<NotebookPanel>();
+            book.panel = notebookPanel;
+
+            Button tabButton = MakeButton(notebookPanel, "Tab", font, out Text tabLabel);
+            RectTransform tabRt = tabButton.GetComponent<RectTransform>();
+
+            // Anchored to the panel's right edge and pivoted on its own left,
+            // so the tab hangs outside the page. It has to be on that side: a
+            // closed notebook sits off the left of the screen, and a tab inside
+            // the page would go with it.
+            tabRt.anchorMin = new Vector2(1f, 1f);
+            tabRt.anchorMax = new Vector2(1f, 1f);
+            tabRt.pivot = new Vector2(0f, 1f);
+            tabRt.anchoredPosition = new Vector2(0f, -16f);
+            tabRt.sizeDelta = new Vector2(150f, 44f);
+
+            // The vertical layout group owns every other child of the panel.
+            // MakeButton already put a LayoutElement on it for its minimum
+            // height - adding a second would leave two components arguing.
+            tabButton.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            tabLabel.alignment = TextAnchor.MiddleCenter;
+            tabLabel.fontSize = 18;
+
+            book.tab = tabRt;
+            book.tabLabel = tabLabel;
+            book.tabButton = tabButton;
+
             // --- prompt ---
             RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f),

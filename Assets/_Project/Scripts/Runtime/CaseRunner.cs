@@ -362,11 +362,39 @@ namespace PerfectPuzzle.Runtime
             if (promptTypewriter != null) promptTypewriter.CompleteNow();
         }
 
+        /// <summary>
+        /// The collected clues in the case's own order, not the order they were
+        /// found in.
+        ///
+        /// Discovery order means the notebook reshuffles itself every time
+        /// something is added, so a player who had built a picture of the page
+        /// has to rebuild it. The case's order is also the order the clues were
+        /// written to be read in, which is doing useful work for free: in Case 4
+        /// the lie sits above the thing that disproves it.
+        /// </summary>
+        private IEnumerable<Clue> NotebookOrder()
+        {
+            Clue[] all = caseDefinition != null ? caseDefinition.clues : null;
+            if (all == null) return notebook.Collected;
+
+            List<Clue> ordered = new List<Clue>();
+            foreach (Clue c in all)
+                if (c != null && notebook.Has(c)) ordered.Add(c);
+
+            // Anything the case does not list - there should be none, but a
+            // clue awarded by a round and never placed would otherwise vanish
+            // out of the notebook silently.
+            foreach (Clue c in notebook.Collected)
+                if (!ordered.Contains(c)) ordered.Add(c);
+
+            return ordered;
+        }
+
         private void RefreshNotebook()
         {
             foreach (Transform child in notebookList) Destroy(child.gameObject);
 
-            foreach (Clue clue in notebook.Collected)
+            foreach (Clue clue in NotebookOrder())
             {
                 Clue exposedBy = DiscreditedBy(clue);
 
