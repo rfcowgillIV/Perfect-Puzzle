@@ -13,52 +13,67 @@ namespace PerfectPuzzle.Runtime
     /// This started as a small-screen fix. The panel is 430 points wide against
     /// a 1920 reference, which is fine on a desktop and eats a third of an
     /// iPhone, covering the room the player is meant to be searching. So on a
-    /// narrow screen it starts closed, with only its tab showing.
+    /// narrow screen it starts closed, with only its spine and tab showing.
     ///
     /// Closing it is safe by construction: the notebook is a view of
     /// <see cref="Notebook"/>, never the record itself, and nothing about
     /// solving a case reads the panel. A player can close it and finish the
     /// game, which is the point - fairness rule 1 is enforced by
     /// CanAttemptSolution, not by whether the page happens to be visible.
+    ///
+    /// It closes by folding about its own spine rather than sliding off the
+    /// edge, because it is a book and that is what books do. The page pivots on
+    /// its left edge - already the panel's pivot, so the rotation needs no
+    /// extra rig - and the tab rides along the page's visible edge as it
+    /// swings, staying upright and tappable the whole way.
     /// </summary>
     public class NotebookPanel : MonoBehaviour, IDragHandler, IBeginDragHandler
     {
+        /// <summary>How far the cover swings. Not 90: edge-on reads as deleted.</summary>
+        private const float ShutAngle = -78f;
+
         [Tooltip("The notebook panel. Defaults to the object this sits on.")]
         public RectTransform panel;
 
-        [Tooltip("The tab that stays on screen when the notebook is closed.")]
+        [Tooltip("The tab. A sibling of the panel, not a child, so it stays "
+                 + "upright and readable while the page folds.")]
         public RectTransform tab;
 
-        [Tooltip("Label on the tab, so it can say which way it will move.")]
+        [Tooltip("Label on the tab, so it can say what pressing it will do.")]
         public Text tabLabel;
 
         [Tooltip("The tab's button. Wired at runtime - a listener added by an "
                  + "editor script would not survive being saved to the scene.")]
         public Button tabButton;
 
-        [Tooltip("How much of the notebook still shows when it is closed.")]
-        public float peek = 34f;
+        [Tooltip("Gap between the page's visible edge and the tab.")]
+        public float tabGap = 4f;
 
-        [Tooltip("Seconds for the open or close slide.")]
-        public float slide = 0.18f;
+        [Tooltip("Seconds for the fold.")]
+        public float fold = 0.26f;
 
-        [Tooltip("Start closed when the notebook would cover more than this " +
-                 "fraction of the screen's width.")]
+        [Tooltip("Start closed when the notebook would cover more than this "
+                 + "fraction of the screen's width.")]
         public float crowdedAt = 0.3f;
 
         public bool IsOpen { get; private set; } = true;
 
         private RectTransform _canvas;
-        private Vector2 _openAt;
-        private Vector2 _from, _to;
-        private float _movingSince = -1f;
+        private Vector2 _spineAt;
+
+        // 1 is open, 0 is shut. Animating this rather than the angle keeps the
+        // easing in one place, and lets a toggle mid-swing carry on from where
+        // the page actually is instead of snapping.
+        private float _t = 1f;
+        private float _target = 1f;
         private bool _dragged;
+        private bool _ready;
 
         private void Awake()
         {
             if (panel == null) panel = GetComponent<RectTransform>();
             _canvas = panel.parent as RectTransform;
-            _openAt = panel.anchoredPosition;
+            _spineAt = panel.anchoredPosition;
 
             if (tabButton != null) tabButton.onClick.AddListener(TabPressed);
         }
@@ -67,13 +82,20 @@ namespace PerfectPuzzle.Runtime
         {
             // Measured against the canvas rather than Screen.width: a phone
             // reports thousands of pixels and a scaled canvas reports its
-            // reference width, and only the second one says whether the page
-            // is actually covering the room.
+            // reference width, and only the second one says whether the page is
+            // actually covering the room.
             float across = _canvas != null ? _canvas.rect.width : 1920f;
-            if (across > 1f && panel.rect.width / across > crowdedAt)
-                SetOpen(false, animate: false);
-            else
-                Label();
+            bool crowded = across > 1f && panel.rect.width / across > crowdedAt;
+
+            IsOpen = !crowded;
+            _t = _target = IsOpen ? 1f : 0f;
+
+            Apply();
+            Label();
+
+            // Nothing before this point is the player doing something, and the
+            // notebook arriving already shut should not click at them.
+            _ready = true;
         }
 
         private void Update()
@@ -81,19 +103,14 @@ namespace PerfectPuzzle.Runtime
             Keyboard k = Keyboard.current;
             if (k != null && k.nKey.wasPressedThisFrame) Toggle();
 
-            if (_movingSince < 0f) return;
+            if (Mathf.Approximately(_t, _target)) return;
 
-            float t = (Time.unscaledTime - _movingSince) / Mathf.Max(0.01f, slide);
-            if (t >= 1f)
-            {
-                panel.anchoredPosition = _to;
-                _movingSince = -1f;
-                return;
-            }
+            // Unscaled, so the notebook still works while the pause menu has
+            // the game frozen.
+            float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, fold);
+            _t = Mathf.MoveTowards(_t, _target, step);
 
-            // Ease out, so it arrives like a hand letting go of it rather than
-            // stopping dead.
-            panel.anchoredPosition = Vector2.Lerp(_from, _to, 1f - (1f - t) * (1f - t));
+            Apply();
         }
 
         public void Toggle() => SetOpen(!IsOpen);
@@ -101,34 +118,60 @@ namespace PerfectPuzzle.Runtime
         public void SetOpen(bool open, bool animate = true)
         {
             IsOpen = open;
+            _target = open ? 1f : 0f;
 
-            Vector2 target = open
-                ? _openAt
-                : new Vector2(_openAt.x - (panel.rect.width - peek), _openAt.y);
+            if (!animate) _t = _target;
 
-            if (animate && slide > 0f)
-            {
-                _from = panel.anchoredPosition;
-                _to = target;
-                _movingSince = Time.unscaledTime;
-            }
-            else
-            {
-                panel.anchoredPosition = target;
-                _movingSince = -1f;
-            }
-
+            Apply();
             Label();
+        }
+
+        private void Apply()
+        {
+            // Opening overshoots and settles, the way a book flops open past
+            // where it means to sit. Closing accelerates into the shut
+            // position, like a cover falling.
+            float e = _target >= _t ? EaseOutBack(_t) : EaseInQuad(_t);
+
+            float angle = Mathf.LerpUnclamped(ShutAngle, 0f, e);
+
+            // The canvas is Screen Space Overlay, so a Y rotation squashes flat
+            // with no perspective - true to the maths and a bit lifeless. A
+            // couple of degrees of tilt and a touch of shrink as it folds give
+            // it back the sense of a cover swinging away rather than a window
+            // being closed.
+            float shut = Mathf.Clamp01(1f - e);
+            panel.localRotation = Quaternion.Euler(0f, angle, -3f * shut);
+            panel.localScale = new Vector3(1f, 1f - 0.05f * shut, 1f);
+
+            if (tab == null) return;
+
+            // The page foreshortens as it swings, so the tab follows its
+            // visible edge rather than sitting at a fixed offset. The cosine of
+            // the fold angle is exactly how wide the page still looks.
+            float showing = panel.rect.width * Mathf.Cos(angle * Mathf.Deg2Rad);
+            tab.anchoredPosition = new Vector2(_spineAt.x + showing + tabGap,
+                                               _spineAt.y - 16f);
+        }
+
+        private static float EaseInQuad(float t) => t * t;
+
+        private static float EaseOutBack(float t)
+        {
+            const float c = 1.70158f;
+            float u = t - 1f;
+            return 1f + (c + 1f) * u * u * u + c * u * u;
         }
 
         private void Label()
         {
-            if (tabLabel == null) return;
+            if (tabLabel != null)
+                // The tab says what it will do, not what the panel currently
+                // is. "Notebook" on a closed notebook reads as a title, and
+                // nobody presses a title.
+                tabLabel.text = IsOpen ? "Hide  <" : "Notebook  >";
 
-            // The tab says what it will do, not what the panel currently is.
-            // "Notebook" on a closed notebook reads as a title, and nobody
-            // presses a title.
-            tabLabel.text = IsOpen ? "Hide  <" : "Notebook  >";
+            if (_ready) AudioManager.Click();
         }
 
         public void OnBeginDrag(PointerEventData e)
@@ -140,34 +183,30 @@ namespace PerfectPuzzle.Runtime
         {
             if (_canvas == null) return;
 
-            // A drag cancels an in-flight slide, otherwise the panel fights the
-            // hand that is holding it.
-            _movingSince = -1f;
             _dragged = true;
 
             float scale = _canvas.lossyScale.x;
             if (scale <= 0f) scale = 1f;
 
-            Vector2 at = panel.anchoredPosition + e.delta / scale;
+            // The pivot is the page's top-left corner, which is also its spine,
+            // so this moves the spine and the fold follows it.
+            Vector2 at = _spineAt + e.delta / scale;
 
             // Keep a corner of it reachable. A panel dragged entirely off the
             // screen is indistinguishable from one that was deleted.
             Rect c = _canvas.rect;
-            at.x = Mathf.Clamp(at.x, -(panel.rect.width - peek), c.width - peek);
-            at.y = Mathf.Clamp(at.y, -(c.height - peek), 0f);
+            at.x = Mathf.Clamp(at.x, 0f, Mathf.Max(0f, c.width - 120f));
+            at.y = Mathf.Clamp(at.y, -Mathf.Max(0f, c.height - 80f), 0f);
 
+            _spineAt = at;
             panel.anchoredPosition = at;
 
-            // Where it was put is where "open" now means. Dragged while closed,
-            // only the height carries over - the horizontal position is what
-            // being closed is.
-            if (IsOpen) _openAt = at;
-            else _openAt.y = at.y;
+            Apply();
         }
 
         /// <summary>
-        /// For the tab's button: a drag that ends on the tab should move the
-        /// notebook, not toggle it.
+        /// For the tab's button: a drag that ends on the tab should have moved
+        /// the notebook, not toggled it.
         /// </summary>
         public void TabPressed()
         {

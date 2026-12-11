@@ -2465,23 +2465,18 @@ namespace PerfectPuzzle.EditorTools
             NotebookPanel book = notebookPanel.gameObject.AddComponent<NotebookPanel>();
             book.panel = notebookPanel;
 
-            Button tabButton = MakeButton(notebookPanel, "Tab", font, out Text tabLabel);
+            // The tab is a SIBLING of the page, not a child. The page folds
+            // about its spine when it closes, and a tab inside it would fold
+            // away with it - edge-on and unpressable, which is the one thing
+            // that must never happen to the control that brings it back.
+            // NotebookPanel keeps it parked against the page's visible edge.
+            Button tabButton = MakeButton(canvasGo.transform, "NotebookTab", font,
+                                          out Text tabLabel);
             RectTransform tabRt = tabButton.GetComponent<RectTransform>();
-
-            // Anchored to the panel's right edge and pivoted on its own left,
-            // so the tab hangs outside the page. It has to be on that side: a
-            // closed notebook sits off the left of the screen, and a tab inside
-            // the page would go with it.
-            tabRt.anchorMin = new Vector2(1f, 1f);
-            tabRt.anchorMax = new Vector2(1f, 1f);
+            tabRt.anchorMin = new Vector2(0f, 1f);
+            tabRt.anchorMax = new Vector2(0f, 1f);
             tabRt.pivot = new Vector2(0f, 1f);
-            tabRt.anchoredPosition = new Vector2(0f, -16f);
             tabRt.sizeDelta = new Vector2(150f, 44f);
-
-            // The vertical layout group owns every other child of the panel.
-            // MakeButton already put a LayoutElement on it for its minimum
-            // height - adding a second would leave two components arguing.
-            tabButton.GetComponent<LayoutElement>().ignoreLayout = true;
 
             tabLabel.alignment = TextAnchor.MiddleCenter;
             tabLabel.fontSize = 18;
