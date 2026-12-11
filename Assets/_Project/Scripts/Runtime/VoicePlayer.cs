@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PerfectPuzzle.Runtime
@@ -72,14 +73,26 @@ namespace PerfectPuzzle.Runtime
             VoicePlayer p = Instance;
             if (p == null || string.IsNullOrEmpty(displayed)) return 0f;
 
-            AudioClip[] clips = p._bank.Find(displayed);
-            if (clips == null || clips.Length == 0) return 0f;
+            VoiceBank.Entry entry = p._bank.Find(displayed);
+            if (entry == null) return 0f;
 
-            p.Play(clips);
+            List<AudioClip> clips = new List<AudioClip>();
+            foreach (AudioClip c in entry.clips)
+                if (c != null) clips.Add(c);
+
+            if (clips.Count == 0) return 0f;
+
+            p.Play(clips.ToArray());
+
+#if UNITY_EDITOR
+            // So a play test can be checked without anyone having to hear it:
+            // the console says which take just started.
+            Debug.Log($"Voice: {string.Join(" + ", entry.ids)}");
+#endif
 
             float total = 0f;
             foreach (AudioClip c in clips) total += c.length;
-            return total + GapBetweenClips * (clips.Length - 1);
+            return total + GapBetweenClips * (clips.Count - 1);
         }
 
         /// <summary>Cuts whatever is playing. A new line always wins.</summary>

@@ -40,7 +40,7 @@ namespace PerfectPuzzle.Runtime
 
         public Entry[] entries = new Entry[0];
 
-        private Dictionary<string, AudioClip[]> _byKey;
+        private Dictionary<string, Entry> _byKey;
 
         /// <summary>
         /// The one normalisation, matched character for character by
@@ -76,30 +76,30 @@ namespace PerfectPuzzle.Runtime
         /// The clips for a displayed line, or null. Only clips that are actually
         /// recorded come back, so a half-recorded block plays what exists.
         /// </summary>
-        public AudioClip[] Find(string displayed)
+        public Entry Find(string displayed)
         {
             if (_byKey == null) Index();
 
             string key = Normalise(displayed);
-            return _byKey.TryGetValue(key, out AudioClip[] clips) ? clips : null;
+            return _byKey.TryGetValue(key, out Entry entry) ? entry : null;
         }
 
         private void Index()
         {
-            _byKey = new Dictionary<string, AudioClip[]>();
+            _byKey = new Dictionary<string, Entry>();
             foreach (Entry e in entries)
             {
                 if (e == null || string.IsNullOrEmpty(e.key) || e.clips == null) continue;
 
-                List<AudioClip> present = new List<AudioClip>();
+                bool any = false;
                 foreach (AudioClip c in e.clips)
-                    if (c != null) present.Add(c);
+                    if (c != null) { any = true; break; }
 
-                if (present.Count == 0) continue;
+                if (!any) continue;
 
                 // Generated keys are unique, but a duplicate would otherwise
                 // throw on load and take the whole scene with it.
-                _byKey[e.key] = present.ToArray();
+                _byKey[e.key] = e;
             }
         }
 
