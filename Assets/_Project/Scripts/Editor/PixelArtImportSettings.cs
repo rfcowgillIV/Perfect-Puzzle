@@ -13,6 +13,10 @@ namespace PerfectPuzzle.EditorTools
     public class PixelArtImportSettings : AssetPostprocessor
     {
         private const string ArtRoot = "Assets/_Project/Art";
+        private const string UiRoot = "Assets/_Project/Art/UI";
+
+        /// <summary>9-slice border on UI sprites. Must match Tools/gen_notebook.py.</summary>
+        private const float UiBorder = 28f;
 
         /// <summary>One world unit = one 16px tile. Keeps maths simple everywhere.</summary>
         public const float PixelsPerUnit = 16f;
@@ -34,6 +38,13 @@ namespace PerfectPuzzle.EditorTools
             importer.alphaIsTransparency = true;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
+
+            // UI sprites are 9-sliced, and the border has to be set here: an
+            // Image set to Sliced with a zero border silently draws as a plain
+            // stretched quad, which looks like the art is wrong rather than
+            // the import.
+            if (assetPath.StartsWith(UiRoot))
+                importer.spriteBorder = new Vector4(UiBorder, UiBorder, UiBorder, UiBorder);
         }
     }
 }

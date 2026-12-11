@@ -2438,15 +2438,62 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(430f, 620f), new Color(0.93f, 0.89f, 0.80f, 0.97f));
 
             var layout = notebookPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(22, 22, 20, 20);
+            layout.padding = new RectOffset(34, 22, 18, 20);
             layout.spacing = 6;
             layout.childControlHeight = true;
             layout.childForceExpandHeight = false;
             layout.childControlWidth = true;
             layout.childForceExpandWidth = true;
 
+            // The page itself: a 9-sliced sprite with a spine, an edge and a
+            // little shading, instead of a flat rectangle that reads as a
+            // floating sheet of paper.
+            Image pageImage = notebookPanel.GetComponent<Image>();
+            Sprite pageSprite =
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/UI/notebook_page.png");
+
+            if (pageSprite == null)
+            {
+                // A warning rather than an error on purpose. The panel still
+                // works with its flat fill, the build still deploys, and a
+                // missing page is loudly visible the moment anyone looks at
+                // it - so failing the whole build here would cost more than it
+                // catches.
+                Debug.LogWarning("Notebook: Art/UI/notebook_page.png did not load; " +
+                                 "falling back to a flat panel. Run Tools/gen_notebook.py.");
+            }
+            else
+            {
+                pageImage.sprite = pageSprite;
+                pageImage.type = Image.Type.Sliced;
+                pageImage.color = Color.white;
+            }
+
+            // Stitching down the fold. It cannot live in the sprite: the left
+            // column of a 9-slice stretches vertically, which would smear any
+            // rhythm in it into stripes.
+            for (int st = 0; st < 9; st++)
+            {
+                RectTransform hole = MakePanel(notebookPanel, $"Stitch{st}",
+                    new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(9f, -54f - st * 62f), new Vector2(6f, 6f),
+                    new Color(0.52f, 0.45f, 0.33f, 1f));
+
+                hole.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            }
+
             MakeText(notebookPanel, "Title", "Notebook", font, 30, FontStyle.Bold,
                      new Color(0.16f, 0.14f, 0.11f));
+
+            // A rule under the title. This one DOES belong in the layout, so it
+            // sits between the heading and the clues wherever they end up.
+            RectTransform rule = MakePanel(notebookPanel, "Rule",
+                new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero,
+                new Vector2(0f, 2f), new Color(0.74f, 0.67f, 0.53f, 1f));
+
+            LayoutElement ruleLayout = rule.gameObject.AddComponent<LayoutElement>();
+            ruleLayout.minHeight = 2f;
+            ruleLayout.preferredHeight = 2f;
 
             var listGo = new GameObject("List", typeof(RectTransform));
             listGo.transform.SetParent(notebookPanel, false);
