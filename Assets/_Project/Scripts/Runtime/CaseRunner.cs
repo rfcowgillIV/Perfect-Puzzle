@@ -220,10 +220,34 @@ namespace PerfectPuzzle.Runtime
             Vector2 screenPos = pointer.position.ReadValue();
             Ray ray = gameCamera.ScreenPointToRay(screenPos);
 
-            if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
+            // Every collider along the ray, nearest first - not just the first
+            // thing hit. The room is full of props that are solid so the
+            // detective cannot walk through them, and any one of them standing
+            // between the camera and a clue used to swallow the click whole:
+            // the ray hit the prop, found no ClueObject on it, and gave up
+            // without ever reaching the clue behind.
+            //
+            // Case 1's jigsaw box sits low on the floor near the front of the
+            // room with furniture in front of it, so it was unclickable from
+            // most of the room while the two clues at eye height worked
+            // perfectly - which makes it look like that one clue is broken
+            // rather than like the click is being intercepted.
+            //
+            // Same shape as the Wall_Back bug: an invisible collider eating a
+            // raycast nobody knew it was in.
+            RaycastHit[] hits = Physics.RaycastAll(ray, 100f);
+            if (hits.Length == 0) return;
 
-            var clueObject = hit.collider.GetComponent<ClueObject>();
-            TryCollect(clueObject);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            foreach (RaycastHit h in hits)
+            {
+                var found = h.collider.GetComponent<ClueObject>();
+                if (found == null) continue;
+
+                TryCollect(found);
+                return;
+            }
         }
 
         /// <summary>

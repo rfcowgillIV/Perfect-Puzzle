@@ -149,13 +149,13 @@ namespace PerfectPuzzle.EditorTools
             Placements = new Dictionary<string, (string, Vector3)>
             {
                 ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),      // on the desk
-                ["lidless_box"] = (Crate, new Vector3(3.2f, 0.5f, 1.4f)),       // under the table
+                ["lidless_box"] = (OpenBox, new Vector3(3.2f, 0.5f, 1.4f)),     // under the table
                 // Eye level, not ceiling level. Every wall-mounted clue used to
                 // hang at 2.4 - above the detective's head, which made them
                 // read as architecture rather than as something to walk up to
                 // and read. Reach is measured on the floor plane and ignores
                 // height, so this changes how they look, not how they play.
-                ["partner_note"] = (Corkboard, new Vector3(7f, 1.45f, 7.48f))    // on the back wall
+                ["partner_note"] = (NoticeBoard, new Vector3(7f, 1.45f, 7.48f))  // on the back wall
             },
             Npcs = new[]
             {
@@ -184,7 +184,7 @@ namespace PerfectPuzzle.EditorTools
             // for them; the Captain withholds nothing the player cannot reach.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["rule_count"] = (Corkboard, new Vector3(4f, 1.45f, 7.48f)),
+                ["rule_count"] = (NoticeBoard, new Vector3(4f, 1.45f, 7.48f)),
                 ["rule_red_blue"] = (Papers, new Vector3(8.3f, 1.4f, 5.2f)),
                 ["rule_green_end"] = (Papers, new Vector3(2.4f, 0.5f, 2.1f)),
                 ["rule_yellow"] = (Papers, new Vector3(5f, 1.4f, 4.5f))
@@ -221,9 +221,14 @@ namespace PerfectPuzzle.EditorTools
         private const string Fireplace = "54_7";
         private const string Window = "46_2";
         private const string CandleTall = "20_7";
-        private const string Corkboard = "24_7";   // framed board on the wall
+        private const string Corkboard = "24_7";   // a framed MIRROR, despite the name
         private const string Papers = "31_2";      // the birthday card
-        private const string Crate = "27_0";       // the lidless jigsaw box
+        // Rendered and looked at, not guessed. 27_0 is a chest of drawers - it
+        // was called Crate and used as "the lidless jigsaw box" for weeks, and
+        // the name was the only evidence anyone had for what it was.
+        private const string Drawers = "27_0";     // a chest of drawers
+        private const string OpenBox = "22_0";     // a box with no lid on it
+        private const string NoticeBoard = "30_1"; // a board with papers pinned to it
 
         // Backstage fittings. Picked by eye off a labelled contact sheet of the
         // Kenney grid rather than guessed: a wrong index here is a silently
@@ -322,7 +327,7 @@ namespace PerfectPuzzle.EditorTools
             // which is what their "found where" already says.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["bootprint"] = (Crate, new Vector3(2.6f, 0.5f, 1.8f)),
+                ["bootprint"] = (Drawers, new Vector3(2.6f, 0.5f, 1.8f)),
                 ["soil"] = (Corkboard, new Vector3(8f, 1.45f, 7.48f)),
                 ["apron_string"] = (Papers, new Vector3(4.2f, 1.4f, 4.5f))
             },
@@ -366,7 +371,7 @@ namespace PerfectPuzzle.EditorTools
             {
                 ["back_latch"] = (Corkboard, new Vector3(6f, 1.45f, 7.48f)),
                 ["glove_fibre"] = (Papers, new Vector3(8.4f, 1.4f, 5.4f)),
-                ["scuffs"] = (Crate, new Vector3(2.6f, 0.5f, 2.2f)),
+                ["scuffs"] = (Drawers, new Vector3(2.6f, 0.5f, 2.2f)),
                 ["ticket_stub"] = (Papers, new Vector3(4.6f, 1.4f, 4.5f))
             },
             Npcs = new[]
@@ -1191,10 +1196,10 @@ namespace PerfectPuzzle.EditorTools
 
                 // Crates at equal distances in all four corners. A sloppy
                 // stack here would undercut the whole room.
-                PlaceUpright(room, Crate, 0.6f, 0.6f, 0, "Crate_FL");
-                PlaceUpright(room, Crate, 9.4f, 0.6f, 0, "Crate_FR");
-                PlaceUpright(room, Crate, 0.6f, 6.6f, 0, "Crate_BL");
-                PlaceUpright(room, Crate, 9.4f, 6.6f, 0, "Crate_BR");
+                PlaceUpright(room, Drawers, 0.6f, 0.6f, 0, "Crate_FL");
+                PlaceUpright(room, Drawers, 9.4f, 0.6f, 0, "Crate_FR");
+                PlaceUpright(room, Drawers, 0.6f, 6.6f, 0, "Crate_BL");
+                PlaceUpright(room, Drawers, 9.4f, 6.6f, 0, "Crate_BR");
 
                 // "Lived in" here cannot mean mess, or the room stops making
                 // its argument. It means USED - and used things in a drill
@@ -1400,10 +1405,10 @@ namespace PerfectPuzzle.EditorTools
                 // off the grid and at mixed heights - a tidy row of boxes reads
                 // as a shop display, a leaning stack reads as somewhere people
                 // dump things between shows.
-                PlaceUpright(room, Crate, 8.7f, 6.4f, 0, "Crate_a");
-                PlaceUpright(room, Crate, 8.2f, 6.9f, 0, "Crate_b");
-                PlaceUpright(room, Crate, 8.75f, 6.5f, 1, "Crate_c");
-                PlaceUpright(room, Crate, 1.4f, 1.1f, 0, "Crate_d");
+                PlaceUpright(room, Drawers, 8.7f, 6.4f, 0, "Crate_a");
+                PlaceUpright(room, Drawers, 8.2f, 6.9f, 0, "Crate_b");
+                PlaceUpright(room, Drawers, 8.75f, 6.5f, 1, "Crate_c");
+                PlaceUpright(room, Drawers, 1.4f, 1.1f, 0, "Crate_d");
                 PlaceUpright(room, Sack, 3.4f, 0.9f, 0, "Sack_a");
                 PlaceUpright(room, Sack, 9.3f, 2.1f, 0, "Sack_b");
 
@@ -1422,7 +1427,7 @@ namespace PerfectPuzzle.EditorTools
                 PlaceUpright(room, Bench, 9.6f, 3.4f, 0, "WaitingBench");
                 PlaceUpright(room, DeadTwig, 10.1f, 6.2f, 0, "Broom");
                 PlaceUpright(room, Sack, 6.6f, 1.3f, 0, "Sack_c");
-                PlaceUpright(room, Crate, 0.8f, 6.1f, 0, "Crate_e");
+                PlaceUpright(room, Drawers, 0.8f, 6.1f, 0, "Crate_e");
 
                 // A theatre's junk is more interesting than a house's: a
                 // costume trunk left open, an anvil that is almost certainly a
@@ -1430,7 +1435,7 @@ namespace PerfectPuzzle.EditorTools
                 // things across three different productions.
                 PlaceUpright(room, Chest, 5.6f, 6.4f, 0, "CostumeTrunk");
                 PlaceUpright(room, Anvil, 9.4f, 1.1f, 0, "PropAnvil");
-                PlaceUpright(room, Crate, 1.6f, 2.7f, 0, "PropCrate");
+                PlaceUpright(room, Drawers, 1.6f, 2.7f, 0, "PropCrate");
                 PlaceUpright(room, BookRed, 1.1f, 6.9f, 0, "PromptBook");
                 PlaceUpright(room, Scroll, 4.2f, 1.6f, 0, "RolledScript");
                 PlaceUpright(room, RoundMirror, 0.5f, 4.4f, 1, "GreenRoomMirror");
@@ -1550,7 +1555,7 @@ namespace PerfectPuzzle.EditorTools
                 // The edges: where the reading lives.
                 PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf_L");
                 PlaceUpright(room, Shelf, 9.5f, 4.4f, 1, "Shelf_R");
-                PlaceUpright(room, Crate, 0.7f, 6.5f, 0, "PaperCrate");
+                PlaceUpright(room, Drawers, 0.7f, 6.5f, 0, "PaperCrate");
                 PlaceUpright(room, Chest, 9.8f, 6.3f, 0, "SlideChest");
                 PlaceUpright(room, BookBlue, 0.8f, 1.3f, 0, "DroppedBook");
                 PlaceUpright(room, Papers, 9.7f, 1.4f, 0, "SweptPapers");
@@ -1648,7 +1653,7 @@ namespace PerfectPuzzle.EditorTools
                 // Stock and storage down the cold side.
                 PlaceUpright(room, WallRack, 0.5f, 4.4f, 1, "ToolShelf");
                 PlaceUpright(room, BottleShelf, 0.5f, 2.6f, 1, "OilShelf");
-                PlaceUpright(room, Crate, 0.7f, 6.4f, 0, "StockCrate");
+                PlaceUpright(room, Drawers, 0.7f, 6.4f, 0, "StockCrate");
                 PlaceUpright(room, Chest, 1.9f, 1.4f, 0, "PartsChest");
 
                 // The things that make it his. A gauge-maker keeps notes, and a
@@ -1775,7 +1780,7 @@ namespace PerfectPuzzle.EditorTools
 
                 // On and around the table: the lidless jigsaw box that has
                 // been there since Case 1's study, and supper for two.
-                PlaceUpright(room, Crate, 2.8f, 4.4f, 0, "JigsawBox");
+                PlaceUpright(room, Drawers, 2.8f, 4.4f, 0, "JigsawBox");
                 PlaceUpright(room, TablePlate, 2.6f, 6.5f, 0, "Supper");
                 PlaceUpright(room, TableBottle, 1.4f, 5.6f, 0, "SideTable");
 
