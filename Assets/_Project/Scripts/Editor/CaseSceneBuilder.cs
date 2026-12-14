@@ -2329,12 +2329,36 @@ namespace PerfectPuzzle.EditorTools
             // stand, the camera may sit a full offset behind him.
             follow.minXZ = new Vector2(2f, WalkableFrontZ - 6.5f);
 
-            // The far clamp has to let the camera reach the back of the room.
-            // At 2f it stopped a third of the way up and the detective walked
-            // off the top of the screen on his way to the corkboard. RoomDepth
-            // - 4 is as far as it can go before the view starts showing the
-            // empty space above the back wall.
-            follow.maxXZ = new Vector2(RoomWidth - 3f, RoomDepth - 4f);
+            // The far clamp stops the camera following the detective all the
+            // way to the back wall. Without it, walking to the corkboard
+            // carries the view up past the top of the room and half the screen
+            // becomes empty black - which reads as the room having fallen out
+            // of the frame rather than as a camera that went too far.
+            //
+            // Measured from the back wall rather than guessed: the camera sits
+            // its own offset behind the detective, and needs roughly another
+            // four and a half units of room beyond that before the wall's top
+            // edge climbs into shot.
+            const float BackWallZ = RoomDepth - 0.5f;
+            const float BackMargin = 4.5f;
+
+            follow.maxXZ = new Vector2(RoomWidth - 3f,
+                                       BackWallZ + follow.offset.z - BackMargin);
+
+            // A clamp that can never engage is worse than no clamp, because it
+            // reads as protection. The previous value was RoomDepth - 4, which
+            // the camera could never reach - the detective would have had to
+            // stand two and a half units behind the back wall to push it there
+            // - so the comment above it described a behaviour nothing
+            // performed. That is the third time in this project that a limit
+            // was declared and never produced, so it is checked here.
+            float furthestBack = BackWallZ - 0.5f + follow.offset.z;
+            if (furthestBack <= follow.maxXZ.y)
+                Debug.LogError(
+                    $"Camera: the far clamp at z {follow.maxXZ.y:0.00} can never " +
+                    $"engage - the camera cannot get past z {furthestBack:0.00} " +
+                    "with the detective against the back wall. Either the clamp " +
+                    "is wrong or the room changed shape.");
         }
 
         private static Camera BuildCamera(Transform parent, CaseScene spec)
