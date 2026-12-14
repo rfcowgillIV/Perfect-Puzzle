@@ -36,3 +36,26 @@ recorded. It runs in CI before Unity starts.
 character for character. There were three copies of this function once and one
 of them collapsed newlines, which broke every story beat and looked exactly
 like reworded dialogue. One module, imported.
+
+## Cutting a long take into clips
+
+Freddie records one take per character, announcing each line's id before
+reading it. That announcement is the cut point.
+
+1. `python3 Tools/voice/transcribe.py` — Whisper, with a time for every word.
+2. `python3 Tools/voice/align.py` — finds the announcements and the number in
+   each, which is a checkable claim about which line follows. An id announced
+   twice is a retake; the later one wins.
+3. `python3 Tools/voice/cut.py` — compares each clip with the line the script
+   says it should be, trims the tail, normalises and writes the `.ogg`.
+
+Only the tail is trimmed. Starting a clip at the first word that matches the
+script throws away anything the transcriber did not hear as a word, and "Hm.",
+"Mm." and "...Huh." are exactly that - they are the takes.
+
+`segment.py`, `split.py` and `models.py` are the earlier, pause-based attempt,
+kept because they are a useful warning: a gap threshold chosen to produce the
+right NUMBER of segments will happily split a line in half at a pause inside
+it and still look correct. Only two of ten takes came out right that way, and
+there was no way to tell which two without listening. Transcription made the
+boundaries knowable instead of guessable.
