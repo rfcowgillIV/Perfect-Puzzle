@@ -41,10 +41,19 @@ d.rounded_rectangle([1, 1, SIZE - 2, SIZE - 2], radius=8, outline=PAPER_EDGE,
 
 # Top shading. Lives in the top row of the slice, so it stretches sideways and
 # stays uniform downwards - which is exactly what a strip of shade wants.
+#
+# Drawn on its own layer and composited. ImageDraw REPLACES pixels rather than
+# blending them, so drawing these directly with an alpha of 70 punched the top
+# five rows of the page down to nearly transparent - which in the game read as
+# a dark bar across the top of the notebook, with the title sitting in the
+# hole.
+shade = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+sd = ImageDraw.Draw(shade)
 for i in range(5):
     a = int(70 * (1 - i / 5))
-    d.line([(2 + i, 2 + i), (SIZE - 3 - i, 2 + i)],
-           fill=TOP_SHADE[:3] + (a,))
+    sd.line([(2 + i, 2 + i), (SIZE - 3 - i, 2 + i)], fill=TOP_SHADE[:3] + (a,))
+img.alpha_composite(shade)
+d = ImageDraw.Draw(img)
 
 # The spine, in the left column: a darker band, a hard rule where the paper
 # folds, and a highlight on the paper side of it. Uniform top to bottom.
