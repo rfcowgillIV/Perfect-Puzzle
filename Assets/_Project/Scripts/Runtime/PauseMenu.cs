@@ -37,6 +37,8 @@ namespace PerfectPuzzle.Runtime
         public Text teachesText;
         public Button resumeButton;
         public Button titleButton;
+        public Button voiceButton;
+        public Text voiceLabel;
 
         private bool _paused;
 
@@ -80,6 +82,14 @@ namespace PerfectPuzzle.Runtime
                     GameFlow.GoToTitle();
                 });
 
+            if (voiceButton != null)
+                voiceButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    VoicePlayer.UseRecorded = !VoicePlayer.UseRecorded;
+                    Fill();
+                });
+
             Fill();
         }
 
@@ -109,11 +119,23 @@ namespace PerfectPuzzle.Runtime
 
             if (teachesText != null)
                 teachesText.text = caseDefinition != null ? caseDefinition.teaches : "";
+
+            // Hidden entirely when there is nothing recorded to switch to: a
+            // control that does the same thing in both positions is worse than
+            // no control.
+            if (voiceButton != null)
+                voiceButton.gameObject.SetActive(VoicePlayer.AnyRecordings);
+
+            if (voiceLabel != null)
+                voiceLabel.text = VoicePlayer.UseRecorded
+                    ? "Voices: recorded"
+                    : "Voices: beeps";
         }
 
         private void Pause()
         {
             _paused = true;
+            Fill();
             if (panel != null) panel.SetActive(true);
             Time.timeScale = 0f;
         }

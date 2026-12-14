@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace PerfectPuzzle.Runtime
 {
@@ -25,6 +26,40 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>A breath between two voices in the same block.</summary>
         private const float GapBetweenClips = 0.12f;
+
+        private const string RecordedPref = "voice.recorded";
+
+        // -1 until read. PlayerPrefs cannot be touched from a static field
+        // initialiser, and this is read on the first line anyone speaks.
+        private static int _recorded = -1;
+
+        /// <summary>
+        /// Whether to play the recordings or fall back to the synthesised
+        /// blips. The blip path is not a stand-in written for this switch - it
+        /// is the path every unrecorded line already takes - so turning this
+        /// off gives exactly the game as it was before any of this existed.
+        /// Kept in PlayerPrefs, so the choice survives a reload.
+        /// </summary>
+        public static bool UseRecorded
+        {
+            get
+            {
+                if (_recorded < 0) _recorded = PlayerPrefs.GetInt(RecordedPref, 1);
+                return _recorded == 1;
+            }
+            set
+            {
+                _recorded = value ? 1 : 0;
+                PlayerPrefs.SetInt(RecordedPref, _recorded);
+                PlayerPrefs.Save();
+
+                // Switching away mid-sentence should stop the sentence.
+                if (!value) Silence();
+            }
+        }
+
+        /// <summary>True when there is anything recorded to switch to.</summary>
+        public static bool AnyRecordings => Instance != null && Instance._bank.RecordedCount() > 0;
 
         private static VoicePlayer _instance;
         private static bool _looked;
@@ -70,8 +105,10 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public static float Speak(string displayed)
         {
+            // Instance first, even when the recordings are switched off: it
+            // is what listens for the V key that switches them back on.
             VoicePlayer p = Instance;
-            if (p == null || string.IsNullOrEmpty(displayed)) return 0f;
+            if (p == null || !UseRecorded || string.IsNullOrEmpty(displayed)) return 0f;
 
             VoiceBank.Entry entry = p._bank.Find(displayed);
             if (entry == null) return 0f;
@@ -100,6 +137,19 @@ namespace PerfectPuzzle.Runtime
         {
             if (_instance == null) return;
             _instance.StopPlaying();
+        }
+
+        private void Update()
+        {
+            // A global shortcut as well as the pause-menu button, because the
+            // prologue and the ending have no pause menu and they are where
+            // Brandon's lines are.
+            Keyboard k = Keyboard.current;
+            if (k != null && k.vKey.wasPressedThisFrame && AnyRecordings)
+            {
+                UseRecorded = !UseRecorded;
+                AudioManager.Click();
+            }
         }
 
         private void Play(AudioClip[] clips)

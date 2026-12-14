@@ -138,10 +138,20 @@ namespace PerfectPuzzle.EditorTools
             Centre(resume.GetComponent<RectTransform>(), new Vector2(0f, -150f),
                    new Vector2(380f, 64f));
 
+            // Between Resume and Back to the title: it is a setting people
+            // will reach for more than once, and Brandon may want to hear the
+            // beeps for the novelty after hearing the real thing.
+            Button voices = MakeButton(scrim, "Voices", font, out Text voicesLabel);
+            voicesLabel.text = "Voices: recorded";
+            voicesLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(voices.GetComponent<RectTransform>(), new Vector2(0f, -230f),
+                   new Vector2(380f, 64f));
+            voices.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
             Button quit = MakeButton(scrim, "BackToTitle", font, out Text quitLabel);
             quitLabel.text = "Back to the title";
             quitLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(quit.GetComponent<RectTransform>(), new Vector2(0f, -230f),
+            Centre(quit.GetComponent<RectTransform>(), new Vector2(0f, -310f),
                    new Vector2(380f, 64f));
             quit.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
@@ -149,9 +159,10 @@ namespace PerfectPuzzle.EditorTools
             // partly opaque, so this line sits over whatever the room has
             // there - in Case 3 that is the detective himself, and at 0.5
             // grey it vanished into him.
-            Text hint = MakeText(scrim, "Hint", "Escape or P to close", font, 18,
-                                 FontStyle.Normal, new Color(0.74f, 0.74f, 0.78f));
-            Centre(hint.rectTransform, new Vector2(0f, -320f), new Vector2(800f, 40f));
+            Text hint = MakeText(scrim, "Hint", "Escape or P to close  ·  V switches voices",
+                                 font, 18, FontStyle.Normal,
+                                 new Color(0.74f, 0.74f, 0.78f));
+            Centre(hint.rectTransform, new Vector2(0f, -390f), new Vector2(800f, 40f));
 
             // On top of everything, whenever it happens to be built. Hanging
             // this on call order would mean the scrim sits UNDER the notebook
@@ -165,6 +176,8 @@ namespace PerfectPuzzle.EditorTools
             menu.teachesText = teaches;
             menu.resumeButton = resume;
             menu.titleButton = quit;
+            menu.voiceButton = voices;
+            menu.voiceLabel = voicesLabel;
             return menu;
         }
 
