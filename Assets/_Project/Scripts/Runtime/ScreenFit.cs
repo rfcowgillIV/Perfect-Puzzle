@@ -154,6 +154,14 @@ namespace PerfectPuzzle.Runtime
             float narrowness = Mathf.InverseLerp(wideAspect, narrowAspect, aspect);
 
             _scaler.matchWidthOrHeight = Mathf.Lerp(0f, narrowMatch, narrowness);
+
+            // Says out loud what it decided. This has been wrong twice while
+            // being reasoned about from screenshots, and the browser console
+            // carries Unity's log, so the build can simply be asked.
+            Debug.Log($"ScreenFit: screen {Screen.width}x{Screen.height}, " +
+                      $"reference {_scaler.referenceResolution.x}x{_scaler.referenceResolution.y}, " +
+                      $"match {_scaler.matchWidthOrHeight:0.00}, " +
+                      $"scale {_scaler.scaleFactor:0.000} on '{name}'.");
         }
 
         private void ApplySafeArea(Rect safe)
