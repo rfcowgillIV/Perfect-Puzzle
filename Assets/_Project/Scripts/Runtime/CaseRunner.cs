@@ -53,6 +53,12 @@ namespace PerfectPuzzle.Runtime
         /// player reads it as a thing that failed to load.
         /// </summary>
         public GameObject hintPanel;
+
+        /// True while the hint panel is showing "where to look" rather than a
+        /// rung of the hint ladder. A count of what is left goes stale the
+        /// moment the player finds something, so that panel is re-rendered
+        /// whenever the notebook changes.
+        private bool _showingSearchHint;
         public Button continueButton;
         public Text continueLabel;
 
@@ -420,6 +426,26 @@ namespace PerfectPuzzle.Runtime
             if (hintTimer != null)
                 hintTimer.StillSearching = !notebook.CanAttemptSolution();
 
+            // "There are 3 things you haven't looked at" must not still be on
+            // screen once there are two. When the last one is found the panel
+            // turns from where-to-look into the question the case is about,
+            // which is the pivot the hint ladder exists for.
+            if (_showingSearchHint && hintText != null)
+            {
+                int left = 0;
+                foreach (Clue _ in notebook.MissingRequiredClues()) left++;
+
+                if (left > 0)
+                {
+                    hintText.text = SearchHint(left);
+                }
+                else
+                {
+                    hintText.text = "That's everything you need. Now it's a question of who it points to.";
+                    _showingSearchHint = false;
+                }
+            }
+
             foreach (Transform child in notebookList) Destroy(child.gameObject);
 
             foreach (Clue clue in NotebookOrder())
@@ -606,8 +632,10 @@ namespace PerfectPuzzle.Runtime
             hintButton.gameObject.SetActive(false);
             if (hintPanel != null) hintPanel.SetActive(false);
 
+            // Angle brackets looked like a rich-text tag and rendered literally,
+            // so the player read "<Case solved>" with the brackets showing.
             SpeakerSays($"{line}\n\n" +
-                        $"<Case solved>  {caseDefinition.title} - {caseDefinition.teaches}");
+                        $"CASE SOLVED \u2014 {caseDefinition.title}\n{caseDefinition.teaches}");
 
             // The way onward is part of finishing a case. Without it the player
             // solves the thing and is left standing in a room with nothing to do.
@@ -774,9 +802,11 @@ namespace PerfectPuzzle.Runtime
                 // player has not used a puzzle hint, so they should not lose
                 // one for admitting they cannot find something.
                 hintText.text = SearchHint(unfound);
+                _showingSearchHint = true;
                 return;
             }
 
+            _showingSearchHint = false;
             string hint = hintTimer.NextHint();
             hintText.text = string.IsNullOrEmpty(hint)
                 ? "That's every hint I have."
