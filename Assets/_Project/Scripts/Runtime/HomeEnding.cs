@@ -48,8 +48,15 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         private (string body, string button)[] BuildBeats()
         {
-            // Somebody who did not do it. Said first, confidently, and wrong.
-            string wrongGuess = BuiltPuzzle.Known ? BuiltPuzzle.WrongGuessName : "The porter";
+            // Beat five names somebody who did not do it, and the name is
+            // RECORDED: brandon_05, brandon_06 and n_end_5 are takes of this
+            // line saying "The porter". Freddie's voice in this scene is worth
+            // more than variety, so the recorded wording stands whenever it is
+            // still true - which is three times in four - and a name is
+            // substituted only when the Porter is the answer, the one case
+            // where the recording would have him talk himself out of being
+            // right. That beat then plays the blips, which is the smaller loss.
+            bool porterWillDo = !BuiltPuzzle.CulpritIs("The porter");
 
             // Unknown falls back to the lie, because that is what this scene
             // has always said and it is the richer of the two beats.
@@ -94,10 +101,19 @@ namespace PerfectPuzzle.Runtime
                  "The fire gets quieter. Somewhere behind you the clock does the thing it does.",
                  "Wait"),
 
-                ("\"" + wrongGuess + ",\" he says.\n\n" +
-                 "Then, almost immediately, in a different voice: \"...no. No, hang on.\"\n\n" +
-                 "He goes back to the top. You watch him find the thing you left there for him " +
-                 "to find.",
+                // Written out twice rather than composed, so that the common
+                // path is one unbroken run of literals. The voice table is
+                // built by reading the strings in these files, and a name
+                // spliced in from a variable is a line it can no longer find.
+                (porterWillDo
+                     ? "\"The porter,\" he says.\n\n" +
+                       "Then, almost immediately, in a different voice: \"...no. No, hang on.\"\n\n" +
+                       "He goes back to the top. You watch him find the thing you left there for him to " +
+                       "find."
+                     : "\"" + BuiltPuzzle.WrongGuessName + ",\" he says.\n\n" +
+                       "Then, almost immediately, in a different voice: \"...no. No, hang on.\"\n\n" +
+                       "He goes back to the top. You watch him find the thing you left there for him to " +
+                       "find.",
                  "Watch"),
 
                 (catchesIt, "Wait"),

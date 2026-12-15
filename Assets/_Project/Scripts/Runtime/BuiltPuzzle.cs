@@ -43,6 +43,17 @@ namespace PerfectPuzzle.Runtime
         public static bool HasLie { get; private set; }
 
         /// <summary>
+        /// Whether the player's culprit is the person this name refers to.
+        /// Used to keep a recorded line whenever it is still true.
+        /// </summary>
+        public static bool CulpritIs(string name)
+        {
+            return Known
+                   && !string.IsNullOrEmpty(name)
+                   && string.Equals(CulpritName, name, System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// Called when Aha passes the puzzle, which is the only way to the
         /// ending. Anything missing leaves this unknown rather than half
         /// filled in: the ending would rather use its own words than a blank.
