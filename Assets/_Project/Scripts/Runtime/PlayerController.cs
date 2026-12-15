@@ -75,6 +75,9 @@ namespace PerfectPuzzle.Runtime
         private Vector3 _lastPosition;
         private float _stuckFor;
 
+        /// Reused by the wedge check below, so it allocates nothing per frame.
+        private readonly Collider[] _overlaps = new Collider[8];
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -101,10 +104,64 @@ namespace PerfectPuzzle.Runtime
             else input = ReadTapWalk();
 
             Move(input);
+            Unwedge();
             Animate(input);
             FindNearestInteractable();
             HandleExamine();
             HandleTap();
+        }
+
+        /// <summary>
+        /// Pushes him back out of anything he has ended up inside.
+        ///
+        /// A CharacterController slides along a collider it touches, but it has
+        /// no way out of one it is already within. Walk into the narrow gap
+        /// between two pieces of furniture at the wrong angle and he wedges
+        /// there for good: no key moves him, no tap moves him, and because the
+        /// pause menu still works the game looks fine while being unfinishable.
+        /// Found in Case 5 with all six clues collected and the answer one step
+        /// away, which is the worst possible moment and exactly the sort of
+        /// thing that would end Brandon's playthrough on Christmas morning.
+        ///
+        /// So every frame he is measured against whatever he overlaps and moved
+        /// the shortest way out of it. When he is not stuck - which is almost
+        /// always - this finds nothing and does nothing.
+        /// </summary>
+        private void Unwedge()
+        {
+            if (_controller == null) return;
+
+            Vector3 centre = transform.position + _controller.center;
+            float radius = Mathf.Max(0.01f, _controller.radius);
+            float half = Mathf.Max(0f, _controller.height * 0.5f - radius);
+            Vector3 up = Vector3.up * half;
+
+            int count = Physics.OverlapCapsuleNonAlloc(
+                centre - up, centre + up, radius, _overlaps,
+                ~0, QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider other = _overlaps[i];
+                if (other == null || other.transform == transform) continue;
+
+                if (!Physics.ComputePenetration(
+                        _controller, transform.position, transform.rotation,
+                        other, other.transform.position, other.transform.rotation,
+                        out Vector3 direction, out float distance))
+                {
+                    continue;
+                }
+
+                // Sideways only. Pushing up out of the floor would have him hop
+                // every frame he stood on it.
+                direction.y = 0f;
+                if (direction.sqrMagnitude < 0.000001f) continue;
+
+                // A shove, not a teleport: whatever has gone wrong, being flung
+                // across the room is not the better outcome.
+                transform.position += direction.normalized * Mathf.Min(distance, 0.25f);
+            }
         }
 
         /// <summary>
