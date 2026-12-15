@@ -66,6 +66,12 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>Where a tap sent him, in world space. Null when not walking to anything.</summary>
         private Vector3? _walkingTo;
+
+        /// <summary>
+        /// Who he set off to talk to, when the tap was on a character rather
+        /// than on the floor. Null when the walk was just a walk.
+        /// </summary>
+        private NpcController _walkingToTalk;
         private Vector3 _lastPosition;
         private float _stuckFor;
 
@@ -87,7 +93,11 @@ namespace PerfectPuzzle.Runtime
             // again and the destination is abandoned mid-stride. The iPad has
             // a Magic Keyboard that comes and goes, so both have to work in
             // the same session without a mode to switch.
-            if (input.sqrMagnitude > 0.0001f) _walkingTo = null;
+            if (input.sqrMagnitude > 0.0001f)
+            {
+                _walkingTo = null;
+                _walkingToTalk = null;
+            }
             else input = ReadTapWalk();
 
             Move(input);
@@ -114,6 +124,23 @@ namespace PerfectPuzzle.Runtime
         {
             if (_walkingTo == null) return Vector2.zero;
 
+            // Tapping somebody across the room means "go and talk to them",
+            // not "go and stand near them and wait to be told again". He stops
+            // as soon as he is close enough to speak - which is also before he
+            // reaches their feet, and that matters: characters are solid, so
+            // walking all the way to the tapped point would end in the
+            // stuck-and-give-up path rather than in a conversation.
+            if (_walkingToTalk != null &&
+                FloorDistanceSquared(_walkingToTalk.transform.position)
+                    <= examineRadius * examineRadius)
+            {
+                NpcController talkTo = _walkingToTalk;
+                _walkingToTalk = null;
+                _walkingTo = null;
+                Speak(talkTo);
+                return Vector2.zero;
+            }
+
             Vector3 here = transform.position;
             Vector3 to = _walkingTo.Value - here;
             to.y = 0f;
@@ -122,6 +149,7 @@ namespace PerfectPuzzle.Runtime
             if (distance < 0.12f)
             {
                 _walkingTo = null;
+                _walkingToTalk = null;
                 return Vector2.zero;
             }
 
@@ -148,6 +176,7 @@ namespace PerfectPuzzle.Runtime
                 if (_stuckFor > 1f)
                 {
                     _walkingTo = null;
+                    _walkingToTalk = null;
                     return Vector2.zero;
                 }
 
@@ -212,10 +241,12 @@ namespace PerfectPuzzle.Runtime
                     return;
                 }
 
+                _walkingToTalk = npc;
                 GoTo(npc.transform.position);
                 return;
             }
 
+            _walkingToTalk = null;
             GoTo(point);
         }
 
