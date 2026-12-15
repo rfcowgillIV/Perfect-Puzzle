@@ -53,6 +53,20 @@ namespace PerfectPuzzle.Runtime
             _scaler = GetComponent<CanvasScaler>();
             _canvasRect = GetComponent<RectTransform>();
             MakeSafeAreaParent();
+
+            // Before anything's Start runs. The notebook measures itself
+            // against the canvas to decide whether to open, and a canvas still
+            // carrying the desktop match reports a width that is wrong by
+            // half - so it opened on a phone, covering the room it had just
+            // been widened to show.
+            if (Screen.width > 0 && Screen.height > 0)
+            {
+                ApplyMatch();
+                ApplySafeArea(Screen.safeArea);
+                _lastWidth = Screen.width;
+                _lastHeight = Screen.height;
+                _lastSafe = Screen.safeArea;
+            }
         }
 
         /// <summary>
