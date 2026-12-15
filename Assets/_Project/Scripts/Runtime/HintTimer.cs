@@ -16,6 +16,21 @@ namespace PerfectPuzzle.Runtime
     {
         [SerializeField] private CaseDefinition currentCase;
 
+        [Tooltip("How long to wait before offering help while clues are still "
+                 + "unfound. Much shorter than the puzzle wait on purpose.")]
+        [SerializeField] private float secondsBeforeSearchHint = 45f;
+
+        /// <summary>
+        /// Set by CaseRunner: true while the player has not finished looking.
+        ///
+        /// Being stuck searching and being stuck thinking are different kinds
+        /// of stuck and deserve different patience. Case 4 waits 150 seconds,
+        /// which is right for someone turning a deduction over and far too
+        /// long for someone who cannot tell which objects in a dark room are
+        /// worth clicking - by then they have decided the room is empty.
+        /// </summary>
+        public bool StillSearching { get; set; }
+
         private float stuckSeconds;
         private int step;          // 0 = none given yet
         private bool running;
@@ -48,7 +63,12 @@ namespace PerfectPuzzle.Runtime
             if (!running || currentCase == null || HintAvailable) return;
 
             stuckSeconds += Time.deltaTime;
-            if (stuckSeconds >= currentCase.secondsBeforeHintOffered)
+
+            float wait = StillSearching
+                ? Mathf.Min(secondsBeforeSearchHint, currentCase.secondsBeforeHintOffered)
+                : currentCase.secondsBeforeHintOffered;
+
+            if (stuckSeconds >= wait)
             {
                 HintAvailable = true;
                 HintBecameAvailable?.Invoke();

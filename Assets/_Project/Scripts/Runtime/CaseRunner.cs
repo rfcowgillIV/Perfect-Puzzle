@@ -416,6 +416,10 @@ namespace PerfectPuzzle.Runtime
 
         private void RefreshNotebook()
         {
+            // Which kind of stuck the player would be, if they are stuck.
+            if (hintTimer != null)
+                hintTimer.StillSearching = !notebook.CanAttemptSolution();
+
             foreach (Transform child in notebookList) Destroy(child.gameObject);
 
             foreach (Clue clue in NotebookOrder())
