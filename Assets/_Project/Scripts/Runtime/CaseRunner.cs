@@ -304,7 +304,7 @@ namespace PerfectPuzzle.Runtime
                 AudioManager.ClueFound();
                 RefreshNotebook();
                 hintTimer.ResetStuckTimer();
-                Say($"{npc.displayName}: {npc.givesClue.description}", npc);
+                SaySpoken(npc, npc.givesClue.description);
                 return;
             }
 
@@ -340,7 +340,24 @@ namespace PerfectPuzzle.Runtime
         /// appears, because "Added to the notebook" is a label, not speech, and
         /// typing it out would be slow and faintly absurd.
         /// </summary>
-        private void Say(string line, NpcController speaker = null)
+        /// <summary>
+        /// Somebody saying something out loud: shown as "Name: words", looked
+        /// up by the words alone.
+        ///
+        /// This exists so that the convention lives in one place. The two were
+        /// composed at the call site once, the name went into the lookup with
+        /// them, and all four witness testimonies quietly played the blip
+        /// instead of the recording - while every check passed, because the
+        /// words really were in the game, just not the words being looked up.
+        /// Anything a character says aloud goes through here.
+        /// </summary>
+        private void SaySpoken(NpcController speaker, string body)
+        {
+            if (speaker == null) { Say(body); return; }
+            Say($"{speaker.displayName}: {body}", speaker, body);
+        }
+
+        private void Say(string line, NpcController speaker = null, string voiceKey = null)
         {
             _messageHoldUntil = Time.time + messageHoldSeconds;
 
@@ -351,7 +368,7 @@ namespace PerfectPuzzle.Runtime
             }
 
             if (speaker != null)
-                promptTypewriter.Show(line, speaker.voice, speaker.voicePitch);
+                promptTypewriter.Show(line, speaker.voice, speaker.voicePitch, voiceKey);
             else
                 promptTypewriter.ShowInstantly(line);
         }

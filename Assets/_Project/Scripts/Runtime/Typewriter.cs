@@ -46,7 +46,13 @@ namespace PerfectPuzzle.Runtime
         /// Types out a line. A null clip types silently, which is what system
         /// messages want - "Added to the notebook" is not someone speaking.
         /// </summary>
-        public void Show(string line, AudioClip voice, float basePitch = 1f)
+        /// <param name="voiceKey">
+        /// The words to look a recording up by, when they are not the words on
+        /// screen. A witness's testimony is displayed as "Name: what they say"
+        /// but recorded and tabled as what they say, so the speaker's name has
+        /// to come off before the lookup. Defaults to the displayed line.
+        /// </param>
+        public void Show(string line, AudioClip voice, float basePitch = 1f, string voiceKey = null)
         {
             if (target == null) return;
 
@@ -56,7 +62,7 @@ namespace PerfectPuzzle.Runtime
             // A recording, if this line has one. It replaces the blip rather
             // than playing over it, and the letters are then paced to the audio
             // so the line finishes being written as it finishes being said.
-            float spoken = VoicePlayer.Speak(_full);
+            float spoken = VoicePlayer.Speak(string.IsNullOrEmpty(voiceKey) ? _full : voiceKey);
             if (spoken <= 0f) VoicePlayer.Silence();
 
             if (!isActiveAndEnabled)
