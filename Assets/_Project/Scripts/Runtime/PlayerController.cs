@@ -34,7 +34,11 @@ namespace PerfectPuzzle.Runtime
         [Header("Interaction")]
         public CaseRunner caseRunner;
         [Tooltip("How close the detective must be to examine something.")]
-        public float examineRadius = 1.3f;
+        // 1.3 meant the prompt only lit when he was almost touching a thing,
+        // so walking a room told you very little about what was in it. At 1.9
+        // a normal walk past furniture names what is interactive as you go,
+        // which is how a player learns a room is worth searching.
+        public float examineRadius = 1.9f;
 
         public Facing CurrentFacing { get; private set; } = Facing.Down;
 

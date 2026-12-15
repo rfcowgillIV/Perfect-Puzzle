@@ -693,8 +693,86 @@ namespace PerfectPuzzle.Runtime
             optionButtons[index].interactable = false;
         }
 
+        /// <summary>
+        /// Where to look next, when the player has not finished searching.
+        ///
+        /// It points rather than tells: the direction of the nearest thing
+        /// still unexamined, in the words someone sitting at the screen would
+        /// use. No new data needed - the room already knows where everything
+        /// is, and the detective already knows where he is standing.
+        /// </summary>
+        private string SearchHint(int unfound)
+        {
+            string count = unfound == 1
+                ? "There is one more thing in this room you haven't looked at."
+                : $"There are {unfound} things in this room you haven't looked at.";
+
+            var wanted = new HashSet<Clue>();
+            foreach (Clue c in notebook.MissingRequiredClues()) wanted.Add(c);
+
+            ClueObject nearest = null;
+            float best = float.MaxValue;
+
+            foreach (ClueObject c in FindObjectsByType<ClueObject>(FindObjectsSortMode.None))
+            {
+                if (c.Collected || c.clue == null) continue;
+
+                // Only things that are actually still wanted. A clue a witness
+                // hands over has no object in the room, and an optional one
+                // should not be presented as the thing they are missing.
+                if (!wanted.Contains(c.clue)) continue;
+
+                float d = (c.transform.position - player.transform.position).sqrMagnitude;
+                if (d >= best) continue;
+
+                best = d;
+                nearest = c;
+            }
+
+            if (nearest == null || player == null) return count;
+
+            Vector3 away = nearest.transform.position - player.transform.position;
+
+            string across = away.x > 1.2f ? "to your right"
+                          : away.x < -1.2f ? "to your left"
+                          : null;
+
+            // +z is away from the camera, so it is the back of the room.
+            string along = away.z > 1.2f ? "towards the back wall"
+                         : away.z < -1.2f ? "towards the front of the room"
+                         : null;
+
+            if (across == null && along == null)
+                return count + " The nearest one is close to where you are standing.";
+
+            string where = across != null && along != null
+                ? $"{across} and {along}"
+                : across ?? along;
+
+            return count + $" The nearest one is {where}.";
+        }
+
         private void OnHintPressed()
         {
+            // Searching comes before reasoning. The ladder is written for a
+            // player who has everything and cannot see the answer, so handing
+            // out "count your suspects" to somebody who still has three clues
+            // lying in the room is worse than saying nothing: it confirms they
+            // are thinking about the right problem when they are not.
+            //
+            // Found by playing Case 4 and getting stuck on exactly this.
+            int unfound = 0;
+            foreach (Clue _ in notebook.MissingRequiredClues()) unfound++;
+
+            if (unfound > 0)
+            {
+                // Deliberately does NOT spend a rung of the ladder - the
+                // player has not used a puzzle hint, so they should not lose
+                // one for admitting they cannot find something.
+                hintText.text = SearchHint(unfound);
+                return;
+            }
+
             string hint = hintTimer.NextHint();
             hintText.text = string.IsNullOrEmpty(hint)
                 ? "That's every hint I have."
