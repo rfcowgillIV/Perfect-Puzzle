@@ -229,6 +229,13 @@ namespace PerfectPuzzle.EditorTools
         private const string Drawers = "27_0";     // a chest of drawers
         private const string OpenBox = "22_0";     // a box with no lid on it
         private const string NoticeBoard = "30_1"; // a board with papers pinned to it
+        // Drawn as ground, not as a thing standing on it. A clue placed with
+        // one of these is laid flat (see GroundTiles below), because a
+        // bootprint seen edge-on is a brown slab hovering in the air.
+        private const string Earth      = "9_7";   // a patch of loose earth
+        private const string EarthScuff = "5_7";   // the same earth, disturbed
+        private const string LatchDoor  = "46_7";  // a double door, latches showing
+        private const string ToolRail   = "31_3";  // tools hanging from a wall rail
 
         // Backstage fittings. Picked by eye off a labelled contact sheet of the
         // Kenney grid rather than guessed: a wrong index here is a silently
@@ -327,8 +334,8 @@ namespace PerfectPuzzle.EditorTools
             // which is what their "found where" already says.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["bootprint"] = (Drawers, new Vector3(2.6f, 0.5f, 1.8f)),
-                ["soil"] = (Corkboard, new Vector3(8f, 1.45f, 7.48f)),
+                ["bootprint"] = (EarthScuff, new Vector3(2.6f, 0.03f, 1.8f)),
+                ["soil"] = (Earth, new Vector3(8f, 0.03f, 6.8f)),
                 ["apron_string"] = (Papers, new Vector3(4.2f, 1.4f, 4.5f))
             },
             Npcs = new[]
@@ -369,9 +376,9 @@ namespace PerfectPuzzle.EditorTools
             // is the joke: she tells you the truth if you bother to ask twice.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["back_latch"] = (Corkboard, new Vector3(6f, 1.45f, 7.48f)),
+                ["back_latch"] = (LatchDoor, new Vector3(6f, 1.45f, 7.48f)),
                 ["glove_fibre"] = (Papers, new Vector3(8.4f, 1.4f, 5.4f)),
-                ["scuffs"] = (Drawers, new Vector3(2.6f, 0.5f, 2.2f)),
+                ["scuffs"] = (EarthScuff, new Vector3(2.6f, 0.03f, 2.2f)),
                 ["ticket_stub"] = (Papers, new Vector3(4.6f, 1.4f, 4.5f))
             },
             Npcs = new[]
@@ -426,7 +433,7 @@ namespace PerfectPuzzle.EditorTools
                 ["welded_box"] = (Chest, new Vector3(6.6f, 1.4f, 5.6f)),
                 ["logbook"] = (BooksOpen, new Vector3(4.6f, 1.4f, 5.2f)),
                 ["bench_note"] = (SealedNote, new Vector3(5.6f, 1.4f, 5.2f)),
-                ["tool_rack"] = (Corkboard, new Vector3(2.6f, 1.45f, 7.48f)),
+                ["tool_rack"] = (ToolRail, new Vector3(2.6f, 1.45f, 7.48f)),
                 ["shavings"] = (Papers, new Vector3(2.2f, 0.5f, 2.6f))
             },
             Npcs = new[]
@@ -1798,6 +1805,15 @@ namespace PerfectPuzzle.EditorTools
         };
 
         /// <summary>The three clues, each clickable.</summary>
+        /// <summary>
+        /// Tiles the artist drew as ground. A clue placed with one lies flat on
+        /// the floor instead of standing up facing the camera. Keyed off the art
+        /// rather than a list of clue ids, so a new floor mark gets this for
+        /// free and a list cannot drift away from the placements.
+        /// </summary>
+        private static readonly HashSet<string> GroundTiles =
+            new HashSet<string> { Earth, EarthScuff };
+
         private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def, CaseScene spec)
         {
             var holder = new GameObject("Clues");
@@ -1839,16 +1855,38 @@ namespace PerfectPuzzle.EditorTools
                 Sprite sprite = Get(p.sprite);
                 if (sprite == null) continue;
 
+                bool onTheGround = GroundTiles.Contains(p.sprite);
+
+                // A ground tile parked at chest height is a placement mistake,
+                // not a style choice. Say so at build time rather than shipping
+                // a patch of earth floating against the back wall.
+                if (onTheGround && p.pos.y > 0.3f)
+                {
+                    Debug.LogError($"{spec.Label} scene: clue '{clue.clueId}' uses the ground tile " +
+                                   $"'{p.sprite}' but sits at y={p.pos.y}. Ground tiles lie on the floor; " +
+                                   "put it at y=0.03 or give it a tile that stands up.");
+                }
+
                 var go = new GameObject($"Clue_{clue.clueId}");
                 go.transform.SetParent(holder.transform, false);
                 go.transform.localPosition = p.pos;
+
+                // Face up, not at the camera.
+                if (onTheGround) go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
                 var clueSr = go.AddComponent<SpriteRenderer>();
                 clueSr.sprite = sprite;
-                Dress(clueSr);
+                // A mark in the dust casts no shadow of its own.
+                Dress(clueSr, castsShadows: !onTheGround);
 
                 // Generous hit box - hunting for pixels is not the puzzle.
                 var box = go.AddComponent<BoxCollider>();
                 box.size = new Vector3(1.3f, 1.3f, 0.4f);
+
+                // The box turns with the object, so a flat clue ends up as a
+                // slab lying on the floor. Walk over a bootprint, do not bump
+                // into it; a raycast still finds a trigger, so clicking works.
+                if (onTheGround) box.isTrigger = true;
 
                 var clueObject = go.AddComponent<ClueObject>();
                 clueObject.clue = clue;
