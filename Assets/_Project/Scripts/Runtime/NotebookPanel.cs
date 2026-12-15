@@ -59,6 +59,10 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How faint the page goes while the detective is behind it.")]
         public float fadeTo = 0.3f;
 
+        [Tooltip("Start closed when the notebook would cover more than this "
+                 + "fraction of the screen's height.")]
+        public float tallAt = 0.55f;
+
         public bool IsOpen { get; private set; } = true;
 
         private RectTransform _canvas;
@@ -73,6 +77,7 @@ namespace PerfectPuzzle.Runtime
         private bool _ready;
 
         private CanvasGroup _group;
+        private Vector2 _lastCanvasSize = Vector2.zero;
         private Transform _player;
         private Camera _cam;
 
@@ -95,11 +100,19 @@ namespace PerfectPuzzle.Runtime
             // reference width, and only the second one says whether the page is
             // actually covering the room.
             float across = _canvas != null ? _canvas.rect.width : 1920f;
-            bool crowded = across > 1f && panel.rect.width / across > crowdedAt;
+            float down = _canvas != null ? _canvas.rect.height : 1080f;
+
+            // Height counts as much as width. A phone turned sideways is about
+            // four hundred pixels tall, and a page that leaves a sliver of room
+            // above and below it is covering the game just as surely as a wide
+            // one is - it simply does it in the other direction.
+            bool crowded = (across > 1f && panel.rect.width / across > crowdedAt)
+                           || (down > 1f && panel.rect.height / down > tallAt);
 
             IsOpen = !crowded;
             _t = _target = IsOpen ? 1f : 0f;
 
+            KeepOnScreen();
             Apply();
             Label();
 
@@ -119,6 +132,14 @@ namespace PerfectPuzzle.Runtime
 
             FadeForPlayer();
 
+            // Cheap, and the only way to notice a phone being turned over.
+            if (_canvas != null && _canvas.rect.size != _lastCanvasSize)
+            {
+                _lastCanvasSize = _canvas.rect.size;
+                KeepOnScreen();
+                Apply();
+            }
+
             if (Mathf.Approximately(_t, _target)) return;
 
             // Unscaled, so the notebook still works while the pause menu has
@@ -127,6 +148,37 @@ namespace PerfectPuzzle.Runtime
             _t = Mathf.MoveTowards(_t, _target, step);
 
             Apply();
+        }
+
+        /// <summary>
+        /// Pulls the page back onto the screen.
+        ///
+        /// Where it starts was chosen in a 1920x1080 window. On a short screen
+        /// - a phone turned sideways is about four hundred pixels tall - that
+        /// same spot puts the TOP of the page, and the title and the clue list
+        /// with it, above the top edge. What is left on screen is a blank cream
+        /// rectangle with no way to tell what it is or how to put it away.
+        ///
+        /// Run at startup and again whenever the window changes shape, so that
+        /// turning a phone over, or unfolding one, does not strand it.
+        /// </summary>
+        private void KeepOnScreen()
+        {
+            if (panel == null || _canvas == null) return;
+
+            Rect c = _canvas.rect;
+            if (c.width <= 1f || c.height <= 1f) return;
+
+            Vector2 at = panel.anchoredPosition;
+
+            // The pivot is the top-left corner, so down the screen is negative.
+            // When the page is bigger than the screen the range collapses to
+            // zero and it is pinned to the top-left, which keeps the title.
+            at.x = Mathf.Clamp(at.x, 0f, Mathf.Max(0f, c.width - panel.rect.width));
+            at.y = Mathf.Clamp(at.y, -Mathf.Max(0f, c.height - panel.rect.height), 0f);
+
+            panel.anchoredPosition = at;
+            _spineAt = at;
         }
 
         /// <summary>
