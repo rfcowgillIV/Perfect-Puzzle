@@ -200,6 +200,18 @@ namespace PerfectPuzzle.Runtime
                 promptText.text = string.Empty;
         }
 
+        /// <summary>
+        /// True when talking to this character can only produce "nothing else
+        /// to add": he asks no question, and either gives no clue or has
+        /// already given the one he had.
+        /// </summary>
+        public bool HasNothingLeft(NpcController npc)
+        {
+            if (npc == null) return true;
+            if (npc.asksTheQuestion) return false;
+            return npc.givesClue == null || notebook.Has(npc.givesClue);
+        }
+
         private void Update()
         {
             if (SkipRequested()) CompleteTyping();

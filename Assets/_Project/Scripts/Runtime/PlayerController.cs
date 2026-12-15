@@ -418,28 +418,45 @@ namespace PerfectPuzzle.Runtime
             NearestClue = null;
             NearestNpc = null;
 
-            float best = examineRadius * examineRadius;
+            float reach = examineRadius * examineRadius;
 
+            float bestClue = reach;
+            ClueObject clue = null;
             foreach (ClueObject candidate in FindObjectsByType<ClueObject>(FindObjectsSortMode.None))
             {
                 if (candidate.Collected) continue;
 
                 float d = FloorDistanceSquared(candidate.transform.position);
-                if (d > best) continue;
+                if (d > bestClue) continue;
 
-                best = d;
-                NearestClue = candidate;
+                bestClue = d;
+                clue = candidate;
             }
 
+            float bestNpc = reach;
+            NpcController person = null;
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
                 float d = FloorDistanceSquared(npc.transform.position);
-                if (d > best) continue;
+                if (d > bestNpc) continue;
 
-                best = d;
-                NearestNpc = npc;
-                NearestClue = null;   // the character is closer, so he is the target
+                bestNpc = d;
+                person = npc;
             }
+
+            // Standing nearer normally makes the character the target. But a
+            // character with nothing left to say must not stand in front of a
+            // clue: the detective would press examine, hear "nothing else to
+            // add", and have no way to pick the clue up from where he is.
+            bool personWins = person != null && (clue == null || bestNpc <= bestClue);
+            if (personWins && clue != null && caseRunner != null &&
+                caseRunner.HasNothingLeft(person))
+            {
+                personWins = false;
+            }
+
+            if (personWins) NearestNpc = person;
+            else NearestClue = clue;
         }
 
         private float FloorDistanceSquared(Vector3 worldPosition)
