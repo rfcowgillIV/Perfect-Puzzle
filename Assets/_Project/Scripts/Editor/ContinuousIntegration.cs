@@ -54,6 +54,7 @@ namespace PerfectPuzzle.EditorTools
                 Step("Checking Case 6 is winnable", Case06Reachability.Check);
                 Step("Building the voice bank", VoiceBankBuilder.Build);
                 Step("Checking the address bar jump", CheckSceneFromUrl);
+                Step("Checking the witnesses can be heard", CheckWitnessesCanBeHeard);
 
                 if (Errors.Count > 0)
                 {
@@ -78,6 +79,55 @@ namespace PerfectPuzzle.EditorTools
             {
                 Application.logMessageReceived -= Collect;
             }
+        }
+
+        /// <summary>
+        /// Every witness hands their clue over by speaking it. The recording is
+        /// found by the words on screen, so this asks the finished voice bank
+        /// the exact question the game will ask it, and fails if the answer is
+        /// silence.
+        ///
+        /// This check exists because all four testimonies were silently playing
+        /// the blip: they were displayed as "Name: what they say" and looked up
+        /// by that whole string, while the table is keyed on the words alone.
+        /// Every existing check passed throughout, because the words really
+        /// were in the game - just not the words being looked up. A check that
+        /// can pass while the feature is broken is not a check.
+        /// </summary>
+        private static void CheckWitnessesCanBeHeard()
+        {
+            VoiceBank bank = AssetDatabase.LoadAssetAtPath<VoiceBank>(
+                "Assets/_Project/Resources/VoiceBank.asset");
+
+            if (bank == null) throw new Exception("No voice bank to check.");
+
+            var silent = new List<string>();
+            int heard = 0;
+
+            foreach ((string label, string casePath, string speaker, string clueId)
+                     in CaseSceneBuilder.SpokenClues())
+            {
+                CaseDefinition def = AssetDatabase.LoadAssetAtPath<CaseDefinition>(casePath);
+                Clue clue = def?.clues?.FirstOrDefault(c => c != null && c.clueId == clueId);
+
+                if (clue == null || string.IsNullOrEmpty(clue.description)) continue;
+
+                // Exactly what CaseRunner.SaySpoken hands to the lookup.
+                if (bank.Find(clue.description) != null) heard++;
+                else silent.Add($"{label}: {speaker} saying '{clueId}'");
+            }
+
+            // Only a complaint when there is something to hear. Before the
+            // testimonies are recorded they are all legitimately silent, and
+            // this must not block the build then.
+            if (heard > 0 && silent.Count > 0)
+            {
+                throw new Exception(
+                    $"{heard} witness line(s) play their recording but these do not, " +
+                    $"though the recordings exist: {string.Join("; ", silent)}.");
+            }
+
+            Debug.Log($"Witnesses: {heard} of {heard + silent.Count} speaking clues have audio.");
         }
 
         /// <summary>

@@ -662,6 +662,25 @@ namespace PerfectPuzzle.EditorTools
         }
 
         [MenuItem("Perfect Puzzle/Build Case 1 Playable Scene")]
+        /// <summary>
+        /// Every character who hands a clue over by speaking, with the case
+        /// they are in. Exposed so a build step can check that what they say
+        /// can actually be heard - see CheckWitnessesCanBeHeard.
+        /// </summary>
+        public static IEnumerable<(string Label, string CasePath, string Speaker, string ClueId)> SpokenClues()
+        {
+            foreach (CaseScene spec in new[] { Case01, Case02, Case03, Case04, Case05, Case06 })
+            {
+                if (spec?.Npcs == null) continue;
+
+                foreach (NpcSpec npc in spec.Npcs)
+                {
+                    if (npc == null || string.IsNullOrEmpty(npc.GivesClueId)) continue;
+                    yield return (spec.Label, spec.CasePath, npc.Name, npc.GivesClueId);
+                }
+            }
+        }
+
         public static void BuildCase1() => Build(Case01);
 
         [MenuItem("Perfect Puzzle/Build Case 2 Playable Scene")]
