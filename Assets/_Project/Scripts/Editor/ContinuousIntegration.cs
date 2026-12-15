@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using PerfectPuzzle.Cases;
+using PerfectPuzzle.Runtime;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -52,6 +53,7 @@ namespace PerfectPuzzle.EditorTools
                 // lessons has stopped being reachable.
                 Step("Checking Case 6 is winnable", Case06Reachability.Check);
                 Step("Building the voice bank", VoiceBankBuilder.Build);
+                Step("Checking the address bar jump", CheckSceneFromUrl);
 
                 if (Errors.Count > 0)
                 {
@@ -76,6 +78,46 @@ namespace PerfectPuzzle.EditorTools
             {
                 Application.logMessageReceived -= Collect;
             }
+        }
+
+        /// <summary>
+        /// The address-bar jump is only exercised by somebody typing a URL, so
+        /// without this it would quietly stop working and nobody would notice
+        /// until the next time the back half needed testing. Three things have
+        /// now been declared in this project and never actually produced; this
+        /// is the cheap way not to add a fourth.
+        /// </summary>
+        private static void CheckSceneFromUrl()
+        {
+            (string url, string want)[] cases =
+            {
+                ("https://example.com/game/", null),
+                ("https://example.com/game/?run=4", null),
+                ("https://example.com/game/?case=0", null),
+                ("https://example.com/game/?case=7", null),
+                ("https://example.com/game/?case=banana", null),
+                ("https://example.com/game/?scene=Nowhere", null),
+                ("https://example.com/game/?case=1", GameFlow.CaseScenes[0]),
+                ("https://example.com/game/?case=4", GameFlow.CaseScenes[3]),
+                ("https://example.com/game/?case=6", GameFlow.CaseScenes[5]),
+                ("https://example.com/game/?run=9&case=2", GameFlow.CaseScenes[1]),
+                ("https://example.com/game/?scene=home", GameFlow.HomeScene),
+                ("https://example.com/game/?scene=EPILOGUE", GameFlow.EpilogueScene),
+                ("https://example.com/game/?scene=case05_playable", GameFlow.CaseScenes[4]),
+            };
+
+            foreach ((string url, string want) in cases)
+            {
+                string got = GameFlow.SceneFromUrl(url);
+                if (got != want)
+                {
+                    throw new Exception(
+                        $"The address bar jump read '{url}' as " +
+                        $"{got ?? "nothing"}, expected {want ?? "nothing"}.");
+                }
+            }
+
+            Debug.Log($"Address bar jump: {cases.Length} URLs read correctly.");
         }
 
         private static void Step(string what, Action action)

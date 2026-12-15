@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace PerfectPuzzle.Runtime
@@ -42,6 +43,81 @@ namespace PerfectPuzzle.Runtime
             "Case05_Playable",
             "Case06_Playable",
         };
+
+        /// <summary>
+        /// Jump straight to a scene from the address bar: "?case=4" for the
+        /// fourth case, or "?scene=home" / "prologue" / "epilogue" / "title".
+        ///
+        /// This exists because play-testing the back half otherwise means
+        /// replaying the front half, every time, and a test that is expensive
+        /// to run is a test that stops being run.
+        ///
+        /// It only ever loads a name from the lists above - an unknown value is
+        /// ignored rather than passed to the scene loader, so a link cannot ask
+        /// the game to load something that isn't part of the game. A plain link
+        /// with no query string is unaffected, which is the one Brandon gets.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void JumpFromUrl()
+        {
+            if (_jumped) return;
+            _jumped = true;
+
+            string wanted = SceneFromUrl(Application.absoluteURL);
+            if (wanted == null) return;
+            if (SceneManager.GetActiveScene().name == wanted) return;
+
+            Debug.Log($"GameFlow: the address bar asked for {wanted}.");
+            SceneManager.LoadScene(wanted);
+        }
+
+        private static bool _jumped;
+
+        /// <summary>
+        /// The scene a URL is asking for, or null for "no opinion". Public so a
+        /// test can check the parsing without a browser.
+        /// </summary>
+        public static string SceneFromUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return null;
+
+            int q = url.IndexOf('?');
+            if (q < 0) return null;
+
+            foreach (string pair in url.Substring(q + 1).Split('&'))
+            {
+                int eq = pair.IndexOf('=');
+                if (eq <= 0) continue;
+
+                string key = pair.Substring(0, eq).Trim().ToLowerInvariant();
+                string value = pair.Substring(eq + 1).Trim();
+
+                if (key == "case")
+                {
+                    // One-based, the way the pause menu counts them.
+                    if (int.TryParse(value, out int n) && n >= 1 && n <= CaseScenes.Length)
+                        return CaseScenes[n - 1];
+                    continue;
+                }
+
+                if (key != "scene") continue;
+
+                switch (value.ToLowerInvariant())
+                {
+                    case "title": return TitleScene;
+                    case "prologue": return PrologueScene;
+                    case "home": return HomeScene;
+                    case "epilogue": return EpilogueScene;
+                }
+
+                // A case scene may also be named outright.
+                foreach (string scene in CaseScenes)
+                    if (string.Equals(scene, value, StringComparison.OrdinalIgnoreCase))
+                        return scene;
+            }
+
+            return null;
+        }
 
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);
 
