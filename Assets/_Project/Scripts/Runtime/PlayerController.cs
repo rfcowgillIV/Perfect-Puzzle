@@ -137,6 +137,8 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         private void WatchForStuck(Vector2 input)
         {
+            if (_controller == null) return;
+
             bool wants = input.sqrMagnitude > 0.0001f || _walkingTo != null;
             if (!wants)
             {
