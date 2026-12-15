@@ -56,6 +56,9 @@ namespace PerfectPuzzle.Runtime
                  + "fraction of the screen's width.")]
         public float crowdedAt = 0.3f;
 
+        [Tooltip("How faint the page goes while the detective is behind it.")]
+        public float fadeTo = 0.3f;
+
         public bool IsOpen { get; private set; } = true;
 
         private RectTransform _canvas;
@@ -69,6 +72,10 @@ namespace PerfectPuzzle.Runtime
         private bool _dragged;
         private bool _ready;
 
+        private CanvasGroup _group;
+        private Transform _player;
+        private Camera _cam;
+
         private void Awake()
         {
             if (panel == null) panel = GetComponent<RectTransform>();
@@ -76,6 +83,9 @@ namespace PerfectPuzzle.Runtime
             _spineAt = panel.anchoredPosition;
 
             if (tabButton != null) tabButton.onClick.AddListener(TabPressed);
+
+            _group = panel.GetComponent<CanvasGroup>();
+            if (_group == null) _group = panel.gameObject.AddComponent<CanvasGroup>();
         }
 
         private void Start()
@@ -93,6 +103,10 @@ namespace PerfectPuzzle.Runtime
             Apply();
             Label();
 
+            var pc = FindFirstObjectByType<PlayerController>();
+            if (pc != null) _player = pc.transform;
+            _cam = Camera.main;
+
             // Nothing before this point is the player doing something, and the
             // notebook arriving already shut should not click at them.
             _ready = true;
@@ -103,6 +117,8 @@ namespace PerfectPuzzle.Runtime
             Keyboard k = Keyboard.current;
             if (k != null && k.nKey.wasPressedThisFrame) Toggle();
 
+            FadeForPlayer();
+
             if (Mathf.Approximately(_t, _target)) return;
 
             // Unscaled, so the notebook still works while the pause menu has
@@ -111,6 +127,43 @@ namespace PerfectPuzzle.Runtime
             _t = Mathf.MoveTowards(_t, _target, step);
 
             Apply();
+        }
+
+        /// <summary>
+        /// The page is opaque and sits in the corner the detective walks
+        /// through, so he disappears behind it. Rather than move the notebook
+        /// or fence him out of the corner, the page goes faint while he is
+        /// behind it - the way you would lift a book to see past it - and comes
+        /// back the moment he steps clear.
+        /// </summary>
+        private void FadeForPlayer()
+        {
+            if (_group == null) return;
+
+            float want = 1f;
+
+            if (IsOpen && _player != null && _cam != null)
+            {
+                // His feet and roughly his hat: standing with only his head
+                // behind the page still counts as hidden.
+                if (Behind(_player.position) || Behind(_player.position + Vector3.up * 1.6f))
+                    want = Mathf.Clamp01(fadeTo);
+            }
+
+            _group.alpha = Mathf.MoveTowards(_group.alpha, want, Time.unscaledDeltaTime * 4f);
+        }
+
+        private bool Behind(Vector3 world)
+        {
+            Vector3 screen = _cam.WorldToScreenPoint(world);
+            if (screen.z <= 0f) return false;
+
+            // The canvas is Screen Space Overlay, so the camera argument is
+            // null here. Passing _cam would offset the point and the page would
+            // fade at the wrong moments.
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                       panel, screen, null, out Vector2 local)
+                   && panel.rect.Contains(local);
         }
 
         public void Toggle() => SetOpen(!IsOpen);
