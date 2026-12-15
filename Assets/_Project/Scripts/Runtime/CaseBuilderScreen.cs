@@ -188,6 +188,12 @@ namespace PerfectPuzzle.Runtime
 
             if (_sound)
             {
+                // The ending is about to describe this puzzle, so it needs to
+                // know what it was. Passing it here rather than reaching back
+                // into this screen keeps the last scene readable on its own.
+                BuiltPuzzle.Remember(Cast(), _c.CulpritId,
+                                     !string.IsNullOrEmpty(_c.HerringClueId));
+
                 AudioManager.Solved();
                 Show(Step.Done);
                 return;

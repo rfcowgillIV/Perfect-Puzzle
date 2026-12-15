@@ -55,6 +55,7 @@ namespace PerfectPuzzle.EditorTools
                 Step("Building the voice bank", VoiceBankBuilder.Build);
                 Step("Checking the address bar jump", CheckSceneFromUrl);
                 Step("Checking the witnesses can be heard", CheckWitnessesCanBeHeard);
+                Step("Checking the ending can describe a puzzle", CheckBuiltPuzzle);
 
                 if (Errors.Count > 0)
                 {
@@ -79,6 +80,53 @@ namespace PerfectPuzzle.EditorTools
             {
                 Application.logMessageReceived -= Collect;
             }
+        }
+
+        /// <summary>
+        /// The ending names somebody who did not do it, pauses, and corrects
+        /// itself. That beat only works while the name it offers is not the
+        /// answer, so this checks the one thing that would quietly ruin it.
+        ///
+        /// Worth a check rather than a comment because the failure is silent
+        /// and lands in the last scene of the game, where nobody is testing.
+        /// </summary>
+        private static void CheckBuiltPuzzle()
+        {
+            Suspect[] cast = AssetDatabase.FindAssets("t:Suspect")
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<Suspect>)
+                .Where(s => s != null && !string.IsNullOrEmpty(s.displayName))
+                .Take(4)
+                .ToArray();
+
+            if (cast.Length < 2)
+            {
+                Debug.Log("The ending check found fewer than two suspects to try; skipped.");
+                return;
+            }
+
+            foreach (Suspect culprit in cast)
+            {
+                BuiltPuzzle.Remember(cast, culprit.suspectId, hasLie: false);
+
+                if (!BuiltPuzzle.Known)
+                    throw new Exception($"The ending could not describe a puzzle whose culprit is {culprit.displayName}.");
+
+                if (BuiltPuzzle.WrongGuessName == BuiltPuzzle.CulpritName)
+                {
+                    throw new Exception(
+                        $"The ending would have the partner name {BuiltPuzzle.WrongGuessName} as his " +
+                        "wrong first guess, who is also the culprit - so he talks himself out of being right.");
+                }
+            }
+
+            // A cast with nobody else in it has no wrong answer to offer, and
+            // the written fallback is the better outcome there.
+            BuiltPuzzle.Remember(new[] { cast[0] }, cast[0].suspectId, hasLie: false);
+            if (BuiltPuzzle.Known)
+                throw new Exception("The ending thinks a one-suspect cast gives it a wrong guess to name.");
+
+            Debug.Log($"Ending: a cast of {cast.Length} always yields a wrong guess who is not the culprit.");
         }
 
         /// <summary>

@@ -21,64 +21,100 @@ namespace PerfectPuzzle.Runtime
     /// person at the exact moment the player is supposed to feel closest to
     /// him. So the partner talks and the detective is described.
     ///
-    /// The partner solves it WRONG first. He falls for the red herring, and
-    /// then catches himself. That is not decoration: it is the player
-    /// watching their own puzzle work from the outside, and the red herring
-    /// was a decision they made in Case 6. A puzzle that is solved correctly
-    /// on the first read is a puzzle that proves nothing.
+    /// The partner gets it WRONG first, and then catches himself. That is not
+    /// decoration: it is the player watching their own puzzle work from the
+    /// outside. A puzzle that is solved correctly on the first read is a
+    /// puzzle that proves nothing.
+    ///
+    /// Which decisions he is working from are the player's, so the beats that
+    /// depend on them are built rather than written down - see BuildBeats. He
+    /// names somebody from the cast who did not do it, and what he catches is
+    /// the lie if there is one and the care if there is not.
     /// </summary>
     public class HomeEnding : StoryBeats
     {
-        protected override (string body, string button)[] Beats => _beats;
+        protected override (string body, string button)[] Beats => _beats ??= BuildBeats();
 
         protected override void Finish() => GameFlow.GoToEpilogue();
 
-        /// <summary>One screen of the ending: what it says, and what the button says.</summary>
-        private readonly (string body, string button)[] _beats =
+        private (string body, string button)[] _beats;
+
+        /// <summary>
+        /// Built rather than declared, because two of the beats depend on the
+        /// puzzle the player actually made. When Case 6 has not been played in
+        /// this session - the address bar can open this scene on its own - the
+        /// original wording stands, which reads perfectly well and is the
+        /// puzzle most players will have built anyway.
+        /// </summary>
+        private (string body, string button)[] BuildBeats()
         {
-            // "this morning" is literal now: the prologue is this same room,
-            // and the player walked out of it. The two pulled-out chairs are
-            // the only thing in the room that changed while they were gone.
-            ("He has been at the table since you left.\n\n" +
-             "There is a cleared space in front of him, which there was not this morning, and " +
-             "two chairs pulled out, which there has not been for a while.",
-             "Sit down"),
+            // Somebody who did not do it. Said first, confidently, and wrong.
+            string wrongGuess = BuiltPuzzle.Known ? BuiltPuzzle.WrongGuessName : "The porter";
 
-            ("\"You've been somewhere,\" he says, without looking up from what he is doing.\n\n" +
-             "You put it on the table between you.",
-             "Wait"),
+            // Unknown falls back to the lie, because that is what this scene
+            // has always said and it is the richer of the two beats.
+            bool lie = !BuiltPuzzle.Known || BuiltPuzzle.HasLie;
 
-            ("He reads it twice. The second time is slower.\n\n" +
-             "\"Oh,\" he says. \"That's a nice one.\"",
-             "Say nothing"),
+            // He stops being charmed and starts being good at it. With a lie
+            // that is him catching the lie. Without one, it is him catching
+            // the care: every suspect in a puzzle Aha passed is ruled out at
+            // least twice, because ruling one out exactly once is the fault he
+            // rejects. So the player cannot have done it by accident, and the
+            // partner - who knows them - would be the one to notice.
+            string catchesIt = lie
+                ? "\"That's not true, is it,\" he says - not asking you, asking the paper. " +
+                  "\"That one is a lie, and you've left me the thing that proves it.\"\n\n" +
+                  "He taps it. He has it."
+                : "\"No,\" he says - not to you, to the paper. \"No. You've ruled him out " +
+                  "twice over.\"\n\n" +
+                  "He goes still for a second, the way you do when you realise a thing was " +
+                  "left for you.\n\n" +
+                  "Then he taps it. He has it.";
 
-            ("He does not look up for a long time.\n\n" +
-             "The fire gets quieter. Somewhere behind you the clock does the thing it does.",
-             "Wait"),
+            return new (string body, string button)[]
+            {
+                // "this morning" is literal now: the prologue is this same room,
+                // and the player walked out of it. The two pulled-out chairs are
+                // the only thing in the room that changed while they were gone.
+                ("He has been at the table since you left.\n\n" +
+                 "There is a cleared space in front of him, which there was not this morning, " +
+                 "and two chairs pulled out, which there has not been for a while.",
+                 "Sit down"),
 
-            ("\"The porter,\" he says.\n\n" +
-             "Then, almost immediately, in a different voice: \"...no. No, hang on.\"\n\n" +
-             "He goes back to the top. You watch him find the thing you left there for him to " +
-             "find.",
-             "Watch"),
+                ("\"You've been somewhere,\" he says, without looking up from what he is " +
+                 "doing.\n\n" +
+                 "You put it on the table between you.",
+                 "Wait"),
 
-            ("\"That's not true, is it,\" he says - not asking you, asking the paper. \"That one " +
-             "is a lie, and you've left me the thing that proves it.\"\n\n" +
-             "He taps it. He has it.",
-             "Wait"),
+                ("He reads it twice. The second time is slower.\n\n" +
+                 "\"Oh,\" he says. \"That's a nice one.\"",
+                 "Say nothing"),
 
-            // The last beat. It mirrors Professor Aha's "...Huh." on purpose:
-            // the expert's verdict and this one are the same sound, and the
-            // whole game has been arguing that only one of them was ever the
-            // point.
-            ("He sits back the way the professor did.\n\n" +
-             "Then he looks up, and he is not looking at the puzzle any more.\n\n" +
-             "\"You made this.\"\n\n" +
-             "It is not a question. He has known since the second clue - the one that was only " +
-             "ever going to be funny to him.\n\n" +
-             "\"...Have you got another one?\"",
-             "The end"),
-        };
+                ("He does not look up for a long time.\n\n" +
+                 "The fire gets quieter. Somewhere behind you the clock does the thing it does.",
+                 "Wait"),
+
+                ("\"" + wrongGuess + ",\" he says.\n\n" +
+                 "Then, almost immediately, in a different voice: \"...no. No, hang on.\"\n\n" +
+                 "He goes back to the top. You watch him find the thing you left there for him " +
+                 "to find.",
+                 "Watch"),
+
+                (catchesIt, "Wait"),
+
+                // The last beat. It mirrors Professor Aha's "...Huh." on purpose:
+                // the expert's verdict and this one are the same sound, and the
+                // whole game has been arguing that only one of them was ever the
+                // point.
+                ("He sits back the way the professor did.\n\n" +
+                 "Then he looks up, and he is not looking at the puzzle any more.\n\n" +
+                 "\"You made this.\"\n\n" +
+                 "It is not a question. He has known since the second clue - the one that was " +
+                 "only ever going to be funny to him.\n\n" +
+                 "\"...Have you got another one?\"",
+                 "The end"),
+            };
+        }
 
     }
 }
