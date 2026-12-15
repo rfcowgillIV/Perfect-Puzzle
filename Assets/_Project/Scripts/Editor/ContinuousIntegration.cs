@@ -303,6 +303,15 @@ namespace PerfectPuzzle.EditorTools
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
 
+            // Unity's stock page gives the game a canvas of a fixed size and
+            // lets the browser shrink the result to fit. That is why the game
+            // was uncomfortable on a phone: it rendered a 960x600 desktop and
+            // squeezed it into four inches, and because Unity reports the
+            // canvas as the screen, nothing inside could tell. Our own page
+            // makes the canvas the window, so the screen Unity reports is the
+            // screen the player has.
+            PlayerSettings.WebGL.template = "PROJECT:Responsive";
+
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,

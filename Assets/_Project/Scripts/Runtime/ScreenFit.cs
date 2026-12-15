@@ -40,11 +40,11 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How far toward height-matching a narrow screen goes. 0.5 is even-handed.")]
         public float narrowMatch = 0.5f;
 
-        [Tooltip("Short side of a screen counted as roomy. At or above this, nothing changes.")]
-        public float roomyShortSide = 900f;
+        [Tooltip("Short side in inches counted as roomy. At or above this, nothing changes.")]
+        public float roomyShortSide = 6f;
 
-        [Tooltip("Short side of a screen counted as small. A phone sideways is about this.")]
-        public float smallShortSide = 400f;
+        [Tooltip("Short side in inches counted as small. A phone held sideways is about this.")]
+        public float smallShortSide = 2.5f;
 
         [Tooltip("What the design is treated as being drawn at on a roomy screen.")]
         public Vector2 roomyReference = new Vector2(1920f, 1080f);
@@ -143,7 +143,13 @@ namespace PerfectPuzzle.Runtime
             // game is uncomfortable to play there. So on a small screen the
             // design is treated as having been drawn smaller, and everything
             // on it comes out correspondingly bigger. A desktop is untouched.
-            float shortSide = Mathf.Min(Screen.width, Screen.height);
+            // Measured in inches rather than pixels, because pixels lie: a
+            // phone reports three of them for every one it draws, so counting
+            // them makes the smallest screen in the house look like the
+            // biggest. Roughly: a phone's short side is two or three inches, a
+            // laptop's seven or more.
+            float dpi = Screen.dpi > 1f ? Screen.dpi : 96f;
+            float shortSide = Mathf.Min(Screen.width, Screen.height) / dpi;
             float smallness = Mathf.InverseLerp(roomyShortSide, smallShortSide, shortSide);
             _scaler.referenceResolution = Vector2.Lerp(roomyReference, smallReference, smallness);
 
@@ -160,7 +166,7 @@ namespace PerfectPuzzle.Runtime
             // carries Unity's log, so the build can simply be asked.
             Debug.Log($"ScreenFit: screen {Screen.width}x{Screen.height}, " +
                       $"reference {_scaler.referenceResolution.x}x{_scaler.referenceResolution.y}, " +
-                      $"match {_scaler.matchWidthOrHeight:0.00}, " +
+                      $"match {_scaler.matchWidthOrHeight:0.00}, dpi {Screen.dpi:0}, " +
                       $"scale {_scaler.scaleFactor:0.000} on '{name}'.");
         }
 
