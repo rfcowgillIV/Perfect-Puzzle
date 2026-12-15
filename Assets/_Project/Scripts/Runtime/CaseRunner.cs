@@ -338,8 +338,8 @@ namespace PerfectPuzzle.Runtime
             foreach (Clue _ in notebook.MissingRequiredClues()) remaining++;
 
             Say(remaining == 1
-                ? $"{npc.displayName} folds his arms. \"There's one more thing here you haven't looked at.\""
-                : $"{npc.displayName} folds his arms. \"You've still got {remaining} things to look at before I'll take you seriously.\"",
+                ? $"{npc.displayName} waits, arms folded. \"There's one more thing here you haven't looked at.\""
+                : $"{npc.displayName} waits, arms folded. \"You've still got {remaining} things to look at before I'll take you seriously.\"",
                 npc);
         }
 
