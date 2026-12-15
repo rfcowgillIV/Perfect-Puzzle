@@ -182,6 +182,12 @@ namespace PerfectPuzzle.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true;
             cam.orthographicSize = 3.2f;
+
+            // Without this the decorations keep their world size while the
+            // visible width collapses, and on a phone held upright the
+            // detective's face covers a third of the title screen.
+            var framing = camGo.AddComponent<CameraFraming>();
+            framing.designOrthographicSize = 3.2f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Backdrop;
             cam.transparencySortMode = TransparencySortMode.Perspective;

@@ -2433,6 +2433,11 @@ namespace PerfectPuzzle.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = false;
             cam.fieldOfView = 34f;
+
+            // Holds the room's width when the window is taller than it is
+            // wide, which is how a phone is held by default.
+            var framing = camGo.AddComponent<CameraFraming>();
+            framing.designFieldOfView = 34f;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 60f;
             cam.clearFlags = CameraClearFlags.SolidColor;
