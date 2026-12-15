@@ -72,6 +72,17 @@ for stem, lines in plan.items():
                         '-q:a', '5',
                         f'{OUT}/{lid}.ogg', '-y'], check=True)
 
+        # loudnorm in single-pass leaves the Ogg stream declaring a few tens of
+        # milliseconds more than it actually holds. ffmpeg shrugs; Unity's
+        # importer prints "This source file was truncated" for every such clip,
+        # which is noise in the one log we read to find real problems. A plain
+        # re-encode of what was just written rewrites the length to the truth.
+        # No audio moves: the decoded samples are identical either way.
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', f'{OUT}/{lid}.ogg',
+                        '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5',
+                        f'{OUT}/{lid}.fix.ogg', '-y'], check=True)
+        os.replace(f'{OUT}/{lid}.fix.ogg', f'{OUT}/{lid}.ogg')
+
 json.dump(rows, open('/tmp/cuts.json', 'w'), indent=1)
 
 rows.sort(key=lambda r: r['score'])
