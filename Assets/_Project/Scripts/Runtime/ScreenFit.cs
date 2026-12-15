@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.Runtime
+{
+    /// <summary>
+    /// Makes the interface survive screens it was not drawn for.
+    ///
+    /// Two separate problems, both invisible on a desktop monitor.
+    ///
+    /// ONE: the canvas was set to scale with screen size against a 1920x1080
+    /// reference and left at the default match, which is width only. Width-only
+    /// matching keeps every panel at the same FRACTION of the width and shrinks
+    /// every letter in proportion - so on a phone the notebook still takes its
+    /// quarter of the screen while its text drops to a fifth of the size it was
+    /// designed at. The panel looks right and nothing in it can be read. Below
+    /// the shape it was drawn for, the match moves toward height, which trades
+    /// a little width for letters you can actually see.
+    ///
+    /// TWO: nothing respected the safe area. On a phone with a notch or an
+    /// island, held sideways, the cut-out sits over one end of the screen -
+    /// which is exactly where the notebook and the hint panel live. So every
+    /// child of the canvas is moved under a rect that stops at the safe area,
+    /// once, at startup; anchors are relative to the parent, so each panel then
+    /// hugs the corner of the usable screen rather than the corner of the glass.
+    ///
+    /// Both are re-checked while running rather than set once, because a phone
+    /// gets turned over and a folding phone changes shape in the hand.
+    /// </summary>
+    [RequireComponent(typeof(Canvas))]
+    public class ScreenFit : MonoBehaviour
+    {
+        [Tooltip("At or above this shape, nothing changes and the built look is kept.")]
+        public float wideAspect = 16f / 9f;
+
+        [Tooltip("At or below this shape, scaling is as balanced as it gets.")]
+        public float narrowAspect = 0.6f;
+
+        [Tooltip("How far toward height-matching a narrow screen goes. 0.5 is even-handed.")]
+        public float narrowMatch = 0.5f;
+
+        private CanvasScaler _scaler;
+        private RectTransform _canvasRect;
+        private RectTransform _safeArea;
+
+        private Rect _lastSafe = new Rect(-1f, -1f, -1f, -1f);
+        private int _lastWidth = -1;
+        private int _lastHeight = -1;
+
+        private void Awake()
+        {
+            _scaler = GetComponent<CanvasScaler>();
+            _canvasRect = GetComponent<RectTransform>();
+            MakeSafeAreaParent();
+        }
+
+        /// <summary>
+        /// Slides a rect between the canvas and everything on it. Done in code
+        /// at startup rather than in the builders so that no screen has to be
+        /// rebuilt, and so a panel added later is covered without anyone
+        /// remembering this exists.
+        /// </summary>
+        private void MakeSafeAreaParent()
+        {
+            if (_canvasRect == null) return;
+
+            var existing = _canvasRect.Find("SafeArea") as RectTransform;
+            if (existing != null) { _safeArea = existing; return; }
+
+            var go = new GameObject("SafeArea", typeof(RectTransform));
+            _safeArea = go.GetComponent<RectTransform>();
+            _safeArea.SetParent(_canvasRect, false);
+            _safeArea.anchorMin = Vector2.zero;
+            _safeArea.anchorMax = Vector2.one;
+            _safeArea.offsetMin = Vector2.zero;
+            _safeArea.offsetMax = Vector2.zero;
+            _safeArea.localScale = Vector3.one;
+
+            // Collected first: reparenting while walking the children would
+            // skip half of them.
+            var moving = new List<Transform>();
+            foreach (Transform child in _canvasRect)
+                if (child != _safeArea) moving.Add(child);
+
+            foreach (Transform child in moving) child.SetParent(_safeArea, false);
+
+            // Behind nothing: it holds everything now, so its order is the old
+            // order of the canvas itself.
+            _safeArea.SetAsFirstSibling();
+        }
+
+        private void Update()
+        {
+            if (Screen.width <= 0 || Screen.height <= 0) return;
+
+            Rect safe = Screen.safeArea;
+            if (Screen.width == _lastWidth && Screen.height == _lastHeight && safe == _lastSafe)
+                return;
+
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
+            _lastSafe = safe;
+
+            ApplyMatch();
+            ApplySafeArea(safe);
+        }
+
+        private void ApplyMatch()
+        {
+            if (_scaler == null) return;
+
+            float aspect = (float)Screen.width / Screen.height;
+
+            // 0 at the shape it was drawn for and anything wider, rising to 1
+            // as the screen narrows past that.
+            float narrowness = Mathf.InverseLerp(wideAspect, narrowAspect, aspect);
+
+            _scaler.matchWidthOrHeight = Mathf.Lerp(0f, narrowMatch, narrowness);
+        }
+
+        private void ApplySafeArea(Rect safe)
+        {
+            if (_safeArea == null) return;
+
+            Vector2 min = safe.position;
+            Vector2 max = safe.position + safe.size;
+
+            min.x /= Screen.width;
+            min.y /= Screen.height;
+            max.x /= Screen.width;
+            max.y /= Screen.height;
+
+            // A reported safe area of nothing would hide the whole interface,
+            // which is worse than ignoring it.
+            if (max.x - min.x < 0.2f || max.y - min.y < 0.2f) return;
+
+            _safeArea.anchorMin = min;
+            _safeArea.anchorMax = max;
+            _safeArea.offsetMin = Vector2.zero;
+            _safeArea.offsetMax = Vector2.zero;
+        }
+    }
+}

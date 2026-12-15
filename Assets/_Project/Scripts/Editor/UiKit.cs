@@ -37,6 +37,10 @@ namespace PerfectPuzzle.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
 
+            // Legible letters on a narrow screen, and out from under the
+            // notch on a phone. Added here so every screen gets it.
+            canvasGo.AddComponent<ScreenFit>();
+
             // TMP Essentials are not imported, so everything uses the built-in
             // legacy font. Changing that means importing TMP across every scene.
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
