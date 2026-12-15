@@ -78,9 +78,18 @@ for stem, lines in plan.items():
         # which is noise in the one log we read to find real problems. A plain
         # re-encode of what was just written rewrites the length to the truth.
         # No audio moves: the decoded samples are identical either way.
+        # Via WAV, and that detail is the whole fix: re-encoding Ogg straight
+        # to Ogg carries the wrong length through and Unity still complains.
+        # Decoding to WAV first throws the bad header away, so the new file
+        # declares the samples it actually has. Checked by comparing the
+        # declared duration against the decoded one - they match exactly.
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', f'{OUT}/{lid}.ogg',
+                        '-ac', '1', '-ar', '44100', '-f', 'wav',
+                        f'{OUT}/{lid}.tmp.wav', '-y'], check=True)
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', f'{OUT}/{lid}.tmp.wav',
                         '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '5',
                         f'{OUT}/{lid}.fix.ogg', '-y'], check=True)
+        os.remove(f'{OUT}/{lid}.tmp.wav')
         os.replace(f'{OUT}/{lid}.fix.ogg', f'{OUT}/{lid}.ogg')
 
 json.dump(rows, open('/tmp/cuts.json', 'w'), indent=1)
