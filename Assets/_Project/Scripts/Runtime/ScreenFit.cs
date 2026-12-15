@@ -40,6 +40,18 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How far toward height-matching a narrow screen goes. 0.5 is even-handed.")]
         public float narrowMatch = 0.5f;
 
+        [Tooltip("Short side of a screen counted as roomy. At or above this, nothing changes.")]
+        public float roomyShortSide = 900f;
+
+        [Tooltip("Short side of a screen counted as small. A phone sideways is about this.")]
+        public float smallShortSide = 400f;
+
+        [Tooltip("What the design is treated as being drawn at on a roomy screen.")]
+        public Vector2 roomyReference = new Vector2(1920f, 1080f);
+
+        [Tooltip("What it is treated as on a small one. Smaller here means bigger on screen.")]
+        public Vector2 smallReference = new Vector2(1200f, 675f);
+
         private CanvasScaler _scaler;
         private RectTransform _canvasRect;
         private RectTransform _safeArea;
@@ -123,6 +135,17 @@ namespace PerfectPuzzle.Runtime
         private void ApplyMatch()
         {
             if (_scaler == null) return;
+
+            // Matching deals with the screen's SHAPE. It does nothing about its
+            // SIZE, and a phone held sideways is a perfectly ordinary shape
+            // that happens to be four hundred pixels tall: everything lands at
+            // under half the size it was drawn, which is the whole of why the
+            // game is uncomfortable to play there. So on a small screen the
+            // design is treated as having been drawn smaller, and everything
+            // on it comes out correspondingly bigger. A desktop is untouched.
+            float shortSide = Mathf.Min(Screen.width, Screen.height);
+            float smallness = Mathf.InverseLerp(roomyShortSide, smallShortSide, shortSide);
+            _scaler.referenceResolution = Vector2.Lerp(roomyReference, smallReference, smallness);
 
             float aspect = (float)Screen.width / Screen.height;
 
