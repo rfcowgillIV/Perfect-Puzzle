@@ -72,6 +72,13 @@ namespace PerfectPuzzle.Runtime
         /// than on the floor. Null when the walk was just a walk.
         /// </summary>
         private NpcController _walkingToTalk;
+
+        // Stuck watchdog. Being unable to move is the one failure that ends a
+        // playthrough, and from a screenshot it looks identical to a player
+        // who simply is not pressing anything. So the game says so itself.
+        private float _wantedToMoveFor;
+        private Vector3 _watchdogFrom;
+        private bool _reportedStuck;
         private Vector3 _lastPosition;
         private float _stuckFor;
 
@@ -105,6 +112,7 @@ namespace PerfectPuzzle.Runtime
 
             Move(input);
             Unwedge();
+            WatchForStuck(input);
             Animate(input);
             FindNearestInteractable();
             HandleExamine();
@@ -127,6 +135,52 @@ namespace PerfectPuzzle.Runtime
         /// the shortest way out of it. When he is not stuck - which is almost
         /// always - this finds nothing and does nothing.
         /// </summary>
+        private void WatchForStuck(Vector2 input)
+        {
+            bool wants = input.sqrMagnitude > 0.0001f || _walkingTo != null;
+            if (!wants)
+            {
+                _wantedToMoveFor = 0f;
+                _reportedStuck = false;
+                _watchdogFrom = transform.position;
+                return;
+            }
+
+            if (Vector3.SqrMagnitude(transform.position - _watchdogFrom) > 0.04f)
+            {
+                _wantedToMoveFor = 0f;
+                _reportedStuck = false;
+                _watchdogFrom = transform.position;
+                return;
+            }
+
+            _wantedToMoveFor += Time.deltaTime;
+            if (_wantedToMoveFor < 2.5f || _reportedStuck) return;
+
+            _reportedStuck = true;
+
+            string pressing = "nothing";
+            Collider[] touching = new Collider[8];
+            Vector3 centre = transform.position + _controller.center;
+            float radius = Mathf.Max(0.01f, _controller.radius) + 0.05f;
+            float half = Mathf.Max(0f, _controller.height * 0.5f - radius);
+            int n = Physics.OverlapCapsuleNonAlloc(
+                centre - Vector3.up * half, centre + Vector3.up * half, radius,
+                touching, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (touching[i] == null || touching[i].transform == transform) continue;
+                NpcController who = touching[i].GetComponentInParent<NpcController>();
+                pressing = who != null ? "character " + who.displayName
+                                       : "prop " + touching[i].name;
+                if (who != null) break;   // a character is the interesting case
+            }
+
+            Debug.LogWarning(
+                $"STUCK: wanted to move for {_wantedToMoveFor:0.0}s at " +
+                $"{transform.position} without moving; pressed against {pressing}.");
+        }
+
         private void Unwedge()
         {
             if (_controller == null) return;
@@ -158,9 +212,24 @@ namespace PerfectPuzzle.Runtime
                 direction.y = 0f;
                 if (direction.sqrMagnitude < 0.000001f) continue;
 
+                Vector3 shove = direction.normalized * Mathf.Min(distance, 0.25f);
+
+                // A character who has walked up to the detective must give way,
+                // not the detective. Pushing him out instead lets the character
+                // close the gap again next frame, and the two of them hold each
+                // other in place: he cannot walk, cannot reach the person he is
+                // standing next to, and the case cannot be finished. Moving the
+                // character keeps everyone solid without the deadlock.
+                NpcController blocker = other.GetComponentInParent<NpcController>();
+                if (blocker != null)
+                {
+                    blocker.transform.position -= shove;
+                    continue;
+                }
+
                 // A shove, not a teleport: whatever has gone wrong, being flung
                 // across the room is not the better outcome.
-                transform.position += direction.normalized * Mathf.Min(distance, 0.25f);
+                transform.position += shove;
             }
         }
 
