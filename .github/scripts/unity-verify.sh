@@ -28,7 +28,20 @@ set -u
 image="$1"
 mkdir -p unity-logs Builds
 
-docker pull -q "$image"
+# Docker Hub rate-limits anonymous pulls per IP, and GitHub runners share
+# addresses, so a second pull of a multi-gigabyte Unity image within the hour
+# can come back 429 and kill the run before Unity is even reached. That is a
+# queueing problem, not a broken build: wait and ask again.
+for attempt in 1 2 3 4; do
+  if docker pull -q "$image"; then break; fi
+  if [ "$attempt" -eq 4 ]; then
+    echo "::error title=Could not pull the Unity image::Docker Hub refused four times (usually 429 Too Many Requests, a shared-runner rate limit). Re-run the job in a little while."
+    exit 1
+  fi
+  pause=$((attempt * 90))
+  echo "== Could not pull $image (attempt $attempt of 4). Waiting ${pause}s."
+  sleep "$pause"
+done
 
 docker run --rm \
   -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
