@@ -71,6 +71,10 @@ namespace PerfectPuzzle.Runtime
         /// Who he set off to talk to, when the tap was on a character rather
         /// than on the floor. Null when the walk was just a walk.
         /// </summary>
+        // Tried in order when he stops making ground, one per SidestepSeconds.
+        private static readonly float[] Sidesteps = { 35f, -35f, 70f, -70f, 110f, -110f };
+        private const float SidestepSeconds = 0.4f;
+
         private NpcController _walkingToTalk;
 
         // Stuck watchdog. Being unable to move is the one failure that ends a
@@ -290,30 +294,41 @@ namespace PerfectPuzzle.Runtime
             //
             // No pathfinding: these rooms are eleven tiles wide with furniture
             // round the edges, and A* over that is machinery to solve a
-            // problem that one sidestep solves. When he stops making ground,
-            // he tries the same heading turned sixty degrees - consistently
-            // the same way per attempt, so he commits to going round one side
-            // rather than jittering between two - and gives up after a second
-            // of getting nowhere, which is roughly when a player would.
+            // problem a sidestep solves. When he stops making ground he tries
+            // his heading turned aside - a narrow angle first, then wider -
+            // committing to one side per attempt rather than jittering between
+            // two, and gives up after about two and a half seconds, which is
+            // roughly when a player would. The angles are in Sidesteps.
             bool blocked = Vector3.SqrMagnitude(here - _lastPosition) < 0.000004f;
             _lastPosition = here;
 
             if (blocked)
             {
                 _stuckFor += Time.deltaTime;
-                if (_stuckFor > 1f)
+
+                int slot = (int)(_stuckFor / SidestepSeconds);
+                if (slot >= Sidesteps.Length)
                 {
                     _walkingTo = null;
                     _walkingToTalk = null;
                     return Vector2.zero;
                 }
 
-                // One way for half a second, then the other. Picking a side
-                // from the geometry needs to know where the obstacle is, and
-                // the only thing actually known here is that he is not moving
-                // - so he tries left, then right, then stops. Two attempts
-                // clear a table corner, which is the obstacle that exists.
-                step = Quaternion.AngleAxis(_stuckFor < 0.5f ? 60f : -60f, Vector3.up) * step;
+                // Alternating sides, opening out. Sixty degrees each way for
+                // half a second cleared a table corner and nothing else: on
+                // Dec 16 the watchdog caught him stopped dead against a
+                // CANDLESTAND - a prop barely wider than he is - because the
+                // two angles it tried both still clipped it, and then it gave
+                // up. He was not stuck; he had simply stopped, with no
+                // feedback, halfway to where the player clicked.
+                //
+                // Picking a side from the geometry would need to know where
+                // the obstacle is, and all that is known here is that he is
+                // not moving. So he tries a narrow step first, which clears a
+                // thin prop, then wider ones, which clear a table and then a
+                // bench. Still no pathfinding, and still nothing that can
+                // loop: the budget is fixed and runs out.
+                step = Quaternion.AngleAxis(Sidesteps[slot], Vector3.up) * step;
             }
             else
             {
