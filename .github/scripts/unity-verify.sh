@@ -50,48 +50,71 @@ docker run --rm \
       return 0
     }
 
-    echo "== Checking whether the licence file works on its own"
-    licensed=0
-    unity-editor -batchmode -nographics -quit \
-      -projectPath /BlankProject -logFile /work/unity-logs/activate.log
-    worked $? /work/unity-logs/activate.log && licensed=1
-    [ "$licensed" -eq 1 ] || echo "   the file got no entitlement; trying the other paths"
+    try_for_a_seat() {
+      echo "== Checking whether the licence file works on its own"
+      licensed=0
+      unity-editor -batchmode -nographics -quit \
+        -projectPath /BlankProject -logFile /work/unity-logs/activate.log
+      worked $? /work/unity-logs/activate.log && licensed=1
+      [ "$licensed" -eq 1 ] || echo "   the file got no entitlement; trying the other paths"
 
-    took_a_seat=0
-    if [ "$licensed" -ne 1 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
-      if [ -n "${UNITY_SERIAL:-}" ]; then
-        echo "== Trying the serial from the licence file, with credentials"
-        unity-editor -batchmode -nographics -quit -serial "$UNITY_SERIAL" \
-          -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-          -projectPath /BlankProject -logFile /work/unity-logs/activate-credentials.log
-        worked $? /work/unity-logs/activate-credentials.log && took_a_seat=1
-      fi
-      if [ "$took_a_seat" -ne 1 ]; then
-        echo "== Trying credentials on their own"
-        unity-editor -batchmode -nographics -quit \
-          -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-          -projectPath /BlankProject -logFile /work/unity-logs/activate-login.log
-        worked $? /work/unity-logs/activate-login.log && took_a_seat=1
-      fi
+      :
+      if [ "$licensed" -ne 1 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
+        if [ -n "${UNITY_SERIAL:-}" ]; then
+          echo "== Trying the serial from the licence file, with credentials"
+          unity-editor -batchmode -nographics -quit -serial "$UNITY_SERIAL" \
+            -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+            -projectPath /BlankProject -logFile /work/unity-logs/activate-credentials.log
+          worked $? /work/unity-logs/activate-credentials.log && took_a_seat=1
+        fi
+        if [ "$took_a_seat" -ne 1 ]; then
+          echo "== Trying credentials on their own"
+          unity-editor -batchmode -nographics -quit \
+            -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+            -projectPath /BlankProject -logFile /work/unity-logs/activate-login.log
+          worked $? /work/unity-logs/activate-login.log && took_a_seat=1
+        fi
 
-      # The Unity licensing client is the only route left to a Personal seat.
-      # Its flags are undocumented and Unity has changed them without notice,
-      # so read them out of --help rather than assuming they are there.
-      if [ "$took_a_seat" -ne 1 ] && [ -x "$client" ]; then
-        echo "== Trying the Unity licensing client for a Personal seat"
-        help=$("$client" --help 2>&1 || true)
-        flags="--activate-ulf --username $UNITY_EMAIL --password $UNITY_PASSWORD"
-        case "$help" in *--include-personal*) flags="$flags --include-personal";; esac
-        # shellcheck disable=SC2086
-        "$client" $flags > /work/unity-logs/activate-personal.log 2>&1
-        rc=$?
-        cat /work/unity-logs/activate-personal.log
-        if [ $rc -eq 0 ] && ! grep -qiE "$refused|error" /work/unity-logs/activate-personal.log; then
-          took_a_seat=1
-          case "$help" in *--return-ulf*) echo "personal" > /work/unity-logs/seat.kind;; esac
+        # The Unity licensing client is the only route left to a Personal seat.
+        # Its flags are undocumented and Unity has changed them without notice,
+        # so read them out of --help rather than assuming they are there.
+        if [ "$took_a_seat" -ne 1 ] && [ -x "$client" ]; then
+          echo "== Trying the Unity licensing client for a Personal seat"
+          help=$("$client" --help 2>&1 || true)
+          flags="--activate-ulf --username $UNITY_EMAIL --password $UNITY_PASSWORD"
+          case "$help" in *--include-personal*) flags="$flags --include-personal";; esac
+          # shellcheck disable=SC2086
+          "$client" $flags > /work/unity-logs/activate-personal.log 2>&1
+          rc=$?
+          cat /work/unity-logs/activate-personal.log
+          if [ $rc -eq 0 ] && ! grep -qiE "$refused|error" /work/unity-logs/activate-personal.log; then
+            took_a_seat=1
+            case "$help" in *--return-ulf*) echo "personal" > /work/unity-logs/seat.kind;; esac
+          fi
         fi
       fi
-    fi
+
+      [ "$licensed" -eq 1 ] || [ "$took_a_seat" -eq 1 ]
+    }
+
+    # Unity Hub on a developer machine renews the account Personal activation
+    # about every two hours, and for a short window around that renewal there
+    # is no free seat for anyone else. On Dec 15 the build that failed landed
+    # 17 minutes after one such renewal; the build 19 minutes BEFORE it, on the
+    # same image with the same licence file, was green. So a refusal here is
+    # usually a moment rather than a state, and the right response is to wait
+    # and ask again - not to fail the run and send somebody to read a log.
+    licensed=0
+    took_a_seat=0
+    attempt=1
+    while : ; do
+      try_for_a_seat && break
+      [ "$attempt" -ge 4 ] && break
+      pause=$((attempt * 60))
+      echo "== No seat free (attempt $attempt of 4). Waiting ${pause}s in case a machine is renewing its activation."
+      sleep "$pause"
+      attempt=$((attempt + 1))
+    done
 
     echo "== Verifying and building"
     timeout --signal=KILL 5400 unity-editor -batchmode -nographics -accept-apiupdate \
