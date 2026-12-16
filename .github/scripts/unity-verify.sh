@@ -3,19 +3,27 @@
 # license seat if it took one. Used by .github/workflows/ci.yml.
 #   unity-verify.sh <image>
 #
-# Licensing order matters here, and it is the opposite of what it was.
+# Licensing, in the order the paths are tried.
 #
-# The license file is tried ON ITS OWN first, with no username or password.
-# That is the path that works for a license obtained for CI (see
-# .github/workflows/license-request.yml): Unity reads Unity_lic.ulf from disk
-# and never touches the network. Credentials are only a fallback, because
-# batchmode login fails outright on any Unity account with two-factor
-# authentication, and failing there used to mask a licence that was fine.
+# 1. The .ulf file on its own, no network. 2. A serial plus credentials.
+# 3. Credentials alone. 4. Unity's own licensing client, which is the only
+#    path that can still take a *Personal* seat: Unity retired offline/manual
+#    activation for Personal licences, so license.unity3d.com/manual now
+#    answers "offline activation is available only for Enterprise and
+#    Industry seats" and a fresh .ulf cannot be obtained for a free account.
 #
-# A seat is only returned if one was actually taken. Personal licenses allow a
+# ACTIVATION IS JUDGED BY THE LOG, NOT BY THE EXIT CODE. Unity exits 0 from
+# an activation that got nothing: on Dec 15 it logged
+#   Error: Code 404 ... Found 0 entitlement groups and 0 free entitlements
+# and returned success, so this script set licensed=1, skipped all three
+# fallbacks, and the build died at the verify step claiming the file was
+# machine-bound and the account had 2FA. Neither was true - no login was ever
+# attempted. An exit code that can be 0 while the thing failed is not a check.
+#
+# A seat is only returned if one was actually taken. Personal licences allow a
 # small number of simultaneous activations, so a run that dies holding a seat
-# costs the next one - but a file-based licence takes no seat, and
-# -returnlicense needs the very credentials that may have failed above.
+# costs the next one - and so does a developer machine left signed in to Unity
+# Hub, which holds a Personal seat until it signs out.
 set -u
 image="$1"
 mkdir -p unity-logs Builds
@@ -28,28 +36,60 @@ docker run --rm \
   -v "$GITHUB_WORKSPACE":/work -w /work \
   "$image" \
   bash -c '
+    client=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
     mkdir -p /BlankProject/Assets /root/.local/share/unity3d/Unity
     printf "%s" "$UNITY_LICENSE" > /root/.local/share/unity3d/Unity/Unity_lic.ulf
+
+    # A licence attempt counts only if the log shows no refusal. Unity exits 0
+    # while holding nothing, so the exit code on its own proves very little.
+    refused="No valid Unity Editor license|Found 0 entitlement groups|license activation failed|Failed to login|serial invalid"
+    worked() {
+      [ "$1" -eq 0 ] || return 1
+      [ -f "$2" ] || return 1
+      grep -qiE "$refused" "$2" && return 1
+      return 0
+    }
 
     echo "== Checking whether the licence file works on its own"
     licensed=0
     unity-editor -batchmode -nographics -quit \
-      -projectPath /BlankProject -logFile /work/unity-logs/activate.log && licensed=1
+      -projectPath /BlankProject -logFile /work/unity-logs/activate.log
+    worked $? /work/unity-logs/activate.log && licensed=1
+    [ "$licensed" -eq 1 ] || echo "   the file got no entitlement; trying the other paths"
 
     took_a_seat=0
     if [ "$licensed" -ne 1 ] && [ -n "${UNITY_EMAIL:-}" ] && [ -n "${UNITY_PASSWORD:-}" ]; then
-      echo "== Licence file was not accepted on its own; falling back to credentials"
       if [ -n "${UNITY_SERIAL:-}" ]; then
+        echo "== Trying the serial from the licence file, with credentials"
         unity-editor -batchmode -nographics -quit -serial "$UNITY_SERIAL" \
           -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-          -projectPath /BlankProject -logFile /work/unity-logs/activate-credentials.log \
-          && took_a_seat=1
+          -projectPath /BlankProject -logFile /work/unity-logs/activate-credentials.log
+        worked $? /work/unity-logs/activate-credentials.log && took_a_seat=1
       fi
       if [ "$took_a_seat" -ne 1 ]; then
+        echo "== Trying credentials on their own"
         unity-editor -batchmode -nographics -quit \
           -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-          -projectPath /BlankProject -logFile /work/unity-logs/activate-credentials.log \
-          && took_a_seat=1
+          -projectPath /BlankProject -logFile /work/unity-logs/activate-login.log
+        worked $? /work/unity-logs/activate-login.log && took_a_seat=1
+      fi
+
+      # The Unity licensing client is the only route left to a Personal seat.
+      # Its flags are undocumented and Unity has changed them without notice,
+      # so read them out of --help rather than assuming they are there.
+      if [ "$took_a_seat" -ne 1 ] && [ -x "$client" ]; then
+        echo "== Trying the Unity licensing client for a Personal seat"
+        help=$("$client" --help 2>&1 || true)
+        flags="--activate-ulf --username $UNITY_EMAIL --password $UNITY_PASSWORD"
+        case "$help" in *--include-personal*) flags="$flags --include-personal";; esac
+        # shellcheck disable=SC2086
+        "$client" $flags > /work/unity-logs/activate-personal.log 2>&1
+        rc=$?
+        cat /work/unity-logs/activate-personal.log
+        if [ $rc -eq 0 ] && ! grep -qiE "$refused|error" /work/unity-logs/activate-personal.log; then
+          took_a_seat=1
+          case "$help" in *--return-ulf*) echo "personal" > /work/unity-logs/seat.kind;; esac
+        fi
       fi
     fi
 
@@ -62,9 +102,16 @@ docker run --rm \
     echo "$code" > /work/unity-logs/verify.code
 
     if [ "$took_a_seat" -eq 1 ]; then
-      unity-editor -batchmode -nographics -quit -returnlicense \
-        -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
-        -logFile /work/unity-logs/return.log
+      # A seat taken by the licensing client has to be given back the same way;
+      # -returnlicense does not know about it. Leaving one held costs the next run.
+      if [ -s /work/unity-logs/seat.kind ]; then
+        "$client" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" \
+          > /work/unity-logs/return.log 2>&1 || true
+      else
+        unity-editor -batchmode -nographics -quit -returnlicense \
+          -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" \
+          -logFile /work/unity-logs/return.log
+      fi
     fi
     rm -f /root/.local/share/unity3d/Unity/Unity_lic.ulf
     chown -R "$HOST_UID:$HOST_GID" /work
@@ -79,9 +126,14 @@ grep -E "\[CI\]" unity-logs/verify.log 2>/dev/null | sed 's/^.*\[CI\]/[CI]/' | h
 if [ "$code" != "0" ]; then
   # A licensing failure has a specific remedy, and saying so beats making the
   # next person work it out from a wall of Unity log a second time.
-  if grep -qiE "No valid Unity Editor license|Failed to login|license activation failed" \
-       unity-logs/verify.log unity-logs/activate.log unity-logs/activate-credentials.log 2>/dev/null; then
-    echo "::error title=Unity could not get a licence::The UNITY_LICENSE file was not accepted in the container and credential login did not work either. A licence copied from a developer's own machine is bound to that machine, and batchmode login fails on accounts with two-factor auth. Run the 'Request a CI licence file' workflow, upload the .alf it produces at https://license.unity3d.com/manual, and paste the .ulf you get back over the UNITY_LICENSE secret."
+  if grep -qiE "No valid Unity Editor license|Failed to login|license activation failed|Found 0 entitlement groups" \
+       unity-logs/verify.log unity-logs/activate*.log 2>/dev/null; then
+    # Say what the log actually said. The previous version of this message
+    # asserted machine binding and two-factor auth without checking either,
+    # and sent the next person to a page Unity has since retired.
+    why=$(grep -hoiE "Found 0 entitlement groups[^\"]*|serial invalid|Machine bindings don.t match|Failed to login[^\"]*" \
+          unity-logs/verify.log unity-logs/activate*.log 2>/dev/null | sort -u | head -3 | tr '\n' ' ')
+    echo "::error title=Unity could not get a licence::Unity refused every activation path. What it said: ${why:-see unity-logs/*.log}. Most likely causes, in order: (1) the account's Personal seat is held somewhere else - signing out of Unity Hub on your Macs returns it, and is free; (2) the UNITY_LICENSE .ulf has lapsed - note that Unity has retired offline activation for Personal licences, so license.unity3d.com/manual can no longer issue a replacement for a free account; (3) UNITY_EMAIL / UNITY_PASSWORD are wrong, or the account has two-factor auth, which blocks headless login. Check unity-logs/activate*.log for which path got closest."
   fi
 
   msg=$(grep -E "error CS[0-9]+|\[CI\] error|BuildFailedException|Exception:|licens|Failed to" \

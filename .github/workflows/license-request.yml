@@ -1,9 +1,19 @@
 # Asks Unity for a licence that belongs to CI.
 #
-# Run this by hand (Actions > Request a CI licence file > Run workflow) when
-# activation fails. It produces a .alf request file as an artifact. Upload that
-# at https://license.unity3d.com/manual, download the .ulf you get back, and
-# paste its contents over the UNITY_LICENSE secret.
+# ⚠ READ THIS BEFORE RUNNING IT. Unity has retired offline/manual activation
+# for PERSONAL licences: license.unity3d.com/manual now answers that offline
+# activation is for Enterprise and Industry seats only, so the .alf this
+# produces will not come back as a .ulf on a free account. It is kept for a
+# paid seat, and because the .alf is still the right artefact if Unity ever
+# reopens the route.
+#
+# On a Personal account the working paths are, in order: free the seat (signing
+# out of Unity Hub on your own machines returns it), then UNITY_EMAIL plus
+# UNITY_PASSWORD, which .github/scripts/unity-verify.sh now also tries through
+# Unity.Licensing.Client - the only route that can still take a Personal seat.
+#
+# Run this by hand (Actions > Request a CI licence file > Run workflow). It
+# produces a .alf request file as an artifact.
 #
 # Why this exists: the Unity_lic.ulf on a developer's own machine is bound to
 # that machine's hardware ID. Copying it into a container does not work - Unity
@@ -78,4 +88,5 @@ jobs:
 
       - name: What to do next
         run: |
-          echo "::notice title=Next steps::Download the unity-activation-request artifact, upload the .alf at https://license.unity3d.com/manual, then paste the .ulf you get back over the UNITY_LICENSE secret."
+          echo "::warning title=Personal licences cannot use this::Unity retired offline activation for Personal seats - license.unity3d.com/manual will not issue a .ulf for a free account. This artefact is only useful on a paid seat. On Personal, free the seat by signing out of Unity Hub on your own machines, and let CI activate with UNITY_EMAIL and UNITY_PASSWORD."
+          echo "::notice title=If you do have a paid seat::Download the unity-activation-request artifact, upload the .alf at https://license.unity3d.com/manual, then paste the .ulf you get back over the UNITY_LICENSE secret."
