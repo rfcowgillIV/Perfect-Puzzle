@@ -303,14 +303,24 @@ namespace PerfectPuzzle.EditorTools
             {
                 float y = top - i * step;
 
+                // The two columns meet in the middle with a 20-unit gutter
+                // between them: the action's rect ends at -105 and the
+                // binding's begins at -85. Built flush the first time, which
+                // read as "MoveW A S D" - right-aligned text against
+                // left-aligned text with nothing in between.
+                //
+                // The outer edges stop at -420 and 420, which is inside an
+                // 860-unit canvas - the width the live build reports for a
+                // phone held upright. Clamping can only widen the gutter,
+                // since it shrinks each rect about its own centre.
                 Text action = MakeText(panel, $"Action{i}", rows[i, 0], font, 24,
                                        FontStyle.Bold, ink);
-                Centre(action.rectTransform, new Vector2(-250f, y), new Vector2(320f, 46f));
+                Centre(action.rectTransform, new Vector2(-262.5f, y), new Vector2(315f, 46f));
                 action.alignment = TextAnchor.MiddleRight;
 
                 Text bind = MakeText(panel, $"Bind{i}", rows[i, 1], font, 22,
                                      FontStyle.Normal, key);
-                Centre(bind.rectTransform, new Vector2(190f, y), new Vector2(560f, 46f));
+                Centre(bind.rectTransform, new Vector2(167.5f, y), new Vector2(505f, 46f));
                 bind.alignment = TextAnchor.MiddleLeft;
                 bind.horizontalOverflow = HorizontalWrapMode.Wrap;
             }
