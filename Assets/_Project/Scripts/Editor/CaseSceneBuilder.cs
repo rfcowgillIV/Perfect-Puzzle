@@ -1045,17 +1045,43 @@ namespace PerfectPuzzle.EditorTools
         /// matches the art exactly feels sticky, because the player catches on
         /// corners they can see past; a little under plays better.
         /// </summary>
+        /// <summary>The rotation PlaceFlat uses. A tile wearing it is floor.</summary>
+        private static readonly Quaternion FlatOnGround = Quaternion.Euler(90f, 0f, 0f);
+
         private static void MakePropsSolid(Transform room)
         {
+            int solid = 0;
+
             foreach (Transform child in room)
             {
+                // Anything LAID FLAT is floor, whatever it happens to be
+                // called. This used to be a name check for "floor_", and the
+                // rugs are called "rug_" - so every rug tile in the game was a
+                // solid box 1.1 tall, and a rug was a grid of invisible
+                // pillars with 0.38 between them. The detective is 0.60 wide.
+                // He could not pass between two tiles of a rug, and the four
+                // corners where seams cross are pockets he cannot get out of.
+                //
+                // Found by the stuck watchdog in Case 1, which reported him
+                // pressed against the chair - the nearest prop, and not the
+                // one holding him. The rule was always "the floor must not
+                // trap the player"; it was just written against a name.
+                if (Quaternion.Angle(child.localRotation, FlatOnGround) < 1f) continue;
+
                 if (child.name.StartsWith("floor_") || child.name.StartsWith("wall")) continue;
                 if (child.localPosition.y > 0.9f) continue;   // hung on a wall
 
                 var box = child.gameObject.AddComponent<BoxCollider>();
                 box.size = new Vector3(0.62f, 1.1f, 0.62f);
                 box.center = new Vector3(0f, 0.05f, 0f);
+                solid++;
             }
+
+            // Shipped with the fix, because this bug was invisible for weeks
+            // and the thing that hid it was that nobody had a number. A room
+            // of furniture is a dozen or two; a room whose floor has gone
+            // solid is sixty or more, and the jump is obvious in the log.
+            Debug.Log($"Props: {room.name} has {solid} solid of {room.childCount}.");
         }
 
         // ---------- the places ----------
