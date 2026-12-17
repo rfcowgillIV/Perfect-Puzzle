@@ -164,7 +164,7 @@ namespace PerfectPuzzle.EditorTools
             // partly opaque, so this line sits over whatever the room has
             // there - in Case 3 that is the detective himself, and at 0.5
             // grey it vanished into him.
-            Text hint = MakeText(scrim, "Hint", "Escape or P to close  ·  V switches voices",
+            Text hint = MakeText(scrim, "Hint", "Menu, Escape or P opens this  ·  V switches voices",
                                  font, 18, FontStyle.Normal,
                                  new Color(0.74f, 0.74f, 0.78f));
             Centre(hint.rectTransform, new Vector2(0f, -390f), new Vector2(800f, 40f));
