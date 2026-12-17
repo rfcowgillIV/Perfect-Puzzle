@@ -2623,9 +2623,33 @@ namespace PerfectPuzzle.EditorTools
             tabLabel.alignment = TextAnchor.MiddleCenter;
             tabLabel.fontSize = 18;
 
+            // Closed, the tab becomes a little notebook instead of a word.
+            // A folded page leaves a skewed sliver hanging off the edge, which
+            // on a phone reads as something broken rather than something shut
+            // - and it eats a strip of a screen that has none to spare. Drawn
+            // from plain rectangles rather than art, so it stays crisp at any
+            // size and there is no sprite to keep in step.
+            RectTransform icon = MakePanel(tabRt, "Icon",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(30f, 36f), new Color(0.93f, 0.90f, 0.80f, 1f));
+            MakePanel(icon, "Spine", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0f, 18f), new Vector2(7f, 36f), new Color(0.42f, 0.36f, 0.25f, 1f));
+            for (int line = 0; line < 3; line++)
+            {
+                MakePanel(icon, $"Rule{line}", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                    new Vector2(12f, -9f - line * 8f), new Vector2(13f, 2f),
+                    new Color(0.42f, 0.36f, 0.25f, 0.55f));
+            }
+
             book.tab = tabRt;
             book.tabLabel = tabLabel;
             book.tabButton = tabButton;
+            book.tabIcon = icon;
+
+            // Shut, the page is gone and the tab is all there is, so the tab
+            // has to be what you drag.
+            var tabDrag = tabButton.gameObject.AddComponent<NotebookTabDrag>();
+            tabDrag.book = book;
 
             // --- prompt ---
             RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",

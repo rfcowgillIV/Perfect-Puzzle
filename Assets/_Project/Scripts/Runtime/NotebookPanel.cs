@@ -49,6 +49,15 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Gap between the page's visible edge and the tab.")]
         public float tabGap = 4f;
 
+        [Tooltip("The little notebook drawn on the tab, shown once it is shut.")]
+        public RectTransform tabIcon;
+
+        [Tooltip("The tab's size with a word on it.")]
+        public Vector2 tabOpenSize = new Vector2(150f, 44f);
+
+        [Tooltip("The tab's size once it is just an icon.")]
+        public Vector2 tabShutSize = new Vector2(56f, 56f);
+
         [Tooltip("Seconds for the fold.")]
         public float fold = 0.26f;
 
@@ -77,6 +86,7 @@ namespace PerfectPuzzle.Runtime
         private bool _ready;
 
         private CanvasGroup _group;
+        private CanvasGroup _iconGroup;
         private Vector2 _lastCanvasSize = Vector2.zero;
         private Transform _player;
         private Camera _cam;
@@ -88,6 +98,13 @@ namespace PerfectPuzzle.Runtime
             _spineAt = panel.anchoredPosition;
 
             if (tabButton != null) tabButton.onClick.AddListener(TabPressed);
+
+            if (tabIcon != null)
+            {
+                _iconGroup = tabIcon.GetComponent<CanvasGroup>();
+                if (_iconGroup == null) _iconGroup = tabIcon.gameObject.AddComponent<CanvasGroup>();
+                _iconGroup.blocksRaycasts = false;   // the tab takes the press
+            }
 
             _group = panel.GetComponent<CanvasGroup>();
             if (_group == null) _group = panel.gameObject.AddComponent<CanvasGroup>();
@@ -246,15 +263,45 @@ namespace PerfectPuzzle.Runtime
             // it back the sense of a cover swinging away rather than a window
             // being closed.
             float shut = Mathf.Clamp01(1f - e);
+
+            // It swings AND shrinks away, into the tab rather than down to an
+            // edge. Folded flat it left a skewed sliver standing against the
+            // side of the screen, which read as something broken and took a
+            // strip of a phone that has none to spare. Now the page gathers
+            // itself into the little notebook on the tab, and the tab is the
+            // whole of what a shut notebook looks like.
+            float grow = Mathf.Max(0f, e);
             panel.localRotation = Quaternion.Euler(0f, angle, -3f * shut);
-            panel.localScale = new Vector3(1f, 1f - 0.05f * shut, 1f);
+            panel.localScale = new Vector3(grow, grow * (1f - 0.05f * shut), 1f);
 
             if (tab == null) return;
 
+            // The tab carries a word when there is room for one and the icon
+            // when there is not, so a shut notebook is a thing you press
+            // rather than a label you read past.
+            float open = Mathf.Clamp01(e);
+            tab.sizeDelta = Vector2.Lerp(tabShutSize, tabOpenSize, open);
+
+            if (tabLabel != null)
+            {
+                Color ink = tabLabel.color;
+                ink.a = Mathf.Clamp01(open * 2f - 1f);
+                tabLabel.color = ink;
+            }
+
+            if (tabIcon != null)
+            {
+                float showIcon = Mathf.Clamp01(1f - open * 2f);
+                tabIcon.localScale = Vector3.one * Mathf.Lerp(0.6f, 1f, showIcon);
+                if (_iconGroup != null) _iconGroup.alpha = showIcon;
+            }
+
             // The page foreshortens as it swings, so the tab follows its
             // visible edge rather than sitting at a fixed offset. The cosine of
-            // the fold angle is exactly how wide the page still looks.
-            float showing = panel.rect.width * Mathf.Cos(angle * Mathf.Deg2Rad);
+            // the fold angle is how wide the page still looks, and the shrink
+            // is how much of that is left - so once it is shut the tab sits on
+            // the spine, which is exactly where the icon belongs.
+            float showing = panel.rect.width * Mathf.Cos(angle * Mathf.Deg2Rad) * grow;
             tab.anchoredPosition = new Vector2(_spineAt.x + showing + tabGap,
                                                _spineAt.y - 16f);
         }
