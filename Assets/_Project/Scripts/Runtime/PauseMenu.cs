@@ -43,6 +43,11 @@ namespace PerfectPuzzle.Runtime
         public Button voiceButton;
         public Text voiceLabel;
 
+        [Header("Controls map")]
+        public Button controlsButton;
+        public GameObject controlsPanel;
+        public Button controlsBackButton;
+
         private bool _paused;
 
         private void Start()
@@ -90,6 +95,24 @@ namespace PerfectPuzzle.Runtime
                     GameFlow.GoToTitle();
                 });
 
+            if (controlsPanel != null) controlsPanel.SetActive(false);
+
+            if (controlsButton != null)
+                controlsButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    if (controlsPanel == null) return;
+                    controlsPanel.transform.SetAsLastSibling();
+                    controlsPanel.SetActive(true);
+                });
+
+            if (controlsBackButton != null)
+                controlsBackButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    if (controlsPanel != null) controlsPanel.SetActive(false);
+                });
+
             if (voiceButton != null)
                 voiceButton.onClick.AddListener(() =>
                 {
@@ -112,6 +135,16 @@ namespace PerfectPuzzle.Runtime
 
             if (k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)
             {
+                // Escape backs out one layer at a time. Straight to the game
+                // from the control map would be a surprise: the player asked
+                // for the menu, then asked for the map, and pressing Escape
+                // once should undo the second thing rather than both.
+                if (_paused && controlsPanel != null && controlsPanel.activeSelf)
+                {
+                    controlsPanel.SetActive(false);
+                    return;
+                }
+
                 if (_paused) Resume();
                 else Pause();
             }
@@ -135,8 +168,19 @@ namespace PerfectPuzzle.Runtime
             // Hidden entirely when there is nothing recorded to switch to: a
             // control that does the same thing in both positions is worse than
             // no control.
+            bool voices = VoicePlayer.AnyRecordings;
             if (voiceButton != null)
-                voiceButton.gameObject.SetActive(VoicePlayer.AnyRecordings);
+                voiceButton.gameObject.SetActive(voices);
+
+            // Controls shares a row with Voices. With nothing recorded there
+            // is no Voices button, and a lone button sitting off to the right
+            // of centre reads as a layout bug, so it takes the whole row.
+            if (controlsButton != null)
+            {
+                var rt = controlsButton.GetComponent<RectTransform>();
+                rt.anchoredPosition = new Vector2(voices ? 122f : 0f, -230f);
+                rt.sizeDelta = new Vector2(voices ? 235f : 380f, 64f);
+            }
 
             if (voiceLabel != null)
                 voiceLabel.text = VoicePlayer.UseRecorded
@@ -156,6 +200,12 @@ namespace PerfectPuzzle.Runtime
             // reordered it, asking for the top at the moment it is needed
             // cannot be undone by anything that happened earlier.
             if (panel != null) panel.transform.SetAsLastSibling();
+
+            // Always opens on the menu itself, never where it was left. Pause,
+            // read the map, resume, pause again twenty minutes later and the
+            // map is not what you were reaching for.
+            if (controlsPanel != null) controlsPanel.SetActive(false);
+
             Fill();
             if (panel != null) panel.SetActive(true);
             Time.timeScale = 0f;

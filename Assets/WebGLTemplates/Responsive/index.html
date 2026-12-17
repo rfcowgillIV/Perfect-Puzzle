@@ -6,6 +6,22 @@
          rounded corners and island; Unity then reports a real safe area. -->
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>{{{ PRODUCT_NAME }}}</title>
+
+    <!-- Added to the Home Screen, the game opens without Safari's address bar
+         and tab strip, which on a phone in landscape were eating roughly a
+         third of the height. iOS has no Fullscreen API on iPhone, so this
+         standalone mode is the only way to get the whole screen there. -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- black-translucent lets the canvas run under the clock and battery;
+         viewport-fit=cover above is what makes Unity's safe area honest. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Perfect Puzzle">
+    <meta name="theme-color" content="#12101a">
+
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <style>
       html, body {
         margin: 0;
@@ -38,6 +54,45 @@
         background: #12101a;
       }
 
+      /* Shown only on an iPhone or iPad in Safari, never once the game has
+         been added to the Home Screen. Sits over the canvas, so it is small,
+         dismissible, and takes itself away after a while. */
+      #install-hint {
+        position: absolute;
+        left: 50%;
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        display: none;
+        align-items: center;
+        gap: 10px;
+        max-width: min(92vw, 420px);
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #4a4254;
+        border-radius: 10px;
+        background: rgba(24, 21, 33, 0.94);
+        color: #d8d2c8;
+        font: 13px/1.35 ui-sans-serif, system-ui, -apple-system, sans-serif;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      #install-hint.show { display: flex; opacity: 1; }
+
+      #install-hint b { color: #e8c88a; font-weight: 600; }
+
+      #install-hint button {
+        flex: none;
+        margin-left: auto;
+        padding: 5px 9px;
+        border: 0;
+        border-radius: 6px;
+        background: #3a3347;
+        color: #d8d2c8;
+        font: inherit;
+        cursor: pointer;
+      }
+
       #unity-loading {
         position: absolute;
         left: 50%;
@@ -53,6 +108,10 @@
     <div id="unity-container">
       <canvas id="unity-canvas" tabindex="-1"></canvas>
       <div id="unity-loading">Loading&hellip;</div>
+      <div id="install-hint">
+        <span>For the whole screen: Share, then <b>Add to Home Screen</b>.</span>
+        <button type="button" id="install-hint-close">Got it</button>
+      </div>
     </div>
 
     <script>
@@ -87,6 +146,35 @@
       matchCanvasToWindow();
       window.addEventListener("resize", matchCanvasToWindow);
       window.addEventListener("orientationchange", matchCanvasToWindow);
+
+      // The hint is for one case only: an iPhone or iPad, in Safari, not yet
+       // added to the Home Screen. Chrome and Firefox on iOS have no Add to
+      // Home Screen, so offering it there would be a dead end.
+      (function offerInstall() {
+        var hint = document.querySelector("#install-hint");
+        var touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+        var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || touchMac;
+        var standalone = window.navigator.standalone === true ||
+                         window.matchMedia("(display-mode: standalone)").matches;
+        var ua = navigator.userAgent;
+        var realSafari = !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+
+        var dismissed = false;
+        try { dismissed = localStorage.getItem("pp-install-hint") === "off"; } catch (e) {}
+
+        if (!iOS || standalone || !realSafari || dismissed) return;
+
+        function hide() {
+          hint.classList.remove("show");
+          try { localStorage.setItem("pp-install-hint", "off"); } catch (e) {}
+        }
+
+        document.querySelector("#install-hint-close").addEventListener("click", hide);
+        // Late enough that it does not compete with the loading bar, and gone
+        // again before it can sit on top of the first scene for long.
+        setTimeout(function () { hint.classList.add("show"); }, 3500);
+        setTimeout(hide, 16000);
+      })();
 
       var script = document.createElement("script");
       script.src = "Build/{{{ LOADER_FILENAME }}}";

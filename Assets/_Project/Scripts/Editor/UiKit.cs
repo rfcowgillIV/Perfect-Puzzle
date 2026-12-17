@@ -183,6 +183,27 @@ namespace PerfectPuzzle.EditorTools
                    new Vector2(380f, 64f));
             quit.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
+            // Beside Voices rather than under it. The stack already runs from
+            // +240 down to -390, and in landscape on a phone the canvas is
+            // only about 880 units tall - so a fifth row would push the hint
+            // line off the bottom on exactly the screen this was all for.
+            Button controls = MakeButton(scrim, "Controls", font, out Text controlsLabel);
+            controlsLabel.text = "Controls";
+            controlsLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(controls.GetComponent<RectTransform>(), new Vector2(122f, -230f),
+                   new Vector2(235f, 64f));
+            controls.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            // And Voices shrinks to share the row. PauseMenu widens Controls
+            // back to the full 380 when there are no recordings to switch to,
+            // because a lone button sitting off to the right looks like a
+            // mistake rather than a choice.
+            Centre(voices.GetComponent<RectTransform>(), new Vector2(-122f, -230f),
+                   new Vector2(235f, 64f));
+            voicesLabel.fontSize = 19;
+
+            RectTransform controlsPanel = MakeControlsPanel(scrim, font, out Button controlsBack);
+
             // Brighter than it looks like it needs to be. The scrim is only
             // partly opaque, so this line sits over whatever the room has
             // there - in Case 3 that is the detective himself, and at 0.5
@@ -225,7 +246,100 @@ namespace PerfectPuzzle.EditorTools
             menu.titleButton = quit;
             menu.voiceButton = voices;
             menu.voiceLabel = voicesLabel;
+            menu.controlsButton = controls;
+            menu.controlsPanel = controlsPanel.gameObject;
+            menu.controlsBackButton = controlsBack;
             return menu;
+        }
+
+        /// <summary>
+        /// The control map, on a panel of its own over the pause screen.
+        ///
+        /// Every line here was read out of the code rather than remembered:
+        /// PlayerController for the movement keys, CaseRunner for what
+        /// advances a line, NotebookPanel for N, PauseMenu for Escape and P,
+        /// VoicePlayer for V. A control map that quietly disagrees with the
+        /// game is worse than no control map, because the player trusts it
+        /// and then blames themselves.
+        ///
+        /// Opaque and full-bleed on purpose: it has to cover the pause stack
+        /// behind it, and its own Image has to eat the presses so the buttons
+        /// underneath cannot be hit through it.
+        /// </summary>
+        private static RectTransform MakeControlsPanel(Transform scrim, Font font,
+                                                       out Button back)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var dim = new Color(0.72f, 0.72f, 0.78f);
+            var key = new Color(0.90f, 0.82f, 0.60f);
+
+            RectTransform panel = MakePanel(scrim, "ControlsPanel",
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.05f, 0.05f, 0.09f, 1f));
+            StretchToParent(panel, 0f);
+
+            Text heading = MakeText(panel, "ControlsHeading", "Controls", font, 48,
+                                    FontStyle.Bold, ink);
+            Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(900f, 70f));
+
+            // Action on the left, how you do it on the right. Two columns of
+            // one block each, so a long binding wraps under itself instead of
+            // shoving the next action sideways.
+            string[,] rows =
+            {
+                { "Move",             "W A S D or the arrow keys  ·  tap where to go" },
+                { "Talk or examine",  "E, Space or Enter  ·  tap a person or a clue" },
+                { "Next line",        "E, Space or Enter  ·  tap anywhere" },
+                { "Answer",           "click or tap an option" },
+                { "Notebook",         "N  ·  tap the notebook tab" },
+                { "Pause",            "Escape or P  ·  the Menu button" },
+                { "Switch voices",    "V  ·  the Voices button" },
+            };
+
+            float top = 210f;
+            float step = 54f;
+
+            for (int i = 0; i < rows.GetLength(0); i++)
+            {
+                float y = top - i * step;
+
+                Text action = MakeText(panel, $"Action{i}", rows[i, 0], font, 24,
+                                       FontStyle.Bold, ink);
+                Centre(action.rectTransform, new Vector2(-250f, y), new Vector2(320f, 46f));
+                action.alignment = TextAnchor.MiddleRight;
+
+                Text bind = MakeText(panel, $"Bind{i}", rows[i, 1], font, 22,
+                                     FontStyle.Normal, key);
+                Centre(bind.rectTransform, new Vector2(190f, y), new Vector2(560f, 46f));
+                bind.alignment = TextAnchor.MiddleLeft;
+                bind.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
+
+            Text note = MakeText(panel, "ControlsNote",
+                                 "Custom key bindings and controller support are coming.",
+                                 font, 19, FontStyle.Italic, dim);
+            Centre(note.rectTransform, new Vector2(0f, top - rows.GetLength(0) * step - 24f),
+                   new Vector2(860f, 40f));
+
+            back = MakeButton(panel, "ControlsBack", font, out Text backLabel);
+            backLabel.text = "Back";
+            backLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -340f),
+                   new Vector2(380f, 64f));
+            back.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            // Every caption on here is decoration. Learned the hard way from
+            // the Prompt bar, which was a caption nobody had thought about
+            // and which silently ate the notebook tab's presses for weeks.
+            SetDecoration(panel);
+
+            // ...except the backdrop itself, which has the opposite job: it
+            // has to keep eating presses so Resume and Back to the title
+            // cannot be hit through the map lying on top of them.
+            panel.GetComponent<Image>().raycastTarget = true;
+
+            panel.gameObject.SetActive(false);
+            return panel;
         }
 
         private static void Centre(RectTransform rt, Vector2 pos, Vector2 size)
