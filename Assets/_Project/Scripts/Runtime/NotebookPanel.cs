@@ -35,6 +35,9 @@ namespace PerfectPuzzle.Runtime
         /// How far a finger may wander before it is a drag and not a press.
         private const float DragSlop = 8f;
 
+        /// <summary>How much the aspect ratio must move to count as a reshape.</summary>
+        private const float ReshapeBy = 0.15f;
+
         [Tooltip("The notebook panel. Defaults to the object this sits on.")]
         public RectTransform panel;
 
@@ -139,6 +142,13 @@ namespace PerfectPuzzle.Runtime
             Apply();
             Label();
 
+            // Recorded here, not left at zero. Update treats a change in this
+            // as the screen having been turned over, and a zero start meant
+            // the very first frame always counted as a change - harmless while
+            // that only re-clamped the page, and not harmless at all now that
+            // it folds the notebook away.
+            if (_canvas != null) _lastCanvasSize = _canvas.rect.size;
+
             var pc = FindFirstObjectByType<PlayerController>();
             if (pc != null) _player = pc.transform;
             _cam = Camera.main;
@@ -158,9 +168,9 @@ namespace PerfectPuzzle.Runtime
             // Cheap, and the only way to notice a phone being turned over.
             if (_canvas != null && _canvas.rect.size != _lastCanvasSize)
             {
+                Vector2 was = _lastCanvasSize;
                 _lastCanvasSize = _canvas.rect.size;
-                KeepOnScreen();
-                Apply();
+                ScreenChanged(was);
             }
 
             if (Mathf.Approximately(_t, _target)) return;
@@ -171,6 +181,96 @@ namespace PerfectPuzzle.Runtime
             _t = Mathf.MoveTowards(_t, _target, step);
 
             Apply();
+        }
+
+        /// <summary>
+        /// The phone was turned over, or a foldable was opened.
+        ///
+        /// Clamping the page back onto the new screen was not enough. A
+        /// notebook left open across the middle of a freshly rotated screen is
+        /// in the way wherever it was, because the spot it was put in was
+        /// chosen against a screen of the other shape - and the player has to
+        /// find it and move it before they can see the room again.
+        ///
+        /// So it folds itself away and goes to a corner. Shut, it is the
+        /// little notebook icon and takes almost nothing; the corner it picks
+        /// is the one it was already nearer, so it feels like it stayed where
+        /// it was put rather than jumping across the screen.
+        /// </summary>
+        private void ScreenChanged(Vector2 wasSize)
+        {
+            // The first layout is not a rotation. Nothing has been placed yet,
+            // and Start has already decided whether the page opens at all.
+            if (!_ready || wasSize.x <= 1f || wasSize.y <= 1f)
+            {
+                KeepOnScreen();
+                Apply();
+                return;
+            }
+
+            // Only a change of SHAPE counts. Two things that are not a phone
+            // being turned over also change the canvas size: Unity settling
+            // its layout a frame after Start, and somebody dragging the corner
+            // of a window on a desktop. Folding the notebook away on either of
+            // those would be worse than the bug this fixes - the second one
+            // would do it continuously, on every pixel of the drag.
+            //
+            // Rotating a phone takes the aspect ratio from about 0.46 to about
+            // 2.17, so the bar does not need to be subtle.
+            float wasAspect = wasSize.x / wasSize.y;
+            Rect now = _canvas.rect;
+            float nowAspect = now.height > 1f ? now.width / now.height : wasAspect;
+
+            if (Mathf.Abs(nowAspect - wasAspect) <= wasAspect * ReshapeBy)
+            {
+                KeepOnScreen();
+                Apply();
+                return;
+            }
+
+            bool nearerRight = OnRightHalf(wasSize.x);
+
+            SetOpen(false, animate: true, quiet: true);
+            ParkInCorner(nearerRight);
+            Apply();
+        }
+
+        /// <summary>
+        /// Which half of the OLD screen the notebook was showing in - measured
+        /// from what was visible, which is the whole page when it is open and
+        /// only the little tab when it is not.
+        /// </summary>
+        private bool OnRightHalf(float wasWidth)
+        {
+            float middle = IsOpen
+                ? _spineAt.x + panel.rect.width * 0.5f
+                : _spineAt.x + tabGap + tabShutSize.x * 0.5f;
+
+            return middle > wasWidth * 0.5f;
+        }
+
+        /// <summary>
+        /// Puts the shut notebook in a top corner of the canvas as it is now.
+        ///
+        /// The spine is what gets positioned, and a shut page has shrunk to
+        /// nothing, so the tab ends up at the spine plus its gap - see Apply.
+        /// Placing it on the right therefore means leaving exactly the tab's
+        /// own width and gap clear of the edge, rather than subtracting the
+        /// width of a page that is no longer being drawn.
+        /// </summary>
+        private void ParkInCorner(bool right)
+        {
+            if (panel == null || _canvas == null) return;
+
+            Rect c = _canvas.rect;
+            if (c.width <= 1f) return;
+
+            float x = right
+                ? Mathf.Max(0f, c.width - tabShutSize.x - tabGap)
+                : 0f;
+
+            _spineAt = new Vector2(x, 0f);
+            panel.anchoredPosition = _spineAt;
         }
 
         /// <summary>
@@ -243,15 +343,29 @@ namespace PerfectPuzzle.Runtime
 
         public void Toggle() => SetOpen(!IsOpen);
 
-        public void SetOpen(bool open, bool animate = true)
+        /// <param name="quiet">
+        /// No click. For a fold the player did not ask for - turning the phone
+        /// over, say. A click is the sound of a press being received, and
+        /// playing one when nothing was pressed teaches the wrong thing.
+        /// </param>
+        public void SetOpen(bool open, bool animate = true, bool quiet = false)
         {
             IsOpen = open;
             _target = open ? 1f : 0f;
 
+            // Opening needs room the shut icon did not. Parked in the right
+            // corner it takes only its own tab's width, so unfolding from
+            // there would have put most of the page past the edge of the
+            // screen. Clamping on the way open costs nothing when there is
+            // already room, and the page always unfolds into view.
+            if (open) KeepOnScreen();
+
             if (!animate) _t = _target;
 
             Apply();
-            Label();
+
+            if (quiet) TabText();
+            else Label();
         }
 
         private void Apply()
