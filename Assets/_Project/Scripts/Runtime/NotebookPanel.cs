@@ -375,13 +375,6 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public void TabPressed()
         {
-            // Temporary. The tab stopped responding on Dec 17 and two
-            // reasonable explanations were both wrong, so this says plainly
-            // whether the press arrives at all. If this line appears and the
-            // notebook still does not move, the fault is below here; if it
-            // never appears, the press is being eaten above.
-            Debug.Log($"NotebookTab: pressed, dragged={_dragged}, open={IsOpen}.");
-
             if (_dragged)
             {
                 _dragged = false;

@@ -14,15 +14,6 @@ namespace PerfectPuzzle.Runtime
     ///
     /// It forwards rather than duplicating: the same spine, the same clamping,
     /// and the same guard that stops a drag from being read as a press.
-    ///
-    /// NOT CURRENTLY ATTACHED. Put on the tab's Button on Dec 17 and it stopped
-    /// the tab responding to a press at all, in both states - the notebook
-    /// could then only be opened with the N key, which on a phone means it
-    /// could not be opened. Removed rather than debugged under a deadline:
-    /// being able to open the notebook matters more than being able to drag it
-    /// while shut. Kept here because the idea is right and the fix is probably
-    /// to carry the drag on a child graphic rather than on the Button itself,
-    /// so the Button's own press handling is left alone.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public class NotebookTabDrag : MonoBehaviour, IDragHandler, IBeginDragHandler
