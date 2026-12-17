@@ -141,6 +141,7 @@ namespace PerfectPuzzle.Runtime
             KeepOnScreen();
             Apply();
             Label();
+            KeepTabInFront();
 
             // Recorded here, not left at zero. Update treats a change in this
             // as the screen having been turned over, and a zero start meant
@@ -242,11 +243,19 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         private bool OnRightHalf(float wasWidth)
         {
-            float middle = IsOpen
-                ? _spineAt.x + panel.rect.width * 0.5f
-                : _spineAt.x + tabGap + tabShutSize.x * 0.5f;
+            float page = IsOpen ? panel.rect.width : 0f;
+            float tabW = IsOpen ? tabOpenSize.x : tabShutSize.x;
 
-            return middle > wasWidth * 0.5f;
+            // The tab counts. Shut it is the whole of what the player can see,
+            // and open it still sticks out past the page on one side - so
+            // measuring the page alone put a notebook that was plainly on the
+            // right of the screen at dead centre, and the corner it chose came
+            // down to a pixel or two.
+            float left = _tabOnLeft ? _spineAt.x - tabGap - tabW : _spineAt.x;
+            float right = _tabOnLeft ? _spineAt.x + page
+                                     : _spineAt.x + page + tabGap + tabW;
+
+            return (left + right) * 0.5f > wasWidth * 0.5f;
         }
 
         /// <summary>
@@ -271,6 +280,27 @@ namespace PerfectPuzzle.Runtime
 
             _spineAt = new Vector2(x, 0f);
             panel.anchoredPosition = _spineAt;
+
+            KeepTabInFront();
+        }
+
+        /// <summary>
+        /// Puts the tab above whatever else the canvas is holding.
+        ///
+        /// The hint panel is built after the notebook and lives in the top
+        /// right, so parking the shut notebook in that corner hid it behind
+        /// the hint entirely - the icon was there, pressable, and invisible,
+        /// which reads as the notebook having been thrown away.
+        ///
+        /// Only the tab is raised, not the page. The page going over the hint
+        /// panel would trade this for an opaque sheet covering the hint
+        /// button, and the tab is the part that must never be lost: it is the
+        /// only way back to a shut notebook. The pause menu takes the front
+        /// again every time it opens, so it still covers both.
+        /// </summary>
+        private void KeepTabInFront()
+        {
+            if (tab != null) tab.SetAsLastSibling();
         }
 
         /// <summary>
