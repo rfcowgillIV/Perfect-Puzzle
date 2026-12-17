@@ -68,7 +68,7 @@ namespace PerfectPuzzle.EditorTools
             root.AddComponent<MenuScreen>().startGameButton = start;
 
             Text footer = UiKit.MakeText(canvas.transform, "Footer",
-                "WASD or arrow keys to walk.  E to examine and to talk.",
+                "Tap where to go, and tap a person or a clue.  WASD and E work too.",
                 font, 19, FontStyle.Normal, Dim);
             Centre(footer.rectTransform, new Vector2(0f, -405f), new Vector2(900f, 40f));
 

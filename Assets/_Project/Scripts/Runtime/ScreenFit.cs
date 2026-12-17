@@ -57,6 +57,15 @@ namespace PerfectPuzzle.Runtime
         private RectTransform _safeArea;
 
         private Rect _lastSafe = new Rect(-1f, -1f, -1f, -1f);
+        [Tooltip("Space left either side of a text block when the canvas is " +
+                 "narrower than that block was drawn for.")]
+        public float textMargin = 40f;
+
+        // What each text block was drawn at, so a narrow screen can be undone
+        // again on a wide one rather than shrinking a little more each turn.
+        private readonly Dictionary<RectTransform, float> _drawnWidth =
+            new Dictionary<RectTransform, float>();
+
         private int _lastWidth = -1;
         private int _lastHeight = -1;
 
@@ -161,6 +170,8 @@ namespace PerfectPuzzle.Runtime
 
             _scaler.matchWidthOrHeight = Mathf.Lerp(0f, narrowMatch, narrowness);
 
+            ClampWideText();
+
             // Says out loud what it decided. This has been wrong twice while
             // being reasoned about from screenshots, and the browser console
             // carries Unity's log, so the build can simply be asked.
@@ -168,6 +179,59 @@ namespace PerfectPuzzle.Runtime
                       $"reference {_scaler.referenceResolution.x}x{_scaler.referenceResolution.y}, " +
                       $"match {_scaler.matchWidthOrHeight:0.00}, dpi {Screen.dpi:0}, " +
                       $"scale {_scaler.scaleFactor:0.000} on '{name}'.");
+        }
+
+        /// <summary>
+        /// Holds a block of text inside the canvas it is drawn on.
+        ///
+        /// The story text was laid out at 1000-1200 units wide, which is right
+        /// on the shape it was drawn for. Upright on a phone the canvas is
+        /// about 820 units across, so those blocks hung off BOTH edges and the
+        /// prologue read "...husband has been at that table since breakfast."
+        /// The text was already set to wrap; it was simply wrapping to a width
+        /// wider than the screen.
+        ///
+        /// Clamping here rather than editing each block means a block added
+        /// later is covered too, and nothing has to be kept in step by hand.
+        /// The width is worked out from the scaler rather than read off the
+        /// rect, because the rect does not carry the new size until a layout
+        /// pass has run and this is called before one.
+        /// </summary>
+        private void ClampWideText()
+        {
+            if (_scaler == null || _canvasRect == null) return;
+
+            Vector2 reference = _scaler.referenceResolution;
+            if (reference.x <= 0f || reference.y <= 0f) return;
+
+            float match = _scaler.matchWidthOrHeight;
+            float scale = Mathf.Pow(Screen.width / reference.x, 1f - match) *
+                          Mathf.Pow(Screen.height / reference.y, match);
+            if (scale <= 0.0001f) return;
+
+            float usable = Screen.width / scale - 2f * textMargin;
+            if (usable <= 0f) return;
+
+            foreach (Text text in _canvasRect.GetComponentsInChildren<Text>(true))
+            {
+                RectTransform rt = text.rectTransform;
+
+                // A label that stretches with its parent - a button's, say -
+                // is that parent's business and already fits by construction.
+                if (!Mathf.Approximately(rt.anchorMin.x, rt.anchorMax.x)) continue;
+
+                if (!_drawnWidth.TryGetValue(rt, out float drawn))
+                {
+                    drawn = rt.sizeDelta.x;
+                    _drawnWidth[rt] = drawn;
+                }
+
+                float want = Mathf.Min(drawn, usable);
+                if (!Mathf.Approximately(rt.sizeDelta.x, want))
+                {
+                    rt.sizeDelta = new Vector2(want, rt.sizeDelta.y);
+                }
+            }
         }
 
         private void ApplySafeArea(Rect safe)
