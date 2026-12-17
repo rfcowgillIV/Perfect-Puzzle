@@ -2646,10 +2646,11 @@ namespace PerfectPuzzle.EditorTools
             book.tabButton = tabButton;
             book.tabIcon = icon;
 
-            // Shut, the page is gone and the tab is all there is, so the tab
-            // has to be what you drag.
-            var tabDrag = tabButton.gameObject.AddComponent<NotebookTabDrag>();
-            tabDrag.book = book;
+            // NOT a drag handler on the tab. Putting one here stopped the tab
+            // being pressable at all - shut OR open - so the notebook could
+            // only be opened with a key, which on a phone means not at all.
+            // Dragging the icon is worth having, but not at the price of the
+            // one control that must always work. See NotebookTabDrag.
 
             // --- prompt ---
             RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",
