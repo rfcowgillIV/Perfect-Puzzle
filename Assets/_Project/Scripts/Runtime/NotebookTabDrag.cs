@@ -12,8 +12,11 @@ namespace PerfectPuzzle.Runtime
     /// notebook becomes undraggable at exactly the size where moving it
     /// matters most, which is on a phone.
     ///
-    /// It forwards rather than duplicating: the same spine, the same clamping,
-    /// and the same guard that stops a drag from being read as a press.
+    /// It forwards rather than duplicating: the same spine and the same
+    /// clamping. It begins the drag through BeginDragFromTab rather than the
+    /// ordinary entry point, because only a drag that started here is allowed
+    /// to swallow the press that ends it - a drag of the page must leave the
+    /// tab answering on the very next tap.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     public class NotebookTabDrag : MonoBehaviour, IDragHandler, IBeginDragHandler
@@ -23,7 +26,7 @@ namespace PerfectPuzzle.Runtime
 
         public void OnBeginDrag(PointerEventData e)
         {
-            if (book != null) book.OnBeginDrag(e);
+            if (book != null) book.BeginDragFromTab(e);
         }
 
         public void OnDrag(PointerEventData e)

@@ -87,6 +87,7 @@ namespace PerfectPuzzle.Runtime
         private float _target = 1f;
         private bool _dragged;
         private float _dragMoved;
+        private bool _dragFromTab;
         private bool _tabOnLeft;
         private bool _ready;
 
@@ -372,6 +373,17 @@ namespace PerfectPuzzle.Runtime
         {
             _dragged = false;
             _dragMoved = 0f;
+            _dragFromTab = false;
+        }
+
+        /// <summary>
+        /// The same drag, started on the tab rather than on the page. Only
+        /// this kind may swallow the press that ends it - see TabPressed.
+        /// </summary>
+        public void BeginDragFromTab(PointerEventData e)
+        {
+            OnBeginDrag(e);
+            _dragFromTab = true;
         }
 
         public void OnDrag(PointerEventData e)
@@ -410,14 +422,22 @@ namespace PerfectPuzzle.Runtime
         /// <summary>
         /// For the tab's button: a drag that ends on the tab should have moved
         /// the notebook, not toggled it.
+        ///
+        /// Only a drag that STARTED on the tab, though. The flag used to be
+        /// set by any drag and cleared only by the next one, so dragging the
+        /// notebook by its page left it standing - and the next tap on Hide
+        /// was silently eaten, with the one after it working. Found by
+        /// dragging the notebook to the right edge and then failing to close
+        /// it, which is exactly the move the side-flip was built to support.
         /// </summary>
         public void TabPressed()
         {
-            if (_dragged)
-            {
-                _dragged = false;
-                return;
-            }
+            bool wasOwnDrag = _dragged && _dragFromTab;
+
+            // Cleared either way. Leaving it set is what caused the bug.
+            _dragged = false;
+
+            if (wasOwnDrag) return;
 
             Toggle();
         }
