@@ -2684,6 +2684,11 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(1180f, 380f), new Color(0.11f, 0.12f, 0.17f, 0.96f));
             runner.dialoguePanel = dialogue.gameObject;
 
+            // 1180 across is right for a desktop and wider than a phone's whole
+            // canvas, which pushed the answer buttons and their words off both
+            // edges. ScreenFit brings it in on a narrow screen.
+            dialogue.gameObject.AddComponent<FitToCanvas>();
+
             // Without this the panel keeps its authored height and the solved
             // message overlaps the rules list underneath it. Its pivot is at the
             // bottom, so it grows upward and stays anchored above the screen edge.

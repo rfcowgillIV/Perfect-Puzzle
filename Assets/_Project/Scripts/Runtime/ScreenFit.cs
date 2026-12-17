@@ -232,6 +232,29 @@ namespace PerfectPuzzle.Runtime
                     rt.sizeDelta = new Vector2(want, rt.sizeDelta.y);
                 }
             }
+
+            // Panels that asked to be kept inside the canvas. Their own margin,
+            // because a dialogue bar wants to sit closer to the edges than a
+            // block of story text does.
+            foreach (FitToCanvas fit in _canvasRect.GetComponentsInChildren<FitToCanvas>(true))
+            {
+                RectTransform rt = fit.GetComponent<RectTransform>();
+                if (rt == null) continue;
+                if (!Mathf.Approximately(rt.anchorMin.x, rt.anchorMax.x)) continue;
+
+                if (!_drawnWidth.TryGetValue(rt, out float drawn))
+                {
+                    drawn = rt.sizeDelta.x;
+                    _drawnWidth[rt] = drawn;
+                }
+
+                float room = Screen.width / scale - 2f * fit.margin;
+                float want = Mathf.Min(drawn, Mathf.Max(0f, room));
+                if (!Mathf.Approximately(rt.sizeDelta.x, want))
+                {
+                    rt.sizeDelta = new Vector2(want, rt.sizeDelta.y);
+                }
+            }
         }
 
         private void ApplySafeArea(Rect safe)

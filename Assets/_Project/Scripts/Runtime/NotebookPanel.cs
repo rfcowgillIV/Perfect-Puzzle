@@ -87,6 +87,7 @@ namespace PerfectPuzzle.Runtime
         private float _target = 1f;
         private bool _dragged;
         private float _dragMoved;
+        private bool _tabOnLeft;
         private bool _ready;
 
         private CanvasGroup _group;
@@ -306,8 +307,36 @@ namespace PerfectPuzzle.Runtime
             // is how much of that is left - so once it is shut the tab sits on
             // the spine, which is exactly where the icon belongs.
             float showing = panel.rect.width * Mathf.Cos(angle * Mathf.Deg2Rad) * grow;
-            tab.anchoredPosition = new Vector2(_spineAt.x + showing + tabGap,
-                                               _spineAt.y - 16f);
+
+            // The tab rides the page's outer edge, which is fine until the page
+            // is dragged against the right of the screen: the tab then sits
+            // just past it, off the edge, and the notebook cannot be shut at
+            // all. So when there is no room on the right it changes sides.
+            float tabWidth = tab.sizeDelta.x;
+            float onRight = _spineAt.x + showing + tabGap;
+            float onLeft = _spineAt.x - tabGap - tabWidth;
+
+            bool wantLeft = false;
+            if (_canvas != null)
+            {
+                float edge = _canvas.rect.width;
+                if (onRight + tabWidth > edge && onLeft >= 0f) wantLeft = true;
+            }
+
+            if (wantLeft != _tabOnLeft)
+            {
+                _tabOnLeft = wantLeft;
+                TabText();   // the arrow turns round, without a click
+            }
+
+            float tabX = _tabOnLeft ? onLeft : onRight;
+            if (_canvas != null)
+            {
+                tabX = Mathf.Clamp(tabX, 0f,
+                                   Mathf.Max(0f, _canvas.rect.width - tabWidth));
+            }
+
+            tab.anchoredPosition = new Vector2(tabX, _spineAt.y - 16f);
         }
 
         private static float EaseInQuad(float t) => t * t;
@@ -321,13 +350,22 @@ namespace PerfectPuzzle.Runtime
 
         private void Label()
         {
+            TabText();
+            if (_ready) AudioManager.Click();
+        }
+
+        /// <summary>The words on the tab. Silent: changing sides is not a press.</summary>
+        private void TabText()
+        {
             if (tabLabel != null)
                 // The tab says what it will do, not what the panel currently
                 // is. "Notebook" on a closed notebook reads as a title, and
                 // nobody presses a title.
-                tabLabel.text = IsOpen ? "Hide  <" : "Notebook  >";
-
-            if (_ready) AudioManager.Click();
+                // The arrow points the way the page will go, which depends on
+                // which side of the page the tab is sitting on.
+                tabLabel.text = _tabOnLeft
+                    ? (IsOpen ? ">  Hide" : "<  Notebook")
+                    : (IsOpen ? "Hide  <" : "Notebook  >");
         }
 
         public void OnBeginDrag(PointerEventData e)
