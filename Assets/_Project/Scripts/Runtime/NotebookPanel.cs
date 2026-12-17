@@ -327,8 +327,18 @@ namespace PerfectPuzzle.Runtime
             // The pivot is the top-left corner, so down the screen is negative.
             // When the page is bigger than the screen the range collapses to
             // zero and it is pinned to the top-left, which keeps the title.
-            at.x = Mathf.Clamp(at.x, 0f, Mathf.Max(0f, c.width - panel.rect.width));
-            at.y = Mathf.Clamp(at.y, -Mathf.Max(0f, c.height - panel.rect.height), 0f);
+            // What is actually on screen, which is the page when it is open
+            // and the little tab when it is not. Clamping a SHUT notebook by
+            // the width of its page reserves room for something that is not
+            // being drawn - so a notebook parked in the right-hand corner got
+            // dragged back inboard by most of a page width, and did it a frame
+            // after it parked, when ScreenFit changed the canvas reference and
+            // this ran again.
+            float wideAsDrawn = IsOpen ? panel.rect.width : tabShutSize.x + tabGap;
+            float tallAsDrawn = IsOpen ? panel.rect.height : tabShutSize.y;
+
+            at.x = Mathf.Clamp(at.x, 0f, Mathf.Max(0f, c.width - wideAsDrawn));
+            at.y = Mathf.Clamp(at.y, -Mathf.Max(0f, c.height - tallAsDrawn), 0f);
 
             panel.anchoredPosition = at;
             _spineAt = at;
