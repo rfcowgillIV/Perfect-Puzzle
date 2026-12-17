@@ -2644,6 +2644,14 @@ namespace PerfectPuzzle.EditorTools
             book.tab = tabRt;
             book.tabLabel = tabLabel;
             book.tabButton = tabButton;
+            // Decoration only. Drawn on top of the tab's own button, so if any
+            // part of it takes raycasts it eats the press that opens the
+            // notebook - and the notebook can then only be opened with a key.
+            foreach (Graphic part in icon.GetComponentsInChildren<Graphic>(true))
+            {
+                part.raycastTarget = false;
+            }
+
             book.tabIcon = icon;
 
             // NOT a drag handler on the tab. Putting one here stopped the tab
