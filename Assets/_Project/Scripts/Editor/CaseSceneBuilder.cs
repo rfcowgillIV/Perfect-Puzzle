@@ -2633,7 +2633,7 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(30f, 36f), new Color(0.93f, 0.90f, 0.80f, 1f));
             MakePanel(icon, "Spine", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 18f), new Vector2(7f, 36f), new Color(0.42f, 0.36f, 0.25f, 1f));
+                Vector2.zero, new Vector2(7f, 36f), new Color(0.42f, 0.36f, 0.25f, 1f));
             for (int line = 0; line < 3; line++)
             {
                 MakePanel(icon, $"Rule{line}", new Vector2(0f, 1f), new Vector2(0f, 1f),
