@@ -48,6 +48,29 @@ namespace PerfectPuzzle.EditorTools
             return canvas;
         }
 
+        /// <summary>
+        /// Marks a panel as something to look at, never something to press.
+        ///
+        /// A Unity Image and Text take raycasts by default, so a caption laid
+        /// across the screen quietly swallows every press behind it. The
+        /// prompt bar did exactly that to the notebook tab: 900 units wide
+        /// over a canvas about 820 wide on a phone, so the notebook could not
+        /// be opened by touch at all, and nothing anywhere said so.
+        ///
+        /// Call this on anything whose job is to be read. Buttons inside it
+        /// still work - they are asked for explicitly by the caller.
+        /// </summary>
+        public static void SetDecoration(RectTransform rt)
+        {
+            if (rt == null) return;
+
+            foreach (Graphic g in rt.GetComponentsInChildren<Graphic>(true))
+            {
+                if (g.GetComponentInParent<Selectable>() != null) continue;  // a control, leave it
+                g.raycastTarget = false;
+            }
+        }
+
         public static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,
                                               Vector2 anchorMax, Vector2 anchoredPos,
                                               Vector2 size, Color color)

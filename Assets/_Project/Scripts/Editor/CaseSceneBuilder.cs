@@ -2661,6 +2661,12 @@ namespace PerfectPuzzle.EditorTools
             // one control that must always work. See NotebookTabDrag.
 
             // --- prompt ---
+            // Nothing up here may take a press. These are captions, and they
+            // sit across the top of the screen on top of the notebook tab -
+            // which is why the tab could not be opened by touch at all: the
+            // prompt bar is 900 units wide, a phone's canvas is about 820, so
+            // it covered the whole top of the screen and swallowed every tap
+            // meant for the notebook. See SetDecoration below.
             RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f),
                 new Vector2(900f, 56f), new Color(0f, 0f, 0f, 0.42f));
@@ -2739,6 +2745,12 @@ namespace PerfectPuzzle.EditorTools
             runner.continueButton.image.color = new Color(0.18f, 0.36f, 0.28f, 0.98f);
             continueLabel.alignment = TextAnchor.MiddleCenter;
             runner.continueLabel = continueLabel;
+
+            // Done last, once every caption exists. Both of these lie across
+            // the top of the screen over the notebook tab; until now they took
+            // the presses meant for it.
+            UiKit.SetDecoration(promptHolder);
+            UiKit.SetDecoration(hintHolder);
         }
 
 

@@ -98,6 +98,12 @@ namespace PerfectPuzzle.EditorTools
             walkUpRt.pivot = new Vector2(0.5f, 0f);
             walkUpRt.anchoredPosition = new Vector2(0f, 48f);
             walkUpRt.sizeDelta = new Vector2(900f, 40f);
+
+            // A caption, not a control. 900 units wide is wider than a
+            // phone's whole canvas, so left as a raycast target it lies
+            // across the bottom of the screen and eats presses meant for
+            // what is under it - the Menu button among them.
+            UiKit.SetDecoration(walkUpRt);
             walkUp.alignment = TextAnchor.MiddleCenter;
 
             var nearby = root.AddComponent<NearbyPrompt>();
