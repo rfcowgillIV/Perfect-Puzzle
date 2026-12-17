@@ -69,6 +69,12 @@ namespace PerfectPuzzle.EditorTools
                 new Color(0.10f, 0.07f, 0.07f, 0.93f));
             panel.pivot = new Vector2(0.5f, 0.5f);
 
+            // 1020 units wide against a canvas that is about 978 across on a
+            // phone held upright - so the prologue and the ending, the first
+            // and last things in the game, hung off both edges. The text
+            // inside was already being clamped; the box around it was not.
+            panel.gameObject.AddComponent<FitToCanvas>();
+
             Text body = UiKit.MakeText(panel, "Body", "", font, 24, FontStyle.Normal, Ink);
             Place(body.rectTransform, new Vector2(0f, prologue ? 30f : 40f),
                   new Vector2(940f, prologue ? 230f : 280f));

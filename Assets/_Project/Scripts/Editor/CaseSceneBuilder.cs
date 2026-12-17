@@ -2727,6 +2727,11 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f),
                 new Vector2(420f, 150f), new Color(0.15f, 0.26f, 0.26f, 0.9f));
 
+            // Narrower than the story panels, so it only bites on a really
+            // small screen - but it is pinned to the right edge, which is the
+            // worst place to overflow from.
+            hintHolder.gameObject.AddComponent<FitToCanvas>();
+
             var hintLayout = hintHolder.gameObject.AddComponent<VerticalLayoutGroup>();
             hintLayout.padding = new RectOffset(18, 18, 14, 14);
             hintLayout.spacing = 8;
