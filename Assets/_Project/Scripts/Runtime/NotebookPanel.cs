@@ -32,6 +32,9 @@ namespace PerfectPuzzle.Runtime
         /// <summary>How far the cover swings. Not 90: edge-on reads as deleted.</summary>
         private const float ShutAngle = -78f;
 
+        /// How far a finger may wander before it is a drag and not a press.
+        private const float DragSlop = 8f;
+
         [Tooltip("The notebook panel. Defaults to the object this sits on.")]
         public RectTransform panel;
 
@@ -83,6 +86,7 @@ namespace PerfectPuzzle.Runtime
         private float _t = 1f;
         private float _target = 1f;
         private bool _dragged;
+        private float _dragMoved;
         private bool _ready;
 
         private CanvasGroup _group;
@@ -329,11 +333,20 @@ namespace PerfectPuzzle.Runtime
         public void OnBeginDrag(PointerEventData e)
         {
             _dragged = false;
+            _dragMoved = 0f;
         }
 
         public void OnDrag(PointerEventData e)
         {
             if (_canvas == null) return;
+
+            // A press is not a drag just because the finger moved a hair. Once
+            // the tab could be dragged as well as pressed, every tap on it was
+            // being read as a drag and swallowed by the guard below, so the
+            // shut notebook could not be opened by touch at all. A few pixels
+            // of slop costs nothing and is what a hand actually does.
+            _dragMoved += e.delta.magnitude;
+            if (_dragMoved < DragSlop) return;
 
             _dragged = true;
 
