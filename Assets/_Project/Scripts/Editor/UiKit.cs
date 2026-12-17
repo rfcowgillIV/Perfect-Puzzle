@@ -169,6 +169,24 @@ namespace PerfectPuzzle.EditorTools
                                  new Color(0.74f, 0.74f, 0.78f));
             Centre(hint.rectTransform, new Vector2(0f, -390f), new Vector2(800f, 40f));
 
+            // A way in that is not a key. The menu was Escape-or-P only, which
+            // on a phone means no way at all - and the voice toggle lives in
+            // here, so a phone player could neither pause nor switch between
+            // the recorded cast and the blips. Bottom right: the notebook tab
+            // holds the top left, the hint panel the top right, and answers
+            // the bottom centre, so this corner is the one that is always
+            // free - and it falls under the thumb held either way up.
+            Button open = MakeButton(canvas, "PauseButton", font, out Text openLabel);
+            RectTransform openRt = open.GetComponent<RectTransform>();
+            openRt.anchorMin = new Vector2(1f, 0f);
+            openRt.anchorMax = new Vector2(1f, 0f);
+            openRt.pivot = new Vector2(1f, 0f);
+            openRt.anchoredPosition = new Vector2(-30f, 30f);
+            openRt.sizeDelta = new Vector2(132f, 56f);
+            openLabel.text = "Menu";
+            openLabel.alignment = TextAnchor.MiddleCenter;
+            openLabel.fontSize = 20;
+
             // On top of everything, whenever it happens to be built. Hanging
             // this on call order would mean the scrim sits UNDER the notebook
             // in the case scenes, where it is created before one.
@@ -180,6 +198,7 @@ namespace PerfectPuzzle.EditorTools
             menu.titleText = title;
             menu.teachesText = teaches;
             menu.resumeButton = resume;
+            menu.openButton = open;
             menu.titleButton = quit;
             menu.voiceButton = voices;
             menu.voiceLabel = voicesLabel;

@@ -36,6 +36,9 @@ namespace PerfectPuzzle.Runtime
         public Text titleText;
         public Text teachesText;
         public Button resumeButton;
+
+        [Tooltip("The on-screen way in. A phone has no Escape key.")]
+        public Button openButton;
         public Button titleButton;
         public Button voiceButton;
         public Text voiceLabel;
@@ -64,6 +67,11 @@ namespace PerfectPuzzle.Runtime
             {
                 CaseRunner runner = FindFirstObjectByType<CaseRunner>();
                 if (runner != null) caseDefinition = runner.caseDefinition;
+            }
+
+            if (openButton != null)
+            {
+                openButton.onClick.AddListener(Pause);
             }
 
             if (resumeButton != null)
@@ -95,6 +103,10 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            // A phone has no keyboard. This used to return here and that was
+            // the whole of the input handling, so on a touch device the pause
+            // menu - and the voice toggle inside it - could not be opened at
+            // all. The button does that job now; this is only the shortcut.
             Keyboard k = Keyboard.current;
             if (k == null) return;
 
@@ -135,6 +147,7 @@ namespace PerfectPuzzle.Runtime
         private void Pause()
         {
             _paused = true;
+            if (openButton != null) openButton.gameObject.SetActive(false);
             Fill();
             if (panel != null) panel.SetActive(true);
             Time.timeScale = 0f;
@@ -143,6 +156,7 @@ namespace PerfectPuzzle.Runtime
         private void Resume()
         {
             _paused = false;
+            if (openButton != null) openButton.gameObject.SetActive(true);
             if (panel != null) panel.SetActive(false);
             Time.timeScale = 1f;
         }
