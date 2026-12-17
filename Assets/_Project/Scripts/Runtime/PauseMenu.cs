@@ -148,6 +148,14 @@ namespace PerfectPuzzle.Runtime
         {
             _paused = true;
             if (openButton != null) openButton.gameObject.SetActive(false);
+
+            // Claimed every time, not once at startup. Ordering decided in
+            // Start holds only until something else moves itself - and on a
+            // phone the notebook ended up over the top of the pause screen,
+            // fully lit while the rest of the room dimmed behind it. Whatever
+            // reordered it, asking for the top at the moment it is needed
+            // cannot be undone by anything that happened earlier.
+            if (panel != null) panel.transform.SetAsLastSibling();
             Fill();
             if (panel != null) panel.SetActive(true);
             Time.timeScale = 0f;
