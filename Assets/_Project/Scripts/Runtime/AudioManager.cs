@@ -50,6 +50,21 @@ namespace PerfectPuzzle.Runtime
             PlayMusic(music);
         }
 
+        private void Update()
+        {
+            // Applied every frame rather than on a change event, because the
+            // duck has to glide: cutting the music to a third the instant a
+            // line starts is more distracting than the music was.
+            if (musicSource != null)
+            {
+                float want = AudioMix.MusicNow;
+                musicSource.volume = Mathf.MoveTowards(
+                    musicSource.volume, want, Time.unscaledDeltaTime / AudioMix.DuckSeconds);
+            }
+
+            if (sfxSource != null) sfxSource.volume = AudioMix.Effects;
+        }
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
@@ -62,6 +77,7 @@ namespace PerfectPuzzle.Runtime
 
             musicSource.clip = clip;
             musicSource.loop = true;
+            musicSource.volume = AudioMix.MusicNow;   // start at level, do not fade up
             musicSource.Play();
         }
 

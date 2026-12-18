@@ -43,6 +43,17 @@ namespace PerfectPuzzle.Runtime
         public Button voiceButton;
         public Text voiceLabel;
 
+        [Header("Sound")]
+        public Button soundButton;
+        public GameObject soundPanel;
+        public Button soundBackButton;
+        public Slider musicSlider;
+        public Slider effectsSlider;
+        public Slider voiceSlider;
+        public Text musicValue;
+        public Text effectsValue;
+        public Text voiceValue;
+
         [Header("Controls map")]
         public Button controlsButton;
         public GameObject controlsPanel;
@@ -97,6 +108,28 @@ namespace PerfectPuzzle.Runtime
                 });
 
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (soundPanel != null) soundPanel.SetActive(false);
+
+            Hook(musicSlider, musicValue, AudioMix.SetMusic);
+            Hook(effectsSlider, effectsValue, AudioMix.SetEffects);
+            Hook(voiceSlider, voiceValue, AudioMix.SetVoice);
+
+            if (soundButton != null)
+                soundButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    if (soundPanel == null) return;
+                    ShowLevels();
+                    soundPanel.transform.SetAsLastSibling();
+                    soundPanel.SetActive(true);
+                });
+
+            if (soundBackButton != null)
+                soundBackButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    if (soundPanel != null) soundPanel.SetActive(false);
+                });
 
             if (controlsButton != null)
                 controlsButton.onClick.AddListener(() =>
@@ -124,7 +157,7 @@ namespace PerfectPuzzle.Runtime
                 {
                     AudioManager.Click();
                     VoicePlayer.UseRecorded = !VoicePlayer.UseRecorded;
-                    Fill();
+                    ShowLevels();
                 });
 
             Fill();
@@ -151,9 +184,59 @@ namespace PerfectPuzzle.Runtime
                     return;
                 }
 
+                if (_paused && soundPanel != null && soundPanel.activeSelf)
+                {
+                    soundPanel.SetActive(false);
+                    return;
+                }
+
                 if (_paused) Resume();
                 else Pause();
             }
+        }
+
+        /// <summary>
+        /// Points a slider at one of the mix levels and keeps its readout in
+        /// step. The listener is added once, at Start - re-adding it every
+        /// time the panel opens would fire it several times per drag.
+        /// </summary>
+        private void Hook(Slider slider, Text readout, System.Action<float> set)
+        {
+            if (slider == null) return;
+
+            slider.onValueChanged.AddListener(v =>
+            {
+                set(v);
+                if (readout != null) readout.text = $"{Mathf.RoundToInt(v * 100f)}%";
+            });
+        }
+
+        /// <summary>
+        /// Puts the stored levels on the sliders without firing their
+        /// listeners, which would write the value straight back.
+        /// </summary>
+        private void ShowLevels()
+        {
+            Put(musicSlider, musicValue, AudioMix.Music);
+            Put(effectsSlider, effectsValue, AudioMix.Effects);
+            Put(voiceSlider, voiceValue, AudioMix.Voice);
+
+            // The toggle only means something when there is something to
+            // switch to, and it reads the same way as the old button did.
+            if (voiceButton != null)
+                voiceButton.gameObject.SetActive(VoicePlayer.AnyRecordings);
+
+            if (voiceLabel != null)
+                voiceLabel.text = VoicePlayer.UseRecorded
+                    ? "Voices: recorded"
+                    : "Voices: blips";
+        }
+
+        private static void Put(Slider slider, Text readout, float value)
+        {
+            if (slider == null) return;
+            slider.SetValueWithoutNotify(value);
+            if (readout != null) readout.text = $"{Mathf.RoundToInt(value * 100f)}%";
         }
 
         private void Fill()
@@ -171,27 +254,16 @@ namespace PerfectPuzzle.Runtime
             if (teachesText != null)
                 teachesText.text = caseDefinition != null ? caseDefinition.teaches : "";
 
-            // Hidden entirely when there is nothing recorded to switch to: a
-            // control that does the same thing in both positions is worse than
-            // no control.
-            bool voices = VoicePlayer.AnyRecordings;
-            if (voiceButton != null)
-                voiceButton.gameObject.SetActive(voices);
-
-            // Controls shares a row with Voices. With nothing recorded there
-            // is no Voices button, and a lone button sitting off to the right
-            // of centre reads as a layout bug, so it takes the whole row.
+            // Sound and Controls share the row, and both are always there
+            // now: levels matter whether or not anything was ever recorded.
+            // The old special case - hide Voices, widen Controls - went away
+            // with the button it was about.
             if (controlsButton != null)
             {
                 var rt = controlsButton.GetComponent<RectTransform>();
-                rt.anchoredPosition = new Vector2(voices ? 122f : 0f, -230f);
-                rt.sizeDelta = new Vector2(voices ? 235f : 380f, 64f);
+                rt.anchoredPosition = new Vector2(122f, -230f);
+                rt.sizeDelta = new Vector2(235f, 64f);
             }
-
-            if (voiceLabel != null)
-                voiceLabel.text = VoicePlayer.UseRecorded
-                    ? "Voices: recorded"
-                    : "Voices: beeps";
         }
 
         private void Pause()
@@ -211,6 +283,7 @@ namespace PerfectPuzzle.Runtime
             // read the map, resume, pause again twenty minutes later and the
             // map is not what you were reaching for.
             if (controlsPanel != null) controlsPanel.SetActive(false);
+            if (soundPanel != null) soundPanel.SetActive(false);
 
             Fill();
             if (panel != null) panel.SetActive(true);

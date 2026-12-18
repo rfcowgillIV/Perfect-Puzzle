@@ -194,15 +194,17 @@ namespace PerfectPuzzle.EditorTools
                    new Vector2(235f, 64f));
             controls.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
-            // And Voices shrinks to share the row. PauseMenu widens Controls
-            // back to the full 380 when there are no recordings to switch to,
-            // because a lone button sitting off to the right looks like a
-            // mistake rather than a choice.
+            // The Voices button becomes Sound and opens a panel of its own.
+            // Switching between recorded voices and blips moves inside it,
+            // next to the levels, where it always belonged - and the pause
+            // stack keeps exactly the height it had.
             Centre(voices.GetComponent<RectTransform>(), new Vector2(-122f, -230f),
                    new Vector2(235f, 64f));
-            voicesLabel.fontSize = 19;
+            voicesLabel.text = "Sound";
+            voicesLabel.fontSize = 21;
 
             RectTransform controlsPanel = MakeControlsPanel(scrim, font, out Button controlsBack);
+            RectTransform soundPanel = MakeSoundPanel(scrim, font, out Button soundBack);
 
             // Brighter than it looks like it needs to be. The scrim is only
             // partly opaque, so this line sits over whatever the room has
@@ -244,8 +246,17 @@ namespace PerfectPuzzle.EditorTools
             menu.resumeButton = resume;
             menu.openButton = open;
             menu.titleButton = quit;
-            menu.voiceButton = voices;
-            menu.voiceLabel = voicesLabel;
+            menu.soundButton = voices;
+            menu.soundPanel = soundPanel.gameObject;
+            menu.soundBackButton = soundBack;
+            menu.voiceButton = soundVoicesToggle;
+            menu.voiceLabel = soundVoicesLabel;
+            menu.musicSlider = soundMusic;
+            menu.effectsSlider = soundEffects;
+            menu.voiceSlider = soundVoice;
+            menu.musicValue = soundMusicVal;
+            menu.effectsValue = soundEffectsVal;
+            menu.voiceValue = soundVoiceVal;
             menu.controlsButton = controls;
             menu.controlsPanel = controlsPanel.gameObject;
             menu.controlsBackButton = controlsBack;
@@ -267,6 +278,118 @@ namespace PerfectPuzzle.EditorTools
         /// behind it, and its own Image has to eat the presses so the buttons
         /// underneath cannot be hit through it.
         /// </summary>
+        /// <summary>
+        /// A volume slider with a label and a readout.
+        ///
+        /// Built tall on purpose. Unity's Slider jumps the handle to a tap
+        /// anywhere on its track, so a generous track is a generous touch
+        /// target and nobody has to drag a thin bar with a thumb - which is
+        /// the interaction this project has had the most trouble with.
+        /// </summary>
+        private static Slider soundMusic, soundEffects, soundVoice;
+        private static Text soundMusicVal, soundEffectsVal, soundVoiceVal;
+        private static Button soundVoicesToggle;
+        private static Text soundVoicesLabel;
+
+        /// <summary>
+        /// Everything about sound, on one panel over the pause screen.
+        ///
+        /// It takes over the Voices button rather than adding a fourth row,
+        /// because the pause stack already runs from +240 to -390 and a phone
+        /// held sideways only has about 880 units of height. Switching between
+        /// recorded voices and blips belongs here anyway - it was always a
+        /// sound setting wearing a button of its own.
+        /// </summary>
+        private static RectTransform MakeSoundPanel(Transform scrim, Font font,
+                                                    out Button back)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var dim = new Color(0.72f, 0.72f, 0.78f);
+
+            RectTransform panel = MakePanel(scrim, "SoundPanel",
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+                new Color(0.05f, 0.05f, 0.09f, 1f));
+            StretchToParent(panel, 0f);
+
+            Text heading = MakeText(panel, "SoundHeading", "Sound", font, 48,
+                                    FontStyle.Bold, ink);
+            Centre(heading.rectTransform, new Vector2(0f, 270f), new Vector2(900f, 70f));
+
+            soundMusic = MakeVolumeRow(panel, "Music", "Music", font, 150f, out soundMusicVal);
+            soundEffects = MakeVolumeRow(panel, "Effects", "Effects", font, 80f, out soundEffectsVal);
+            soundVoice = MakeVolumeRow(panel, "Voice", "Voices", font, 10f, out soundVoiceVal);
+
+            Text note = MakeText(panel, "SoundNote",
+                                 "The music steps back on its own while anyone is speaking.",
+                                 font, 19, FontStyle.Italic, dim);
+            Centre(note.rectTransform, new Vector2(0f, -60f), new Vector2(860f, 40f));
+
+            soundVoicesToggle = MakeButton(panel, "VoicesToggle", font, out soundVoicesLabel);
+            soundVoicesLabel.alignment = TextAnchor.MiddleCenter;
+            soundVoicesLabel.fontSize = 21;
+            Centre(soundVoicesToggle.GetComponent<RectTransform>(), new Vector2(0f, -150f),
+                   new Vector2(380f, 60f));
+            soundVoicesToggle.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            back = MakeButton(panel, "SoundBack", font, out Text backLabel);
+            backLabel.text = "Back";
+            backLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -250f),
+                   new Vector2(380f, 64f));
+            back.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            SetDecoration(panel);
+            panel.GetComponent<Image>().raycastTarget = true;
+
+            panel.gameObject.SetActive(false);
+            return panel;
+        }
+
+        private static Slider MakeVolumeRow(Transform parent, string name, string label,
+                                            Font font, float y, out Text readout)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var warm = new Color(0.90f, 0.82f, 0.60f);
+
+            Text caption = MakeText(parent, name + "Label", label, font, 22,
+                                    FontStyle.Bold, ink);
+            Centre(caption.rectTransform, new Vector2(-250f, y), new Vector2(240f, 44f));
+            caption.alignment = TextAnchor.MiddleRight;
+
+            readout = MakeText(parent, name + "Value", "", font, 20,
+                               FontStyle.Normal, warm);
+            Centre(readout.rectTransform, new Vector2(300f, y), new Vector2(110f, 44f));
+            readout.alignment = TextAnchor.MiddleLeft;
+
+            RectTransform track = MakePanel(parent, name,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(40f, y),
+                new Vector2(400f, 40f), new Color(0.17f, 0.17f, 0.22f));
+
+            RectTransform fill = MakePanel(track, "Fill",
+                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero,
+                Vector2.zero, new Color(0.49f, 0.44f, 0.66f));
+            fill.offsetMin = Vector2.zero;
+            fill.offsetMax = Vector2.zero;
+
+            RectTransform handle = MakePanel(track, "Handle",
+                new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero,
+                new Vector2(26f, 0f), new Color(0.88f, 0.86f, 0.80f));
+
+            var slider = track.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+
+            SetDecoration(caption.rectTransform);
+            SetDecoration(readout.rectTransform);
+
+            return slider;
+        }
+
         private static Text menuMeasured;
 
         private static RectTransform MakeControlsPanel(Transform scrim, Font font,

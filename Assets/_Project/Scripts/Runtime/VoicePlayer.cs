@@ -160,16 +160,26 @@ namespace PerfectPuzzle.Runtime
 
         private void StopPlaying()
         {
+            // A cut line must release the duck too, or the music stays quiet
+            // for the rest of the game. StopCoroutine does not run the rest of
+            // Sequence, so the flag has to be cleared here as well.
             if (_running != null) StopCoroutine(_running);
             _running = null;
+            AudioMix.Speaking = false;
             if (_source != null) _source.Stop();
         }
 
         private IEnumerator Sequence(AudioClip[] clips)
         {
+            // The music steps back for as long as this runs. Set here rather
+            // than in Speak so it is true for exactly the span of the audio,
+            // including the gaps between clips of a multi-part line.
+            AudioMix.Speaking = true;
+
             for (int i = 0; i < clips.Length; i++)
             {
                 _source.clip = clips[i];
+                _source.volume = AudioMix.Voice;
                 _source.Play();
 
                 // Real time, not scaled: the pause menu freezes the game, and a
@@ -181,6 +191,7 @@ namespace PerfectPuzzle.Runtime
                     yield return new WaitForSecondsRealtime(GapBetweenClips);
             }
 
+            AudioMix.Speaking = false;
             _running = null;
         }
     }
