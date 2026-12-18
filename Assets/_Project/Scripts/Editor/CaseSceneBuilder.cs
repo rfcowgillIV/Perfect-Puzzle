@@ -1081,7 +1081,7 @@ namespace PerfectPuzzle.EditorTools
             // and the thing that hid it was that nobody had a number. A room
             // of furniture is a dozen or two; a room whose floor has gone
             // solid is sixty or more, and the jump is obvious in the log.
-            Debug.Log($"Props: {room.name} has {solid} solid of {room.childCount}.");
+            Debug.Log($"[CI] Props: {room.name} has {solid} solid of {room.childCount}.");
         }
 
         // ---------- the places ----------
