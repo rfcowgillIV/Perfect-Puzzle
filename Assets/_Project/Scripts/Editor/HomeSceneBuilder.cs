@@ -108,6 +108,13 @@ namespace PerfectPuzzle.EditorTools
             nearby.label = prompt;
             nearby.hideWhileOpen = panel.gameObject;
 
+            // Coming home there was nothing telling you what to do, because
+            // the prompt only speaks once you are already beside him. The
+            // prologue needs none - it opens on a panel that says it.
+            if (!prologue)
+                nearby.fallback = "You have everything you need now.  " +
+                                  "Go and give him the perfect puzzle.";
+
             PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
             pause.sceneLabel = prologue ? "Before the first case" : "After the last case";
 

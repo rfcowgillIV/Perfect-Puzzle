@@ -30,6 +30,10 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Hidden while this is showing - the builder or ending panel.")]
         public GameObject hideWhileOpen;
 
+        [Tooltip("Shown when nothing is near. Leave empty for no standing line.")]
+        [TextArea]
+        public string fallback = "";
+
         private void Update()
         {
             if (label == null || player == null) return;
@@ -41,7 +45,11 @@ namespace PerfectPuzzle.Runtime
             // cleared the line only when the text ended in "[E]", so a stale
             // "Added to the notebook..." sat on screen indefinitely - which
             // cost twenty minutes of believing a clue was unreachable.
-            label.text = near != null ? near.Prompt : string.Empty;
+            // Falling back to a standing line rather than to nothing. Coming
+            // home from the last case, the only thing on screen was an empty
+            // room: the prompt appears when you are ALREADY beside him, which
+            // is no use to somebody wondering where to go.
+            label.text = near != null ? near.Prompt : (busy ? string.Empty : fallback);
         }
     }
 }

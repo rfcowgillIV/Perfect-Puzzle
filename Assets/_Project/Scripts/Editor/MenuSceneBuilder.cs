@@ -30,6 +30,9 @@ namespace PerfectPuzzle.EditorTools
         private const string DetectiveSheet =
             "Assets/_Project/Art/Characters/detective_walk.png";
         private const string GolaSheet = "Assets/_Project/Art/Characters/gola_walk.png";
+        private const string PartnerSheet = "Assets/_Project/Art/Characters/partner_walk.png";
+        private const string OllieSheet = "Assets/_Project/Art/Characters/ollie_walk.png";
+        private const string RufusSheet = "Assets/_Project/Art/Characters/rufus_walk.png";
 
         private static readonly Color Ink = new Color(0.95f, 0.93f, 0.88f);
         private static readonly Color Dim = new Color(0.66f, 0.67f, 0.72f);
@@ -83,36 +86,49 @@ namespace PerfectPuzzle.EditorTools
             AudioKit.Build("music_title");
 
             MakeCamera(root.transform);
-            // Lower than he used to stand. The epilogue now lists five things
-            // instead of three, and the extra line landed on his hat.
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(0f, -0.75f, 0f));
+
+            // The card is the four of them in their own library. It used to be
+            // the detective alone on a flat colour, which named what the game
+            // was made of; this names who it was made for, which is the better
+            // last thing to see.
+            LibraryBackdrop(root.transform);
+
+            // Standing on the boards, the dogs at their feet. Smaller than the
+            // title screen's detective because there are four of them now and
+            // the shelves behind have to still read as a room.
+            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.15f, -1.72f, 0f), 1.9f);
+            PlaceCharacter(root.transform, PartnerSheet, new Vector3(0.25f, -1.72f, 0f), 1.9f);
+            PlaceCharacter(root.transform, OllieSheet, new Vector3(-2.35f, -2.08f, 0f), 1.5f);
+            PlaceCharacter(root.transform, RufusSheet, new Vector3(1.55f, -2.10f, 0f), 1.5f);
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            // This used to be the ending - "time to go home and give it to
-            // them" - and it stopped being the ending the moment going home
-            // became a scene you can walk around in. A card that tells the
-            // player to go and do the thing they have just finished doing
-            // reads as a bug in the writing, so the card now does what a
-            // card after an ending is for: it names what it was made of.
-            Text heading = UiKit.MakeText(canvas.transform, "Heading", "The Perfect Puzzle",
-                                          font, 64, FontStyle.Bold, Ink);
-            Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(1000f, 110f));
+            Text heading = UiKit.MakeText(canvas.transform, "Heading", "Merry Christmas 2026",
+                                          font, 62, FontStyle.Bold, Ink);
+            Centre(heading.rectTransform, new Vector2(0f, 395f), new Vector2(1000f, 100f));
 
+            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
+                                        font, 28, FontStyle.Italic, Dim);
+            Centre(title.rectTransform, new Vector2(0f, 322f), new Vector2(1000f, 50f));
+
+            // Kept, and compressed. It is what the game is made of, and it has
+            // been earned by the time anyone reads it - but it is no longer
+            // the point of the screen, so it sits above the picture rather
+            // than in place of one.
             Text body = UiKit.MakeText(canvas.transform, "Body",
                 "A clear goal. Rules worth obeying. Clues that connect and can be found.\n" +
-                "A lie, and the thing that undoes it. A curve that makes the end need the " +
-                "beginning.\n\n" +
+                "A lie, and the thing that undoes it. A curve that makes the end need " +
+                "the beginning.\n" +
                 "And somebody to give it to.",
-                font, 26, FontStyle.Normal, Dim);
-            Centre(body.rectTransform, new Vector2(0f, 170f), new Vector2(1000f, 200f));
+                font, 21, FontStyle.Normal, Dim);
+            Centre(body.rectTransform, new Vector2(0f, 240f), new Vector2(1000f, 130f));
             body.alignment = TextAnchor.UpperCenter;
 
             Button back = UiKit.MakeButton(canvas.transform, "TitleButton", font,
                                            out Text backLabel);
             backLabel.text = "Back to the title";
             backLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -360f),
+            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -410f),
                    new Vector2(380f, 72f));
             root.AddComponent<MenuScreen>().backToTitleButton = back;
 
@@ -201,7 +217,109 @@ namespace PerfectPuzzle.EditorTools
         /// Drops a character's standing frame into the scene, scaled up so a
         /// 16-pixel sprite reads at title size.
         /// </summary>
-        private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position)
+        // ---------- the Christmas card ----------
+
+        // The same keys the case builder uses, so the card is made of the
+        // room rather than of a separate drawing that has to be kept in step.
+        private const string Floor = "6_4";
+        private const string Shelf = "41_14";
+        private const string Chair = "21_3";
+        private const string PottedTree = "18_11";
+        private const string FlowersWarm = "29_9";
+        private const string BookRed = "46_15";
+        private const string BookGreen = "48_15";
+        private const string Candelabra = "21_8";
+        private const string CandleTall = "20_7";
+
+        private const string TileSheet =
+            "Assets/_Project/Art/Kenney_RoguelikeRPG/Spritesheet/roguelikeSheet_transparent.png";
+
+        private static Dictionary<string, Sprite> _tiles;
+
+        /// <summary>
+        /// The tileset, keyed the way the case builder keys it. Same art, so
+        /// the card is built out of the same room the game is built out of
+        /// rather than a drawing that does not match anything.
+        /// </summary>
+        private static Sprite Tile(string key)
+        {
+            if (_tiles == null)
+            {
+                _tiles = new Dictionary<string, Sprite>();
+                foreach (Object o in AssetDatabase.LoadAllAssetRepresentationsAtPath(TileSheet))
+                    if (o is Sprite sp)
+                        _tiles[sp.name.Replace("roguelikeSheet_transparent_", "")] = sp;
+            }
+
+            string[] parts = key.Split('_');
+            string lookup = parts.Length == 2 ? $"{parts[1]}_{parts[0]}" : key;
+            if (_tiles.TryGetValue(lookup, out Sprite found)) return found;
+
+            Debug.LogWarning($"Epilogue: tile '{lookup}' missing.");
+            return null;
+        }
+
+        /// <summary>
+        /// One piece of scenery. Unlit and flat, like everything else on this
+        /// screen - there are no lights here and adding some to get a card to
+        /// render would be solving the wrong problem.
+        /// </summary>
+        private static void Prop(Transform parent, string key, Vector3 pos,
+                                 float scale, int order, string name)
+        {
+            Sprite sprite = Tile(key);
+            if (sprite == null) return;
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = Vector3.one * scale;
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = order;
+        }
+
+        /// <summary>
+        /// Freddie and Brandon's library, built from the game's own tiles:
+        /// a wall of books, a tree, a chair, boards underfoot.
+        ///
+        /// Not a copy of the photograph - at this resolution a copy would read
+        /// as mush. It takes the things that make the room theirs: shelves
+        /// floor to ceiling, a tree beside them, warm light, and the red chair.
+        /// </summary>
+        private static void LibraryBackdrop(Transform parent)
+        {
+            // Boards, wall to wall. Wider than any phone can show, so the
+            // floor never runs out at the edge of a narrow screen.
+            for (float x = -7f; x <= 7f; x += 1f)
+                Prop(parent, Floor, new Vector3(x, -2.62f, 0f), 1.05f, -40, "Boards");
+
+            // Shelves, floor to ceiling, the whole width. Three courses with
+            // the books themselves on the middle one.
+            for (float x = -6f; x <= 6f; x += 1f)
+            {
+                Prop(parent, Shelf, new Vector3(x, -0.30f, 0f), 1.05f, -30, "Shelf_top");
+                Prop(parent, Shelf, new Vector3(x, -1.05f, 0f), 1.05f, -30, "Shelf_mid");
+                Prop(parent, Shelf, new Vector3(x, -1.80f, 0f), 1.05f, -30, "Shelf_low");
+            }
+
+            // The tree. A dark conifer is the closest thing the set has, and
+            // it is the right silhouette - which at sixteen pixels is most of
+            // what a Christmas tree is.
+            Prop(parent, PottedTree, new Vector3(3.55f, -1.55f, 0f), 2.6f, -20, "Tree");
+            Prop(parent, FlowersWarm, new Vector3(3.55f, -2.35f, 0f), 1.2f, -10, "Presents");
+            Prop(parent, BookRed, new Vector3(3.05f, -2.42f, 0f), 1.0f, -10, "Gift_a");
+            Prop(parent, BookGreen, new Vector3(4.05f, -2.42f, 0f), 1.0f, -10, "Gift_b");
+
+            // The red chair, and a candle for the warm lamp over the shelves.
+            Prop(parent, Chair, new Vector3(-3.7f, -1.95f, 0f), 1.5f, -20, "RedChair");
+            Prop(parent, Candelabra, new Vector3(-5.2f, -1.35f, 0f), 1.3f, -20, "Lamp");
+            Prop(parent, CandleTall, new Vector3(5.3f, -2.05f, 0f), 1.2f, -20, "Candle");
+        }
+
+        private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position,
+                                           float scale = 2.6f)
         {
             Sprite standing = AssetDatabase.LoadAllAssetRepresentationsAtPath(sheetPath)
                 .OfType<Sprite>()
@@ -217,7 +335,7 @@ namespace PerfectPuzzle.EditorTools
             var go = new GameObject(Path.GetFileNameWithoutExtension(sheetPath));
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
-            go.transform.localScale = Vector3.one * 2.6f;
+            go.transform.localScale = Vector3.one * scale;
 
             // Deliberately left on the default UNLIT sprite material, unlike
             // every sprite in the case scenes.
@@ -227,7 +345,9 @@ namespace PerfectPuzzle.EditorTools
             // render them at its minimum-light floor - a dim grey smear - and
             // the fix would be to add lights to a screen that does not want
             // any. Flat and crisp is correct here.
-            go.AddComponent<SpriteRenderer>().sprite = standing;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = standing;
+            sr.sortingOrder = 10;   // in front of the card's scenery
         }
 
         private static void Centre(RectTransform rt, Vector2 position, Vector2 size)
