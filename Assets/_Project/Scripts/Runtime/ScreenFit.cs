@@ -175,11 +175,29 @@ namespace PerfectPuzzle.Runtime
             // Says out loud what it decided. This has been wrong twice while
             // being reasoned about from screenshots, and the browser console
             // carries Unity's log, so the build can simply be asked.
-            Debug.Log($"ScreenFit: screen {Screen.width}x{Screen.height}, " +
-                      $"reference {_scaler.referenceResolution.x}x{_scaler.referenceResolution.y}, " +
-                      $"match {_scaler.matchWidthOrHeight:0.00}, dpi {Screen.dpi:0}, " +
-                      $"scale {_scaler.scaleFactor:0.000} on '{name}'.");
+            //
+            // And on an iPhone there IS no console. Every measurement that
+            // mattered this week came off this line, and on the one device
+            // that actually matters it was unreadable - so it is also kept
+            // where the pause menu can show it and a photograph can carry it
+            // back. Rect comes from the canvas, which is what everything is
+            // laid out against; Screen is raw device pixels.
+            Rect c = _canvasRect != null ? _canvasRect.rect : new Rect();
+            Latest = $"screen {Screen.width}x{Screen.height} px  ·  dpi {Screen.dpi:0}  ·  " +
+                     $"canvas {c.width:0}x{c.height:0}  ·  ref {_scaler.referenceResolution.x:0}x" +
+                     $"{_scaler.referenceResolution.y:0}  ·  match {_scaler.matchWidthOrHeight:0.00}  ·  " +
+                     $"scale {_scaler.scaleFactor:0.000}  ·  safe {Screen.safeArea.x:0},{Screen.safeArea.y:0} " +
+                     $"{Screen.safeArea.width:0}x{Screen.safeArea.height:0}";
+
+            Debug.Log($"ScreenFit: {Latest} on '{name}'.");
         }
+
+        /// <summary>
+        /// What the last canvas to lay itself out decided, in one line.
+        /// The pause menu shows it, because the device this all had to
+        /// work on is the one with no console.
+        /// </summary>
+        public static string Latest { get; private set; } = "not measured yet";
 
         /// <summary>
         /// Holds a block of text inside the canvas it is drawn on.

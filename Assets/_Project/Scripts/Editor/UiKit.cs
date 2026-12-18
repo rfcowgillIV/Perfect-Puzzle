@@ -249,6 +249,7 @@ namespace PerfectPuzzle.EditorTools
             menu.controlsButton = controls;
             menu.controlsPanel = controlsPanel.gameObject;
             menu.controlsBackButton = controlsBack;
+            menu.measuredLabel = menuMeasured;
             return menu;
         }
 
@@ -266,6 +267,8 @@ namespace PerfectPuzzle.EditorTools
         /// behind it, and its own Image has to eat the presses so the buttons
         /// underneath cannot be hit through it.
         /// </summary>
+        private static Text menuMeasured;
+
         private static RectTransform MakeControlsPanel(Transform scrim, Font font,
                                                        out Button back)
         {
@@ -330,6 +333,19 @@ namespace PerfectPuzzle.EditorTools
                                  font, 19, FontStyle.Italic, dim);
             Centre(note.rectTransform, new Vector2(0f, top - rows.GetLength(0) * step - 24f),
                    new Vector2(860f, 40f));
+
+            // The numbers ScreenFit decided, on screen. An iPhone has no
+            // console, so every sizing question so far has been answered from
+            // a desktop browser pretending to be a phone - which fakes the
+            // safe area AND the dpi, and therefore fakes the canvas size that
+            // everything is laid out against. Here they can be photographed.
+            Text measured = MakeText(panel, "Measured", "", font, 15,
+                                     FontStyle.Normal, new Color(0.55f, 0.55f, 0.62f));
+            Centre(measured.rectTransform,
+                   new Vector2(0f, top - rows.GetLength(0) * step - 68f),
+                   new Vector2(860f, 54f));
+            measured.horizontalOverflow = HorizontalWrapMode.Wrap;
+            menuMeasured = measured;
 
             back = MakeButton(panel, "ControlsBack", font, out Text backLabel);
             backLabel.text = "Back";

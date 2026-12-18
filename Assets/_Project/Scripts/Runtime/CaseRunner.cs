@@ -386,7 +386,15 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>Speaks a line in the voice of whoever is running this case.</summary>
-        private void SpeakerSays(string line)
+        /// <param name="voiceKey">
+        /// The words that were RECORDED, when the words being shown are not
+        /// the same thing. The voice table is keyed on the text, so appending
+        /// anything to a line - a banner, a follow-up question - produces a
+        /// key that matches no recording, and the line falls back to blips
+        /// while every check still passes. That is what happened to the solved
+        /// line of five of the six cases.
+        /// </param>
+        private void SpeakerSays(string line, string voiceKey = null)
         {
             if (speakerTypewriter == null)
             {
@@ -399,7 +407,7 @@ namespace PerfectPuzzle.Runtime
                 : narratorVoice;
             float pitch = caseNpc != null ? caseNpc.voicePitch : 1f;
 
-            speakerTypewriter.Show(line, voice, pitch);
+            speakerTypewriter.Show(line, voice, pitch, voiceKey);
         }
 
         /// <summary>
@@ -663,8 +671,11 @@ namespace PerfectPuzzle.Runtime
 
             // Angle brackets looked like a rich-text tag and rendered literally,
             // so the player read "<Case solved>" with the brackets showing.
+            // The banner is shown, not spoken. Without the key the lookup
+            // got the line AND the banner, and no recording is called that.
             SpeakerSays($"{line}\n\n" +
-                        $"CASE SOLVED \u2014 {caseDefinition.title}\n{caseDefinition.teaches}");
+                        $"CASE SOLVED \u2014 {caseDefinition.title}\n{caseDefinition.teaches}",
+                        voiceKey: line);
 
             // The way onward is part of finishing a case. Without it the player
             // solves the thing and is left standing in a room with nothing to do.
@@ -750,7 +761,8 @@ namespace PerfectPuzzle.Runtime
             // rules the option out, and the option stays on screen to try again.
             AudioManager.Wrong();
             if (!_wrongAnswers.Contains(optionId)) _wrongAnswers.Add(optionId);
-            SpeakerSays(result.Explanation + "\n\n\"So - what are we trying to do?\"");
+            SpeakerSays(result.Explanation + "\n\n\"So - what are we trying to do?\"",
+                        voiceKey: result.Explanation);
             optionButtons[index].interactable = false;
         }
 

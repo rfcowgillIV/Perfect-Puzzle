@@ -47,6 +47,7 @@ namespace PerfectPuzzle.Runtime
         public Button controlsButton;
         public GameObject controlsPanel;
         public Button controlsBackButton;
+        public Text measuredLabel;
 
         private bool _paused;
 
@@ -102,6 +103,11 @@ namespace PerfectPuzzle.Runtime
                 {
                     AudioManager.Click();
                     if (controlsPanel == null) return;
+
+                    // Read when it is opened, not when it was built: the
+                    // numbers change every time the screen does.
+                    if (measuredLabel != null) measuredLabel.text = ScreenFit.Latest;
+
                     controlsPanel.transform.SetAsLastSibling();
                     controlsPanel.SetActive(true);
                 });
