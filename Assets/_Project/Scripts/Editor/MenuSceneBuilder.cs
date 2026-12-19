@@ -300,11 +300,13 @@ namespace PerfectPuzzle.EditorTools
                 Prop(parent, Floor, new Vector3(x, -3.45f, 0f), 1.05f, -40, "Boards_near");
             }
 
-            // Shelves, four courses, carried up into the top of the frame.
-            // Three left a band of black above them that read as the room
-            // having no ceiling rather than as a dark one.
+            // Shelves, five courses, carried up to just under the writing.
+            // Measured off the built card rather than worked out: the tile is
+            // about two thirds of a world unit here, not one, so the wall
+            // stopped a long way short of where the arithmetic said it would
+            // and left half the frame black.
             for (float x = -8f; x <= 8f; x += 1f)
-                for (float y = -1.85f; y <= 0.70f; y += 0.85f)
+                for (float y = -1.85f; y <= 1.70f; y += 0.85f)
                     Prop(parent, Shelf, new Vector3(x, y, 0f), 1.05f, -30, "Shelf");
 
             // The tree is the fruit tree, not the conifer. The conifer is a
@@ -318,8 +320,8 @@ namespace PerfectPuzzle.EditorTools
 
             // The red chair, and warm light at both ends of the wall.
             Prop(parent, Chair, new Vector3(-3.95f, -1.95f, 0f), 1.5f, -20, "RedChair");
-            Prop(parent, Candelabra, new Vector3(-5.5f, -1.95f, 0f), 1.2f, -20, "Lamp");
-            Prop(parent, CandleTall, new Vector3(5.6f, -2.00f, 0f), 1.1f, -20, "Candle");
+            Prop(parent, Candelabra, new Vector3(-4.95f, -1.95f, 0f), 1.2f, -20, "Lamp");
+            Prop(parent, CandleTall, new Vector3(5.15f, -2.00f, 0f), 1.1f, -20, "Candle");
         }
 
         private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position,
