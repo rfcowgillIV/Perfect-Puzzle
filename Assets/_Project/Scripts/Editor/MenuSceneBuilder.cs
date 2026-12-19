@@ -96,10 +96,10 @@ namespace PerfectPuzzle.EditorTools
             // Standing on the boards, the dogs at their feet. Smaller than the
             // title screen's detective because there are four of them now and
             // the shelves behind have to still read as a room.
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.15f, -1.72f, 0f), 1.9f);
-            PlaceCharacter(root.transform, PartnerSheet, new Vector3(0.25f, -1.72f, 0f), 1.9f);
-            PlaceCharacter(root.transform, OllieSheet, new Vector3(-2.35f, -2.08f, 0f), 1.5f);
-            PlaceCharacter(root.transform, RufusSheet, new Vector3(1.55f, -2.10f, 0f), 1.5f);
+            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.05f, -1.45f, 0f), 1.9f);
+            PlaceCharacter(root.transform, PartnerSheet, new Vector3(0.35f, -1.45f, 0f), 1.9f);
+            PlaceCharacter(root.transform, OllieSheet, new Vector3(-2.25f, -1.80f, 0f), 1.5f);
+            PlaceCharacter(root.transform, RufusSheet, new Vector3(1.65f, -1.82f, 0f), 1.5f);
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
@@ -128,8 +128,10 @@ namespace PerfectPuzzle.EditorTools
                                            out Text backLabel);
             backLabel.text = "Back to the title";
             backLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -410f),
-                   new Vector2(380f, 72f));
+            // Hard to the bottom. At -410 it sat straight across the four of
+            // them, which is a poor thing to do to the last picture.
+            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -468f),
+                   new Vector2(360f, 64f));
             root.AddComponent<MenuScreen>().backToTitleButton = back;
 
             Save(scene, EpiloguePath, "Epilogue");
@@ -290,32 +292,34 @@ namespace PerfectPuzzle.EditorTools
         /// </summary>
         private static void LibraryBackdrop(Transform parent)
         {
-            // Boards, wall to wall. Wider than any phone can show, so the
-            // floor never runs out at the edge of a narrow screen.
-            for (float x = -7f; x <= 7f; x += 1f)
-                Prop(parent, Floor, new Vector3(x, -2.62f, 0f), 1.05f, -40, "Boards");
-
-            // Shelves, floor to ceiling, the whole width. Three courses with
-            // the books themselves on the middle one.
-            for (float x = -6f; x <= 6f; x += 1f)
+            // Boards, wall to wall, two courses deep so the floor does not
+            // stop in mid-air above the bottom of the frame.
+            for (float x = -8f; x <= 8f; x += 1f)
             {
-                Prop(parent, Shelf, new Vector3(x, -0.30f, 0f), 1.05f, -30, "Shelf_top");
-                Prop(parent, Shelf, new Vector3(x, -1.05f, 0f), 1.05f, -30, "Shelf_mid");
-                Prop(parent, Shelf, new Vector3(x, -1.80f, 0f), 1.05f, -30, "Shelf_low");
+                Prop(parent, Floor, new Vector3(x, -2.55f, 0f), 1.05f, -40, "Boards");
+                Prop(parent, Floor, new Vector3(x, -3.45f, 0f), 1.05f, -40, "Boards_near");
             }
 
-            // The tree. A dark conifer is the closest thing the set has, and
-            // it is the right silhouette - which at sixteen pixels is most of
-            // what a Christmas tree is.
-            Prop(parent, PottedTree, new Vector3(3.55f, -1.55f, 0f), 2.6f, -20, "Tree");
-            Prop(parent, FlowersWarm, new Vector3(3.55f, -2.35f, 0f), 1.2f, -10, "Presents");
-            Prop(parent, BookRed, new Vector3(3.05f, -2.42f, 0f), 1.0f, -10, "Gift_a");
-            Prop(parent, BookGreen, new Vector3(4.05f, -2.42f, 0f), 1.0f, -10, "Gift_b");
+            // Shelves, four courses, carried up into the top of the frame.
+            // Three left a band of black above them that read as the room
+            // having no ceiling rather than as a dark one.
+            for (float x = -8f; x <= 8f; x += 1f)
+                for (float y = -1.85f; y <= 0.70f; y += 0.85f)
+                    Prop(parent, Shelf, new Vector3(x, y, 0f), 1.05f, -30, "Shelf");
 
-            // The red chair, and a candle for the warm lamp over the shelves.
-            Prop(parent, Chair, new Vector3(-3.7f, -1.95f, 0f), 1.5f, -20, "RedChair");
-            Prop(parent, Candelabra, new Vector3(-5.2f, -1.35f, 0f), 1.3f, -20, "Lamp");
-            Prop(parent, CandleTall, new Vector3(5.3f, -2.05f, 0f), 1.2f, -20, "Candle");
+            // The tree is the fruit tree, not the conifer. The conifer is a
+            // solid green mass that reads as a bush the moment it is scaled
+            // up for a card; the fruit tree is a green crown with red dots in
+            // it, which at sixteen pixels is exactly a tree with baubles on.
+            Prop(parent, FruitTree, new Vector3(3.85f, -1.70f, 0f), 1.9f, -20, "Tree");
+            Prop(parent, BookRed, new Vector3(3.35f, -2.38f, 0f), 1.0f, -10, "Gift_a");
+            Prop(parent, BookGreen, new Vector3(4.35f, -2.38f, 0f), 1.0f, -10, "Gift_b");
+            Prop(parent, FlowersWarm, new Vector3(3.85f, -2.40f, 0f), 1.0f, -10, "Gift_c");
+
+            // The red chair, and warm light at both ends of the wall.
+            Prop(parent, Chair, new Vector3(-3.95f, -1.95f, 0f), 1.5f, -20, "RedChair");
+            Prop(parent, Candelabra, new Vector3(-5.5f, -1.95f, 0f), 1.2f, -20, "Lamp");
+            Prop(parent, CandleTall, new Vector3(5.6f, -2.00f, 0f), 1.1f, -20, "Candle");
         }
 
         private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position,
