@@ -226,7 +226,7 @@ namespace PerfectPuzzle.EditorTools
         private const string Floor = "6_4";
         private const string Shelf = "41_14";
         private const string Chair = "21_3";
-        private const string PottedTree = "18_11";
+        private const string FruitTree = "23_10";   // green crown, red dots
         private const string FlowersWarm = "29_9";
         private const string BookRed = "46_15";
         private const string BookGreen = "48_15";
