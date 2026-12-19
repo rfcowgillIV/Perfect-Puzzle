@@ -300,13 +300,16 @@ namespace PerfectPuzzle.EditorTools
                 Prop(parent, Floor, new Vector3(x, -3.45f, 0f), 1.05f, -40, "Boards_near");
             }
 
-            // Shelves, five courses, carried up to just under the writing.
-            // Measured off the built card rather than worked out: the tile is
-            // about two thirds of a world unit here, not one, so the wall
-            // stopped a long way short of where the arithmetic said it would
-            // and left half the frame black.
+            // Shelves, five courses, topping out just under the writing.
+            //
+            // Measured off the built card twice rather than worked out. The
+            // tile is about two thirds of a world unit on this screen, not
+            // one, so four courses left half the frame black above the room -
+            // and the correction for that put the top course straight through
+            // the text. This is the third set of numbers and the first that
+            // was arrived at by looking.
             for (float x = -8f; x <= 8f; x += 1f)
-                for (float y = -1.85f; y <= 1.70f; y += 0.85f)
+                for (float y = -2.15f; y <= 1.25f; y += 0.85f)
                     Prop(parent, Shelf, new Vector3(x, y, 0f), 1.05f, -30, "Shelf");
 
             // The tree is the fruit tree, not the conifer. The conifer is a
