@@ -1072,7 +1072,15 @@ namespace PerfectPuzzle.EditorTools
                 if (child.localPosition.y > 0.9f) continue;   // hung on a wall
 
                 var box = child.gameObject.AddComponent<BoxCollider>();
-                box.size = new Vector3(0.62f, 1.1f, 0.62f);
+                // 0.52, not 0.62. Props sit on a one-unit grid, so a 0.62
+                // box leaves 0.38 between neighbours and the detective is
+                // 0.60 wide - he does not fit. Even where he does, the slack
+                // was 0.18 and he caught on it constantly: the chair by the
+                // desk in Case 1 pinned him at the same coordinates on three
+                // separate days. 0.52 leaves 0.48, which is nearly three
+                // times the clearance, and a box half the width of its own
+                // tile still reads as solid.
+                box.size = new Vector3(0.52f, 1.1f, 0.52f);
                 box.center = new Vector3(0f, 0.05f, 0f);
                 solid++;
             }

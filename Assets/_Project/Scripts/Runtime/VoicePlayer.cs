@@ -121,11 +121,16 @@ namespace PerfectPuzzle.Runtime
 
             p.Play(clips.ToArray());
 
-#if UNITY_EDITOR
             // So a play test can be checked without anyone having to hear it:
             // the console says which take just started.
+            //
+            // NOT editor-only any more. It was, and the one place this needed
+            // checking is the web build - where a silent console was read as
+            // "no recording played" when it only ever meant "this line was
+            // compiled out". An instrument that is absent exactly where the
+            // question gets asked is worse than no instrument, because its
+            // silence looks like an answer.
             Debug.Log($"Voice: {string.Join(" + ", entry.ids)}");
-#endif
 
             float total = 0f;
             foreach (AudioClip c in clips) total += c.length;
