@@ -56,6 +56,10 @@ namespace PerfectPuzzle.Runtime
         private RectTransform _canvasRect;
         private RectTransform _safeArea;
 
+        /// <summary>How long after a change to look once more.</summary>
+        private const float SettleSeconds = 0.4f;
+        private float _settleAt;
+
         private Rect _lastSafe = new Rect(-1f, -1f, -1f, -1f);
         [Tooltip("Space left either side of a text block when the canvas is " +
                  "narrower than that block was drawn for.")]
@@ -130,15 +134,35 @@ namespace PerfectPuzzle.Runtime
             if (Screen.width <= 0 || Screen.height <= 0) return;
 
             Rect safe = Screen.safeArea;
-            if (Screen.width == _lastWidth && Screen.height == _lastHeight && safe == _lastSafe)
+            bool changed = Screen.width != _lastWidth ||
+                           Screen.height != _lastHeight ||
+                           safe != _lastSafe;
+
+            if (changed)
+            {
+                _lastWidth = Screen.width;
+                _lastHeight = Screen.height;
+                _lastSafe = safe;
+
+                ApplyMatch();
+                ApplySafeArea(safe);
+
+                // Turning a phone over is not one event. iOS reports a size
+                // and then a safe area, and settles over a few hundred
+                // milliseconds - so the first apply can land on a shape that
+                // existed only mid-rotation. One late re-check costs nothing
+                // and catches the version that is wrong until you touch
+                // something.
+                _settleAt = Time.unscaledTime + SettleSeconds;
                 return;
+            }
 
-            _lastWidth = Screen.width;
-            _lastHeight = Screen.height;
-            _lastSafe = safe;
-
-            ApplyMatch();
-            ApplySafeArea(safe);
+            if (_settleAt > 0f && Time.unscaledTime >= _settleAt)
+            {
+                _settleAt = 0f;
+                ApplyMatch();
+                ApplySafeArea(Screen.safeArea);
+            }
         }
 
         private void ApplyMatch()
@@ -215,6 +239,19 @@ namespace PerfectPuzzle.Runtime
         /// rect, because the rect does not carry the new size until a layout
         /// pass has run and this is called before one.
         /// </summary>
+        /// <summary>
+        /// The width actually available in pixels. The same floor as
+        /// ApplySafeArea uses: a reported safe area of almost nothing is a
+        /// lie worth ignoring, and squeezing every panel to a sliver is worse
+        /// than ignoring it.
+        /// </summary>
+        private static float SafeWidthPx()
+        {
+            float safe = Screen.safeArea.width;
+            if (safe < Screen.width * 0.2f) return Screen.width;
+            return safe;
+        }
+
         private void ClampWideText()
         {
             if (_scaler == null || _canvasRect == null) return;
@@ -227,7 +264,22 @@ namespace PerfectPuzzle.Runtime
                           Mathf.Pow(Screen.height / reference.y, match);
             if (scale <= 0.0001f) return;
 
-            float usable = Screen.width / scale - 2f * textMargin;
+            // The SAFE width, not the screen width. Everything on this canvas
+            // was reparented into the safe-area rect, which on a phone is
+            // inset from the canvas - so clamping to the canvas gives panels
+            // permission to be wider than the space they are actually drawn
+            // in, and they run off the edge.
+            //
+            // Invisible in a desktop browser, because there the safe area IS
+            // the whole screen. That is why this survived every test: the
+            // thing being faked was the thing being measured.
+            //
+            // Taken from Screen rather than from the safe-area rect, because
+            // after a rotation this runs before the layout has rebuilt and
+            // that rect still holds the old shape for a frame.
+            float frameWidth = SafeWidthPx() / scale;
+
+            float usable = frameWidth - 2f * textMargin;
             if (usable <= 0f) return;
 
             foreach (Text text in _canvasRect.GetComponentsInChildren<Text>(true))
@@ -266,7 +318,7 @@ namespace PerfectPuzzle.Runtime
                     _drawnWidth[rt] = drawn;
                 }
 
-                float room = Screen.width / scale - 2f * fit.margin;
+                float room = frameWidth - 2f * fit.margin;
                 float want = Mathf.Min(drawn, Mathf.Max(0f, room));
                 if (!Mathf.Approximately(rt.sizeDelta.x, want))
                 {
