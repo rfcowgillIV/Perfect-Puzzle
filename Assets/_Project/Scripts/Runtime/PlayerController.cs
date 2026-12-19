@@ -390,7 +390,65 @@ namespace PerfectPuzzle.Runtime
             }
 
             _walkingToTalk = null;
-            GoTo(point);
+            GoTo(Standable(point));
+        }
+
+        /// <summary>
+        /// The nearest spot to <paramref name="wanted"/> that he could
+        /// actually stand in.
+        ///
+        /// Tapping a table used to send him at the middle of the table. He
+        /// cannot go there, so he leaned on it for two and a half seconds and
+        /// gave up, and from the player's side that is the game ignoring a
+        /// tap. Tapping a table means "go to the table", so the destination
+        /// slides out to its edge and he walks up to it instead.
+        ///
+        /// Every solid prop in the game is an axis-aligned box, so this works
+        /// on bounds and pushes along whichever axis is the shorter way out -
+        /// which keeps him on the side of the furniture he tapped from.
+        /// </summary>
+        private Vector3 Standable(Vector3 wanted)
+        {
+            float r = _controller != null
+                ? _controller.radius + _controller.skinWidth
+                : 0.3f;
+
+            Vector3 p = wanted;
+
+            // A few passes: stepping out of one table can step into a chair.
+            for (int pass = 0; pass < 4; pass++)
+            {
+                bool moved = false;
+
+                Collider[] hits = Physics.OverlapSphere(
+                    p, r, ~0, QueryTriggerInteraction.Ignore);
+
+                foreach (Collider c in hits)
+                {
+                    if (c == null || c == _controller) continue;
+
+                    Bounds b = c.bounds;
+                    float ex = b.extents.x + r;
+                    float ez = b.extents.z + r;
+
+                    float dx = p.x - b.center.x;
+                    float dz = p.z - b.center.z;
+
+                    float outX = ex - Mathf.Abs(dx);
+                    float outZ = ez - Mathf.Abs(dz);
+                    if (outX <= 0f || outZ <= 0f) continue;   // already clear
+
+                    if (outX < outZ) p.x += (dx < 0f ? -1f : 1f) * outX;
+                    else             p.z += (dz < 0f ? -1f : 1f) * outZ;
+
+                    moved = true;
+                }
+
+                if (!moved) break;
+            }
+
+            p.y = wanted.y;
+            return p;
         }
 
         /// <summary>The character a tap at this floor point was probably meant for.</summary>
