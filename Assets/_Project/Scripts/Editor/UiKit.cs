@@ -353,17 +353,25 @@ namespace PerfectPuzzle.EditorTools
 
             Text caption = MakeText(parent, name + "Label", label, font, 22,
                                     FontStyle.Bold, ink);
-            Centre(caption.rectTransform, new Vector2(-250f, y), new Vector2(240f, 44f));
+            // Three columns that must not touch. Built flush the first time
+            // and the track lay over both neighbours: the labels read "Mu",
+            // "Effe", "Voic" and the voices readout showed "0%" where it
+            // meant 100%. Seen only by opening the panel on the live build,
+            // which is the second time this exact mistake has been made on
+            // this exact kind of row.
+            //
+            // label  -370..-170   track  -150..190   readout  210..320
+            Centre(caption.rectTransform, new Vector2(-270f, y), new Vector2(200f, 44f));
             caption.alignment = TextAnchor.MiddleRight;
 
             readout = MakeText(parent, name + "Value", "", font, 20,
                                FontStyle.Normal, warm);
-            Centre(readout.rectTransform, new Vector2(300f, y), new Vector2(110f, 44f));
+            Centre(readout.rectTransform, new Vector2(265f, y), new Vector2(110f, 44f));
             readout.alignment = TextAnchor.MiddleLeft;
 
             RectTransform track = MakePanel(parent, name,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(40f, y),
-                new Vector2(400f, 40f), new Color(0.17f, 0.17f, 0.22f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(20f, y),
+                new Vector2(340f, 40f), new Color(0.17f, 0.17f, 0.22f));
 
             RectTransform fill = MakePanel(track, "Fill",
                 new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero,
