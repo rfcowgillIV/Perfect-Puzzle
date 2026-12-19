@@ -309,7 +309,7 @@ namespace PerfectPuzzle.EditorTools
             // the text. This is the third set of numbers and the first that
             // was arrived at by looking.
             for (float x = -8f; x <= 8f; x += 1f)
-                for (float y = -2.15f; y <= 1.25f; y += 0.85f)
+                for (float y = -2.35f; y <= 1.05f; y += 0.85f)
                     Prop(parent, Shelf, new Vector3(x, y, 0f), 1.05f, -30, "Shelf");
 
             // The tree is the fruit tree, not the conifer. The conifer is a
