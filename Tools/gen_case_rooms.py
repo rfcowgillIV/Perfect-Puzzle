@@ -108,7 +108,12 @@ def greenhouse():
     tree("Palm_a", "palm", 1.55, 6.85, 1.35); tree("Orange_a", "orange", 6.35, 6.85, 1.22); tree("Orange_b", "orange", 9.9, 7.0, 1.05); tree("Palm_b", "palm", 10.0, 3.55, 1.05); tree("Fern_a", "fern", .30, .45, 1.15)
     g = Group("Barrow", 3.15, 6.55); g.box("green", 0, .28, 0, .86, .30, .52); g.box("soil", 0, .55, 0, .74, .06, .42, occ=False); g.box("oak", .62, .40, -.18, .56, .05, .05); g.box("oak", .62, .40, .18, .56, .05, .05); g.box("iron", -.50, 0, 0, .34, .34, .08); g.box("oak", .28, 0, -.18, .05, .28, .05); g.box("oak", .28, 0, .18, .05, .28, .05); art(g, "flowers1", -.05, .56, .0, .8); g.solid(.10, 0, 1.2, .50)
     g = Group("Sacks", 4.55, 6.90); g.box("sack", -.22, 0, 0, .46, .52, .30); g.box("sack", .24, 0, -.04, .44, .44, .30); g.box("sack", .02, 0, -.30, .50, .22, .26); g.box("soil", .24, .43, -.04, .30, .03, .18, occ=False); g.solid(0, -.08, .92, .56)
-    g = Group("Can", 5.75, 5.35); g.box("copper", 0, 0, 0, .28, .28, .24); g.box("copper", .24, .12, 0, .22, .05, .05); g.box("copper", .36, .16, 0, .07, .11, .11); g.box("copper", -.02, .28, 0, .22, .05, .04); g.solid(.04, 0, .40, .26)
+    # the watering can, in brass, and big enough to be seen for what it is: a round body, a rim, a hoop to carry it by and a rose on its spout
+    g = Group("Can", 5.75, 5.35); g.box("gold", 0, 0, 0, .36, .32, .24); g.box("gold", 0, 0, 0, .26, .32, .34); g.box("copper", 0, .32, 0, .30, .04, .28, occ=False); g.box("copper", 0, .02, 0, .39, .04, .37, occ=False)
+    for x_, y_ in ((-.13, .36), (.09, .36)): g.box("gold", x_, y_, 0, .045, .15, .05, occ=False)
+    g.box("gold", -.02, .50, 0, .265, .045, .05, occ=False)
+    for k in range(4): g.box("gold", .20+k*.075, .08+k*.075, 0, .10, .085, .065, occ=False)
+    g.box("copper", .50, .36, 0, .09, .13, .15, occ=False); g.solid(.06, 0, .46, .30)
     g = Group("PotStack", 6.85, 6.05)
     for k in range(4): s_ = .30-k*.02; g.box("terra", .01*(k % 2), k*.10, 0, s_, .14, s_)
     g.box("terra", .34, 0, -.12, .24, .22, .24); g.solid(.12, -.04, .56, .40)

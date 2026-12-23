@@ -98,7 +98,7 @@ namespace PerfectPuzzle.Runtime
 
         private static readonly Thing[] Greenhouse =
         {
-            T("can", "the watering can", 5.75f, 5.2f, 0.25f, "A copper watering can.\n\nIt rattles. Watering cans are not supposed to rattle.", holds: true),
+            T("can", "the watering can", 5.75f, 5.2f, 0.25f, "A brass watering can.\n\nIt rattles. Watering cans are not supposed to rattle.", holds: true),
             T("birdbath", "the bird bath", 6.55f, 3.4f, 0.7f, "It certainly holds water. It is also solid stone, and nobody has ever carried it anywhere in one hand."),
             T("barrow", "the wheelbarrow", 3.2f, 6.15f, 0.5f, "Handles, yes. Water, no. It is full of soil, and of something that has just dived back into the soil."),
             T("tea", "the tea things", 1.15f, 2.9f, 0.7f, "Two cups, both with handles. Both full of tea, which the twins would like you to know is not the same thing as water."),
