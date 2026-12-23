@@ -212,8 +212,8 @@ def home(evening):
     if evening:
         return look([.30, .24, .23], [.26, .20, .18], [.19, .14, .12], [.10, .07, .06], 13, 30, [1, .76, .54], .42, [52, -26, 0], lamps, .7, saturation=6, bloom=1.35, vignette=.32, shadow_tint=(.52, .47, .52), light_tint=(.55, .50, .43), strips=strips, sparks=[(9.0, .3, 6.95)])
     day = [lamp("Window", 2.0, 2.3, 6.2, (1, .94, .82), 4.6, 7.5, True, "Daylight"), dict(lamps[0], power=3.2), dict(lamps[1], power=1.0, shadows=False), dict(lamps[2], power=.8), dict(lamps[4], power=1.0), dict(lamps[5], power=1.9, r=1, g=.92, b=.80), dict(lamps[6], power=2.0), dict(lamps[7], power=2.6, r=1, g=.93, b=.82)]
-    return look([.44, .43, .46], [.38, .36, .36], [.28, .24, .21], [.16, .14, .14], 14, 34, [1, .92, .78], 1.15, [48, 142, 0], day, .7, exposure=.20, saturation=4, bloom=1.0, threshold=.95, vignette=.24, shadow_tint=(.47, .49, .55), light_tint=(.55, .51, .45), strips=strips,
-        shafts=[shaft(1.05, 1.72, 2.95, 2.6, 3.7, 3.4, .22, (1, .92, .74)), shaft(1.80, 2.48, 2.95, 3.9, 5.0, 3.4, .22, (1, .92, .74))], pools=[pool([2.6, .03, 2.7, 5.0, .03, 2.7, 3.6, .03, 5.2, 1.4, .03, 5.2], .10, 2, 2, (1, .88, .66))], sparks=[(9.0, .3, 6.95)])
+    return look([.40, .41, .47], [.33, .32, .34], [.24, .21, .19], [.16, .14, .14], 14, 34, [1, .88, .68], 1.95, [48, 142, 0], day, .8, exposure=.28, saturation=4, bloom=1.0, threshold=.95, vignette=.24, shadow_tint=(.47, .49, .55), light_tint=(.55, .51, .45), strips=strips,
+        shafts=[shaft(1.05, 1.72, 2.95, 2.6, 3.7, 3.4, .40, (1, .90, .68)), shaft(1.80, 2.48, 2.95, 3.9, 5.0, 3.4, .40, (1, .90, .68))], pools=[pool([2.6, .03, 2.7, 5.0, .03, 2.7, 3.6, .03, 5.2, 1.4, .03, 5.2], .16, 2, 2, (1, .86, .62))], sparks=[(9.0, .3, 6.95)])
 
 # ---------------------------------------------------------------- the library
 def library():
@@ -242,9 +242,9 @@ def library():
         a = math.pi*(1.36+.075*k); x, z = 1.75*math.cos(a), .95+1.62*math.sin(a); g.box(t, x, .06, z, .24, h, .17); g.box("iron", x, .02, z, .22, .06, .19, occ=False)
         if k == 0: g.box("iron", x-.06, .28, z, .06, .12, .06, occ=False); g.box("scarlet", x+.06, .28, z, .10, .10, .16, occ=False); g.box("bulb", x-.13, .14, z, .02, .05, .05, occ=False)
     g = Group("rug_kit", 5.0, 2.95); w, d = 160/PPU*.92, 96/PPU*.92; g.quad("rug_home", [(-w/2, .012, -d/2), (w/2, .012, -d/2), (w/2, .012, d/2), (-w/2, .012, d/2)], (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)], .25)
-    return look([.27, .24, .32], [.22, .19, .23], [.17, .13, .12], [.05, .05, .09], 14, 34, [1, .80, .60], .50, [52, -22, 0], [
+    return look([.32, .28, .36], [.27, .23, .26], [.21, .16, .14], [.05, .05, .09], 18, 44, [1, .82, .62], .70, [52, -22, 0], [
         lamp("Ceiling", 4.6, 3.4, 2.4, (1, .82, .56), 5.4, 8, True), lamp("Tree", 7.2, 1.7, 3.1, (1, .84, .54), 2.4, 4.6, mood="Candle"), lamp("Tree_top", 7.6, 3.2, 3.7, (1, .86, .60), 1.0, 3.4, mood="Candle"), lamp("Brass", .75, 1.9, 3.1, AMBER, 2.8, 4),
-        lamp("Shelves_L", 2.6, 3.1, 5.9, (1, .78, .50), 2.8, 4.4), lamp("Shelves_R", 7.0, 3.1, 5.9, (1, .78, .50), 2.8, 4.4), lamp("Front", 5.0, 1.7, .4, (1, .86, .68), 4.4, 6)], .7, saturation=8, bloom=1.4, vignette=.30, shadow_tint=(.48, .48, .56), light_tint=(.55, .50, .43))
+        lamp("Shelves_L", 2.6, 3.1, 5.9, (1, .78, .50), 2.8, 4.4), lamp("Shelves_R", 7.0, 3.1, 5.9, (1, .78, .50), 2.8, 4.4), lamp("Front", 5.0, 1.7, .4, (1, .86, .68), 4.4, 6)], .7, exposure=.50, saturation=8, bloom=2.0, threshold=.75, vignette=.26, shadow_tint=(.48, .48, .56), light_tint=(.55, .50, .43))
 
 ROOMS = dict(home=lambda: home(True), home_morning=lambda: home(False), library=library)
 def everything(): K.OUT.mkdir(parents=True, exist_ok=True); K.TEX.clear(); K.new_atlas(512); surfaces(); small_art()
