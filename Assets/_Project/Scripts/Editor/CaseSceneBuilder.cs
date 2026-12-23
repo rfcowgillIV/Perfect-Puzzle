@@ -108,6 +108,30 @@ namespace PerfectPuzzle.EditorTools
 
             /// <summary>Furniture and fittings, placed into the Room object.</summary>
             public System.Action<Transform> Props;
+
+            /// <summary>
+            /// Set on a room that has been rebuilt as geometry: the kit's name,
+            /// as in Tools/gen_[name]_kit.py. Null means the room is still
+            /// tiles, and nothing about it changes.
+            /// </summary>
+            public string Kit;
+            public string KitFolder;
+            public System.Action<Transform> KitExtras;
+            public Grade Finish;
+        }
+
+        /// <summary>
+        /// How the picture is finished. Rooms without one keep the settings
+        /// every room shared before.
+        /// </summary>
+        private sealed class Grade
+        {
+            public float Exposure = 0.2f, Contrast = 6f, Saturation = 6f;
+            public float Bloom = 0.7f, BloomThreshold = 0.95f;
+            public float Vignette = 0.36f;
+            public float Focus = 10.5f, FocalLength = 42f, Aperture = 7f;
+            public Color Shadows = new Color(0.46f, 0.49f, 0.58f);
+            public Color Highlights = new Color(0.55f, 0.50f, 0.44f);
         }
 
         /// <summary>
@@ -148,14 +172,14 @@ namespace PerfectPuzzle.EditorTools
             ProfilePath = "Assets/_Project/Scenes/Case01_PostProcess.asset",
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["birthday_card"] = (Papers, new Vector3(5f, 1.4f, 4.5f)),      // on the desk
-                ["lidless_box"] = (OpenBox, new Vector3(3.2f, 0.5f, 1.4f)),     // under the table
+                ["birthday_card"] = ($"{StudyFolder}/clue_card.png", new Vector3(5f, 1.33f, 4.55f)),   // on the desk
+                ["lidless_box"] = ($"{StudyFolder}/clue_box.png", new Vector3(3.2f, 0.5f, 1.4f)),   // left on the floor
                 // Eye level, not ceiling level. Every wall-mounted clue used to
                 // hang at 2.4 - above the detective's head, which made them
                 // read as architecture rather than as something to walk up to
                 // and read. Reach is measured on the floor plane and ignores
                 // height, so this changes how they look, not how they play.
-                ["partner_note"] = (NoticeBoard, new Vector3(7f, 1.45f, 7.48f))  // on the back wall
+                ["partner_note"] = ($"{StudyFolder}/clue_note.png", new Vector3(7f, 1.62f, 7.36f))  // on the back wall
             },
             Npcs = new[]
             {
@@ -894,6 +918,14 @@ namespace PerfectPuzzle.EditorTools
 
         private static Sprite Get(string key)
         {
+            // A path is a picture of its own rather than a cell of the sheet.
+            if (key.EndsWith(".png"))
+            {
+                var own = AssetDatabase.LoadAssetAtPath<Sprite>(key);
+                if (own == null) Debug.LogError($"Scene builder: no sprite at {key}.");
+                return own;
+            }
+
             string[] p = key.Split('_');
             string lookup = p.Length == 2 ? $"{p[1]}_{p[0]}" : key;
             if (_sprites.TryGetValue(lookup, out Sprite s)) return s;
@@ -996,6 +1028,15 @@ namespace PerfectPuzzle.EditorTools
         {
             var room = new GameObject("Room");
             room.transform.SetParent(parent, false);
+
+            if (!string.IsNullOrEmpty(style.Kit))
+            {
+                var shell = new GameObject("RoomShell");
+                shell.transform.SetParent(parent, false);
+                if (RoomKit.Build(room.transform, shell.transform, style.KitFolder, style.Kit))
+                    style.KitExtras?.Invoke(shell.transform);
+                return;
+            }
 
             for (int x = 0; x < RoomWidth; x++)
                 for (int z = -FloorOverhang; z < RoomDepth; z++)
@@ -1104,92 +1145,63 @@ namespace PerfectPuzzle.EditorTools
         // Study` declared down here would still be null when Case01 captured
         // it, and every room would throw at build time. A property defers the
         // construction to first use, which is after everything is loaded.
+        private const string StudyFolder = "Assets/_Project/Art/Rooms/Study";
         private static RoomStyle _study;
         private static RoomStyle Study => _study ??= new RoomStyle
         {
             Name = "the study",
-            FloorTint = new Color(0.78f, 0.66f, 0.52f),
-            WallTint  = new Color(0.46f, 0.42f, 0.44f),
-            TrimTint  = new Color(0.56f, 0.49f, 0.46f),
+            Kit = "study",
+            KitFolder = StudyFolder,
 
-            AmbientSky     = new Color(0.20f, 0.22f, 0.31f),
-            AmbientEquator = new Color(0.16f, 0.15f, 0.19f),
-            AmbientGround  = new Color(0.12f, 0.10f, 0.11f),
-            FogColor = new Color(0.05f, 0.05f, 0.08f),
-            FogStart = 8f, FogEnd = 20f,
+            AmbientSky     = new Color(0.30f, 0.34f, 0.50f),
+            AmbientEquator = new Color(0.26f, 0.25f, 0.33f),
+            AmbientGround  = new Color(0.22f, 0.17f, 0.17f),
+            FogColor = new Color(0.05f, 0.06f, 0.11f),
+            FogStart = 10f, FogEnd = 26f,
 
-            KeyColor = new Color(0.42f, 0.50f, 0.72f),
-            KeyIntensity = 0.30f,
-            KeyEuler = new Vector3(52f, -34f, 0f),
+            KeyColor = new Color(0.55f, 0.62f, 0.90f),
+            KeyIntensity = 0.55f,
+            KeyEuler = new Vector3(52f, 45f, 0f),
             KeyShadowStrength = 0.85f,
 
+            // Two lights argue in this room: the fire on the right and the
+            // moon on the left. Everything else is there so that the desk, the
+            // note and the detective can be read, and is kept well back from
+            // whatever it lights - a lamp a hand's width from a page is a
+            // white rectangle.
             Lamps = new[]
             {
-                new Lamp { Name = "Light_Fireplace", Pos = new Vector3(9f, 1.2f, RoomDepth - 1.2f),
-                           Color = new Color(1f, 0.55f, 0.22f), Intensity = 7.5f, Range = 7f,
+                new Lamp { Name = "Light_Fireplace", Pos = new Vector3(9f, 0.95f, 6.1f),
+                           Color = new Color(1f, 0.50f, 0.20f), Intensity = 7.5f, Range = 8.5f,
                            Shadows = true, Mood = LightMood.Mood.Fire },
-                new Lamp { Name = "Light_Candle", Pos = new Vector3(7.5f, 1f, 2.5f),
-                           Color = new Color(1f, 0.74f, 0.38f), Intensity = 3.0f, Range = 4f,
-                           Mood = LightMood.Mood.Candle },
-                new Lamp { Name = "Light_Window", Pos = new Vector3(2f, 1.6f, RoomDepth - 1f),
-                           Color = new Color(0.58f, 0.72f, 1f), Intensity = 3.0f, Range = 5.5f,
+                new Lamp { Name = "Light_Window", Pos = new Vector3(2f, 2.3f, 6.3f),
+                           Color = new Color(0.45f, 0.65f, 1f), Intensity = 4.5f, Range = 7f,
                            Shadows = true, Mood = LightMood.Mood.Daylight },
-                new Lamp { Name = "Light_Desk", Pos = new Vector3(5f, 1.5f, 4.2f),
-                           Color = new Color(1f, 0.84f, 0.56f), Intensity = 2.2f, Range = 3.4f }
+                new Lamp { Name = "Light_Desk", Pos = new Vector3(5.72f, 2.1f, 4.0f),
+                           Color = new Color(1f, 0.78f, 0.48f), Intensity = 2.4f, Range = 5f },
+                new Lamp { Name = "Light_Sconces", Pos = new Vector3(7f, 2.5f, 6.0f),
+                           Color = new Color(1f, 0.70f, 0.38f), Intensity = 1.5f, Range = 4f,
+                           Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_PuzzleTable", Pos = new Vector3(2.2f, 1.6f, 4.3f),
+                           Color = new Color(1f, 0.68f, 0.34f), Intensity = 1.7f, Range = 4f,
+                           Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_Sideboard", Pos = new Vector3(9.4f, 1.6f, 2.0f),
+                           Color = new Color(1f, 0.68f, 0.34f), Intensity = 1.8f, Range = 4f,
+                           Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_Doorway", Pos = new Vector3(4.6f, 2.6f, -0.6f),
+                           Color = new Color(1f, 0.80f, 0.58f), Intensity = 1.8f, Range = 6f }
             },
 
-            Props = room =>
+            Finish = new Grade(),
+
+            KitExtras = shell =>
             {
-                float backZ = RoomDepth - 0.5f;
-                PlaceUpright(room, Window, 2, backZ - 0.01f, 1, "Window");
-                PlaceUpright(room, Fireplace, 9, RoomDepth - 1.2f, 0, "Fireplace");
-                PlaceUpright(room, CandleTall, 7.5f, 2.5f, 0, "Candle");
-
-                for (int x = 4; x <= 6; x++)
-                    for (int z = 2; z <= 4; z++)
-                    {
-                        GameObject tile = PlaceFlat(room, RugC, x, z, $"rug_{x}_{z}");
-                        if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
-                    }
-
-                PlaceUpright(room, Desk, 5, 4.6f, 0, "Desk");
-                PlaceUpright(room, Chair, 5, 3.2f, 0, "Chair");
-
-                // Somebody lives here. A side table with a bottle that has
-                // been poured from, papers nobody filed, a bench pulled out of
-                // line. All clear of the clues at (5,4.5), (3.2,1.4) and the
-                // back wall, and none of it on the player's path from (5,0.5).
-                PlaceUpright(room, TableBottle, 1.3f, 5.8f, 0, "SideTable");
-                PlaceUpright(room, TablePapers, 2.1f, 6.6f, 0, "LoosePapers");
-                PlaceUpright(room, Bench, 9.5f, 2.6f, 0, "Bench");
-                PlaceUpright(room, SmallCrate, 0.7f, 3.4f, 0, "Box");
-                PlaceUpright(room, TablePlate, 7.9f, 6.5f, 0, "Supper");
-
-                // The study belongs to somebody who reads and does not tidy.
-                // Books in three places, none of them a shelf: stacked by the
-                // chair, left open on a side table, and a floor pile that has
-                // clearly been growing a while.
-                PlaceUpright(room, BookRed, 3.0f, 6.4f, 0, "Books_stack");
-                PlaceUpright(room, BooksOpen, 1.3f, 5.8f, 1, "Books_open");
-                PlaceUpright(room, BookGreen, 9.6f, 5.3f, 0, "Books_floor");
-                PlaceUpright(room, BookBlue, 0.7f, 3.4f, 1, "Books_onBox");
-                PlaceUpright(room, Thistle, 7.0f, 6.6f, 0, "DriedThistle");
-                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
-
-                // The three that do the most work. The inkwell sits on the far
-                // end of the desk from the clue, so it dresses the desk
-                // without competing with the thing the player has to find. The
-                // clock takes the only empty stretch of back wall - window at
-                // 2, corkboard at 7, fireplace at 9 - and is the one object in
-                // the room that implies the time is passing.
-                PlaceUpright(room, Inkwell, 4.4f, 4.6f, 1, "Inkwell");
-                // Not on the papers table at (2.1, 6.6). Placed there it stood
-                // at eye height half a metre in front of the window and read
-                // as a card taped over the glass, blacking out the one cool
-                // light source in a warm room. On the floor by the desk it is
-                // a letter somebody dropped, which is the image anyway.
-                PlaceUpright(room, SealedNote, 6.0f, 2.9f, 0, "SealedLetter");
-                PlaceUpright(room, CuckooClock, 4.5f, backZ - 0.01f, 2, "CuckooClock");
+                RoomKit.AddFlames(shell, StudyFolder, new Vector3(9f, 0.52f, 6.98f), new Vector2(1f, 0.875f));
+                RoomKit.AddShaft(shell, StudyFolder, new Color(0.45f, 0.65f, 1f), 0.26f, new[]
+                {
+                    new Vector3(2.0f, 0.02f, 4.0f), new Vector3(3.9f, 0.02f, 4.0f),
+                    new Vector3(2.7f, 3.2f, 7.3f), new Vector3(1.3f, 3.2f, 7.3f)
+                });
             }
         };
 
@@ -2485,38 +2497,42 @@ namespace PerfectPuzzle.EditorTools
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, spec.ProfilePath);
 
-            var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(1.0f);
-            bloom.threshold.Override(0.78f);
-            bloom.tint.Override(new Color(1f, 0.92f, 0.78f));
+            if (spec.Room.Finish != null) Finish(profile, spec.Room.Finish);
+            else
+            {
+                var bloom = profile.Add<Bloom>(true);
+                bloom.intensity.Override(1.0f);
+                bloom.threshold.Override(0.78f);
+                bloom.tint.Override(new Color(1f, 0.92f, 0.78f));
 
-            // Depth of field. This is the signature HD-2D effect and the reason
-            // the whole renderer migration happened: the 2D Renderer had no
-            // depth buffer, so this silently did nothing and got written off as
-            // "dropped" weeks ago.
-            //
-            // Bokeh, not Gaussian, because Gaussian only blurs beyond a far
-            // plane and cannot soften the foreground. Tuned so the player and
-            // the clues stay sharp while the back wall goes soft - that near-
-            // sharp/far-soft gradient is exactly what makes the eye read a
-            // scene as a lit miniature rather than a flat picture. The camera
-            // sits 6.5 units back and the room is 8 deep, so focus lands a
-            // little in front of the room's middle.
-            var dof = profile.Add<DepthOfField>(true);
-            dof.mode.Override(DepthOfFieldMode.Bokeh);
-            dof.focusDistance.Override(9.5f);
-            dof.focalLength.Override(38f);
-            dof.aperture.Override(7.5f);   // higher = gentler; a tiny f-number
-                                           // here turns the room to soup
-            dof.bladeCount.Override(6);
+                // Depth of field. This is the signature HD-2D effect and the reason
+                // the whole renderer migration happened: the 2D Renderer had no
+                // depth buffer, so this silently did nothing and got written off as
+                // "dropped" weeks ago.
+                //
+                // Bokeh, not Gaussian, because Gaussian only blurs beyond a far
+                // plane and cannot soften the foreground. Tuned so the player and
+                // the clues stay sharp while the back wall goes soft - that near-
+                // sharp/far-soft gradient is exactly what makes the eye read a
+                // scene as a lit miniature rather than a flat picture. The camera
+                // sits 6.5 units back and the room is 8 deep, so focus lands a
+                // little in front of the room's middle.
+                var dof = profile.Add<DepthOfField>(true);
+                dof.mode.Override(DepthOfFieldMode.Bokeh);
+                dof.focusDistance.Override(9.5f);
+                dof.focalLength.Override(38f);
+                dof.aperture.Override(7.5f);   // higher = gentler; a tiny f-number
+                                               // here turns the room to soup
+                dof.bladeCount.Override(6);
 
-            var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.46f);
-            vignette.smoothness.Override(0.62f);
+                var vignette = profile.Add<Vignette>(true);
+                vignette.intensity.Override(0.46f);
+                vignette.smoothness.Override(0.62f);
 
-            var grade = profile.Add<ColorAdjustments>(true);
-            grade.postExposure.Override(0.16f);
-            grade.contrast.Override(12f);
+                var grade = profile.Add<ColorAdjustments>(true);
+                grade.postExposure.Override(0.16f);
+                grade.contrast.Override(12f);
+            }
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
 
@@ -2527,6 +2543,46 @@ namespace PerfectPuzzle.EditorTools
             volume.sharedProfile = profile;
 
             return cam;
+        }
+
+        /// <summary>
+        /// The finish for a rebuilt room. Filmic tonemapping is the important
+        /// one: without it a fire clips to flat yellow, and with it the middle
+        /// of the fire can be hot while its edges are still orange. The split
+        /// tone leans shadows blue and highlights amber, which is most of what
+        /// people mean when they say a picture looks "graded".
+        /// </summary>
+        private static void Finish(VolumeProfile profile, Grade g)
+        {
+            var tone = profile.Add<Tonemapping>(true);
+            tone.mode.Override(TonemappingMode.ACES);
+
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(g.Bloom);
+            bloom.threshold.Override(g.BloomThreshold);
+            bloom.scatter.Override(0.65f);
+            bloom.tint.Override(new Color(1f, 0.93f, 0.82f));
+
+            var dof = profile.Add<DepthOfField>(true);
+            dof.mode.Override(DepthOfFieldMode.Bokeh);
+            dof.focusDistance.Override(g.Focus);
+            dof.focalLength.Override(g.FocalLength);
+            dof.aperture.Override(g.Aperture);
+            dof.bladeCount.Override(6);
+
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(g.Vignette);
+            vignette.smoothness.Override(0.55f);
+
+            var grade = profile.Add<ColorAdjustments>(true);
+            grade.postExposure.Override(g.Exposure);
+            grade.contrast.Override(g.Contrast);
+            grade.saturation.Override(g.Saturation);
+
+            var split = profile.Add<SplitToning>(true);
+            split.shadows.Override(g.Shadows);
+            split.highlights.Override(g.Highlights);
+            split.balance.Override(0f);
         }
 
         // ---------- UI ----------

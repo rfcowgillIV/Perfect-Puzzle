@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace PerfectPuzzle.EditorTools
     public class PixelArtImportSettings : AssetPostprocessor
     {
         private const string ArtRoot = "Assets/_Project/Art";
+        private const string RoomRoot = "Assets/_Project/Art/Rooms";
         private const string UiRoot = "Assets/_Project/Art/UI";
 
         /// <summary>9-slice border on UI sprites. Must match Tools/gen_notebook.py.</summary>
@@ -30,8 +32,17 @@ namespace PerfectPuzzle.EditorTools
             // Only set defaults on first import, so manual tweaks survive reimports.
             if (!importer.importSettingsMissing) return;
 
+            if (assetPath.StartsWith(RoomRoot) && !Path.GetFileName(assetPath).StartsWith("clue_"))
+            {
+                RoomSurface(importer);
+                return;
+            }
+
             importer.textureType = TextureImporterType.Sprite;
-            importer.spritePixelsPerUnit = PixelsPerUnit;
+            // Clues in the rebuilt rooms are drawn at twice the detail.
+            importer.spritePixelsPerUnit = assetPath.StartsWith(RoomRoot)
+                ? PixelsPerUnit * 2f : PixelsPerUnit;
+            if (assetPath.StartsWith(RoomRoot)) importer.spriteImportMode = SpriteImportMode.Single;
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
@@ -45,6 +56,23 @@ namespace PerfectPuzzle.EditorTools
             // the import.
             if (assetPath.StartsWith(UiRoot))
                 importer.spriteBorder = new Vector4(UiBorder, UiBorder, UiBorder, UiBorder);
+        }
+
+        /// <summary>
+        /// Textures for real geometry rather than sprites. They repeat, which
+        /// a sprite must not, and a normal map is numbers rather than colour,
+        /// so it must not be brightened on the way in.
+        /// </summary>
+        private void RoomSurface(TextureImporter importer)
+        {
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = !Path.GetFileNameWithoutExtension(assetPath).EndsWith("_n");
+            importer.filterMode = FilterMode.Point;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.alphaIsTransparency = false;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.npotScale = TextureImporterNPOTScale.None;
         }
     }
 }
