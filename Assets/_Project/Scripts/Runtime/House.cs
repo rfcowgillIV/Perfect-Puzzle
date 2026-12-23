@@ -88,6 +88,10 @@ namespace PerfectPuzzle.Runtime
         {
             try { PlayerPrefs.SetInt(Ending, 1); PlayerPrefs.Save(); }
             catch (Exception) { /* a browser that keeps nothing still gets the button on the last card */ }
+
+            // Played right through a second time, he gets to look for them a
+            // second time. Half way through looking is left as it is.
+            if (LetterRead) StartAgain();
         }
 
         /// <summary>Puts everything back where he hid it.</summary>
