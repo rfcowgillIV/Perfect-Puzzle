@@ -71,7 +71,7 @@ namespace PerfectPuzzle.EditorTools
             shadeInside.below = 475f;     // moves with the words, and stays as wide as the screen
             shadeInside.smallest = 1f;
 
-            RectTransform lines = Group(words.transform, "Lines", 0f, 475f);
+            RectTransform lines = UiKit.MakeGroup(words.transform, "Lines", 0f, 475f);
 
             // Low, because the house has a clock tower and it is the best
             // thing up there.
@@ -145,8 +145,8 @@ namespace PerfectPuzzle.EditorTools
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            RectTransform top = Group(canvas.transform, "Greeting", 505f, 0f);
-            RectTransform bottom = Group(canvas.transform, "Way out", 0f, 502f);
+            RectTransform top = UiKit.MakeGroup(canvas.transform, "Greeting", 505f, 0f);
+            RectTransform bottom = UiKit.MakeGroup(canvas.transform, "Way out", 0f, 502f);
 
             Text heading = UiKit.MakeText(top, "Heading", "Merry Christmas 2026",
                                           UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
@@ -179,22 +179,6 @@ namespace PerfectPuzzle.EditorTools
             root.AddComponent<MenuScreen>().backToTitleButton = back;
 
             Save(scene, EpiloguePath, "Epilogue");
-        }
-
-        /// <summary>A group as big as the screen that keeps what is in it on the screen.</summary>
-        private static RectTransform Group(Transform parent, string name, float above, float below)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.sizeDelta = Vector2.zero;
-
-            var inside = go.AddComponent<KeepInside>();
-            inside.above = above;
-            inside.below = below;
-            return rect;
         }
 
         private static void BuildHome() => HomeSceneBuilder.Build();

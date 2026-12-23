@@ -132,6 +132,27 @@ namespace PerfectPuzzle.EditorTools
             return rt;
         }
 
+        /// <summary>
+        /// A group as big as the screen that keeps what is in it on the
+        /// screen. The two distances are how far that reaches from the middle.
+        /// </summary>
+        public static RectTransform MakeGroup(Transform parent, string name, float above, float below,
+                                              float smallest = 0.78f)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+
+            var inside = go.AddComponent<KeepInside>();
+            inside.above = above;
+            inside.below = below;
+            inside.smallest = smallest;
+            return rect;
+        }
+
         public static Text MakeText(Transform parent, string name, string content, Font font,
                                     int size, FontStyle style, Color color)
         {

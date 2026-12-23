@@ -51,7 +51,10 @@ namespace PerfectPuzzle.EditorTools
             // One panel over the room rather than a full-screen takeover: the
             // room stays visible behind, because the player is standing in it
             // having a conversation, not reading a menu.
-            RectTransform panel = UiKit.MakePanel(canvas.transform, "BuilderPanel",
+            // Seven hundred units tall, and a phone on its side has about six:
+            // the button that moves the case on was over the edge.
+            RectTransform table = UiKit.MakeGroup(canvas.transform, "BuilderGroup", 310f, 390f, 0.6f);
+            RectTransform panel = UiKit.MakePanel(table, "BuilderPanel",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -40f), new Vector2(1180f, 700f),
                 new Color(0.07f, 0.08f, 0.12f, 0.95f));
