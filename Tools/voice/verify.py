@@ -29,6 +29,7 @@ SCRIPTS = [
     'Assets/_Project/Scripts/Runtime/CaseBuilderScreen.cs',
     'Assets/_Project/Scripts/Runtime/Prologue.cs',
     'Assets/_Project/Scripts/Runtime/HomeEnding.cs',
+    'Assets/_Project/Scripts/Runtime/HouseText.cs',
 ]
 
 
@@ -87,6 +88,8 @@ def main():
     for ids, status, text in rows:
         if status == 'MISSING':
             missing.append(ids)
+        elif status.endswith('built as it runs'):
+            continue            # put together from pieces, so it is not written down anywhere to be found
         elif norm(text) not in known:
             drifted.append((ids, text))
 

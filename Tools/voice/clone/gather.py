@@ -56,6 +56,7 @@ MORE = [
 ('aha_x10','aha','"The Verger. Yes. Nothing in your puzzle touches him at all - which is exactly the trouble with him."',"The Verger. Yes. Nothing in your puzzle touches him at all. Which is exactly the trouble with him."),
 ('aha_x11','aha','"The Student is in the same position as the Verger: entirely unaccounted for."',"The Student is in the same position as the Verger. Entirely unaccounted for."),
 ('aha_x12','aha','"Three. Good. Show me when you are ready."',"Three. Good. Show me when you are ready."),
+('brandon_x02','brandon','"The Bursar," he says.\\n\\nThen, almost immediately, in a different voice: "...no. No, hang on."\\n\\nHe goes back to the top. You watch him find the thing you left there for him to find.',"The Bursar."),
 ('brandon_x01','brandon','"No," he says - not to you, to the paper. "No. You\'ve ruled him out twice over."\\n\\nHe goes still for a second, the way you do when you realise a thing was left for you.\\n\\nThen he taps it. He has it.',"No... No. You've ruled him out twice over."),
 ]
 
