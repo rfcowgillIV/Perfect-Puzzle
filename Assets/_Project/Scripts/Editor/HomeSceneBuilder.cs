@@ -57,14 +57,13 @@ namespace PerfectPuzzle.EditorTools
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            // Shorter and lower in the prologue. The ending's longest beat
-            // needs the full height, but the prologue is about watching the
-            // man at the table, and a panel sized for the ending cut him off
-            // at the shoulders in the first shot of the game.
+            // What matters here is the bottom edge. StoryBeats sets the height
+            // for each beat, upwards from there, so that the man at the table
+            // stays in view above it.
             RectTransform panel = UiKit.MakePanel(canvas.transform,
                 prologue ? "ProloguePanel" : "EndingPanel",
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, prologue ? -215f : -150f),
+                new Vector2(0f, prologue ? -215f : -295f),
                 new Vector2(1020f, prologue ? 350f : 420f),
                 new Color(0.10f, 0.07f, 0.07f, 0.93f));
             panel.pivot = new Vector2(0.5f, 0.5f);

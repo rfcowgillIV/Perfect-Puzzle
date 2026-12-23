@@ -552,7 +552,13 @@ namespace PerfectPuzzle.EditorTools
             for (int i = 1; i < spec.Npcs.Length; i++)
                 BuildNpc(root.transform, spec.Npcs[i], null, spec.Label);
 
-            AttachFollow(BuildCamera(root.transform, spec), player);
+            Camera cam = BuildCamera(root.transform, spec);
+            AttachFollow(cam, player);
+
+            // The camera stays back in this room. Following him to the table
+            // slid the table down behind the words, and Brandon with it.
+            var follow = cam.GetComponent<CameraFollow>();
+            follow.maxXZ = new Vector2(follow.maxXZ.x, -6f);
             return root;
         }
 
