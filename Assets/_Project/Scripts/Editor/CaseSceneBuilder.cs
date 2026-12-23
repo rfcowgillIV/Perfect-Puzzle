@@ -2269,7 +2269,7 @@ namespace PerfectPuzzle.EditorTools
             // meant for the notebook. See SetDecoration below.
             RectTransform promptHolder = MakePanel(canvasGo.transform, "Prompt",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f),
-                new Vector2(900f, 56f), new Color(0f, 0f, 0f, 0.42f));
+                new Vector2(900f, 56f), new Color(0.03f, 0.04f, 0.08f, 0.78f));
             runner.promptText = MakeText(promptHolder, "PromptText", "", font, 24,
                                          FontStyle.Normal, Color.white);
             runner.promptTypewriter = AudioKit.AddTypewriter(runner.promptText);
@@ -2280,6 +2280,7 @@ namespace PerfectPuzzle.EditorTools
             edge.effectDistance = new Vector2(1.6f, -1.6f);
             StretchToParent(runner.promptText.rectTransform, 16f);
             runner.promptText.alignment = TextAnchor.MiddleCenter;
+            promptHolder.gameObject.AddComponent<CaptionBacking>().caption = runner.promptText;
 
             // --- dialogue ---
             RectTransform dialogue = MakePanel(canvasGo.transform, "DialoguePanel",

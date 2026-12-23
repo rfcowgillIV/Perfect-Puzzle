@@ -63,11 +63,29 @@ namespace PerfectPuzzle.EditorTools
             wordsRect.anchorMax = Vector2.one;
             wordsRect.sizeDelta = Vector2.zero;
 
+            // Something dark for the words to stand on: they sit over the
+            // porch, which is the brightest part of the house.
+            var shadeGo = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
+            shadeGo.transform.SetParent(words.transform, false);
+            var shade = shadeGo.GetComponent<RawImage>();
+            shade.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Rooms/Mansion/words_shade.png");
+            if (shade.texture == null) Debug.LogError("Title: words_shade.png is missing.");
+            shade.raycastTarget = false;
+            shade.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            shade.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            shade.rectTransform.anchoredPosition = new Vector2(0f, -315f);
+            shade.rectTransform.sizeDelta = new Vector2(0f, 440f);
+
             // Low, because the house has a clock tower and it is the best
             // thing up there.
             Text title = UiKit.MakeText(words.transform, "Title", "The Perfect Puzzle",
                                         font, 92, FontStyle.Bold, Ink);
             Centre(title.rectTransform, new Vector2(0f, -205f), new Vector2(1200f, 120f));
+            // One line whatever the screen. On a phone it used to break in two
+            // and land on the tagline.
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 48;
+            title.resizeTextMaxSize = 92;
 
             Text tagline = UiKit.MakeText(words.transform, "Tagline",
                 "A detective goes looking for the perfect puzzle, and learns what one is made of.",

@@ -410,7 +410,49 @@ namespace PerfectPuzzle.Runtime
             }
 
             _walkingToTalk = null;
-            GoTo(Standable(point));
+
+            // A clue on a table is above the floor, so the floor behind the
+            // finger is the floor behind the table - and that is where he used
+            // to go, to peer at it over the back. He goes to the front of it.
+            ClueObject clue = ClueUnder(ray);
+            GoTo(clue != null && InFrontOf(clue, out Vector3 spot) ? spot : Standable(point));
+        }
+
+        /// <summary>The clue a tap collected. The same rule CaseRunner collects it by.</summary>
+        private static ClueObject ClueUnder(Ray ray)
+        {
+            ClueObject nearest = null;
+            float best = float.MaxValue;
+            foreach (RaycastHit h in Physics.RaycastAll(ray, 100f))
+            {
+                if (h.distance >= best) continue;
+                var clue = h.collider.GetComponent<ClueObject>();
+                if (clue == null) continue;
+                nearest = clue;
+                best = h.distance;
+            }
+            return nearest;
+        }
+
+        /// <summary>
+        /// The first place he fits, coming away from a clue toward the camera.
+        /// False if there is none within reach of it.
+        /// </summary>
+        private bool InFrontOf(ClueObject clue, out Vector3 spot)
+        {
+            float r = _controller != null ? _controller.radius + _controller.skinWidth : 0.3f;
+            Vector3 at = clue.transform.position;
+            spot = new Vector3(at.x, transform.position.y, at.z);
+
+            for (float back = 0.4f; back < examineRadius; back += 0.1f)
+            {
+                spot.z = at.z - back;
+                bool free = true;
+                foreach (Collider c in Physics.OverlapSphere(spot, r, ~0, QueryTriggerInteraction.Ignore))
+                    if (c != _controller) { free = false; break; }
+                if (free) return true;
+            }
+            return false;
         }
 
         /// <summary>
