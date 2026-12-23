@@ -645,14 +645,12 @@ namespace PerfectPuzzle.EditorTools
             dog.barks = new[] { 1, 2, 3, 4 }.Take(ollie ? 4 : 3).Select(i => AudioKit.LoadClip($"dog_{who}_{i}")).ToArray();
             dog.pant = AudioKit.LoadClip("dog_pant");
 
-            // The little light everybody carries sits at chest height on a
-            // person and on the end of a dog's nose, and these two are white.
+            // Everybody carries a little light, so they can be found in a dark
+            // corner. On a dog it sat on the end of his nose, and followed him
+            // about shining in people's faces. Home has eight lamps; they can
+            // do without.
             Transform glow = go.transform.Find("PresenceLight");
-            if (glow != null)
-            {
-                glow.localPosition = new Vector3(0f, 0.7f, -1f);
-                glow.GetComponent<Light>().intensity = 0.09f;
-            }
+            if (glow != null) Object.DestroyImmediate(glow.gameObject);
 
             // Ollie has the basket. Rufus has everywhere else.
             dog.firstSpotIsBed = ollie;
