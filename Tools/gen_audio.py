@@ -292,3 +292,29 @@ write("voice_dial", voice_blip(247, "square", 0.042), peak=0.24)
 # than the Captain's square or Dial's tick - softer edged, so he sounds eager
 # rather than hard. Short, because he interrupts.
 write("voice_aha", voice_blip(392, "triangle", 0.048), peak=0.22)
+
+
+# ---------------------------------------------------------------- the house
+def sfx_door():
+    """A latch, a little air, and the latch again."""
+    t = np.zeros(int(0.62*SR)); q = np.random.default_rng(5)
+    def click(at, f, amp): n = int(0.05*SR); k = np.arange(n)/SR; i = int(at*SR); t[i:i+n] += amp*np.sin(2*math.pi*f*k)*np.exp(-k*90)+amp*.5*q.normal(size=n)*np.exp(-k*160)
+    click(0.0, 210, .6); click(0.045, 160, .5)
+    n = int(0.42*SR); air = np.convolve(q.normal(size=n), np.ones(60)/60, "same"); t[int(.08*SR):int(.08*SR)+n] += air*1.5*np.sin(np.linspace(0, math.pi, n))**2
+    k = np.arange(n)/SR; f = 190+60*np.sin(np.linspace(0, 2.4, n)); t[int(.08*SR):int(.08*SR)+n] += .045*np.sign(np.sin(2*math.pi*np.cumsum(f)/SR))*np.sin(np.linspace(0, math.pi, n))*(np.sin(2*math.pi*17*k) > .2)
+    click(0.52, 130, .7); return t
+
+
+def sfx_shelf():
+    """A bookcase on small wheels, going sideways for the first time since October."""
+    n = int(2.5*SR); q = np.random.default_rng(6); k = np.arange(n)/SR; e = np.minimum(1, k/.25)*np.minimum(1, (2.5-k)/.35)
+    low = np.convolve(q.normal(size=n), np.ones(220)/220, "same"); low /= np.abs(low).max(); rumble = low*.8*e+.16*np.sin(2*math.pi*52*k+2*np.sin(2*math.pi*3*k))*e
+    t = rumble
+    for at in np.cumsum(q.uniform(.09, .19, 15)):                              # the floorboards, going by underneath
+        if at > 2.2: break
+        m = int(.06*SR); j = np.arange(m)/SR; i = int(at*SR); t[i:i+m] += .35*np.sin(2*math.pi*q.uniform(85, 120)*j)*np.exp(-j*60)
+    m = int(.25*SR); j = np.arange(m)/SR; i = int(2.2*SR); t[i:i+m] += .8*np.sin(2*math.pi*70*j)*np.exp(-j*22); return t
+
+
+write("sfx_door",  sfx_door(),  peak=0.42)
+write("sfx_shelf", sfx_shelf(), peak=0.62)

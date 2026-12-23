@@ -16,6 +16,7 @@ namespace PerfectPuzzle.EditorTools
         private const string ArtRoot = "Assets/_Project/Art";
         private const string RoomRoot = "Assets/_Project/Art/Rooms";
         private const string UiRoot = "Assets/_Project/Art/UI";
+        private const string JigsawRoot = "Assets/_Project/Art/Jigsaw";
 
         /// <summary>9-slice border on UI sprites. Must match Tools/gen_notebook.py.</summary>
         private const float UiBorder = 28f;
@@ -78,6 +79,8 @@ namespace PerfectPuzzle.EditorTools
                 importer.spritePixelsPerUnit = 100f / 3f;
                 importer.spriteImportMode = SpriteImportMode.Single;
             }
+            else if (assetPath.StartsWith(JigsawRoot))
+                importer.spriteImportMode = SpriteImportMode.Single;
             else if (assetPath.StartsWith(UiRoot))
                 importer.spriteBorder = new Vector4(UiBorder, UiBorder, UiBorder, UiBorder);
         }

@@ -46,6 +46,8 @@ namespace PerfectPuzzle.EditorTools
                 HomeSceneBuilder.BuildPrologue(); InScene("prologue", "Prologue");
                 HomeSceneBuilder.Build(); InScene("home", "Home");
                 MenuSceneBuilder.BuildEpilogue(); Card();
+                CaseSceneBuilder.BuildHouse();
+                foreach (string room in GameFlow.HouseScenes) InScene(room.ToLowerInvariant(), room);
             }
             catch (System.Exception e) { failed = true; Debug.LogError($"[CI] {e}"); }
             finally { Application.logMessageReceived -= Watch; }

@@ -6,7 +6,7 @@ name: Look shots
 
 on:
   push:
-    branches: [ visual-overhaul ]
+    branches: [ visual-overhaul, another-one ]
     paths-ignore: [ '**.md' ]
 
 permissions:

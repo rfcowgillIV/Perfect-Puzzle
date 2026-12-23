@@ -230,13 +230,20 @@ class Dog:
         keep = c.a.copy(); keep[:25] = False; c.a = keep
         return c.paste(d.front(tongue=1+f), 0, f).image()
 
-def kneel(f):
-    """The detective, down on one knee with a hand out. Facing right."""
+def kneel(f, who="detective"):
+    """Down on one knee with a hand out. Facing right. Both of them do it."""
+    import gen_cast_hd as Cast
+    COAT, DARK, SHOE = (Cast.ROSE, Cast.JEAN, [Cast.SNEAK[0], Cast.SNEAK[1], Cast.WHITE[2]]) if who == "partner" else (Cast.COAT, Cast.DARK, Cast.SHOE)
     c = Layer(); d = 9; y = 18+d
     c.rows(35, [(8, 15), (7, 15)], [DARK[0], DARK[1], DARK[2], DARK[3]]); c.rows(37, [(5, 11), (5, 10)], SHOE)                   # the knee that is down, and its shoe
     c.rows(31, [(14, 21), (15, 22), (17, 22), (18, 22), (18, 22), (18, 22)], [DARK[0], DARK[1], DARK[2], DARK[3]]); c.row(37, 18, 24, SHOE[1]); c.row(38, 18, 24, SHOE[0]); c.px([(22, 37)], SHOE[2])
-    c.rows(y, [(12, 20), (11, 21), (11, 21), (11, 21), (10, 21), (10, 20), (9, 19), (8, 18), (7, 17)], COAT); c.row(y+5, 10, 20, HAT[1]); c.row(y+6, 9, 19, HAT[0]); c.px([(20, y+5)], GOLD[2])
-    c.px([(17, y), (18, y), (18, y+1), (19, y+1)], WHITE[2]); c.px([(19, y+2)], RED[2])
+    c.rows(y, [(12, 20), (11, 21), (11, 21), (11, 21), (10, 21), (10, 20), (9, 19), (8, 18), (7, 17)], COAT)
+    if who == "partner":
+        for k in range(7): c.px([(16+(k//2 % 2)-k//5, y+1+k)], COAT[4]); c.px([(17-(k//2 % 2)-k//5, y+1+k)], COAT[1])
+        c.row(y+7, 8, 18, COAT[1]); c.row(y+8, 7, 17, COAT[0]); c.row(y, 13, 19, WHITE[1])
+    else:
+        c.row(y+5, 10, 20, HAT[1]); c.row(y+6, 9, 19, HAT[0]); c.px([(20, y+5)], GOLD[2])
+        c.px([(17, y), (18, y), (18, y+1), (19, y+1)], WHITE[2]); c.px([(19, y+2)], RED[2])
     # Over a head, back and forth; then lower down, for a belly or somebody asleep. The elbow keeps his arm out of his own face.
     ax, ay = ((29, y-7), (31, y-9), (28, y+7), (30, y+6))[f]; ex, ey = (23, y+1) if f < 2 else (21, y+4); path = []
     for (x0, y0, x1, y1) in ((15, y+2, ex, ey), (ex, ey, ax, ay)):
@@ -245,8 +252,7 @@ def kneel(f):
         hand = k >= len(path)-4; pal = SKIN if hand else COAT; c.px([(x, v)], pal[3]); c.px([(x, v+1), (x+1, v+1)], pal[2]); c.px([(x, v+2)], pal[1])
         if k == len(path)-5: c.px([(x, v), (x, v+1), (x, v+2), (x+1, v+1)], COAT[1])
     # his head and hat, exactly as he wears them standing
-    from gen_cast_hd import detective
-    im = np.array(detective("right", 0)); h = Layer(); h.rgb = im[..., :3].copy(); h.a = im[..., 3] > 0; h.a[18:] = False
+    im = np.array(getattr(Cast, who)("right", 0)); h = Layer(); h.rgb = im[..., :3].copy(); h.a = im[..., 3] > 0; h.a[18:] = False
     return c.paste(h, 1, d).image()
 
 def puff(f):
@@ -288,7 +294,8 @@ if __name__ == "__main__":
         for f in range(4): save(who, f"trot_f{f}", d.toward(f), False); save(who, f"trot_b{f}", d.away(f), False)
         if who == "rufus": [save(who, f"belly{f}", d.belly(f)) for f in range(2)]
         for f in range(2): save(who, f"sniff{f}", d.sniff(f)); save(who, f"lick{f}", d.lick(f)); save(who, f"tug{f}", d.tug(f)); save(who, f"snug{f}", d.snug(f))
-    for f in range(2): save("detective", f"kneel{f}", kneel(f)); save("detective", f"kneel_low{f}", kneel(2+f))
+    for who in ("detective", "partner"):
+        for f in range(2): save(who, f"kneel{f}", kneel(f, who)); save(who, f"kneel_low{f}", kneel(2+f, who))
     for f in range(3): puff(f).save(OUT/f"cast_fx_puff_{f}.png"); sheet.append(puff(f))
     for f in range(2): rope(f).save(OUT/f"cast_fx_rope_{f}.png"); sheet.append(rope(f))
     heart().save(OUT/"cast_fx_heart.png"); zed().save(OUT/"cast_fx_zed.png"); sheet += [heart(), zed()]

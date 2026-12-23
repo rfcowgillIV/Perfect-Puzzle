@@ -28,7 +28,7 @@ namespace PerfectPuzzle.EditorTools
     ///
     /// Perfect Puzzle > Build Case N Playable Scene
     /// </summary>
-    public static class CaseSceneBuilder
+    public static partial class CaseSceneBuilder
     {
         /// <summary>Everything that makes one case's scene different from another's.</summary>
         private sealed class CaseScene

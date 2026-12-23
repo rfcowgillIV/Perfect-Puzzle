@@ -1,0 +1,119 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PerfectPuzzle.Runtime
+{
+    /// <summary>
+    /// What is on the glass while he walks about the house: the seven pieces,
+    /// his note again if he wants it, the name of the room he has just come
+    /// into, and a plan of the place that he can get about by.
+    /// </summary>
+    public class HouseHud : MonoBehaviour
+    {
+        [Serializable]
+        public class PlanRoom
+        {
+            public House.Place place;
+            public Button button;
+            public Text title, note;
+        }
+
+        public Button piecesButton;
+        public Image[] pieces;
+        public Button noteButton;
+        public Text roomName;
+        public Text banner;
+
+        [Header("The plan of the house")]
+        public GameObject plan;
+        public Button planBack;
+        public PlanRoom[] rooms;
+
+        public Action ReadNote;
+        public Action<House.Place> Travel;
+        public Action<bool> PlanOpen;
+
+        private static readonly Color Missing = new Color(0.05f, 0.06f, 0.10f, 0.55f);
+        private House.Place _here;
+        private float _nameLeft, _bannerLeft, _pop;
+        private int _popped = -1;
+
+        private void Start()
+        {
+            if (plan != null) plan.SetActive(false);
+            if (piecesButton != null) piecesButton.onClick.AddListener(() => { AudioManager.Click(); ShowPlan(!plan.activeSelf); });
+            if (planBack != null) planBack.onClick.AddListener(() => { AudioManager.Click(); ShowPlan(false); });
+            if (noteButton != null) noteButton.onClick.AddListener(() => { AudioManager.Click(); ReadNote?.Invoke(); });
+            foreach (PlanRoom r in rooms)
+            {
+                House.Place to = r.place;
+                r.button.onClick.AddListener(() => { AudioManager.Click(); ShowPlan(false); Travel?.Invoke(to); });
+            }
+        }
+
+        public void Arrive(House.Place here)
+        {
+            _here = here;
+            if (roomName != null) roomName.text = House.NameOf(here);
+            _nameLeft = 3.2f;
+            if (banner != null) banner.color = Clear(banner.color, 0f);
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            for (int i = 0; i < pieces.Length; i++) pieces[i].color = House.Has((House.Place)i) ? Color.white : Missing;
+            if (noteButton != null)
+                noteButton.gameObject.SetActive(House.HasRead(_here) && !House.Has(_here) && HouseText.NoteFor(_here) != null);
+        }
+
+        /// <summary>The one that has just been found, so it can be seen to land.</summary>
+        public void Pop(House.Place p) { _popped = (int)p; _pop = 1f; Refresh(); }
+
+        public void Announce(string words) { if (banner != null) { banner.text = words; _bannerLeft = 9f; } }
+
+        public void ShowPlan(bool on)
+        {
+            if (plan == null || plan.activeSelf == on) return;
+            if (on)
+            {
+                foreach (PlanRoom r in rooms)
+                {
+                    bool library = r.place == House.Place.Library, been = House.HasBeenIn(r.place), here = r.place == _here;
+                    r.button.gameObject.SetActive(!library || House.BookcaseOpen);
+                    r.button.interactable = been && !here;
+                    r.title.text = been || here ? House.NameOf(r.place) : "?";
+                    r.note.text = here ? "you are here" : !been ? "not been in yet"
+                        : library ? "" : House.Has(r.place) ? "found it" : r.place == House.Place.Home ? "" : "still looking";
+                    r.note.color = House.Has(r.place) ? new Color(1f, 0.83f, 0.42f) : new Color(0.72f, 0.74f, 0.82f);
+                }
+                plan.transform.SetAsLastSibling();
+            }
+            plan.SetActive(on);
+            PlanOpen?.Invoke(on);
+        }
+
+        private void Update()
+        {
+            if (roomName != null && _nameLeft > 0f)
+            {
+                _nameLeft -= Time.deltaTime;
+                roomName.color = Clear(roomName.color, Mathf.Clamp01(_nameLeft / 0.7f) * Mathf.Clamp01((3.2f - _nameLeft) / 0.4f));
+            }
+            if (banner != null && _bannerLeft > 0f)
+            {
+                _bannerLeft -= Time.deltaTime;
+                banner.color = Clear(banner.color, Mathf.Clamp01(_bannerLeft / 1.5f) * Mathf.Clamp01((9f - _bannerLeft) / 1.2f));
+            }
+            if (_popped >= 0 && _popped < pieces.Length)
+            {
+                _pop = Mathf.Max(0f, _pop - Time.deltaTime * 1.6f);
+                pieces[_popped].rectTransform.localScale = Vector3.one * (1f + Mathf.Sin(_pop * Mathf.PI) * 0.9f);
+                if (_pop <= 0f) _popped = -1;
+            }
+        }
+
+        private static Color Clear(Color c, float a) { c.a = a; return c; }
+    }
+}

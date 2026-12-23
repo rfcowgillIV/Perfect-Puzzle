@@ -53,20 +53,21 @@ def surfaces():
     put((e >= 14) & (e < 17), MUSTARD, .5); f = (xx < 3) | (xx > W-4); put(f, MILK, .7); a[f & (yy % 3 == 0)] = TERRA[0]; tex("rug_home", a, n*.5, strength=.7)
     H, W = 112, 352; yy, xx = np.mgrid[0:H, 0:W]; C.windows(); K.TEX.pop("view", None); (K.OUT/"view.png").unlink(missing_ok=True); [q.unlink() for q in K.OUT.glob("view*")]
 
+def wreath(name, n, bow):
+    a, m = leafy(n, n+(8 if bow else 0)); yy, xx = np.mgrid[0:a.shape[0], 0:n]; c = (n-1)/2; d = np.hypot(xx-c, yy-c); g = noise(a.shape[0]+2, n+2, 2, 2, 411)[:a.shape[0], :n]; r = (d < c+.4-(g > .62)*1.6) & (d > c*.50+(g > .6))
+    a[r] = paint(np.clip(.66-(xx+yy-n)/n*.4+(g-.5)*.9, 0, 1), LEAF, .8)[r]; m |= r
+    for k in range(9): t = k*.7+.3; x, y = int(c+c*.76*math.cos(t)), int(c+c*.76*math.sin(t)); a[y, x] = SCARLET[4]; a[min(y+1, a.shape[0]-1), x] = SCARLET[2]; m[y, x] = True
+    if bow:
+        b = int(c)
+        for (x0, x1, y0, y1) in ((-6, -1, -3, 3), (2, 7, -3, 3)):
+            a[n-5+y0:n-5+y1, b+x0:b+x1] = SCARLET[3]; m[n-5+y0:n-5+y1, b+x0:b+x1] = True; a[n-5+y0, b+x0:b+x1] = SCARLET[4]; a[n-5+y1-1, b+x0:b+x1] = SCARLET[1]
+        for k in range(10):
+            for s in (-1, 1): x = b+s*(1+k//3); y = n-3+k; a[y, x-1 if s < 0 else x:x+1 if s < 0 else x+2] = SCARLET[3 if s < 0 else 2]; m[y, x-1 if s < 0 else x:x+1 if s < 0 else x+2] = True
+        a[n-7:n-3, b-1:b+2] = SCARLET[4]; m[n-7:n-3, b-1:b+2] = True
+    region(name, a, m)
+
 def small_art():
     K.atlas(); K.TEX.pop("atlas", None); q = random.Random(51)
-    def wreath(name, n, bow):
-        a, m = leafy(n, n+(8 if bow else 0)); yy, xx = np.mgrid[0:a.shape[0], 0:n]; c = (n-1)/2; d = np.hypot(xx-c, yy-c); g = noise(a.shape[0]+2, n+2, 2, 2, 411)[:a.shape[0], :n]; r = (d < c+.4-(g > .62)*1.6) & (d > c*.50+(g > .6))
-        a[r] = paint(np.clip(.66-(xx+yy-n)/n*.4+(g-.5)*.9, 0, 1), LEAF, .8)[r]; m |= r
-        for k in range(9): t = k*.7+.3; x, y = int(c+c*.76*math.cos(t)), int(c+c*.76*math.sin(t)); a[y, x] = SCARLET[4]; a[min(y+1, a.shape[0]-1), x] = SCARLET[2]; m[y, x] = True
-        if bow:
-            b = int(c)
-            for (x0, x1, y0, y1) in ((-6, -1, -3, 3), (2, 7, -3, 3)):
-                a[n-5+y0:n-5+y1, b+x0:b+x1] = SCARLET[3]; m[n-5+y0:n-5+y1, b+x0:b+x1] = True; a[n-5+y0, b+x0:b+x1] = SCARLET[4]; a[n-5+y1-1, b+x0:b+x1] = SCARLET[1]
-            for k in range(10):
-                for s in (-1, 1): x = b+s*(1+k//3); y = n-3+k; a[y, x-1 if s < 0 else x:x+1 if s < 0 else x+2] = SCARLET[3 if s < 0 else 2]; m[y, x-1 if s < 0 else x:x+1 if s < 0 else x+2] = True
-            a[n-7:n-3, b-1:b+2] = SCARLET[4]; m[n-7:n-3, b-1:b+2] = True
-        region(name, a, m)
     wreath("wreath", 26, False); wreath("wreath_bow", 26, True); wreath("berries", 20, False)
     for i, (body, cuff) in enumerate(((SCARLET, MILK), (K.GREEN, MILK), (MILK, SCARLET), (MUSTARD, MILK))):
         a, m = leafy(13, 18)

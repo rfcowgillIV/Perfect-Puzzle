@@ -18,11 +18,35 @@ namespace PerfectPuzzle.Runtime
         public Button startGameButton;
         public Button backToTitleButton;
 
+        [Tooltip("\"Have you got another one?\" On the last card always, and on the title once the ending has been seen.")]
+        public Button anotherOneButton;
+
         /// <summary>Set when the title has a house to open first.</summary>
         public MansionTitle mansion;
 
         private void Start()
         {
+            bool title = startGameButton != null;
+            if (!title) House.FinishGame();
+
+            if (anotherOneButton != null)
+            {
+                anotherOneButton.gameObject.SetActive(!title || House.GameFinished);
+                anotherOneButton.onClick.AddListener(() =>
+                {
+                    AudioManager.Click();
+                    GameFlow.GoToHouse();
+                });
+
+                // Side by side when there are two of them, and in the middle when there is one.
+                if (title && !House.GameFinished)
+                {
+                    var one = (RectTransform)startGameButton.transform;
+                    one.anchoredPosition = new Vector2(0f, one.anchoredPosition.y);
+                    one.sizeDelta = new Vector2(420f, one.sizeDelta.y);
+                }
+            }
+
             if (startGameButton != null)
                 startGameButton.onClick.AddListener(() =>
                 {

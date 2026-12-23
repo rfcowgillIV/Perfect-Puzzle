@@ -1,0 +1,452 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PerfectPuzzle.Runtime;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Place = PerfectPuzzle.Runtime.House.Place;
+
+namespace PerfectPuzzle.EditorTools
+{
+    /// <summary>
+    /// The house on Christmas morning: eight scenes, one to a room.
+    ///
+    /// Part of CaseSceneBuilder because it is made out of the same things: the
+    /// same rooms, lamps, cast and camera. The rooms themselves come out of
+    /// Tools/gen_house_kit.py, which is also where the doors are, so a door
+    /// moved there has to be moved in Rooms below.
+    /// </summary>
+    public static partial class CaseSceneBuilder
+    {
+        private sealed class HouseSpec
+        {
+            public Place Place;
+            public string Kit, Folder, Music;
+            public (Place to, Vector3 at, Vector3 inward)[] Ways;
+            public NpcSpec[] People = Array.Empty<NpcSpec>();
+        }
+
+        private const string Rooms = "Assets/_Project/Art/Rooms/";
+        private const string JigsawArt = "Assets/_Project/Art/Jigsaw/";
+
+        // A side door is at the wall; one in the back wall is where he can get to in front of it.
+        private static (Place, Vector3, Vector3) Left(Place to, float z) => (to, new Vector3(0f, 0f, z), Vector3.right);
+        private static (Place, Vector3, Vector3) Right(Place to, float z) => (to, new Vector3(10f, 0f, z), Vector3.left);
+        private static (Place, Vector3, Vector3) Back(Place to, float x) => (to, new Vector3(x, 0f, 6.75f), Vector3.back);
+
+        private static NpcSpec Hatted(string name, string who, string voice, float pitch, float x, float z) => new NpcSpec
+        {
+            Name = name, SheetPath = $"{CastFolder}/cast_xmas_{who}", VoiceClip = voice, VoicePitch = pitch, Position = new Vector3(x, 0.5f, z)
+        };
+
+        /// <summary>He has kept his own hat on.</summary>
+        private static NpcSpec FreddieAt(float x, float z) => new NpcSpec
+        {
+            Name = "Freddie", SheetPath = $"{CastFolder}/cast_detective", VoiceClip = "voice_narrator", VoicePitch = 0.94f, Position = new Vector3(x, 0.5f, z)
+        };
+
+        private static HouseSpec[] HouseRooms() => new[]
+        {
+            new HouseSpec { Place = Place.Home, Kit = "home", Folder = "HouseHome", Music = "music_09_home",
+                Ways = new[] { Left(Place.Hall, 3.05f), Right(Place.Study, 3.72f), Back(Place.Library, 4.12f) },
+                People = new[] { FreddieAt(7.0f, 4.35f) } },
+            new HouseSpec { Place = Place.Hall, Kit = "hall", Folder = "HouseCases", Music = "music_04_the_rules",
+                Ways = new[] { Left(Place.Greenhouse, 2.20f), Right(Place.Home, 2.20f), Back(Place.Backstage, 4.10f) },
+                People = new[] { Hatted("Captain Constraint", "captain", "voice_captain", 0.96f, 6.8f, 3.7f) } },
+            new HouseSpec { Place = Place.Greenhouse, Kit = "greenhouse", Folder = "HouseCases", Music = "music_05_the_clues",
+                Ways = new[] { Right(Place.Hall, 2.48f) },
+                People = new[] { Hatted("Clue", "clue", "voice_clue", 1f, 2.75f, 4.3f), Hatted("Clue-ette", "clue_ette", "voice_clue_ette", 1.04f, 8.0f, 4.3f) } },
+            new HouseSpec { Place = Place.Study, Kit = "study", Folder = "HouseStudy", Music = "music_03_the_goal",
+                Ways = new[] { Left(Place.Home, 1.30f), Back(Place.Workshop, 7.00f) },
+                People = new[] { Hatted("Gola Goalsworth", "gola", "voice_gola", 1.06f, 6.75f, 4.0f) } },
+            new HouseSpec { Place = Place.Backstage, Kit = "backstage", Folder = "HouseCases", Music = "music_06_red_herrings",
+                Ways = new[] { Left(Place.Hall, 1.95f), Right(Place.Lecture, 1.50f) },
+                People = new[] { Hatted("Madame Misdirection", "misdirection", "voice_misdirection", 1f, 6.6f, 3.3f) } },
+            new HouseSpec { Place = Place.Lecture, Kit = "lecture", Folder = "HouseCases", Music = "music_08_the_aha",
+                Ways = new[] { Left(Place.Backstage, 2.12f), Right(Place.Workshop, 1.52f) },
+                People = new[] { Hatted("Professor Aha", "aha", "voice_aha", 1.08f, 6.6f, 4.6f) } },
+            new HouseSpec { Place = Place.Workshop, Kit = "workshop", Folder = "HouseCases", Music = "music_07_the_curve",
+                Ways = new[] { Left(Place.Lecture, 2.15f), Right(Place.Study, 3.42f) },
+                People = new[] { Hatted("Dial", "dial", "voice_dial", 0.92f, 6.5f, 2.6f) } },
+            new HouseSpec { Place = Place.Library, Kit = "library", Folder = "HouseHome", Music = "music_10_epilogue",
+                Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward) },
+                People = new[]
+                {
+                    FreddieAt(6.35f, 4.6f),
+                    Hatted("Gola Goalsworth", "gola", "voice_gola", 1.06f, 3.3f, 5.0f),
+                    Hatted("Captain Constraint", "captain", "voice_captain", 0.96f, 1.35f, 5.9f),
+                    Hatted("Clue", "clue", "voice_clue", 1f, 2.55f, 6.3f),
+                    Hatted("Clue-ette", "clue_ette", "voice_clue_ette", 1.04f, 3.65f, 6.3f),
+                    Hatted("Madame Misdirection", "misdirection", "voice_misdirection", 1f, 1.2f, 2.6f),
+                    Hatted("Dial", "dial", "voice_dial", 0.92f, 5.1f, 5.8f),
+                    Hatted("Professor Aha", "aha", "voice_aha", 1.08f, 9.35f, 2.2f)
+                } },
+        };
+
+        [MenuItem("Perfect Puzzle/Build The House")]
+        public static void BuildHouse()
+        {
+            foreach (HouseSpec h in HouseRooms()) BuildHouseRoom(h);
+        }
+
+        private static void BuildHouseRoom(HouseSpec h)
+        {
+            string scenePath = $"Assets/_Project/Scenes/{House.SceneFor(h.Place)}.unity";
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            if (!LoadSprites()) return;
+
+            RoomStyle style = FromKit(h.Kit, House.NameOf(h.Place), Rooms + h.Folder);
+            var spec = new CaseScene { Label = House.SceneFor(h.Place), Room = style, ProfilePath = $"Assets/_Project/Scenes/{House.SceneFor(h.Place)}_PostProcess.asset" };
+
+            var root = new GameObject(House.SceneFor(h.Place));
+            AudioKit.Build(h.Music, h.Place == Place.Home || h.Place == Place.Library ? "music_title" : "music_case");
+            BuildRoom(root.transform, style);
+            BuildLighting(root.transform, style);
+            BuildDust(root.transform);
+            BuildCollision(root.transform);
+
+            // Brandon, this time.
+            PlayerController player = BuildPlayer(root.transform, style);
+            Sprite[] him = LoadCharacterFrames($"{CastFolder}/cast_partner", "Brandon");
+            if (player == null || him == null) return;
+            player.name = "Brandon";
+            player.spriteRenderer.sprite = him[0];
+            player.downFrames = Row(him, 0); player.leftFrames = Row(him, 1); player.rightFrames = Row(him, 2); player.upFrames = Row(him, 3);
+            player.kneelLeft = DogFrames("partner", "kneel_l"); player.kneelRight = DogFrames("partner", "kneel_r");
+            player.kneelLowLeft = DogFrames("partner", "kneel_low_l"); player.kneelLowRight = DogFrames("partner", "kneel_low_r");
+
+            var people = new List<NpcController>();
+            foreach (NpcSpec who in h.People)
+            {
+                NpcController n = BuildNpc(root.transform, who, null, spec.Label);
+                if (n == null) continue;
+                people.Add(n);
+
+                // Sixteen lamps is the most the web renderer will draw, and the
+                // library has eight people and a Christmas tree in it.
+                Transform glow = n.transform.Find("PresenceLight");
+                if (h.Place == Place.Library && glow != null) UnityEngine.Object.DestroyImmediate(glow.gameObject);
+            }
+
+            var dogs = new List<Dog>();
+            foreach (NpcSpec pet in HomeCast.Skip(1))
+            {
+                NpcController n = BuildNpc(root.transform, pet, null, spec.Label);
+                if (n == null) continue;
+                n.isPet = true;
+                BringToLife(n.gameObject, pet.Name.ToLowerInvariant(), Dog.Room.House);
+                var dog = n.GetComponent<Dog>();
+                if (h.Place != Place.Home) dog.napSpots = Array.Empty<Vector3>();     // wherever he happens to be, then
+                dogs.Add(dog);
+            }
+
+            Camera cam = BuildCamera(root.transform, spec);
+            AttachFollow(cam, player);
+
+            var room = root.AddComponent<HouseRoom>();
+            room.place = h.Place;
+            room.player = player;
+            room.follow = cam.GetComponent<CameraFollow>();
+            room.ways = h.Ways.Select(w => new HouseRoom.Way { to = w.to, at = w.at, inward = w.inward }).ToArray();
+            room.dogs = dogs.ToArray();
+            room.people = people.ToArray();
+            room.pieceSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_piece.png");
+            room.spriteMaterial = RenderPipelineSetup.SpriteMaterial;
+            room.doorSound = AudioKit.LoadClip("sfx_door");
+            room.shelfSound = AudioKit.LoadClip("sfx_shelf");
+
+            if (h.Place == Place.Home)
+            {
+                Transform furniture = root.transform.Find("Room");
+                room.bookcase = new[] { furniture.Find("Bookcase"), furniture.Find("OnTop") };
+                if (room.bookcase.Any(b => b == null)) Debug.LogError("House: there is no bookcase to push at home.");
+            }
+
+            if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at);
+            foreach (HouseText.Thing t in HouseText.ThingsIn(h.Place))
+                if (t.Name.Length > 26) Debug.LogError($"House: '{t.Name}' is too long for the line it goes on.");
+
+            HouseGlass(root, room, player);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AssetDatabase.Refresh();
+            Debug.Log($"[CI] House: {House.NameOf(h.Place)} built, {h.Ways.Length} ways out, {people.Count} people, " +
+                      $"{HouseText.ThingsIn(h.Place).Count} things to look at, {style.Lamps.Length} lamps.");
+        }
+
+        private static SpriteRenderer Note(Transform root, Vector3 at)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Rooms}HouseCases/clue_note_his.png");
+            if (sprite == null) Debug.LogError("House: clue_note_his.png is missing. Run Tools/gen_jigsaw.py.");
+            var go = new GameObject("HisNote");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = Vector3.one * 0.9f;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            Dress(sr, false);
+            return sr;
+        }
+
+        // ------------------------------------------------------------ on the glass
+
+        private static readonly Color HouseInk = new Color(0.96f, 0.92f, 0.86f);
+
+        private static Sprite Cut(string name)
+        {
+            var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{JigsawArt}{name}.png");
+            if (s == null) Debug.LogError($"House: {JigsawArt}{name}.png is missing. Run Tools/gen_jigsaw.py.");
+            return s;
+        }
+
+        private static Image Picture(Transform parent, string name, Sprite sprite, Vector2 at, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            Middle((RectTransform)go.transform, at, size);
+            return image;
+        }
+
+        private static void Middle(RectTransform rt, Vector2 at, Vector2 size) => Pin(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), at, size);
+
+        private static void Pin(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 at, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = pivot;
+            rt.anchoredPosition = at;
+            rt.sizeDelta = size;
+        }
+
+        private static void Edge(Text t, float a = 0.9f)
+        {
+            var o = t.gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(0.03f, 0.03f, 0.06f, a);
+            o.effectDistance = new Vector2(2f, -2f);
+        }
+
+        /// <summary>One line, however narrow the screen: it gets smaller rather than breaking.</summary>
+        private static Text Headline(Transform parent, string name, string words, int size, Vector2 at, Color ink)
+        {
+            Text t = UiKit.MakeText(parent, name, words, UiKit.HeadingFont, size, FontStyle.Normal, ink);
+            UnityEngine.Object.DestroyImmediate(t.GetComponent<ContentSizeFitter>());
+            t.alignment = TextAnchor.MiddleCenter;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = 34;
+            t.resizeTextMaxSize = size;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.raycastTarget = false;
+            Middle(t.rectTransform, at, new Vector2(1200f, size * 1.25f));
+            Edge(t);
+            return t;
+        }
+
+        private static Button SmallButton(Transform parent, string name, string label, Font font, Vector2 at, Vector2 size, Color? face = null)
+        {
+            Button b = UiKit.MakeButton(parent, name, font, out Text l);
+            l.text = label;
+            l.alignment = TextAnchor.MiddleCenter;
+            Middle(b.GetComponent<RectTransform>(), at, size);
+            if (face.HasValue) b.GetComponent<Image>().color = face.Value;
+            return b;
+        }
+
+        private static void HouseGlass(GameObject root, HouseRoom room, PlayerController player)
+        {
+            Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
+            var warm = new Color(0.42f, 0.27f, 0.24f);
+
+            // Behind everything else on the glass: what a room fades up from.
+            RectTransform dark = UiKit.MakePanel(canvas.transform, "Curtain", Vector2.zero, Vector2.one, Vector2.zero, new Vector2(600f, 600f), Color.black);
+            room.curtain = dark.GetComponent<Image>();
+            room.curtain.raycastTarget = false;
+
+            // ---- the line at the foot of the screen
+            Text prompt = UiKit.MakeText(canvas.transform, "NearbyPrompt", "", font, 24, FontStyle.Normal, HouseInk);
+            Pin(prompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(900f, 40f));
+            prompt.alignment = TextAnchor.MiddleCenter;
+            Edge(prompt);
+            UiKit.SetDecoration(prompt.rectTransform);
+
+            // ---- the seven
+            var hud = root.AddComponent<HouseHud>();
+            room.hud = hud;
+            Button count = UiKit.MakeButton(canvas.transform, "Pieces", font, out Text none);
+            none.text = "";
+            Pin(count.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(350f, 64f));
+            hud.piecesButton = count;
+            Sprite one = Cut("counter");
+            hud.pieces = Enumerable.Range(0, House.Pieces)
+                .Select(i => Picture(count.transform, $"Piece_{i}", one, new Vector2((i - 3) * 46f, 0f), new Vector2(40f, 40f))).ToArray();
+
+            Button note = UiKit.MakeButton(canvas.transform, "NoteButton", font, out Text noteLabel);
+            noteLabel.text = "";
+            Pin(note.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -94f), new Vector2(72f, 72f));
+            Picture(note.transform, "His note", Cut("note"), Vector2.zero, new Vector2(44f, 50f));
+            hud.noteButton = note;
+
+            hud.roomName = Headline(canvas.transform, "RoomName", "", 72, new Vector2(0f, 190f), HouseInk);
+            hud.banner = Headline(canvas.transform, "Banner", "", 104, new Vector2(0f, 230f), new Color(1f, 0.88f, 0.56f));
+            foreach (Text t in new[] { hud.roomName, hud.banner }) t.color = new Color(t.color.r, t.color.g, t.color.b, 0f);
+
+            Plan(canvas.transform, hud, font);
+
+            // ---- somebody talking
+            RectTransform panel = UiKit.MakePanel(canvas.transform, "TalkPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                                                  new Vector2(0f, -330f), new Vector2(1020f, 330f), new Color(0.10f, 0.07f, 0.07f, 0.94f));
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            UiKit.AddFrame(panel);
+            panel.gameObject.AddComponent<FitToCanvas>();
+            Text body = UiKit.MakeText(panel, "Body", "", font, 25, FontStyle.Normal, HouseInk);
+            UnityEngine.Object.DestroyImmediate(body.GetComponent<ContentSizeFitter>());   // TalkBox measures it
+            Middle(body.rectTransform, new Vector2(0f, 40f), new Vector2(940f, 200f));
+            body.alignment = TextAnchor.UpperLeft;
+            body.lineSpacing = 1.12f;
+            Button go = SmallButton(panel, "Next", "", font, new Vector2(0f, -120f), new Vector2(360f, 58f), warm);
+
+            var talk = root.AddComponent<TalkBox>();
+            talk.player = player;
+            talk.panel = panel.gameObject;
+            talk.body = body;
+            talk.writer = AudioKit.AddTypewriter(body);
+            talk.writer.charactersPerSecond = 58f;
+            talk.next = go;
+            talk.nextLabel = go.GetComponentInChildren<Text>();
+            room.talk = talk;
+
+            var nearby = root.AddComponent<NearbyPrompt>();
+            nearby.player = player;
+            nearby.label = prompt;
+            nearby.hideWhileOpen = panel.gameObject;
+            room.nearby = nearby;
+
+            if (room.place == Place.Home) room.jigsaw = JigsawPanel(root, canvas.transform, player, font, warm);
+            if (room.place == Place.Library) Letter(canvas.transform, room, font);
+
+            PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
+            pause.sceneLabel = "Christmas morning";
+        }
+
+        /// <summary>
+        /// The house from the front, the way the title screen draws it with the
+        /// wall off: three rooms up, four down, and one behind.
+        /// </summary>
+        private static void Plan(Transform canvas, HouseHud hud, Font font)
+        {
+            RectTransform scrim = UiKit.MakePanel(canvas, "Plan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.08f, 0.90f));
+            UiKit.StretchToParent(scrim, 0f);
+            RectTransform g = UiKit.MakeGroup(scrim, "Rooms", 330f, 350f, 0.6f);
+            Headline(g, "Heading", "The house", 72, new Vector2(0f, 280f), HouseInk);
+
+            var at = new (Place place, float x, float y)[]
+            {
+                (Place.Backstage, -103f, 150f), (Place.Lecture, 103f, 150f), (Place.Workshop, 309f, 150f),
+                (Place.Greenhouse, -309f, 10f), (Place.Hall, -103f, 10f), (Place.Home, 103f, 10f), (Place.Study, 309f, 10f),
+                (Place.Library, 103f, -130f)
+            };
+            hud.rooms = at.Select(r =>
+            {
+                Button b = SmallButton(g, $"Room_{r.place}", "", font, new Vector2(r.x, r.y), new Vector2(198f, 130f));
+                Text title = b.GetComponentInChildren<Text>();
+                title.fontSize = 22;
+                title.alignment = TextAnchor.UpperCenter;
+                UnityEngine.Object.DestroyImmediate(title.GetComponent<ContentSizeFitter>());
+                Middle(title.rectTransform, new Vector2(0f, -4f), new Vector2(186f, 104f));
+                Text small = UiKit.MakeText(b.transform, "Note", "", font, 17, FontStyle.Italic, HouseInk);
+                UnityEngine.Object.DestroyImmediate(small.GetComponent<ContentSizeFitter>());
+                small.alignment = TextAnchor.LowerCenter;
+                Middle(small.rectTransform, new Vector2(0f, 2f), new Vector2(186f, 104f));
+                return new HouseHud.PlanRoom { place = r.place, button = b, title = title, note = small };
+            }).ToArray();
+
+            Text how = UiKit.MakeText(g, "How", "Tap a room you have been in to go straight there.", font, 20, FontStyle.Italic, new Color(0.68f, 0.68f, 0.72f));
+            how.alignment = TextAnchor.MiddleCenter;
+            Middle(how.rectTransform, new Vector2(0f, -232f), new Vector2(800f, 40f));
+            hud.planBack = SmallButton(g, "Back", "Back", font, new Vector2(0f, -300f), new Vector2(300f, 60f));
+            hud.plan = scrim.gameObject;
+        }
+
+        /// <summary>Which seven are missing. Tools/gen_jigsaw.py has the same list, and says why.</summary>
+        private static readonly (int c, int r)[] Loose = { (1, 0), (2, 0), (0, 1), (1, 1), (3, 1), (1, 2), (2, 2) };
+
+        private static Jigsaw JigsawPanel(GameObject root, Transform canvas, PlayerController player, Font font, Color warm)
+        {
+            RectTransform scrim = UiKit.MakePanel(canvas, "Jigsaw", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.13f, 0.08f, 0.06f, 0.97f));
+            UiKit.StretchToParent(scrim, 0f);
+
+            var boardGo = new GameObject("Board", typeof(RectTransform));
+            boardGo.transform.SetParent(scrim, false);
+            var board = (RectTransform)boardGo.transform;
+            Middle(board, Vector2.zero, new Vector2(4f * Jigsaw.Cell, 3f * Jigsaw.Cell));
+            Picture(board, "Edge", null, Vector2.zero, board.sizeDelta + new Vector2(20f, 20f)).color = new Color(0.45f, 0.28f, 0.16f);
+            Picture(board, "Felt", Cut("board"), Vector2.zero, board.sizeDelta);
+
+            // The finished picture lies under the pieces from the start, and
+            // is only shown by the pieces fading off the top of it.
+            Image whole = Picture(board, "Picture", Cut("picture"), Vector2.zero, board.sizeDelta);
+            var pieces = new GameObject("Pieces", typeof(RectTransform), typeof(CanvasGroup));
+            pieces.transform.SetParent(board, false);
+            Middle((RectTransform)pieces.transform, Vector2.zero, board.sizeDelta);
+            whole.gameObject.SetActive(false);
+
+            // Drawn at two to a pixel, tabs and all: 120 pixels for a cell of 80.
+            var size = Vector2.one * (Jigsaw.Cell * 120f / 80f);
+            var loose = new List<JigsawPiece>();
+            for (int r = 0; r < 3; r++)
+                for (int c = 0; c < 4; c++)
+                {
+                    Image p = Picture(pieces.transform, $"Piece_{c}_{r}", Cut($"piece_{c}_{r}"), Jigsaw.HomeOf(c, r), size);
+                    if (!Loose.Contains((c, r))) continue;
+                    p.raycastTarget = true;
+                    p.raycastPadding = Vector4.one * 26f;       // the middle of it, not the air round its tabs
+                    var piece = p.gameObject.AddComponent<JigsawPiece>();
+                    piece.column = c;
+                    piece.row = r;
+                    loose.Add(piece);
+                }
+
+            Text heading = Headline(scrim, "Heading", "Drag the pieces into place", 56, Vector2.zero, HouseInk);
+            Pin(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(1100f, 70f));
+            Button back = SmallButton(scrim, "Back", "Leave it for now", font, Vector2.zero, new Vector2(300f, 58f), warm);
+            Pin(back.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(300f, 58f));
+
+            var j = root.AddComponent<Jigsaw>();
+            j.panel = scrim.gameObject;
+            j.board = board;
+            j.loose = loose.ToArray();
+            j.back = back;
+            j.heading = heading;
+            j.whole = whole.gameObject;
+            j.seams = pieces.GetComponent<CanvasGroup>();
+            j.player = player;
+            return j;
+        }
+
+        private static void Letter(Transform canvas, HouseRoom room, Font font)
+        {
+            RectTransform scrim = UiKit.MakePanel(canvas, "Letter", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.03f, 0.03f, 0.80f));
+            UiKit.StretchToParent(scrim, 0f);
+
+            RectTransform card = UiKit.MakePanel(scrim, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 560f), new Color(0.96f, 0.92f, 0.82f));
+            card.pivot = new Vector2(0.5f, 0.5f);
+            card.gameObject.AddComponent<FitToCanvas>();
+            Text words = UiKit.MakeText(card, "Words", HouseText.Letter, UiKit.HeadingFont, 40, FontStyle.Normal, new Color(0.24f, 0.16f, 0.20f));
+            words.alignment = TextAnchor.UpperLeft;
+            words.lineSpacing = 1.05f;
+            Button close = SmallButton(card, "Close", "Fold it up again", font, Vector2.zero, new Vector2(320f, 58f), new Color(0.46f, 0.20f, 0.20f));
+
+            var fit = card.gameObject.AddComponent<LetterFit>();
+            fit.words = words;
+            fit.close = close.GetComponent<RectTransform>();
+            room.letter = scrim.gameObject;
+            room.letterText = words;
+            room.letterClose = close;
+        }
+    }
+}

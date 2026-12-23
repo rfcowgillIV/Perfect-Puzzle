@@ -34,6 +34,10 @@ namespace PerfectPuzzle.Runtime
             Morning,
             /// <summary>The evening. Somebody has just come home, which is the best thing that has ever happened.</summary>
             Evening,
+
+            /// <summary>Christmas morning, in whichever room he is in. They come too.</summary>
+            House,
+
             /// <summary>The last card. He sits for the picture. He can still be tapped.</summary>
             Card
         }
@@ -125,7 +129,7 @@ namespace PerfectPuzzle.Runtime
             foreach (Dog d in FindObjectsByType<Dog>(FindObjectsSortMode.None))
                 if (d != this) _other = d;
             foreach (NpcController n in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
-                if (!n.isPet) _person = n.transform;
+                if (!n.isPet && !n.isThing) _person = n.transform;
 
             _energy = Random.Range(0.55f, 0.9f);
             _zoomAt = Time.time + Random.Range(20f, 36f);
@@ -380,7 +384,8 @@ namespace PerfectPuzzle.Runtime
 
         private IEnumerator Live()
         {
-            if (room == Room.Evening) yield return Welcome();
+            if (room == Room.House) yield return ComeInAfterHim();
+            else if (room == Room.Evening) yield return Welcome();
             else if (firstSpotIsBed) yield return Sit(Random.Range(3f, 6f));
             else yield return Nap(Random.Range(5f, 9f), false);
             yield return Potter();
@@ -393,7 +398,8 @@ namespace PerfectPuzzle.Runtime
                 if (_inBed) yield return OutOfBed();
 
                 float r = Random.value;
-                if (Time.time > _zoomAt && _energy > 0.3f) yield return Zoomies(true);
+                if (room == Room.House && !HimNear(3.6f) && Random.value < 0.75f) yield return Follow();
+                else if (Time.time > _zoomAt && _energy > 0.3f) yield return Zoomies(true);
                 else if (Time.time > _playAt && _energy > 0.2f && WillPlay) yield return PlayTogether();
                 else if (_energy < 0.2f) yield return Nap(Random.Range(11f, 19f), true);
                 else if (HimNear(1.4f) && Time.time > _noticeAgain) yield return Notice();
@@ -424,6 +430,75 @@ namespace PerfectPuzzle.Runtime
             _noticeAgain = Time.time + 6f;
             _playAt = Time.time + Random.Range(1.5f, 4f);
             Debug.Log($"Dogs: {name} says welcome home.");
+        }
+
+        /// <summary>Through the door on his heels, and then round him to see what it is.</summary>
+        private IEnumerator ComeInAfterHim()
+        {
+            yield return Wait(firstSpotIsBed ? 0.35f : 0.6f);
+            Vector3 him = _player.transform.position;
+            yield return GoRound(him + new Vector3(firstSpotIsBed ? 0.9f : -0.9f, 0f, firstSpotIsBed ? 0.55f : -0.25f), topSpeed * 0.6f, () => false);
+            Face(_player.transform.position);
+            Do("sniff", 5f);
+            yield return Wait(Random.Range(0.7f, 1.5f));
+            Do("wag", 9f);
+            yield return Wait(Random.Range(0.4f, 1.0f));
+            _noticeAgain = Time.time + 12f;
+        }
+
+        public bool BeingPetted => _petting;
+
+        /// <summary>
+        /// He has watched him look in the wrong place for long enough. Goes to
+        /// the right one, says so, and looks back to see whether that helped.
+        /// Null means that it is on him.
+        /// </summary>
+        public void ShowHim(Vector3? where)
+        {
+            if (_taken || _settled) return;
+            _asleep = false;
+            Debug.Log($"Dogs: {name} knows where it is.");
+            Begin(Showing(where));
+        }
+
+        private IEnumerator Showing(Vector3? where)
+        {
+            if (_inBed) yield return OutOfBed();
+            Vector3 to = where ?? _player.transform.position + new Vector3(-0.8f, 0f, -0.1f);
+            yield return GoRound(to, topSpeed * 0.6f, () => Flat(to - transform.position).magnitude < 0.75f);
+            Face(to);
+            if (where.HasValue) { Do("sniff", 6f); yield return Wait(1.2f); }
+            Face(_player.transform.position);
+            yield return Bark(2);
+            for (int i = 0; i < 2; i++)
+            {
+                Do("bow", 7f);
+                yield return Wait(0.7f);
+                Do("wag", 11f);
+                yield return Wait(1.3f);
+            }
+            yield return Bark(1);
+            _noticeAgain = Time.time + 8f;
+            yield return Potter();
+        }
+
+        /// <summary>Something good has happened. He has no idea what.</summary>
+        public void WellDone()
+        {
+            if (_taken || _settled || _asleep || _inBed) return;
+            Begin(Pleased());
+        }
+
+        private IEnumerator Pleased()
+        {
+            Face(_player.transform.position);
+            Do("wag", 12f);
+            StartCoroutine(Hop());
+            Heart();
+            yield return Bark(Random.Range(1, 3));
+            StartCoroutine(Hop());
+            yield return Wait(1f);
+            yield return Potter();
         }
 
         private IEnumerator Stroll()

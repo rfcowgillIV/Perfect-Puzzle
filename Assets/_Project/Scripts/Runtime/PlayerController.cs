@@ -330,7 +330,7 @@ namespace PerfectPuzzle.Runtime
             // stuck-and-give-up path rather than in a conversation.
             if (_walkingToTalk != null &&
                 FloorDistanceSquared(_walkingToTalk.transform.position)
-                    <= examineRadius * examineRadius)
+                    <= Reach(_walkingToTalk) * Reach(_walkingToTalk))
             {
                 NpcController talkTo = _walkingToTalk;
                 _walkingToTalk = null;
@@ -457,10 +457,10 @@ namespace PerfectPuzzle.Runtime
 
             Vector3 point = ray.GetPoint(enter);
 
-            NpcController npc = NpcNear(point);
+            NpcController npc = NpcNear(point, ray);
             if (npc != null)
             {
-                if (FloorDistanceSquared(npc.transform.position) <= examineRadius * examineRadius)
+                if (FloorDistanceSquared(npc.transform.position) <= Reach(npc) * Reach(npc))
                 {
                     Speak(npc);
                     return;
@@ -576,18 +576,33 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>The character a tap at this floor point was probably meant for.</summary>
-        private NpcController NpcNear(Vector3 point)
+        private NpcController NpcNear(Vector3 point, Ray ray)
         {
             const float reach = 0.7f;
 
             // A dog is a small thing that moves, and a finger is neither.
             const float petReach = 1.0f;
 
+            // A thing hangs on a wall as often as it stands on the floor, so
+            // the floor behind the finger says nothing about it. What counts
+            // is how near the finger is to the thing itself.
+            const float thingReach = 0.62f;
+
             NpcController best = null;
             float bestDistance = float.MaxValue;
 
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
+                if (npc.isThing)
+                {
+                    float off = Vector3.Cross(ray.direction, npc.seenAt - ray.origin).magnitude;
+                    float part = off * off / (thingReach * thingReach) * (reach * reach);
+                    if (off > thingReach || part > bestDistance) continue;
+                    bestDistance = part;
+                    best = npc;
+                    continue;
+                }
+
                 Vector3 at = npc.transform.position;
                 float dx = at.x - point.x;
                 float dz = at.z - point.z;
@@ -601,6 +616,8 @@ namespace PerfectPuzzle.Runtime
 
             return best;
         }
+
+        private float Reach(NpcController npc) => npc.reach > 0f ? npc.reach : examineRadius;
 
         private void GoTo(Vector3 point)
         {
@@ -711,15 +728,21 @@ namespace PerfectPuzzle.Runtime
             // People first. Two dogs at his heels must not come between him
             // and the one conversation this room is for, so a dog only counts
             // when there is nobody else in reach.
-            float bestNpc = reach;
+            //
+            // Then things, if he is right up against one. A dog who has come
+            // to see him outranks something he is only in the same corner as.
+            float bestNpc = reach, bestScore = float.MaxValue;
             NpcController person = null;
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
-                float d = FloorDistanceSquared(npc.transform.position);
-                if (d > reach) continue;
-                if (person != null && npc.isPet && !person.isPet) continue;
-                if (d > bestNpc && !(person != null && person.isPet && !npc.isPet)) continue;
+                float d = FloorDistanceSquared(npc.transform.position), own = Reach(npc);
+                if (d > own * own) continue;
 
+                float away = Mathf.Sqrt(d);
+                float score = npc.isPet ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
+                if (score >= bestScore) continue;
+
+                bestScore = score;
                 bestNpc = d;
                 person = npc;
             }

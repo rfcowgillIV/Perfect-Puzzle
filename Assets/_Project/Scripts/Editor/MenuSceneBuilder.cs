@@ -97,12 +97,21 @@ namespace PerfectPuzzle.EditorTools
                                             out Text startLabel);
             startLabel.text = "Take the case";
             startLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -375f),
-                   new Vector2(420f, 76f));
+            Centre(start.GetComponent<RectTransform>(), new Vector2(-200f, -375f),
+                   new Vector2(380f, 76f));
+
+            // Only for somebody who has seen the ending. MenuScreen hides it
+            // from everybody else, and puts the other one back in the middle.
+            Button another = UiKit.MakeButton(lines, "AnotherOneButton", font, out Text anotherLabel);
+            anotherLabel.text = "Another one";
+            anotherLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(another.GetComponent<RectTransform>(), new Vector2(200f, -375f), new Vector2(380f, 76f));
+            another.GetComponent<Image>().color = new Color(0.46f, 0.20f, 0.20f);
             // Wired by MenuScreen at runtime, not here: a listener added from an
             // editor script is not serialised and vanishes when the scene saves.
             var menu = root.AddComponent<MenuScreen>();
             menu.startGameButton = start;
+            menu.anotherOneButton = another;
             menu.mansion = mansion;
 
             Text footer = UiKit.MakeText(lines, "Footer",
@@ -174,9 +183,19 @@ namespace PerfectPuzzle.EditorTools
             backLabel.text = "Back to the title";
             backLabel.alignment = TextAnchor.MiddleCenter;
             // Hard to the bottom, clear of the four of them.
-            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -468f),
-                   new Vector2(360f, 64f));
-            root.AddComponent<MenuScreen>().backToTitleButton = back;
+            Centre(back.GetComponent<RectTransform>(), new Vector2(-205f, -468f),
+                   new Vector2(380f, 64f));
+
+            // The last thing he says in the ending, and the way into the rest of it.
+            Button another = UiKit.MakeButton(bottom, "AnotherOneButton", font, out Text anotherLabel);
+            anotherLabel.text = "\"...Have you got another one?\"";
+            anotherLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(another.GetComponent<RectTransform>(), new Vector2(205f, -468f), new Vector2(400f, 64f));
+            another.GetComponent<Image>().color = new Color(0.46f, 0.20f, 0.20f);
+
+            var last = root.AddComponent<MenuScreen>();
+            last.backToTitleButton = back;
+            last.anotherOneButton = another;
 
             Save(scene, EpiloguePath, "Epilogue");
         }
@@ -205,11 +224,13 @@ namespace PerfectPuzzle.EditorTools
             Case06SceneBuilder.Build();
             BuildHome();
             BuildEpilogue();
+            CaseSceneBuilder.BuildHouse();
 
             var order = new List<string> { TitlePath, ProloguePath };
             order.AddRange(GameFlow.CaseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
             order.Add(HomePath);
             order.Add(EpiloguePath);
+            order.AddRange(GameFlow.HouseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
 
             var missing = order.Where(p => !File.Exists(p)).ToList();
             if (missing.Count > 0)
