@@ -7,6 +7,8 @@ The house on Christmas morning: every room in the game, joined up.
     downstairs   hall -------- home -------- study
                    |             |
               greenhouse      library (behind the bookcase)
+                   |
+                garden (once everything has been found)
 
 Nothing here redraws a room. Each one is the room its own script makes, with
 the night taken out of the windows, doors put in the walls and somebody let
@@ -152,14 +154,113 @@ def hall():
     row = Group("Gifts_in_order", 5, 4.72)                                      # four, identical, dressed by the right
     for k in range(4): H.gift(row, -.66+k*.44, .905, -.02, .30, .24, .30, ("wrap_red", "wrap_navy")[k % 2], ("cream", "gold")[k % 2])
     return L, P
+def snowman(g, occ=False, snow="fleece"):
+    """In Freddie's other hat. You see him from the greenhouse first, and then you can go out and meet him."""
+    g.box(snow, 0, .10, 0, 1.05, .95, .8, occ=occ); g.box(snow, 0, 1.0, 0, .78, .70, .6, occ=occ); g.box(snow, 0, 1.66, 0, .56, .52, .5, occ=occ)
+    g.box("scarlet", 0, 1.60, -.04, .66, .13, .6, occ=occ); g.box("scarlet", .22, 1.22, -.34, .14, .42, .06, occ=occ); [g.box("iron", sx*.12, 1.98, -.27, .07, .07, .03, occ=occ) for sx in (-1, 1)]; g.box("terra", 0, 1.86, -.36, .07, .07, .24, occ=occ); [g.box("iron", 0, y, -.33, .07, .07, .03, occ=occ) for y in (1.22, 1.42)]
+    g.box("wood_dark", 0, 2.16, 0, .74, .05, .6, occ=occ); g.box("wood_dark", 0, 2.20, 0, .46, .22, .42, occ=occ); [g.box("wood_dark", sx*.72, 1.28, 0, .62, .05, .05, occ=occ) for sx in (-1, 1)]
+
+def garden():
+    """
+    Out of the door by the potting shed. The only room without a roof, so it is
+    also the only one with something further off than the back wall: a phone held
+    upright sees a long way over the fence.
+    """
+    SN = ramp("5f74a6", "86a0cc", "aec3e4", "cfdff2", "e9f2fb", "ffffff"); q = random.Random(25)
+    v = .70+(noise(128, 128, 32, 32, 501)-.5)*.40+(noise(128, 128, 8, 8, 502)-.5)*.14; tex("snowfield", paint(np.clip(v, 0, 1), SN, .6), v*.6, strength=1.1)
+    v = .50+(noise(64, 64, 16, 8, 503)-.5)*.5; a = paint(np.clip(v, 0, 1), ramp("38588c", "5c86b8", "8ab4d8", "b8dcee", "e4f6fc"), .5)
+    for (x, y, dx, dy, n) in ((8, 20, 1, .45, 22), (30, 29, 1, -.6, 18), (20, 50, 1, .2, 26), (44, 8, .5, 1, 14)):                  # and where somebody has been skating on it
+        for k in range(n): a[int(y+dy*k) % 64, int(x+dx*k) % 64] = (236, 250, 255)
+    tex("ice", a, emit=.10)
+    f = paint(np.clip(.34+(noise(32, 32, 4, 4, 207)-.5)*.5, 0, 1), C.LEAF, .8); lie = 19+(noise(32, 32, 32, 5, 9)[0]*9).astype(int)       # it settles along the bottom of every skirt
+    for x in range(32): f[lie[x]-4:lie[x]+3, x] = SN[4]; f[lie[x]+3, x] = SN[2]; f[lie[x]-5, x] = SN[3] if x % 2 else f[lie[x]-5, x]
+    tex("fir_snow", f)
+    tex("print", np.full((8, 8, 3), SN[1], np.uint8)); w = np.zeros((30, 20, 3), np.uint8); w[:] = paint(np.linspace(.95, .5, 30)[:, None]*np.ones((1, 20)), K.GOLD, .6); w[:, :3] = w[:, -3:] = K.WINE[3]; w[:, 9:11] = K.WALNUT[1]; w[[10, 20]] = K.WALNUT[1]; tex("litwindow", w, emit=1.3)
+    def ground(name, x0, x1, z0, z1, cut):
+        g = Group(name); W = TEX["snowfield"]["w"]/PPU; g.quad("snowfield", [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], (0, 1, 0), [(x0/W, z0/W), (x1/W, z0/W), (x1/W, z1/W), (x0/W, z1/W)], cut)
+    ground("floor_kit", -6, 16, -6, 9, .34); ground("far_kit", -44, 54, 9, 70, 4); ground("side_kit", -44, -6, -6, 9, 4); ground("side2_kit", 16, 54, -6, 9, 4)
+    s = Group("sky_kit"); s.quad("morning", [(-60, -2, 70), (70, -2, 70), (70, 30, 70), (-60, 30, 70)], (0, 0, -1), [(0, 0), (3, 0), (3, 1), (0, 1)])
+
+    def fir(name, x, z, s_, solid=False):
+        g = Group(name, x, z); g.box("wood_dark", 0, 0, 0, .18*s_, .5*s_, .18*s_, grain="y", occ=False)
+        for k in range(5):                                                      # not H.tier, which is cut fine enough to take shadows and there are forty of these
+            y, r, h = (.26+k*.50)*s_, (1.02-k*.18)*s_, .92*s_
+            for ax in range(8):
+                a0, a1, am = 2*math.pi*(ax-.5)/8, 2*math.pi*(ax+.5)/8, 2*math.pi*ax/8; l = math.hypot(h, r)
+                if math.cos(am) < -.3 and not solid: continue                     # nobody sees the back of a tree
+                g.quad("fir_snow", [(r*math.sin(a0), y, -r*math.cos(a0)), (r*math.sin(a1), y, -r*math.cos(a1)), (r*.14*math.sin(a1), y+h, -r*.14*math.cos(a1)), (r*.14*math.sin(a0), y+h, -r*.14*math.cos(a0))], (math.sin(am)*h/l, r/l, -math.cos(am)*h/l), [(0, 0), (r*.8, 0), (r*.5, 1), (r*.3, 1)], 9)
+        if solid: g.solid(0, 0, 1.2*s_, 1.0*s_); K.OCC.append((x-.6*s_, 0, z-.6*s_, x+.6*s_, 1.4*s_, z+.6*s_)); K.OWNER.append(name)
+        return g
+    for k, (x, z, s_) in enumerate(((-2.6, 9.2, 1.25), (.3, 9.6, 1.0), (2.0, 10.9, 1.35), (7.6, 9.7, 1.15), (9.7, 9.1, 1.4), (12.2, 10.0, 1.2), (8.6, 12.6, 1.5), (.4, 13.4, 1.6), (-3.2, 13.0, 1.5), (13.6, 13.6, 1.6))): fir(f"fir{k}_kit", x, z, s_)
+    for k in range(34):
+        z = q.uniform(15, 40); x = q.uniform(-12-z*.4, 22+z*.4)
+        if abs(x-5-(z-9)*.12) < 2.2: continue
+        fir(f"wood{k}_kit", x, z, q.uniform(1.4, 2.4))
+    # the fence, and a gate in it that nobody has got round to opening
+    g = Group("Fence", 5, 7.42)
+    for x in np.arange(-5.5, 5.51, 1.1): g.box("iron", x, 0, 0, .09, 1.02, .09, grain="y"); g.box("snow", x, 1.02, 0, .13, .06, .13, occ=False)
+    for y in (.22, .82): g.box("iron", 0, y, 0, 11, .05, .04, occ=False)
+    for x in np.arange(-5.3, 5.4, .22): g.box("iron", x, .10, 0, .03, .82, .03, grain="y", occ=False)
+    for sx in (-1, 1): g.box("blocks", sx*.90, 0, 0, .34, 1.30, .34, grain="y"); g.box("snow", sx*.90, 1.30, 0, .40, .10, .40, occ=False)
+    H.garland(Group("fence_garland_kit", 0, 7.34), .2, 3.9, .94, 0, .10, 3, 5, .13); H.garland(Group("fence_garland2_kit", 0, 7.34), 6.1, 9.9, .94, 0, .10, 3, 5, .13); gw = Group("Gate_wreath", 5, 7.34); art(gw, "wreath_bow", 0, .42, 0, .8)
+
+    # the greenhouse, from outside
+    g = Group("wall_left", -.5, 1.5, 3); L, SILL, Hh = 12, .92, 3.4; g.box("blocks_pale", 0, 0, .12, L, SILL-.08, .24, cut=.35); g.box("snow", 0, SILL-.08, .06, L, .07, .36, cut=.5, occ=False); bays = 6; bw = L/bays
+    for k in range(bays): a_ = -L/2+k*bw; g.quad("glazing", [(a_, SILL, .03), (a_+bw, SILL, .03), (a_+bw, Hh, .03), (a_, Hh, .03)], (0, 0, -1), [(0, 0), (4, 0), (4, 4), (0, 4)])
+    for k in range(bays+1): g.box("verd", -L/2+k*bw, SILL, 0, .13, Hh-SILL, .13, grain="y", occ=False)
+    g.box("verd", 0, Hh, 0, L, .10, .16, cut=.5, occ=False); g.box("snow", 0, Hh+.10, 0, L, .09, .26, cut=.5, occ=False)
+    g = Group("indoors_kit"); g.quad("flags_pale", [(-4.6, .01, -4.5), (-.62, .01, -4.5), (-.62, .01, 7.5), (-4.6, .01, 7.5)], (0, 1, 0), [(0, 0), (1, 0), (1, 3), (0, 3)], .5)
+    for (reg, x, z, sc) in (("palm", -1.5, 5.9, 1.3), ("fern", -1.2, 4.6, 1.1), ("orange", -2.3, 4.9, 1.2), ("flowers1", -1.3, 1.0, 1.2), ("fern", -1.5, .2, 1.1), ("palm", -2.6, 2.4, 1.2)): art(g, reg, x, 0, z, sc)
+    P = [door("greenhouse", "way_green", -.38, 2.60, 3, "white")]
+    # the back of the house, with somebody's lights on
+    g = Group("wall_right", 10.5, 1.5, 1); T = TEX["brick"]; g.quad("brick", [(-6, 0, 0), (6, 0, 0), (6, 3.5, 0), (-6, 3.5, 0)], (0, 0, -1), [(0, 0), (12*PPU/T["w"], 0), (12*PPU/T["w"], 3.5*PPU/T["h"]), (0, 3.5*PPU/T["h"])], .35)
+    g.box("stone", 0, 0, -.06, 12, .22, .14, cut=.5, occ=False); g.box("snow", 0, 3.5, -.02, 12, .12, .34, cut=.5, occ=False)
+    for wx in (-3.7, -.9, 2.4):
+        g.quad("litwindow", [(wx-.44, 1.0, -.03), (wx+.44, 1.0, -.03), (wx+.44, 2.36, -.03), (wx-.44, 2.36, -.03)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
+        for sx in (-1, 1): g.box("white", wx+sx*.50, .94, -.05, .11, 1.50, .12, grain="y", occ=False)
+        g.box("white", wx, 2.38, -.06, 1.18, .12, .14, occ=False); g.box("white", wx, .90, -.10, 1.20, .09, .24, occ=False); g.box("snow", wx, .99, -.12, 1.12, .06, .18, occ=False); H.garland(g, wx-.56, wx+.56, 2.50, -.14, .05, 2, 7, .12)
+
+    snowman(Group("Snowman", 2.05, 5.75), True, "snowfield"); K.GROUPS[-1].solid(0, 0, 1.0, .74)
+    g = Group("pond_kit", 7.05, 4.75)
+    for (w_, d_) in ((2.5, 1.0), (2.1, 1.5), (1.5, 1.8)): g.box("ice", 0, .004, 0, w_, .012, d_, occ=False)
+    for k in range(22):
+        t = 2*math.pi*k/22; r_ = q.uniform(.14, .26); g.box("stone" if k % 3 else "blocks", 1.32*math.cos(t), 0, .98*math.sin(t), r_, r_*.62, r_*.9); g.box("snow", 1.32*math.cos(t), r_*.60, .98*math.sin(t), r_*.92, .05, r_*.82, occ=False)
+    g = C.bench("Bench", 8.85, 6.55, 1.5, "oak", True); g.box("snow", .06, .45, -.02, 1.30, .07, .30, occ=False); g.box("snow", 0, .85, .15, 1.46, .05, .10, occ=False)
+    g = Group("Lamppost", 4.10, 6.72); g.box("iron", 0, 0, 0, .26, .12, .26); g.box("iron", 0, .1, 0, .08, 2.1, .08, grain="y"); g.box("glow", 0, 2.24, 0, .20, .28, .20, occ=False); g.box("iron", 0, 2.18, 0, .28, .06, .28, occ=False); g.box("iron", 0, 2.52, 0, .30, .06, .30, occ=False); g.box("snow", 0, 2.58, 0, .28, .08, .28, occ=False); art(g, "wreath_bow", 0, 1.46, -.08, .5); g.solid(0, 0, .24, .24)
+    # the kennel, which is for show
+    g = Group("Kennel", 9.15, 2.15); g.box("oak", 0, 0, 0, .96, .66, .80); g.box("wood_dark", 0, .03, -.41, .40, .46, .02, occ=False); g.box("oak", 0, .60, -.42, .52, .11, .03, occ=False); [g.box("gold", sx*.12, .63, -.44, .17, .05, .02, occ=False) for sx in (-1, 1)]
+    for sx in (-1, 1):
+        l_ = math.hypot(.62, .42); g.quad("snowfield", [(sx*.62, .62, -.52), (0, 1.04, -.52), (0, 1.04, .46), (sx*.62, .62, .46)][::(1 if sx < 0 else -1)], (sx*.42/l_, .62/l_, 0), [(0, 0), (.2, 0), (.2, .25), (0, .25)])
+    g.quad("oak", [(-.50, .64, -.415), (.50, .64, -.415), (0, .99, -.415), (0, .99, -.415)], (0, 0, -1), [(0, 0), (1, 0), (.5, .4), (.5, .4)]); H.garland(g, -.46, .46, .62, -.46, .04, 2, 6, .08); g.solid(0, 0, .98, .80)
+    g = Group("Sledge", .95, .75, 0); [g.box("scarlet", 0, .02, sz*.17, 1.0, .05, .05) for sz in (-1, 1)]; [g.box("oak", 0, .14, dz, .92, .04, .12, occ=False) for dz in (-.14, 0, .14)]; [g.box("scarlet", dx, .05, sz*.17, .05, .10, .05, occ=False) for dx in (-.34, .34) for sz in (-1, 1)]; g.box("scarlet", .50, .05, 0, .05, .16, .38, occ=False); H.gift(g, -.16, .18, 0, .34, .24, .28, "wrap_green", "scarlet"); g.solid(0, 0, 1.0, .40)
+    g = Group("Sticks", 3.35, .85)                                              # gathered, chewed and gathered again
+    for k, (dx, dz, turned) in enumerate(((0, 0, 0), (.05, .13, 0), (-.06, .26, 0), (-.16, .10, 1), (.20, .15, 1), (.02, .08, 0), (-.03, .20, 0))):
+        y = (.0, .0, .0, .06, .06, .12, .12)[k]; w_, d_ = (.78-.05*k, .06) if not turned else (.06, .52); g.box("oak" if k % 2 else "walnut", dx, y, dz, w_, .06, d_)
+        if k % 3 == 0: g.box("walnut", dx+.18, y+.05, dz+.02, .05, .11, .05, occ=False)
+    g.solid(0, .12, .60, .30)
+    # lights, strung from the greenhouse to the lamp and on to the house
+    for (x0, y0, x1, y1, n, nm) in ((-.4, 3.1, 4.1, 2.5, 15, "a"), (4.1, 2.5, 10.4, 3.2, 21, "b")): lights_on(Group(f"string_{nm}_kit", 0, 6.80), [(x0+(x1-x0)*t, y0+(y1-y0)*t-.62*math.sin(math.pi*t), 0) for t in [k/(n-1) for k in range(n)]])
+    g = Group("Tree_lights_kit", 9.7, 9.1); lights_on(g, [((1.25-.44*(k//6))*math.sin(-1.2+.48*(k % 6)), .55+.62*(k//6), -(1.30-.44*(k//6))*math.cos(-1.2+.48*(k % 6))) for k in range(18)])
+    # one set of footprints out to the snowman and back, and two smaller sets that went round and round him
+    g = Group("prints_kit"); step = lambda x, z, w_, d_: g.quad("print", [(x-w_/2, .014, z-d_/2), (x+w_/2, .014, z-d_/2), (x+w_/2, .014, z+d_/2), (x-w_/2, .014, z+d_/2)], (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for (x0, z0, x1, z1) in ((.35, 2.6, 2.0, 4.9), (2.5, 4.9, .55, 2.35)):
+        n = 9
+        for k in range(n): t = k/(n-1); o = .09*(1 if k % 2 else -1); step(x0+(x1-x0)*t+o, z0+(z1-z0)*t-o*.5, .11, .19)
+    for (r0, r1, c, turns, w_) in ((.95, 1.25, (2.05, 5.55), 1.6, .07), (1.15, 1.75, (2.3, 5.1), 1.9, .09)):
+        n = int(26*turns)
+        for k in range(n):
+            t = 2*math.pi*turns*k/n; r_ = r0+(r1-r0)*(k/n)+.10*math.sin(3*t); x, z = c[0]+r_*math.cos(t)+.05*(k % 2), c[1]+r_*.8*math.sin(t)
+            if .2 < x < 9.8 and z < 7.1: step(x, z, w_, w_)
+    LO = look([.66, .74, .88], [.62, .66, .75], [.56, .60, .68], [.80, .87, .94], 17, 60, [1, .90, .74], 1.05, [40, -40, 0], [
+        lamp("Lamppost", 4.1, 2.3, 6.5, AMBER, 1.6, 4, mood="Candle"), lamp("Windows", 9.6, 1.8, 3.0, AMBER, 1.4, 4)], .72, bg=(.78, .86, .93), exposure=-.06, contrast=8, saturation=6, bloom=.75, threshold=1.0, vignette=.16, shadow_tint=(.44, .49, .60), light_tint=(.54, .51, .46), pools=[])
+    return LO, P
+
 def greenhouse():
     L = Rooms.greenhouse(); P = [door("hall", "way_hall", 10.40, 2.48, 1, "white")]
     g = Group("garland_kit", 4.55, 4.78); H.garland(g, -.9, .9, .92, -.47, .10, 2, 6, .12); g = Group("Shed_wreath", -.30, 1.75, 3); art(g, "wreath_bow", 0, 1.02, -.12, .8)
     for (n, x, z) in (("Orange_a", 6.35, 6.85), ("Orange_b", 9.9, 7.0)):
         g = Group(f"{n}_lights", x, z-.10); q = random.Random(len(n)*7+int(x)); lights_on(g, [(.34*math.cos(a), 1.35+.34*math.sin(a)+q.uniform(-.1, .1), -.06) for a in [k*.57 for k in range(11)]])
-    g = Group("snowman_kit", 3.0, 8.75); g.box("fleece", 0, .10, 0, 1.05, .95, .8, occ=False); g.box("fleece", 0, 1.0, 0, .78, .70, .6, occ=False); g.box("fleece", 0, 1.66, 0, .56, .52, .5, occ=False)
-    g.box("scarlet", 0, 1.60, -.04, .66, .13, .6, occ=False); g.box("scarlet", .22, 1.22, -.34, .14, .42, .06, occ=False); [g.box("iron", sx*.12, 1.98, -.27, .07, .07, .03, occ=False) for sx in (-1, 1)]; g.box("terra", 0, 1.86, -.36, .07, .07, .24, occ=False); [g.box("iron", 0, y, -.33, .07, .07, .03, occ=False) for y in (1.22, 1.42)]
-    g.box("wood_dark", 0, 2.16, 0, .74, .05, .6, occ=False); g.box("wood_dark", 0, 2.20, 0, .46, .22, .42, occ=False); [g.box("wood_dark", sx*.72, 1.28, 0, .62, .05, .05, occ=False) for sx in (-1, 1)]
+    snowman(Group("snowman_kit", 3.0, 8.75))
     presents("Gifts_tea", 1.62, 2.35, [(-.10, .10, .34, .24, .30, "wrap_green", "gold", 0), (.26, -.04, .26, .32, .26, "wrap_kraft", "scarlet", 0)], (.08, .02, .66, .36))
     L["exposure"] = .06; return L, P
 def backstage():
@@ -226,7 +327,7 @@ def library():
     return L, []
 
 WALLS = ((0, -.5), (0, 10.5), (2, 7.5), (1, 0.0))
-SETS = dict(HouseCases=dict(hall=hall, greenhouse=greenhouse, backstage=backstage, lecture=lecture, workshop=workshop), HouseStudy=dict(study=study), HouseHome=dict(home=home, library=library))
+SETS = dict(HouseCases=dict(hall=hall, greenhouse=greenhouse, backstage=backstage, lecture=lecture, workshop=workshop, garden=garden), HouseStudy=dict(study=study), HouseHome=dict(home=home, library=library))
 
 def festive(own):
     """Whatever this set of surfaces is missing that a garland is made of."""
@@ -267,7 +368,7 @@ if __name__ == "__main__":
         for name, make in rooms.items():
             if want and name not in want: continue
             C.begin(); DOORS.clear(); K.R.seed(7); L, P = make()
-            if name not in ("greenhouse", "backstage", "home", "library"): L = morning(L)
-            L["pools"] = list(L["pools"])+P; K.bake(name, WALLS if name != "greenhouse" else ((1, 0.0),), look=L)
+            if name not in ("greenhouse", "backstage", "home", "library", "garden"): L = morning(L)
+            L["pools"] = list(L["pools"])+P; K.bake(name, WALLS if name not in ("greenhouse", "garden") else ((1, 0.0),), look=L)
             ways_out[name] = [dict(to=a, x=x, z=z, turn=t) for a, x, z, t in DOORS]
     for k, v in ways_out.items(): print(k, v)
