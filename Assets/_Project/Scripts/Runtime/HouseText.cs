@@ -15,14 +15,14 @@ namespace PerfectPuzzle.Runtime
         /// <summary>
         /// The last thing in the game, on the tree in the library.
         ///
-        /// THIS IS FREDDIE'S TO WRITE. What is here is true and will do, but it
-        /// was not written by the person whose name is on it.
+        /// Freddie wrote this, on Dec 23. The words are his exactly, and only
+        /// the line breaks are not. Nobody else is to improve it.
         /// </summary>
         public const string Letter =
-            "Brandon,\n\n" +
-            "You asked if I had another one.\n\n" +
-            "Merry Christmas.\n\n" +
-            "Freddie";
+            "I wanted to build you a puzzle from the bottom of my heart.\n\n" +
+            "I love you to the moon and back and beyond.\n\n" +
+            "Merry Christmas 2026. May 2027 be full of more exciting puzzles for the detective and you.\n\n" +
+            "B.F.O.R.E";
 
         // ------------------------------------------------------------ things to look at
 
