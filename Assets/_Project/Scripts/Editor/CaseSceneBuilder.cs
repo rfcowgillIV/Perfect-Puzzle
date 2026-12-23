@@ -129,7 +129,6 @@ namespace PerfectPuzzle.EditorTools
             public float Exposure = 0.30f, Contrast = 8f, Saturation = 10f;
             public float Bloom = 1.3f, BloomThreshold = 0.85f;
             public float Vignette = 0.30f;
-            public float Focus = 11.5f, FocalLength = 100f, Aperture = 3.5f;
             public Color Shadows = new Color(0.46f, 0.49f, 0.58f);
             public Color Highlights = new Color(0.55f, 0.50f, 0.44f);
         }
@@ -2587,7 +2586,6 @@ namespace PerfectPuzzle.EditorTools
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
-            if (spec.Room.Finish != null) volumeGo.AddComponent<FinishForDevice>();
 
             return cam;
         }
@@ -2611,12 +2609,11 @@ namespace PerfectPuzzle.EditorTools
             bloom.scatter.Override(0.65f);
             bloom.tint.Override(new Color(1f, 0.93f, 0.82f));
 
-            var dof = profile.Add<DepthOfField>(true);
-            dof.mode.Override(DepthOfFieldMode.Bokeh);
-            dof.focusDistance.Override(g.Focus);
-            dof.focalLength.Override(g.FocalLength);
-            dof.aperture.Override(g.Aperture);
-            dof.bladeCount.Override(6);
+            // No depth of field. The first time it ever ran it laid grey haze
+            // over everything far out of focus - the dark beyond the walls,
+            // the near floor on a phone - and in the shots where it behaved
+            // nobody could have said it was on. It is also the one effect a
+            // phone cannot afford.
 
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(g.Vignette);

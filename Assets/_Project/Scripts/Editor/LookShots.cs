@@ -49,24 +49,12 @@ namespace PerfectPuzzle.EditorTools
                 Shoot("fire", 1600, 900, new Vector3(8f, 7f, -3.5f));
                 Shoot("phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
 
-                // Two others to choose between, for one build instead of three.
-                Try("alt_brighter", TonemappingMode.Neutral, 0.55f, 14f, 1.8f);
-                Try("alt_film", TonemappingMode.ACES, 1.15f, -8f, 1.3f);
             }
             catch (System.Exception e) { failed = true; Debug.LogError($"[CI] {e}"); }
             finally { Application.logMessageReceived -= Watch; }
 
             Debug.Log($"[CI] Look shots {(failed ? "finished WITH ERRORS" : "done")}.");
             EditorApplication.Exit(failed ? 1 : 0);
-        }
-
-        private static void Try(string name, TonemappingMode mode, float exposure, float contrast, float glow)
-        {
-            VolumeProfile p = Object.FindFirstObjectByType<Volume>().sharedProfile;
-            if (p.TryGet(out Tonemapping tone)) tone.mode.Override(mode);
-            if (p.TryGet(out ColorAdjustments grade)) { grade.postExposure.Override(exposure); grade.contrast.Override(contrast); }
-            if (p.TryGet(out Bloom bloom)) bloom.intensity.Override(glow);
-            Shoot(name, 1600, 900, new Vector3(5f, 7f, -4.5f));
         }
 
         /// <summary>
