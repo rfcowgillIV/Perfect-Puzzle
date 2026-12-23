@@ -165,6 +165,32 @@ class Dog:
             c.paste(d.side("shut", 0, "fold"), 0, 14)
         return c.image()
 
+    # ------------------------------------------------ what they do with each other
+    def sniff(d, f):
+        """Neck out, nose working. Two of these face to face is a hello."""
+        c = Layer(); w = d.w; d.tail(c, 5 if d.o else 4, 27, 1+f); c.leg(7, 32, 7, 38, w=w, far=True); c.leg(17, 32, 17, 38, w=w, far=True); d.trunk(c, 0, 0, 0, .8); c.leg(9 if d.o else 8, 32, 9 if d.o else 8, 38, w=w); c.leg(19, 32, 19, 38, w=w)
+        return c.paste(d.side("open" if f == 0 else "happy", 0, "up" if d.o else "fold"), 1, 3-f).image()
+
+    def lick(d, f):
+        c = Layer(); w = d.w; d.tail(c, 5 if d.o else 4, 27, 2 if f else 1); c.leg(7, 32, 7, 38, w=w, far=True); c.leg(17, 32, 17, 38, w=w, far=True); d.trunk(c); c.leg(9 if d.o else 8, 32, 9 if d.o else 8, 38, w=w); c.leg(19, 32, 19, 38, w=w)
+        c.paste(d.side("happy", 0, "up" if d.o else "fold"), 0, 1-f*2); y = 21-f*2
+        c.px([(28, y+1), (29, y+1), (30, y), (30, y-1)] if f else [(28, y+2), (29, y+2), (29, y+3)], TONGUE[1]); c.px([(30, y-2)] if f else [(28, y+3)], TONGUE[2])
+        return c.image()
+
+    def tug(d, f):
+        """Every paw braced, sat back on it, teeth shut."""
+        c = Layer(); w = d.w; b = f; d.tail(c, 4-b, 29, 2); c.leg(7-b, 33, 11, 38, w=w, far=True); c.leg(17-b, 32, 24, 38, w=w, far=True)
+        d.trunk(c, -1-b, 2, .1, .6); c.leg(6-b, 34, 9, 38, w=w); c.leg(18-b, 33, 22, 38, w=w)
+        c.paste(d.side("shut" if f else "open", 0, d.flat if f else ("up" if d.o else "fold")), -b, 5); c.row(27, 25-b, 28-b, (244, 240, 232))
+        return c.image()
+
+    def snug(d, f):
+        """Asleep with his chin on somebody else's back. Nothing under the chin: that is where the somebody goes."""
+        c = Layer(); r = f*.55
+        lump(c, 12.5, 33.2-r*.5, 9.6, 5.6+r, COATW); lump(c, 7.4, 32.2-r, 5.6, 4.6+r, PATCH if d.o else FOX); lump(c, 17.4, 29.6-r*.4, 4.2, 4.6, COATW)
+        c.rows(37, [(5, 17), (4, 18)], COATW); [c.px([(x, 36)], COATW[2]) for x in range(3, 9)]; c.px([(2, 37), (3, 37)], COATW[1])
+        return c.paste(d.side("shut", 0, "back" if d.o else "fold"), -1, 7).image()
+
     def belly(d, f):
         """On his back, all four in the air. The offer is not subtle."""
         c = Layer(); k = 1 if f else -1
@@ -233,6 +259,15 @@ def heart():
     c.rows(16, [(12, 14), (11, 15), (11, 20), (11, 20), (12, 19), (13, 18), (14, 17), (15, 16)], [R[1]]*4); c.row(16, 17, 19, R[1]); c.row(17, 16, 20, R[1]); c.px([(12, 17), (13, 17), (12, 18)], R[3]); c.px([(13, 18), (14, 17)], R[2])
     c.px([(20, 18), (20, 19), (19, 20), (18, 21), (17, 22), (16, 23)], R[0]); return c.image()
 
+def rope(f):
+    """The rope toy: a knot at each end and a good deal of history."""
+    c = Layer(); R = [(134, 40, 46), (206, 70, 66), (238, 122, 104)]; B = [(66, 92, 128), (120, 156, 190), (176, 206, 226)]
+    for x in range(7, 26):
+        y = 24+(1 if f and 12 < x < 20 else 0); p = R if (x+f) % 6 < 3 else B; c.px([(x, y)], p[2]); c.px([(x, y+1)], p[1]); c.px([(x, y+2)], p[0])
+    for x in (5, 24): c.rows(23, [(x+1, x+2), (x, x+3), (x, x+3), (x, x+3), (x+1, x+2)], [(150, 128, 98), (196, 172, 136), (226, 206, 172), (246, 232, 206)])
+    for x, y in ((3, 24), (3, 26), (4, 25), (29, 24), (29, 26), (28, 25)): c.px([(x, y)], (226, 206, 172))
+    return c.image()
+
 def zed():
     c = Layer(); Z = (222, 232, 255); c.row(16, 13, 18, Z); c.px([(17, 17), (16, 18), (15, 19), (14, 20)], Z); c.px([(18, 17), (17, 18), (16, 19), (15, 20)], (170, 184, 226)); c.row(21, 13, 18, Z); return c.image()
 
@@ -252,8 +287,10 @@ if __name__ == "__main__":
         for f in range(2): save(who, f"petted{f}", d.petted(f)); save(who, f"nap{f}", d.nap(f)); save(who, f"pant_f{f}", d.panting(f), False)
         for f in range(4): save(who, f"trot_f{f}", d.toward(f), False); save(who, f"trot_b{f}", d.away(f), False)
         if who == "rufus": [save(who, f"belly{f}", d.belly(f)) for f in range(2)]
+        for f in range(2): save(who, f"sniff{f}", d.sniff(f)); save(who, f"lick{f}", d.lick(f)); save(who, f"tug{f}", d.tug(f)); save(who, f"snug{f}", d.snug(f))
     for f in range(2): save("detective", f"kneel{f}", kneel(f)); save("detective", f"kneel_low{f}", kneel(2+f))
     for f in range(3): puff(f).save(OUT/f"cast_fx_puff_{f}.png"); sheet.append(puff(f))
+    for f in range(2): rope(f).save(OUT/f"cast_fx_rope_{f}.png"); sheet.append(rope(f))
     heart().save(OUT/"cast_fx_heart.png"); zed().save(OUT/"cast_fx_zed.png"); sheet += [heart(), zed()]
     cols = 11; b = Image.new("RGBA", (W*cols, H*((len(sheet)+cols-1)//cols)), (92, 64, 44, 255))
     for i, im in enumerate(sheet): b.alpha_composite(im, (i % cols*W, i//cols*H))

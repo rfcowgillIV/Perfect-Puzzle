@@ -26,7 +26,7 @@ namespace PerfectPuzzle.Runtime
     /// comes and lies down by the table, because that scene is about somebody
     /// else's face.
     /// </summary>
-    public class Dog : MonoBehaviour
+    public partial class Dog : MonoBehaviour
     {
         public enum Room
         {
@@ -66,6 +66,7 @@ namespace PerfectPuzzle.Runtime
         public Sprite heart;
         public Sprite zed;
         public Sprite[] puff;
+        public Sprite[] rope;
 
         [Header("Heard")]
         public AudioClip[] barks;
@@ -127,7 +128,8 @@ namespace PerfectPuzzle.Runtime
                 if (!n.isPet) _person = n.transform;
 
             _energy = Random.Range(0.55f, 0.9f);
-            _zoomAt = Time.time + Random.Range(11f, 24f);
+            _zoomAt = Time.time + Random.Range(16f, 30f);
+            _playAt = Time.time + Random.Range(4f, 8f);
             Begin(room == Room.Card ? SitForThePicture() : Live());
         }
 
@@ -145,6 +147,7 @@ namespace PerfectPuzzle.Runtime
         private void Begin(IEnumerator next)
         {
             StopAllCoroutines();
+            LeaveGame();
             _breath.Stop();
             _taken = _petting = _zooming = false;
             _lift = _inBed ? BedHeight : 0f;
@@ -169,6 +172,8 @@ namespace PerfectPuzzle.Runtime
                 Begin(Settle());
                 return;
             }
+
+            LieFlatIfDeserted();
 
             // Somebody is on his way over to him in particular.
             if (!_taken && _me != null && _player.Approaching == _me) Begin(WaitForHim());
@@ -350,7 +355,9 @@ namespace PerfectPuzzle.Runtime
             {
                 var p = new Vector3(Mathf.Clamp(middle + Random.Range(-4.2f, 4.2f), 0.3f, 9.3f), _floorY, Random.Range(0.25f, 6.3f));   // any nearer and he is off the bottom of the screen
                 float d = Flat(p - transform.position).magnitude;
-                if (d < nearest || d > furthest || d < best || !Straight(p)) continue;
+                if (d < nearest || d > furthest || d < best) continue;
+                if (!InView(p) && Random.value < 0.8f) continue;
+                if (!Straight(p)) continue;
                 found = p;
                 best = far ? d : float.MaxValue;
                 if (!far) return true;
@@ -387,6 +394,7 @@ namespace PerfectPuzzle.Runtime
 
                 float r = Random.value;
                 if (Time.time > _zoomAt && _energy > 0.3f) yield return Zoomies(true);
+                else if (Time.time > _playAt && _energy > 0.2f && WillPlay) yield return PlayTogether();
                 else if (_energy < 0.2f) yield return Nap(Random.Range(11f, 19f), true);
                 else if (HimNear(1.4f) && Time.time > _noticeAgain) yield return Notice();
                 else if (r < 0.56f) yield return Stroll();
@@ -414,6 +422,7 @@ namespace PerfectPuzzle.Runtime
             yield return Bark(firstSpotIsBed ? 3 : 2);
             yield return Wait(Random.Range(1.8f, 2.8f));
             _noticeAgain = Time.time + 6f;
+            _playAt = Time.time + Random.Range(1.5f, 4f);
             Debug.Log($"Dogs: {name} says welcome home.");
         }
 
@@ -520,7 +529,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>The other one has started. It is catching.</summary>
         private void ComeOn()
         {
-            if (_taken || _settled || _zooming || _inBed || Random.value < (_asleep ? 0.6f : 0.3f)) return;
+            if (_taken || _settled || _zooming || _inBed || _game != null || Random.value < (_asleep ? 0.6f : 0.3f)) return;
             _asleep = false;
             Begin(JoinIn());
         }
@@ -537,9 +546,17 @@ namespace PerfectPuzzle.Runtime
 
         private IEnumerator Nap(float seconds, bool findASpot)
         {
+            // Better than a bed is a brother.
+            if (findASpot && _other != null && _other._asleep && !_other._inBed && Random.value < 0.8f)
+            {
+                bool there = false;
+                yield return SnuggleUp(done => there = done);
+                if (there) yield break;
+            }
+
             if (findASpot && napSpots != null && napSpots.Length > 0)
             {
-                int pick = Random.value < 0.6f ? 0 : Random.Range(0, napSpots.Length);
+                int pick = Random.value < (firstSpotIsBed ? 0.35f : 0.6f) ? 0 : Random.Range(0, napSpots.Length);
                 Vector3 spot = napSpots[pick];
                 bool bed = pick == 0 && firstSpotIsBed;
 
@@ -558,7 +575,13 @@ namespace PerfectPuzzle.Runtime
                 else yield return GoRound(spot, 1.5f);
             }
 
-            // Round, and round again. Nobody knows why, but they all do it.
+            yield return CircleTwice();
+            yield return Asleep(seconds);
+        }
+
+        /// <summary>Round, and round again. Nobody knows why, but they all do it.</summary>
+        private IEnumerator CircleTwice()
+        {
             for (int turn = 0; turn < 2; turn++)
                 foreach (string way in new[] { "r", "f", "l", "b" })
                 {
@@ -568,17 +591,17 @@ namespace PerfectPuzzle.Runtime
                 }
 
             _facingRight = Random.value < 0.5f;
-            yield return Asleep(seconds);
         }
 
         private IEnumerator Asleep(float seconds)
         {
             _asleep = true;
-            Do("nap", 1.1f);
-            Debug.Log($"Dogs: {name} is asleep{(_inBed ? " in his bed" : "")}.");
+            _sleepLeft = seconds;
+            Do(_against != null ? "snug" : "nap", 1.1f);
+            Debug.Log($"Dogs: {name} is asleep{(_inBed ? " in his bed" : _against != null ? $" on {_against.name}" : "")}.");
 
             float z = 0.8f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            for (; _sleepLeft > 0f; _sleepLeft -= Time.deltaTime)
             {
                 z -= Time.deltaTime;
                 if (z <= 0f)
@@ -590,6 +613,7 @@ namespace PerfectPuzzle.Runtime
             }
 
             _asleep = false;
+            _against = null;
             _energy = Random.Range(0.75f, 1f);
             Do("bow", 0f);                       // a good long stretch
             yield return Wait(0.6f);
@@ -711,7 +735,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>One of them is being petted, which the other can feel from across the room.</summary>
         private void WhatAboutMe(float side)
         {
-            if (_taken || _settled || _asleep || _zooming || _inBed) return;
+            if (_taken || _settled || _asleep || _zooming || _inBed || _game != null) return;
             if (Flat(_player.transform.position - transform.position).magnitude > 5f) return;
             Begin(MeToo(side));
         }
@@ -737,8 +761,17 @@ namespace PerfectPuzzle.Runtime
             yield return GoRound(storySpot, 2.4f);
             Face(_person != null ? _person.position : transform.position);
 
-            if (firstSpotIsBed) { Show(sitting, 1.6f); yield break; }   // one keeps watch
-            Do("nap", 1f);                                              // and one does not
+            if (firstSpotIsBed)
+            {
+                // One keeps watch, and one does not. Then neither does.
+                Show(sitting, 1.6f);
+                yield return Wait(9f);
+                if (_other != null) yield return SnuggleUp(_ => { }, 1.6f);
+                while (true) yield return null;
+            }
+            _facingRight = false;
+            _asleep = true;
+            Do("nap", 1f);
         }
 
         private IEnumerator SitForThePicture()
@@ -764,10 +797,11 @@ namespace PerfectPuzzle.Runtime
             if (!new Plane(Vector3.back, transform.position).Raycast(ray, out float enter)) return;
             Vector3 at = ray.GetPoint(enter) - transform.position;
             if (Mathf.Abs(at.x) > 0.7f || at.y < -0.7f || at.y > 0.85f) return;
-            Begin(HelloFromThePicture());
+            Begin(HelloFromThePicture(true));
         }
 
-        private IEnumerator HelloFromThePicture()
+        /// <summary>Whichever is tapped says hello, and the other has to say it too.</summary>
+        private IEnumerator HelloFromThePicture(bool answer)
         {
             _taken = true;
             Show(_acts["pant_f"].right, 8f);
@@ -778,6 +812,7 @@ namespace PerfectPuzzle.Runtime
             Yap();
             yield return Wait(0.5f);
             _taken = false;
+            if (answer && _other != null && !_other._taken) _other.Begin(_other.HelloFromThePicture(false));
             yield return Wait(0.8f);
             yield return SitForThePicture();
         }

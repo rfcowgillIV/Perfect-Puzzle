@@ -628,7 +628,7 @@ namespace PerfectPuzzle.EditorTools
             dog.walkRight = Row(sheet, 2);
 
             var acts = new List<Dog.Act>();
-            foreach (string what in new[] { "run", "wag", "bark", "bow", "petted", "nap" })
+            foreach (string what in new[] { "run", "wag", "bark", "bow", "petted", "nap", "sniff", "lick", "tug", "snug" })
                 acts.Add(new Dog.Act { name = what, left = DogFrames(who, what + "_l"), right = DogFrames(who, what + "_r") });
             if (!ollie) acts.Add(new Dog.Act { name = "belly", left = DogFrames(who, "belly_l"), right = DogFrames(who, "belly_r") });
             foreach (string what in new[] { "trot_f", "trot_b", "pant_f" })
@@ -641,6 +641,8 @@ namespace PerfectPuzzle.EditorTools
             dog.heart = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_heart.png");
             dog.zed = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_zed.png");
             dog.puff = new[] { 0, 1, 2 }.Select(i => AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_puff_{i}.png")).ToArray();
+
+            dog.rope = new[] { 0, 1 }.Select(i => AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_rope_{i}.png")).ToArray();
 
             dog.barks = new[] { 1, 2, 3, 4 }.Take(ollie ? 4 : 3).Select(i => AudioKit.LoadClip($"dog_{who}_{i}")).ToArray();
             dog.pant = AudioKit.LoadClip("dog_pant");
