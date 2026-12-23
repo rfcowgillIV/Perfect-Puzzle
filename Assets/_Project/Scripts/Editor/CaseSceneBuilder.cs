@@ -124,7 +124,7 @@ namespace PerfectPuzzle.EditorTools
         /// How the picture is finished. Rooms without one keep the settings
         /// every room shared before.
         /// </summary>
-        private sealed class Grade
+        internal sealed class Grade
         {
             public float Exposure = 0.30f, Contrast = 8f, Saturation = 10f;
             public float Bloom = 1.3f, BloomThreshold = 0.85f;
@@ -2375,7 +2375,7 @@ namespace PerfectPuzzle.EditorTools
         /// would fail on the second one, because the asset path is already
         /// taken - and five identical materials is five things to keep in step.
         /// </summary>
-        private static Material DustMaterial()
+        internal static Material DustMaterial()
         {
             var existing = AssetDatabase.LoadAssetAtPath<Material>(DustMaterialPath);
             if (existing != null) return existing;
@@ -2565,6 +2565,20 @@ namespace PerfectPuzzle.EditorTools
                 grade.postExposure.Override(0.16f);
                 grade.contrast.Override(12f);
             }
+            Keep(profile, spec.Label);
+
+            var volumeGo = new GameObject("Global Volume");
+            volumeGo.transform.SetParent(parent, false);
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+
+            return cam;
+        }
+
+        /// <summary>Saves a profile with its effects inside it.</summary>
+        internal static void Keep(VolumeProfile profile, string who)
+        {
             // Each effect is an object of its own, and one that has not been put
             // inside the profile's file lives only as long as this session.
             // The profile then reopens holding a list of nothing, and the
@@ -2577,17 +2591,9 @@ namespace PerfectPuzzle.EditorTools
                 AssetDatabase.AddObjectToAsset(effect, profile);
                 adopted++;
             }
-            Debug.Log($"[CI] Finish: {spec.Label} has {profile.components.Count} effects, {adopted} saved into the profile here.");
+            Debug.Log($"[CI] Finish: {who} has {profile.components.Count} effects, {adopted} saved into the profile here.");
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
-
-            var volumeGo = new GameObject("Global Volume");
-            volumeGo.transform.SetParent(parent, false);
-            var volume = volumeGo.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.sharedProfile = profile;
-
-            return cam;
         }
 
         /// <summary>
@@ -2598,7 +2604,7 @@ namespace PerfectPuzzle.EditorTools
         /// tone leans shadows blue and highlights amber, which is most of what
         /// people mean when they say a picture looks "graded".
         /// </summary>
-        private static void Finish(VolumeProfile profile, Grade g)
+        internal static void Finish(VolumeProfile profile, Grade g)
         {
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);

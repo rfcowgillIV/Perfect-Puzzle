@@ -20,7 +20,7 @@ namespace PerfectPuzzle.EditorTools
     public static class RoomKit
     {
         [Serializable] private class Kit { public Tex[] textures; public Group[] groups; public Halo[] halos; }
-        [Serializable] private class Halo { public float x, y, z, r; }
+        [Serializable] private class Halo { public string g; public float x, y, z, r; }
         [Serializable] private class Tex { public string name; public int w, h; public bool normal, cutout; public float emit; }
         [Serializable] private class Group { public string name; public float x, z; public Sub[] subs; public Solid[] solids; }
         [Serializable] private class Sub { public string tex; public float[] v, uv, ao, n; }
@@ -83,7 +83,17 @@ namespace PerfectPuzzle.EditorTools
                 }
             }
 
-            AddHalos(shell, folder, kit.halos);
+            // A lamp on something that moves has to take its glow along. Pieces
+            // called door_ are the ones that do.
+            Halo[] all = kit.halos ?? Array.Empty<Halo>();
+            AddHalos(shell, folder, Array.FindAll(all, h => !h.g.StartsWith("door_")));
+            foreach (Group g in kit.groups)
+            {
+                if (!g.name.StartsWith("door_")) continue;
+                Halo[] own = Array.FindAll(all, h => h.g == g.name);
+                foreach (Halo h in own) { h.x -= g.x; h.z -= g.z; }
+                AddHalos(room.Find(g.name), folder, own);
+            }
             AssetDatabase.SaveAssets();
             Debug.Log($"[CI] Room kit: {kitName} built, {kit.groups.Length} pieces, " +
                       $"{triangles} triangles, {solids} solid.");

@@ -49,12 +49,41 @@ namespace PerfectPuzzle.EditorTools
                 Shoot("fire", 1600, 900, new Vector3(8f, 7f, -3.5f));
                 Shoot("phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
 
+                Title();
+
             }
             catch (System.Exception e) { failed = true; Debug.LogError($"[CI] {e}"); }
             finally { Application.logMessageReceived -= Watch; }
 
             Debug.Log($"[CI] Look shots {(failed ? "finished WITH ERRORS" : "done")}.");
             EditorApplication.Exit(failed ? 1 : 0);
+        }
+
+        /// <summary>The title from every place it is seen from, shut and open.</summary>
+        private static void Title()
+        {
+            MenuSceneBuilder.BuildTitle();
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Title.unity");
+            var house = Object.FindFirstObjectByType<MansionTitle>();
+            if (house == null) { Debug.LogError("[CI] The title has no mansion."); return; }
+
+            var lit = new float[house.rooms.Length];
+            for (int i = 0; i < lit.Length; i++) { lit[i] = house.rooms[i].intensity; house.rooms[i].intensity = 0f; }
+            for (int i = 0; i < house.tour.Length; i++) View($"title_{i}", house, house.tour[i], 1600, 900);
+            View("title_phone", house, house.tour[0], 860, 1864);
+
+            for (int i = 0; i < lit.Length; i++) house.rooms[i].intensity = lit[i];
+            house.doorLeft.localRotation = Quaternion.Euler(0f, house.doorAngle, 0f);
+            house.doorRight.localRotation = Quaternion.Euler(0f, -house.doorAngle, 0f);
+            house.doorGlass.localRotation = Quaternion.Euler(0f, house.doorAngle * 0.9f, 0f);
+            View("title_open", house, house.opened, 1600, 900);
+        }
+
+        private static void View(string name, MansionTitle house, MansionTitle.View v, int width, int height)
+        {
+            house.cam.transform.position = v.from;
+            house.cam.transform.LookAt(v.lookFrom);
+            Picture(name, house.cam, width, height, v.fieldOfView);
         }
 
         /// <summary>
@@ -81,11 +110,16 @@ namespace PerfectPuzzle.EditorTools
             Camera cam = Camera.main;
             if (cam == null) { Debug.LogError("[CI] No camera to photograph with."); return; }
 
+            cam.transform.localPosition = from;
+            Picture($"case1_{name}", cam, width, height, 34f);
+        }
+
+        private static void Picture(string name, Camera cam, int width, int height, float fov)
+        {
             // The same widening CameraFraming does while playing.
             float narrow = Mathf.Min(1f, width / (float)height / (16f / 9f));
-            float half = Mathf.Tan(34f * 0.5f * Mathf.Deg2Rad);
+            float half = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
             cam.fieldOfView = Mathf.Min(70f, 2f * Mathf.Atan(half / narrow) * Mathf.Rad2Deg);
-            cam.transform.localPosition = from;
 
             var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             cam.targetTexture = target;
@@ -95,12 +129,12 @@ namespace PerfectPuzzle.EditorTools
             var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
             picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             picture.Apply();
-            File.WriteAllBytes($"{Out}/case1_{name}.png", picture.EncodeToPNG());
+            File.WriteAllBytes($"{Out}/{name}.png", picture.EncodeToPNG());
             RenderTexture.active = null;
             cam.targetTexture = null;
             Object.DestroyImmediate(target);
             Object.DestroyImmediate(picture);
-            Debug.Log($"[CI] Shot case1_{name}.");
+            Debug.Log($"[CI] Shot {name}.");
         }
     }
 }

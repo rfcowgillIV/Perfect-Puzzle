@@ -104,7 +104,8 @@ Shader "PerfectPuzzle/HD2D Surface"
 
                 light = max(light + SampleSH(n), _MinLight.xxx) * i.c.rgb;
                 half3 rgb = tex.rgb * (light * _Lit + _Emit);
-                return half4(MixFog(rgb, i.fog), 1);
+                // Things that make their own light are not dimmed by the air.
+                return half4(lerp(rgb, MixFog(rgb, i.fog), _Lit), 1);
             }
             ENDHLSL
         }

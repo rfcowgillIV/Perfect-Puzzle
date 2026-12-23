@@ -408,7 +408,7 @@ class Group:
         """A box standing on y0. front/top/side may name an atlas region."""
         x0, x1, z0, z1, y1 = cx-w/2, cx+w/2, cz-d/2, cz+d/2, y0+h
         if t == "glow":
-            p = s.place((cx, y0+h/2, cz)); HALOS.append(dict(x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), r=round(.34+2.4*min(max(w, d), h), 3)))
+            p = s.place((cx, y0+h/2, cz)); HALOS.append(dict(g=s.name, x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), r=round(.34+2.4*min(max(w, d), h), 3)))
         W, H = TEX[t]["w"], TEX[t]["h"]; ox, oy = R.randrange(W), R.randrange(H)
         def uv(a, b, vertical):
             if ("y" in grain) == vertical: return [((ox+u*PPU)/W, (oy+v*PPU)/H) for u, v in ((0, 0), (a, 0), (a, b), (0, b))]

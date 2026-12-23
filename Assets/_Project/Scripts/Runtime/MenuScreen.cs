@@ -18,13 +18,17 @@ namespace PerfectPuzzle.Runtime
         public Button startGameButton;
         public Button backToTitleButton;
 
+        /// <summary>Set when the title has a house to open first.</summary>
+        public MansionTitle mansion;
+
         private void Start()
         {
             if (startGameButton != null)
                 startGameButton.onClick.AddListener(() =>
                 {
                     AudioManager.Click();
-                    GameFlow.StartGame();
+                    if (mansion != null) mansion.Open();
+                    else GameFlow.StartGame();
                 });
 
             if (backToTitleButton != null)

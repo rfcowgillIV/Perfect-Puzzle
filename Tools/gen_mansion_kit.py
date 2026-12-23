@@ -148,7 +148,7 @@ def structure():
         sheet(t, "slate", [rot(-.52, p+1.0, -.52), rot(.52, p+1.0, -.52), rot(.03, top, -.03), rot(-.03, top, -.03)], rot(0, .5, -(top-p-1.0)), .5)
     spike(t, 0, top-.05, 0, .75); t.box("brass", .10, top+.36, 0, .36, .05, .03, occ=False)
 
-def HALO(x, y, z, r): K.HALOS.append(dict(x=x, y=y, z=z, r=r))
+def HALO(x, y, z, r): K.HALOS.append(dict(g="", x=x, y=y, z=z, r=r))
 def spike(g, x, y, z, h):
     """An iron finial, with a ball a third of the way up."""
     g.box("iron", x, y, z, .05, h, .05, occ=False); g.box("iron", x, y+h*.30, z, .11, .10, .11, occ=False); g.box("snow", x, y, z, .15, .05, .15, occ=False)

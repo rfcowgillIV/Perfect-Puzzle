@@ -45,35 +45,68 @@ namespace PerfectPuzzle.EditorTools
             var root = new GameObject("Title");
             AudioKit.Build("music_title");
 
-            MakeCamera(root.transform);
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.1f, -0.05f, 0f));
-            PlaceCharacter(root.transform, GolaSheet, new Vector3(1.1f, -0.12f, 0f));
+            MansionTitle mansion = MansionBuilder.Build(root.transform);
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
-                                        font, 86, FontStyle.Bold, Ink);
-            Centre(title.rectTransform, new Vector2(0f, 300f), new Vector2(1200f, 120f));
+            // Under the words, over the house: what the picture fades through
+            // between one view and the next. Oversized, because the canvas is
+            // held inside the safe area and a notch would show round the edge.
+            RectTransform curtain = UiKit.MakePanel(canvas.transform, "Curtain", Vector2.zero, Vector2.one,
+                                                    Vector2.zero, new Vector2(600f, 600f), Color.black);
+            curtain.GetComponent<Image>().raycastTarget = false;
 
-            Text tagline = UiKit.MakeText(canvas.transform, "Tagline",
+            var words = new GameObject("Words", typeof(RectTransform), typeof(CanvasGroup));
+            words.transform.SetParent(canvas.transform, false);
+            var wordsRect = words.GetComponent<RectTransform>();
+            wordsRect.anchorMin = Vector2.zero;
+            wordsRect.anchorMax = Vector2.one;
+            wordsRect.sizeDelta = Vector2.zero;
+
+            // Low, because the house has a clock tower and it is the best
+            // thing up there.
+            Text title = UiKit.MakeText(words.transform, "Title", "The Perfect Puzzle",
+                                        font, 92, FontStyle.Bold, Ink);
+            Centre(title.rectTransform, new Vector2(0f, -205f), new Vector2(1200f, 120f));
+
+            Text tagline = UiKit.MakeText(words.transform, "Tagline",
                 "A detective goes looking for the perfect puzzle, and learns what one is made of.",
-                font, 24, FontStyle.Italic, Dim);
-            Centre(tagline.rectTransform, new Vector2(0f, 215f), new Vector2(1100f, 60f));
+                font, 24, FontStyle.Italic, Ink);
+            Centre(tagline.rectTransform, new Vector2(0f, -285f), new Vector2(1100f, 60f));
 
-            Button start = UiKit.MakeButton(canvas.transform, "StartButton", font,
+            Button start = UiKit.MakeButton(words.transform, "StartButton", font,
                                             out Text startLabel);
             startLabel.text = "Take the case";
             startLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -330f),
+            Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -375f),
                    new Vector2(420f, 76f));
             // Wired by MenuScreen at runtime, not here: a listener added from an
             // editor script is not serialised and vanishes when the scene saves.
-            root.AddComponent<MenuScreen>().startGameButton = start;
+            var menu = root.AddComponent<MenuScreen>();
+            menu.startGameButton = start;
+            menu.mansion = mansion;
 
-            Text footer = UiKit.MakeText(canvas.transform, "Footer",
+            Text footer = UiKit.MakeText(words.transform, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
-                font, 19, FontStyle.Normal, Dim);
-            Centre(footer.rectTransform, new Vector2(0f, -405f), new Vector2(900f, 40f));
+                font, 19, FontStyle.Normal, Ink);
+            Centre(footer.rectTransform, new Vector2(0f, -450f), new Vector2(900f, 40f));
+
+            // White letters over a lit window need an edge of their own.
+            foreach (Text t in new[] { title, tagline, footer })
+            {
+                var shadow = t.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0.02f, 0.03f, 0.08f, 0.9f);
+                shadow.effectDistance = new Vector2(2f, -2f);
+                var soft = t.gameObject.AddComponent<Outline>();
+                soft.effectColor = new Color(0.02f, 0.03f, 0.08f, 0.55f);
+                soft.effectDistance = new Vector2(2f, 2f);
+            }
+
+            if (mansion != null)
+            {
+                mansion.words = words.GetComponent<CanvasGroup>();
+                mansion.curtain = curtain.GetComponent<Image>();
+            }
 
             Save(scene, TitlePath, "Title");
         }
