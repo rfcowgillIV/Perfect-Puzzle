@@ -207,7 +207,11 @@ def home():
     presents("Gifts_hearth", 7.42, 5.35, [(-.06, .05, .34, .24, .30, "wrap_red", "cream", 0), (.28, -.05, .24, .30, .24, "wrap_green", "gold", 0)], (.10, 0, .66, .36))
     return L, P
 def library():
-    L = H.library(); g = Group("mat_kit", 5, -.10); g.box("scarlet", 0, 0, 0, 1.5, .03, .62, occ=False); g.box("cream", 0, .012, 0, 1.30, .022, .46, occ=False); DOORS.append(("home", 5.0, -.45, 2))
+    L = H.library(); L["exposure"] = .36; L["bloom"] = 1.5                     # it was lit for a camera further off, and nobody walked about in it
+    for l in L["lamps"]:
+        if l["name"] == "Light_Front": l.update(power=1.7, y=2.6, z=-.2)
+        if l["name"] == "Light_Ceiling": l.update(power=3.9)
+    g = Group("mat_kit", 5, -.10); g.box("scarlet", 0, 0, 0, 1.5, .03, .62, occ=False); g.box("cream", 0, .012, 0, 1.30, .022, .46, occ=False); DOORS.append(("home", 5.0, -.45, 2))
     return L, []
 
 WALLS = ((0, -.5), (0, 10.5), (2, 7.5), (1, 0.0))

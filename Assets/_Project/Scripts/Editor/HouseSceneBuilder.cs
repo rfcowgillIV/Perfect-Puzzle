@@ -165,7 +165,7 @@ namespace PerfectPuzzle.EditorTools
                 if (room.bookcase.Any(b => b == null)) Debug.LogError("House: there is no bookcase to push at home.");
             }
 
-            if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at);
+            if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at, h.Place == Place.Library ? 0.5f : 0.78f);
             foreach (HouseText.Thing t in HouseText.ThingsIn(h.Place))
                 if (t.Name.Length > 26) Debug.LogError($"House: '{t.Name}' is too long for the line it goes on.");
 
@@ -178,14 +178,14 @@ namespace PerfectPuzzle.EditorTools
                       $"{HouseText.ThingsIn(h.Place).Count} things to look at, {style.Lamps.Length} lamps.");
         }
 
-        private static SpriteRenderer Note(Transform root, Vector3 at)
+        private static SpriteRenderer Note(Transform root, Vector3 at, float size)
         {
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Rooms}HouseCases/clue_note_his.png");
             if (sprite == null) Debug.LogError("House: clue_note_his.png is missing. Run Tools/gen_jigsaw.py.");
             var go = new GameObject("HisNote");
             go.transform.SetParent(root, false);
             go.transform.localPosition = at;
-            go.transform.localScale = Vector3.one * 0.9f;
+            go.transform.localScale = Vector3.one * size;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
             Dress(sr, false);
