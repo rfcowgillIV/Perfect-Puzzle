@@ -3,6 +3,8 @@ using PerfectPuzzle.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace PerfectPuzzle.EditorTools
 {
@@ -41,6 +43,7 @@ namespace PerfectPuzzle.EditorTools
                     strip.Show(2);
 
                 Shoot("wide", 1600, 900, new Vector3(5f, 7f, -6.5f));
+                ReportFinish();
                 Shoot("desk", 1600, 900, new Vector3(5f, 7f, -3.5f));
                 Shoot("window", 1600, 900, new Vector3(2f, 7f, -3.5f));
                 Shoot("fire", 1600, 900, new Vector3(8f, 7f, -3.5f));
@@ -51,6 +54,25 @@ namespace PerfectPuzzle.EditorTools
 
             Debug.Log($"[CI] Look shots {(failed ? "finished WITH ERRORS" : "done")}.");
             EditorApplication.Exit(failed ? 1 : 0);
+        }
+
+        /// <summary>
+        /// Says whether the finish reached the picture. The first two sets of
+        /// stills had bloom set and no bloom in them, and nothing said so.
+        /// </summary>
+        private static void ReportFinish()
+        {
+            var volume = Object.FindFirstObjectByType<Volume>();
+            VolumeProfile profile = volume != null ? volume.sharedProfile : null;
+            int lost = 0, held = 0;
+            if (profile != null)
+                foreach (VolumeComponent c in profile.components) { if (c == null) lost++; else held++; }
+
+            var bloom = VolumeManager.instance.stack?.GetComponent<Bloom>();
+            bool on = Camera.main.GetUniversalAdditionalCameraData().renderPostProcessing;
+            Debug.Log($"[CI] Finish reaching the camera: volume {(volume != null)}, profile {(profile != null)}, " +
+                      $"{held} effects held, {lost} lost, camera effects {(on ? "on" : "OFF")}, " +
+                      $"bloom in force {(bloom != null ? bloom.intensity.value : -1f):0.00}.");
         }
 
         private static void Shoot(string name, int width, int height, Vector3 from)

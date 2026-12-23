@@ -2083,7 +2083,7 @@ namespace PerfectPuzzle.EditorTools
             // the dark floor without announcing itself as a light at all.
             // A rebuilt room lights him with its own lamps, and at full
             // strength his face went white under them.
-            glow.intensity = rebuilt ? 0.22f : 0.55f;
+            glow.intensity = rebuilt ? 0.14f : 0.55f;
             glow.range = 3.4f;
             glow.shadows = LightShadows.None;
 
@@ -2172,7 +2172,7 @@ namespace PerfectPuzzle.EditorTools
             var ng = npcGlow.AddComponent<Light>();
             ng.type = LightType.Point;
             ng.color = new Color(1f, 0.92f, 0.80f);
-            ng.intensity = 0.36f;
+            ng.intensity = entry.SheetPath.StartsWith(CastFolder) ? 0.10f : 0.36f;
             ng.range = 3.0f;
             ng.shadows = LightShadows.None;
 
@@ -2560,6 +2560,19 @@ namespace PerfectPuzzle.EditorTools
                 grade.postExposure.Override(0.16f);
                 grade.contrast.Override(12f);
             }
+            // Each effect is an object of its own, and one that has not been put
+            // inside the profile's file lives only as long as this session.
+            // The profile then reopens holding a list of nothing, and the
+            // scene renders with no bloom, no focus and no complaint.
+            int adopted = 0;
+            foreach (VolumeComponent effect in profile.components)
+            {
+                if (effect == null || AssetDatabase.Contains(effect)) continue;
+                effect.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+                AssetDatabase.AddObjectToAsset(effect, profile);
+                adopted++;
+            }
+            Debug.Log($"[CI] Finish: {spec.Label} has {profile.components.Count} effects, {adopted} saved into the profile here.");
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
 
