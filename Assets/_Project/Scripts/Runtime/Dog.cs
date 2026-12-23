@@ -128,7 +128,7 @@ namespace PerfectPuzzle.Runtime
                 if (!n.isPet) _person = n.transform;
 
             _energy = Random.Range(0.55f, 0.9f);
-            _zoomAt = Time.time + Random.Range(16f, 30f);
+            _zoomAt = Time.time + Random.Range(20f, 36f);
             _playAt = Time.time + Random.Range(4f, 8f);
             Begin(room == Room.Card ? SitForThePicture() : Live());
         }
@@ -501,7 +501,7 @@ namespace PerfectPuzzle.Runtime
         private IEnumerator Zoomies(bool start)
         {
             _zooming = true;
-            _zoomAt = Time.time + Random.Range(34f, 62f);
+            _zoomAt = Time.time + Random.Range(50f, 85f);
             Debug.Log($"Dogs: {name} has the zoomies.");
 
             Do("bow", 9f);
@@ -523,7 +523,7 @@ namespace PerfectPuzzle.Runtime
             Breathe(true);
             yield return Wait(Random.Range(2.4f, 3.4f));
             Breathe(false);
-            _energy = 0.1f;       // and that is him done
+            _energy = Random.value < 0.6f ? 0.1f : 0.45f;       // and that is him done, usually
         }
 
         /// <summary>The other one has started. It is catching.</summary>
@@ -615,6 +615,8 @@ namespace PerfectPuzzle.Runtime
             _asleep = false;
             _against = null;
             _energy = Random.Range(0.75f, 1f);
+            _zoomAt = Mathf.Max(_zoomAt, Time.time + Random.Range(14f, 24f));   // nobody wakes up at a run
+            _playAt = Time.time + Random.Range(1.5f, 4f);
             Do("bow", 0f);                       // a good long stretch
             yield return Wait(0.6f);
         }

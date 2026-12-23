@@ -34,6 +34,14 @@ namespace PerfectPuzzle.Runtime
         // Dealt out like cards, so they get through all of them before any
         // comes round again. Shared, and reshuffled when it runs out.
         private static readonly List<int> Deck = new List<int>();
+        private static int _first = -1;
+        private static bool _askedAlready;
+
+        private static int AskedFor(string url)
+        {
+            int at = string.IsNullOrEmpty(url) ? -1 : url.IndexOf("play=", StringComparison.Ordinal);
+            return at < 0 || at + 5 >= url.Length || !char.IsDigit(url[at + 5]) ? -1 : url[at + 5] - '0';
+        }
 
         private bool Free => !_taken && !_settled && !_zooming && !_inBed && !_asleep && _game == null;
 
@@ -57,7 +65,14 @@ namespace PerfectPuzzle.Runtime
         private IEnumerator PlayTogether()
         {
             if (Deck.Count == 0) Deck.AddRange(new[] { 0, 1, 2, 3, 4, 5, 6 });
-            int pick = Random.Range(0, Deck.Count), what = Deck[pick];
+            int pick = Random.Range(0, Deck.Count);
+
+            // "?play=3" in the address starts with that one, for looking at
+            // them one at a time. The same idea as "?scene=".
+            if (!_askedAlready) { _askedAlready = true; _first = AskedFor(Application.absoluteURL); }
+            if (_first >= 0 && Deck.Contains(_first)) pick = Deck.IndexOf(_first);
+            _first = -1;
+            int what = Deck[pick];
 
             // Barking at each other is no game if somebody is talking.
             if (what == 4 && !MayMakeNoise) { _playAt = Time.time + 1.5f; yield break; }
@@ -96,9 +111,9 @@ namespace PerfectPuzzle.Runtime
                 }
             }
 
-            _energy -= 0.12f;
-            _other._energy -= 0.12f;
-            float next = Time.time + Random.Range(5f, 10f);
+            _energy -= 0.08f;
+            _other._energy -= 0.08f;
+            float next = Time.time + Random.Range(3.5f, 8f);
             _playAt = next;
             _other._playAt = next + 2f;
             LeaveGame();        // and the other goes his own way
@@ -120,13 +135,20 @@ namespace PerfectPuzzle.Runtime
 
         private static StoryBeats _story;
 
-        /// <summary>On the screen, and not behind the words.</summary>
+        /// <summary>On the screen, and not behind the words, the furniture or the detective.</summary>
         private bool InView(Vector3 p)
         {
             Camera cam = Camera.main;
             if (cam == null) return true;
             Vector3 v = cam.WorldToViewportPoint(p + Vector3.up * 0.2f);
             if (v.z < 0f || v.x < 0.06f || v.x > 0.94f || v.y < 0.05f || v.y > 0.95f) return false;
+
+            if (Physics.Linecast(cam.transform.position, p + Vector3.up * 0.15f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false;
+            if (_player != null)
+            {
+                Vector3 him = p - _player.transform.position;       // his hat is wider than he is
+                if (him.z > 0f && him.z < 1.35f && Mathf.Abs(him.x) < 0.8f) return false;
+            }
 
             if (room != Room.Morning) return true;
             if (_story == null) _story = FindFirstObjectByType<StoryBeats>();
@@ -146,12 +168,12 @@ namespace PerfectPuzzle.Runtime
             middle = between;
             float best = float.MaxValue;
 
-            for (int i = 0; i < 60; i++)
+            for (int i = 0; i < 90; i++)
             {
                 var p = new Vector3(Random.Range(0.8f, 9.2f), _floorY, Random.Range(0.4f, 6.2f));
                 Vector3 mine = p + new Vector3(side * apart / 2f, 0f, 0f), his = p - new Vector3(side * (apart / 2f + beyond), 0f, 0f);
                 float cost = Flat(p - between).magnitude;
-                if (!InView(p)) cost += 6f;
+                if (!InView(p) || !InView(mine) || !InView(p - new Vector3(side * apart / 2f, 0f, 0f))) cost += 6f;
                 if (cost >= best) continue;
                 if (!FloorRoute.Fits(mine, Radius, null, Round) || !FloorRoute.Clear(mine, his, Radius, null, Round)) continue;
                 best = cost;
