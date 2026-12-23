@@ -158,11 +158,15 @@ namespace PerfectPuzzle.EditorTools
             sr.receiveShadows = true;
         }
 
-        private static void Snow(Transform root)
+        // In front of the house and not over it, or it falls through the
+        // bedrooms when the front comes off.
+        private static void Snow(Transform root) => Snow(root, new Vector3(0f, 11f, -9.6f), new Vector3(30f, 14f, 0.1f));
+
+        public static void Snow(Transform root, Vector3 from, Vector3 over)
         {
             var go = new GameObject("Snow");
             go.transform.SetParent(root, false);
-            go.transform.localPosition = new Vector3(0f, 11f, -9.6f);
+            go.transform.localPosition = from;
             var ps = go.AddComponent<ParticleSystem>();
 
             ParticleSystem.MainModule main = ps.main;
@@ -178,9 +182,7 @@ namespace PerfectPuzzle.EditorTools
             emission.rateOverTime = 65f;
             ParticleSystem.ShapeModule shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            // In front of the house and not over it, or it falls through the
-            // bedrooms when the front comes off.
-            shape.scale = new Vector3(30f, 14f, 0.1f);
+            shape.scale = over;
             shape.rotation = new Vector3(90f, 0f, 0f);     // straight down
             ParticleSystem.NoiseModule noise = ps.noise;
             noise.enabled = true;

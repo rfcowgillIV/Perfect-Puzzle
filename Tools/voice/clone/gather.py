@@ -40,12 +40,15 @@ SAY = {   # how to say it, where the words between the quotes are not enough by 
 'freddie_x05':"One in every room. I've left you a note wherever I was being clever. And everyone's here, if you get stuck. I said there'd be breakfast.",
 'freddie_x07':"I'm not helping. I'm supervising.", 'freddie_x08':"Warmer.",
 'freddie_x09':"There are doors now. There were always doors. You've just got to walk at them.",
-'freddie_x10':"Merry Christmas.", 'freddie_x11':"It took ages. The shelves alone!", 'freddie_x12':"That's the last one. I promise.",
+'freddie_x10':"Merry Christmas.", 'freddie_x11':"They've been good all morning. The garden door's open. It's through the greenhouse.",
+'freddie_x12':"It took ages. The shelves alone!", 'freddie_x13':"That's the last one. I promise.",
+'freddie_g1':"I did say that was the last one. This isn't one. This is just the garden.", 'freddie_g2':"Rufus brings it back. Ollie takes it somewhere better, and you have to go and admire it.",
+'freddie_g3':"Stay out here a bit. It's not that cold.",
 }
 # lines that are not in the characters' own section of HouseText, and a few from Case 6 and the ending
 MORE = [
 ('dial_x05','dial','You ring the anvil. It rings.\\n\\n"Too soon," says Dial, without turning round. "Start with the easy one."',"Too soon. Start with the easy one."),
-('freddie_x18','freddie','"You asked if I had another one," says Freddie.\\n\\nHe is standing by the fire looking at the ceiling, the way people do when they have hidden something.',"You asked if I had another one."),
+('freddie_g0','freddie','"You asked if I had another one," says Freddie.\\n\\nHe is standing by the fire looking at the ceiling, the way people do when they have hidden something.',"You asked if I had another one."),
 ('aha_x06','aha','"Not the Porter," says Aha. "Look at what you planted."',"Not the Porter. Look at what you planted."),
 ('aha_x07','aha','"The Bursar is already out, by your own evidence."',"The Bursar is already out, by your own evidence."),
 ('aha_x08','aha','"Your own clues clear the Fellow. Read them again."',"Your own clues clear the Fellow. Read them again."),
@@ -76,7 +79,7 @@ def add(who, shown):
     n[who] = n.get(who, 0)+1; rows.append((f'{who}_x{n[who]:02d}', who, shown.replace('\n', '\\n'), say))
 
 for part, only in ((section('public static string[] LinesFor', 'private static string[] Freddie('), None), (section('private static string[] Freddie(', 'private static string[] Party('), 'freddie'),
-                   (section('private static string[] Party(', '// ------------------------------------------------------------ the bits in between'), None)):
+                   (section('private static string[] Party(', 'private static string[] Outside('), None)):
     who = only
     for line in part.split('\n'):
         for m in re.finditer(r'case ("?)([^":]+)\1:', line):
@@ -87,5 +90,7 @@ for part, only in ((section('public static string[] LinesFor', 'private static s
             add(who, unescape(text))
 for number in ('One', 'Two', 'Three', 'Four', 'Five'):
     add('freddie', f'"{number} already?" says Freddie, and looks at the clock, and tries not to look pleased.')
+outside = section('private static string[] Outside(', '// ------------------------------------------------------------ the bits in between')
+for k, (d, text) in enumerate(LIT.findall(outside), 1): t = unescape(text); rows.append((f'freddie_g{k}', 'freddie', t.replace('\n', '\\n'), spoken(t)))
 rows += MORE
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))

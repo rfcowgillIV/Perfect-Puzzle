@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; S = ROOT/"Assets/_Project/Scripts"
 TEXT = (S/"Runtime/HouseText.cs").read_text(); BUILD = (S/"Editor/HouseSceneBuilder.cs").read_text()
 R, STEP, REACH, DOOR, IN = .30, .1, 1.9, .62, .8; N = r"\s*(-?[\d.]+)f"; bad = 0
-PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library".split()
+PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library Garden".split()
 
 def things(place):
     a = TEXT.index(f"private static readonly Thing[] {place} ="); body = TEXT[a:TEXT.index("\n        };", a)]

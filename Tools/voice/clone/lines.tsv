@@ -31,8 +31,9 @@ freddie_x07	freddie	"I'm not helping," says Freddie. "I'm supervising."	I'm not 
 freddie_x08	freddie	"Warmer," says Freddie.\n\nThen he admits he only meant the fire.	Warmer.
 freddie_x09	freddie	"There are doors now," says Freddie. "There were always doors. You've just got to walk at them."	There are doors now. There were always doors. You've just got to walk at them.
 freddie_x10	freddie	"Merry Christmas," says Freddie.	Merry Christmas.
-freddie_x11	freddie	"It took ages," says Freddie. "The shelves alone."\n\nHe nods at the tree. There is an envelope on it, with your name on.	It took ages. The shelves alone!
-freddie_x12	freddie	"That's the last one," he says. "I promise."\n\nHe is a terrible liar. There'll be another one.	That's the last one. I promise.
+freddie_x11	freddie	"They've been good all morning," says Freddie, meaning the dogs. "The garden door's open. It's through the greenhouse."	They've been good all morning. The garden door's open. It's through the greenhouse.
+freddie_x12	freddie	"It took ages," says Freddie. "The shelves alone."\n\nHe nods at the tree. There is an envelope on it, with your name on.	It took ages. The shelves alone!
+freddie_x13	freddie	"That's the last one," he says. "I promise."\n\nHe is a terrible liar. There'll be another one.	That's the last one. I promise.
 gola_x05	gola	"We DID it!" says Gola, who did not do any of it, and is crying.	We did it! We did it!
 captain_x04	captain	"At ease," says the Captain, to a mince pie.	At ease!
 clue_x04	clue	"We've known since October," says Clue.	We've known since October.
@@ -40,13 +41,16 @@ cluette_x03	cluette	"It's in the notebook," says Clue-ette, and finds the page. 
 madame_x05	madame	"A whole month, darling, and I didn't breathe a word," says Madame Misdirection. "It's the most honest lying I've ever done."	A whole month, darling, and I didn't breathe a word. It's the most honest lying I've ever done.
 dial_x04	dial	"Was that hard enough?" says Dial.\n\nIt is the first time you've ever heard him ask.	Was that hard enough?
 aha_x05	aha	"The trick with a last piece," says Professor Aha, "is that it was never really about the piece."\n\nHe looks at the two of you, and discovers something in his eye.	The trick with a last piece, is that it was never really about the piece.
-freddie_x13	freddie	"One already?" says Freddie, and looks at the clock, and tries not to look pleased.	One already?
-freddie_x14	freddie	"Two already?" says Freddie, and looks at the clock, and tries not to look pleased.	Two already?
-freddie_x15	freddie	"Three already?" says Freddie, and looks at the clock, and tries not to look pleased.	Three already?
-freddie_x16	freddie	"Four already?" says Freddie, and looks at the clock, and tries not to look pleased.	Four already?
-freddie_x17	freddie	"Five already?" says Freddie, and looks at the clock, and tries not to look pleased.	Five already?
+freddie_x14	freddie	"One already?" says Freddie, and looks at the clock, and tries not to look pleased.	One already?
+freddie_x15	freddie	"Two already?" says Freddie, and looks at the clock, and tries not to look pleased.	Two already?
+freddie_x16	freddie	"Three already?" says Freddie, and looks at the clock, and tries not to look pleased.	Three already?
+freddie_x17	freddie	"Four already?" says Freddie, and looks at the clock, and tries not to look pleased.	Four already?
+freddie_x18	freddie	"Five already?" says Freddie, and looks at the clock, and tries not to look pleased.	Five already?
+freddie_g1	freddie	"I did say that was the last one," says Freddie. "This isn't one. This is just the garden."	I did say that was the last one. This isn't one. This is just the garden.
+freddie_g2	freddie	"Rufus brings it back," says Freddie. "Ollie takes it somewhere better, and you have to go and admire it."	Rufus brings it back. Ollie takes it somewhere better, and you have to go and admire it.
+freddie_g3	freddie	"Stay out here a bit," says Freddie. "It's not that cold."\n\nIt is that cold. You stay.	Stay out here a bit. It's not that cold.
 dial_x05	dial	You ring the anvil. It rings.\n\n"Too soon," says Dial, without turning round. "Start with the easy one."	Too soon. Start with the easy one.
-freddie_x18	freddie	"You asked if I had another one," says Freddie.\n\nHe is standing by the fire looking at the ceiling, the way people do when they have hidden something.	You asked if I had another one.
+freddie_g0	freddie	"You asked if I had another one," says Freddie.\n\nHe is standing by the fire looking at the ceiling, the way people do when they have hidden something.	You asked if I had another one.
 aha_x06	aha	"Not the Porter," says Aha. "Look at what you planted."	Not the Porter. Look at what you planted.
 aha_x07	aha	"The Bursar is already out, by your own evidence."	The Bursar is already out, by your own evidence.
 aha_x08	aha	"Your own clues clear the Fellow. Read them again."	Your own clues clear the Fellow. Read them again.

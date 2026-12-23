@@ -56,6 +56,9 @@ namespace PerfectPuzzle.Runtime
         public AudioClip doorSound;
         public AudioClip shelfSound;
 
+        [Header("The stick, in the garden")]
+        public Fetch fetch;
+
         private const float Threshold = 0.62f;
         private const float DogsKnowAfter = 50f;
 
@@ -99,6 +102,7 @@ namespace PerfectPuzzle.Runtime
 
             foreach (HouseText.Thing t in HouseText.ThingsIn(place))
             {
+                if (t.Key == "shed" && House.LetterRead) continue;       // it is a door now
                 NpcController n = Stand(t.Key, t.Verb, t.Name, new Vector3(t.X, 0.5f, t.Z), new Vector3(t.SeenX, t.Y, t.SeenZ));
                 _things[n] = t;
                 if (place == House.Place.Home && t.Key == "bookcase") { _shelf = n; if (House.BookcaseOpen) MoveTheShelf(); }
@@ -141,6 +145,7 @@ namespace PerfectPuzzle.Runtime
         private void MakeDoor(Way w)
         {
             if (w.to == House.Place.Library && !House.BookcaseOpen) return;
+            if (w.to == House.Place.Garden && !House.LetterRead) return;
             NpcController n = Stand($"way_{w.to}", "Go to", Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
             n.reach = 0.95f;
             _doors[n] = w;
@@ -171,6 +176,7 @@ namespace PerfectPuzzle.Runtime
             PauseMenu.BackOut = BackOut;
             hud.PlanOpen = on => { if (!talk.Open) player.enabled = !on; };
             if (jigsaw != null) jigsaw.Finished = AfterJigsaw;
+            if (fetch != null) fetch.Say = line => { if (!talk.Open && !_leaving) Tell(line); };
             hud.Arrive(place);
             Debug.Log($"House: in {House.NameOf(place)}, {House.Found} found.");
             StartCoroutine(ComeIn());
@@ -182,7 +188,7 @@ namespace PerfectPuzzle.Runtime
             if (hud.plan.activeSelf) { hud.ShowPlan(false); return true; }
             if (jigsaw != null && jigsaw.Open) { jigsaw.Leave(); return true; }
             if (letter != null && letter.activeSelf) { CloseLetter(); return true; }
-            return false;
+            return fetch != null && fetch.Drop();
         }
 
         private void OnDestroy()
@@ -234,6 +240,9 @@ namespace PerfectPuzzle.Runtime
         private string Idle()
         {
             if (!player.enabled) return "";
+            if (place == House.Place.Garden) return fetch != null ? fetch.Remark : "";
+            if (House.LetterRead && !House.HasBeenIn(House.Place.Garden))
+                return place == House.Place.Greenhouse ? "That door isn't locked any more." : "The dogs want to go out. Try the greenhouse.";
             if (place == House.Place.Library) return House.LetterRead ? "" : "There is an envelope on the tree.";
             if (House.BookcaseOpen) return place == House.Place.Home && !House.PartySeen ? "There is a light on behind the bookcase." : "";
             if (House.Built) return place == House.Place.Home ? "Have a look at the bookcase." : "";
@@ -318,6 +327,7 @@ namespace PerfectPuzzle.Runtime
             if (place == House.Place.Home && t.Key == "bookcase" && House.BookcaseOpen) { Tell("It's on wheels. It has been on wheels this whole time."); return; }
             if (place == House.Place.Home && t.Key == "bookcase" && House.Built) { Tell(HouseText.PushBookcase, () => StartCoroutine(Push())); return; }
             if (t.Key == "letter") { OpenLetter(); return; }
+            if (t.Key == "sticks" && fetch != null) { fetch.PickUp(); return; }
             if (t.Step > 0) { TryStep(t, at); return; }
 
             bool here = t.Holds && !House.Has(place);
@@ -464,6 +474,7 @@ namespace PerfectPuzzle.Runtime
                 AudioManager.Solved();
                 hud.Announce("Merry Christmas, Brandon");
                 foreach (Dog d in dogs) d.WellDone();
+                StartCoroutine(AfterAMoment(10f, () => { foreach (Dog d in dogs) d.WellDone(); Tell(HouseText.TheyWantToGoOut); }));
             });
         }
     }

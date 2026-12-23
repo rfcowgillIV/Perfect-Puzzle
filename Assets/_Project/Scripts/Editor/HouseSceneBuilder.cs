@@ -12,7 +12,7 @@ using Place = PerfectPuzzle.Runtime.House.Place;
 namespace PerfectPuzzle.EditorTools
 {
     /// <summary>
-    /// The house on Christmas morning: eight scenes, one to a room.
+    /// The house on Christmas morning: nine scenes, one to a room.
     ///
     /// Part of CaseSceneBuilder because it is made out of the same things: the
     /// same rooms, lamps, cast and camera. The rooms themselves come out of
@@ -57,7 +57,7 @@ namespace PerfectPuzzle.EditorTools
                 Ways = new[] { Left(Place.Greenhouse, 2.20f), Right(Place.Home, 2.20f), Back(Place.Backstage, 4.10f) },
                 People = new[] { Hatted("Captain Constraint", "captain", "voice_captain", 0.96f, 6.8f, 3.7f) } },
             new HouseSpec { Place = Place.Greenhouse, Kit = "greenhouse", Folder = "HouseCases", Music = "music_05_the_clues",
-                Ways = new[] { Right(Place.Hall, 2.48f) },
+                Ways = new[] { Right(Place.Hall, 2.48f), Left(Place.Garden, 1.75f) },
                 People = new[] { Hatted("Clue", "clue", "voice_clue", 1f, 2.75f, 4.3f), Hatted("Clue-ette", "clue_ette", "voice_clue_ette", 1.04f, 8.0f, 4.3f) } },
             new HouseSpec { Place = Place.Study, Kit = "study", Folder = "HouseStudy", Music = "music_03_the_goal",
                 Ways = new[] { Left(Place.Home, 1.30f), Back(Place.Workshop, 7.00f) },
@@ -71,6 +71,9 @@ namespace PerfectPuzzle.EditorTools
             new HouseSpec { Place = Place.Workshop, Kit = "workshop", Folder = "HouseCases", Music = "music_07_the_curve",
                 Ways = new[] { Left(Place.Lecture, 2.15f), Right(Place.Study, 3.42f) },
                 People = new[] { Hatted("Dial", "dial", "voice_dial", 0.92f, 6.5f, 2.6f) } },
+            new HouseSpec { Place = Place.Garden, Kit = "garden", Folder = "HouseCases", Music = "music_02_prologue",
+                Ways = new[] { Left(Place.Greenhouse, 2.60f) },
+                People = new[] { FreddieAt(5.55f, 6.0f) } },
             new HouseSpec { Place = Place.Library, Kit = "library", Folder = "HouseHome", Music = "music_10_epilogue",
                 Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward) },
                 People = new[]
@@ -105,7 +108,8 @@ namespace PerfectPuzzle.EditorTools
             AudioKit.Build(h.Music, h.Place == Place.Home || h.Place == Place.Library ? "music_title" : "music_case");
             BuildRoom(root.transform, style);
             BuildLighting(root.transform, style);
-            BuildDust(root.transform);
+            if (h.Place == Place.Garden) MansionBuilder.Snow(root.transform, new Vector3(5f, 9f, 6f), new Vector3(26f, 18f, 0.1f));
+            else BuildDust(root.transform);
             BuildCollision(root.transform);
 
             // Brandon, this time.
@@ -182,6 +186,18 @@ namespace PerfectPuzzle.EditorTools
                 var train = root.AddComponent<LittleTrain>();
                 train.cars = Enumerable.Range(0, 4).Select(i => furniture.Find($"Car_{i}")).ToArray();
                 if (train.cars.Any(c => c == null)) Debug.LogError("House: the train has lost a carriage.");
+            }
+
+            if (h.Place == Place.Garden)
+            {
+                var fetch = root.AddComponent<Fetch>();
+                fetch.player = player;
+                fetch.dogs = room.dogs;
+                fetch.stick = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_stick.png");
+                if (fetch.stick == null) Debug.LogError("House: cast_fx_stick.png is missing. Run Tools/gen_jigsaw.py.");
+                fetch.puff = room.dogs[0].puff;
+                fetch.material = RenderPipelineSetup.SpriteMaterial;
+                room.fetch = fetch;
             }
 
             if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at, h.Place == Place.Library ? 0.5f : 0.78f);
@@ -345,6 +361,15 @@ namespace PerfectPuzzle.EditorTools
             nearby.hideWhileOpen = panel.gameObject;
             room.nearby = nearby;
 
+            if (room.fetch != null)
+            {
+                room.fetch.nearby = nearby;
+                room.fetch.putDown = UiKit.MakeButton(canvas.transform, "PutDown", font, out Text put);
+                put.text = "Put it down";
+                put.alignment = TextAnchor.MiddleCenter;
+                Pin(room.fetch.putDown.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(190f, 64f));
+            }
+
             if (room.place == Place.Home) room.jigsaw = JigsawPanel(root, canvas.transform, player, font, warm);
             if (room.place == Place.Library) Letter(canvas.transform, room, font);
 
@@ -370,7 +395,7 @@ namespace PerfectPuzzle.EditorTools
             {
                 (Place.Backstage, -103f, 150f), (Place.Lecture, 103f, 150f), (Place.Workshop, 309f, 150f),
                 (Place.Greenhouse, -309f, 10f), (Place.Hall, -103f, 10f), (Place.Home, 103f, 10f), (Place.Study, 309f, 10f),
-                (Place.Library, 103f, -130f)
+                (Place.Library, 103f, -130f), (Place.Garden, -309f, -130f)
             };
             hud.rooms = at.Select(r =>
             {

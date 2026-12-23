@@ -85,14 +85,14 @@ namespace PerfectPuzzle.Runtime
                 foreach (PlanRoom r in rooms)
                 {
                     bool library = r.place == House.Place.Library, been = House.HasBeenIn(r.place), here = r.place == _here;
-                    r.button.gameObject.SetActive(!library || House.BookcaseOpen);
+                    r.button.gameObject.SetActive(library ? House.BookcaseOpen : r.place != House.Place.Garden || House.LetterRead);
                     r.button.interactable = been && !here;
                     r.title.text = been || here ? House.NameOf(r.place) : "";
                     r.note.text = been || here ? "" : "?";
                     // Nobody has put the light on in the ones he has not been in.
                     r.picture.color = been || here ? Color.white : Unlit;
                     r.face.color = here ? HereFace : Face;
-                    r.piece.SetActive(!library && House.Has(r.place));
+                    r.piece.SetActive(House.Has(r.place));
                 }
                 plan.transform.SetAsLastSibling();
             }

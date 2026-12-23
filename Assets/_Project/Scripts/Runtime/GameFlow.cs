@@ -103,7 +103,8 @@ namespace PerfectPuzzle.Runtime
                 }
 
                 // "?room=study" is that room of the house, on Christmas
-                // morning. "&found=6" and "&built=1" say how far along it is.
+                // morning. "&found=6" and "&built=1" say how far along it is,
+                // and "&built=2" that he has read the letter as well.
                 if (key == "room")
                 {
                     foreach (House.Place p in Enum.GetValues(typeof(House.Place)))
@@ -142,7 +143,7 @@ namespace PerfectPuzzle.Runtime
             }
 
             int found = Number("found");
-            if (found >= 0) House.Pretend(found, Number("built") == 1);
+            if (found >= 0) House.Pretend(found, Number("built"));
         }
 
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);

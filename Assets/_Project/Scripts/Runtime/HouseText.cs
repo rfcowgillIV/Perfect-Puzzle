@@ -48,7 +48,7 @@ namespace PerfectPuzzle.Runtime
         public static IReadOnlyList<Thing> ThingsIn(Place p) => p switch
         {
             Place.Home => Home, Place.Hall => Hall, Place.Greenhouse => Greenhouse, Place.Study => Study,
-            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, _ => Library
+            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, Place.Garden => Garden, _ => Library
         };
 
         private static readonly Thing[] Home =
@@ -104,7 +104,7 @@ namespace PerfectPuzzle.Runtime
             T("tea", "the tea things", 1.15f, 2.9f, 0.7f, "Two cups, both with handles. Both full of tea, which the twins would like you to know is not the same thing as water."),
             T("belljar", "the bell jar", 4.0f, 4.4f, 1.1f, "A bell jar, with nothing under it except a very small label. The label says PATIENCE."),
             T("orange", "the orange tree", 6.35f, 6.45f, 1.4f, "Oranges, at Christmas, with fairy lights on. He has been out here with a ladder."),
-            T("shed", "the shed door", 0.1f, 1.75f, 1.2f, "Locked, with a wreath on it. Whatever he keeps in there is not for today.", seenX: -0.3f),
+            T("shed", "the garden door", 0.1f, 1.75f, 1.2f, "The way out to the garden. Locked, with a wreath on it, and a note under the wreath that says: LATER.", seenX: -0.3f),
             T("snowman", "the snowman", 2.2f, 6.8f, 1.5f, "There is a snowman out there, looking in. He is wearing Freddie's other hat.", seenX: 3.0f, seenZ: 8.5f),
             T("pots", "the flowerpots", 6.95f, 5.85f, 0.3f, "Flowerpots, smallest to largest. Dial has been in here."),
             T("palm", "the palm tree", 1.6f, 6.45f, 1.3f, "A palm tree, in the snow. It has had a harder year than anybody, and looks wonderful."),
@@ -173,6 +173,35 @@ namespace PerfectPuzzle.Runtime
             T("bears", "the bears", 0.4f, 5.5f, 1.5f, "The bears have a shelf now. They've earned it."),
             T("gifts", "the presents", 9.1f, 3.2f, 0.4f, "Some of these are for the dogs. The dogs know which."),
             T("shelves", "the shelves", 5.6f, 6.6f, 1.8f, "Every puzzle book you have ever finished, in the order you finished them. He has kept the ones you threw across the room."),
+        };
+
+        private static readonly Thing[] Garden =
+        {
+            T("sticks", "a stick", 3.35f, 0.55f, 0.2f, "", seenZ: 0.95f),
+            T("snowman", "the snowman", 2.1f, 5.0f, 1.2f, "He is wearing Freddie's other hat. He wears it better, and neither of you is ever going to say so.", seenZ: 5.7f),
+            T("pond", "the pond", 6.4f, 3.45f, 0.05f, "Frozen solid. You put one foot on it, to be sure.\n\nThen the other one. Then you get hold of Freddie's sleeve and go round twice.", seenX: 7.05f, seenZ: 4.75f),
+            T("kennel", "the kennel", 8.6f, 1.45f, 0.5f, "Two names over the door, in gold. Neither of them has ever slept in it. They have a house.", seenX: 9.15f, seenZ: 1.8f),
+            T("bench", "the bench", 8.85f, 6.1f, 0.55f, "There is a gap in the snow, one person wide. He has been sitting out here, working something out.", seenZ: 6.5f),
+            T("lamp", "the lamppost", 4.1f, 6.3f, 1.5f, "It came with the house. According to Freddie, so did the snow.", seenZ: 6.7f),
+            T("gate", "the gate", 5.25f, 6.85f, 0.6f, "It goes out to the woods. That one's for another day.\n\nYou can practically hear him thinking about it.", seenX: 5.0f, seenZ: 7.34f),
+            T("sledge", "the sledge", 1.0f, 1.25f, 0.25f, "One present left over, tied on so that it can't get away. The label says: NEXT YEAR.", seenZ: 0.75f),
+            T("windows", "the house", 9.75f, 5.2f, 1.7f, "The fire, the tree, and the jigsaw on the table with all its pieces in.\n\nYou'd never seen it from the outside before.", seenX: 10.4f),
+        };
+
+        /// <summary>What comes back is not always the stick. Null, most of the time.</summary>
+        public static string Fetched(int times, string dog) => times switch
+        {
+            1 => $"{dog} drops it on your foot, and backs away from it, and looks at it, and looks at you.",
+            4 => $"{dog} has brought something back.\n\nIt's a glove. It's Freddie's. He has been looking for that since last winter.",
+            8 => $"It isn't the stick. It's a jigsaw piece.\n\nIt isn't from yours. It isn't from anything you own. {dog} is so proud of it that you tell him it's perfect.",
+            13 => "Thirteen. Neither of them is tired.\n\nNeither are you, as it turns out.",
+            21 => "Freddie has gone in and come back out with two mugs. He doesn't say anything. He just holds yours until you're ready.",
+            _ => null
+        };
+
+        public static readonly (string text, string button)[] TheyWantToGoOut =
+        {
+            ("Something bumps the back of your knee. It is Rufus, and Rufus has a stick.\n\nHe would like you to know that the greenhouse has another door, and that it isn't locked any more.", "All right, all right"),
         };
 
         // ------------------------------------------------------------ his notes
@@ -250,6 +279,7 @@ namespace PerfectPuzzle.Runtime
         public static string[] LinesFor(string who, Place where, int said)
         {
             if (where == Place.Library) return Party(who, said);
+            if (where == Place.Garden) return Outside(said);
             bool found = Has(where);
 
             switch (who)
@@ -331,7 +361,8 @@ namespace PerfectPuzzle.Runtime
             switch (who)
             {
                 case "Freddie":
-                    if (LetterRead) return One("\"Merry Christmas,\" says Freddie.");
+                    if (LetterRead) return said % 2 == 0 ? One("\"Merry Christmas,\" says Freddie.")
+                        : One("\"They've been good all morning,\" says Freddie, meaning the dogs. \"The garden door's open. It's through the greenhouse.\"");
                     return said % 2 == 0
                         ? One("\"It took ages,\" says Freddie. \"The shelves alone.\"\n\nHe nods at the tree. There is an envelope on it, with your name on.")
                         : One("\"That's the last one,\" he says. \"I promise.\"\n\nHe is a terrible liar. There'll be another one.");
@@ -345,6 +376,13 @@ namespace PerfectPuzzle.Runtime
             }
             return One("...");
         }
+
+        private static string[] Outside(int said) => One((said % 3) switch
+        {
+            0 => "\"I did say that was the last one,\" says Freddie. \"This isn't one. This is just the garden.\"",
+            1 => "\"Rufus brings it back,\" says Freddie. \"Ollie takes it somewhere better, and you have to go and admire it.\"",
+            _ => "\"Stay out here a bit,\" says Freddie. \"It's not that cold.\"\n\nIt is that cold. You stay."
+        });
 
         // ------------------------------------------------------------ the bits in between
 

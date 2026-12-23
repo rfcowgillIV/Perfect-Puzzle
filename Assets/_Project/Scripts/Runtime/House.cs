@@ -17,7 +17,7 @@ namespace PerfectPuzzle.Runtime
     /// </summary>
     public static class House
     {
-        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library }
+        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library, Garden }
 
         /// <summary>How many rooms have a piece in them. The library has the reason for them.</summary>
         public const int Pieces = 7;
@@ -26,7 +26,10 @@ namespace PerfectPuzzle.Runtime
         private const string Saved = "house.v1";
         private const string Ending = "game.finished";
 
-        private const int NoteBit = 8, VisitBit = 16, BuiltBit = 24, OpenBit = 25, LetterBit = 26, BegunBit = 27, PartyBit = 28;
+        private const int NoteBit = 8, VisitBit = 16, BuiltBit = 24, OpenBit = 25, LetterBit = 26, BegunBit = 27, PartyBit = 28, GardenBit = 29;
+
+        // The garden was built last, and the eight bits for visits were full.
+        private static int VisitOf(Place p) => p == Place.Garden ? GardenBit : VisitBit + (int)p;
 
         private static int _state;
         private static bool _loaded;
@@ -45,14 +48,15 @@ namespace PerfectPuzzle.Runtime
             Place.Backstage => "Backstage",
             Place.Lecture => "The lecture room",
             Place.Workshop => "The workshop",
+            Place.Garden => "The garden",
             _ => "The library"
         };
 
         // ------------------------------------------------------------ what has happened
 
-        public static bool Has(Place p) => Bit((int)p);
-        public static bool HasRead(Place p) => Bit(NoteBit + (int)p);
-        public static bool HasBeenIn(Place p) => Bit(VisitBit + (int)p);
+        public static bool Has(Place p) => p < Place.Library && Bit((int)p);
+        public static bool HasRead(Place p) => p < Place.Library && Bit(NoteBit + (int)p);
+        public static bool HasBeenIn(Place p) => Bit(VisitOf(p));
         public static bool Built => Bit(BuiltBit);
         public static bool BookcaseOpen => Bit(OpenBit);
         public static bool LetterRead => Bit(LetterBit);
@@ -61,7 +65,7 @@ namespace PerfectPuzzle.Runtime
 
         public static void Find(Place p) => Set((int)p);
         public static void Read(Place p) => Set(NoteBit + (int)p);
-        public static void Visit(Place p) => Set(VisitBit + (int)p);
+        public static void Visit(Place p) => Set(VisitOf(p));
         public static void Build() => Set(BuiltBit);
         public static void OpenBookcase() => Set(OpenBit);
         public static void ReadLetter() => Set(LetterBit);
@@ -104,12 +108,13 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>For looking at the far end of it without walking there. See GameFlow.</summary>
-        public static void Pretend(int found, bool built)
+        public static void Pretend(int found, int built)
         {
             _loaded = true;
             _state = 1 << BegunBit;
             for (int i = 0; i < Pieces; i++) if (i < found) _state |= 1 << ((i + 1) % Pieces);   // home's is always the last
-            if (built) _state |= 1 << BuiltBit;
+            if (built > 0) _state |= 1 << BuiltBit;
+            if (built > 1) _state |= 1 << OpenBit | 1 << LetterBit | 1 << PartyBit;      // and read the letter
         }
 
         private static bool Bit(int i)

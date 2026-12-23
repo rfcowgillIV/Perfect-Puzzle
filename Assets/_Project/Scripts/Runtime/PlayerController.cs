@@ -456,6 +456,7 @@ namespace PerfectPuzzle.Runtime
             if (!ground.Raycast(ray, out float enter)) return;
 
             Vector3 point = ray.GetPoint(enter);
+            if (TapTaken != null && TapTaken(point)) return;
 
             NpcController npc = NpcNear(point, ray);
             if (npc != null)
@@ -782,13 +783,20 @@ namespace PerfectPuzzle.Runtime
             if (caseRunner != null) caseRunner.TalkTo(npc);
         }
 
+        /// <summary>
+        /// Whatever he is holding gets the tap, or the press, before the room
+        /// does. They say whether they wanted it.
+        /// </summary>
+        public System.Func<Vector3, bool> TapTaken;
+        public System.Func<bool> PressTaken;
+
         private void HandleExamine()
         {
-            if (NearestClue == null && NearestNpc == null) return;
+            if (NearestClue == null && NearestNpc == null && PressTaken == null) return;
 
             Keyboard k = Keyboard.current;
             bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
-            if (!pressed) return;
+            if (!pressed || (PressTaken != null && PressTaken())) return;
 
             if (NearestNpc != null)
             {

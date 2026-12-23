@@ -63,6 +63,11 @@ if __name__ == "__main__":
     Image.fromarray(a).save(UI/"counter.png"); w = np.zeros((16, 16, 4), np.uint8); w[o] = (255, 255, 255, 255); Image.fromarray(w).save(UI/"counter_gap.png")
     # and one to float up when it turns up, at the size a character is drawn
     c_ = Image.fromarray(a).resize((16, 16), 0); g = Image.new("RGBA", (32, 40)); g.paste(c_, (8, 12)); g.save(ROOT/"Assets/_Project/Art/Rooms/Cast/cast_fx_piece.png")
+    # a stick, with a knot in it and the bark coming off one end
+    g = np.zeros((40, 32, 4), np.uint8); BARK = ((58, 36, 26), (96, 62, 40), (134, 90, 56), (176, 128, 84))
+    for x in range(5, 27):
+        y = 20+(x > 11)+(x > 20); g[y-2, x] = g[y+2, x] = (*BARK[0], 255); g[y-1, x] = (*BARK[3 if x % 5 else 2], 255); g[y, x] = (*BARK[2 if x % 7 else 1], 255); g[y+1, x] = (*BARK[1], 255)
+    g[18:23, 4] = g[20:25, 27] = (*BARK[0], 255); g[19:22, 5] = (214, 176, 126, 255); g[15:20, 17] = (*BARK[1], 255); g[14, 17] = g[15:19, 16] = g[15:19, 18] = (*BARK[0], 255); Image.fromarray(g).save(ROOT/"Assets/_Project/Art/Rooms/Cast/cast_fx_stick.png")
     # his handwriting, folded once
     note = np.zeros((32, 32, 4), np.uint8); note[5:28, 6:26] = (244, 232, 204, 255); note[5:28, 25] = note[27, 6:26] = (196, 176, 136, 255); note[5, 6:26] = (255, 250, 232, 255); note[16, 6:25] = (226, 208, 172, 255)
     for y, x1 in ((9, 21), (11, 23), (13, 18), (18, 22), (20, 20), (22, 23)): note[y, 9:x1:1] = (88, 72, 110, 255); note[y, 9+(y % 5):x1:4] = (244, 232, 204, 255)

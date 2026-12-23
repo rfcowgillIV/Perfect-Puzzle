@@ -34,6 +34,9 @@ namespace PerfectPuzzle.Runtime
         [TextArea]
         public string fallback = "";
 
+        /// <summary>Said whoever is near, while there is something in his hands. Null for nothing.</summary>
+        [System.NonSerialized] public string instead;
+
         private void Update()
         {
             if (label == null || player == null) return;
@@ -54,7 +57,7 @@ namespace PerfectPuzzle.Runtime
             // home from the last case, the only thing on screen was an empty
             // room: the prompt appears when you are ALREADY beside him, which
             // is no use to somebody wondering where to go.
-            label.text = near != null ? near.Prompt : (busy ? string.Empty : fallback);
+            label.text = !busy && instead != null ? instead : near != null ? near.Prompt : (busy ? string.Empty : fallback);
             KeepClearOfTheMenu();
         }
 
