@@ -94,6 +94,11 @@ namespace PerfectPuzzle.Runtime
             var cells = new List<Vector3>();
             for (int at = best; at >= 0; at = via[at]) cells.Add(At(at, from.y));
             cells.Reverse();
+
+            // Not the square he is standing in. Its centre can be behind him,
+            // or inside the thing he is pressed against, and setting off by
+            // stepping backwards looks like a mistake.
+            if (cells.Count > 1) cells.RemoveAt(0);
             if (bestGap < Cell) cells.Add(to);
 
             // Pull the string tight, or he walks the staircase the grid made.

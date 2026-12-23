@@ -288,6 +288,7 @@ namespace PerfectPuzzle.Runtime
                 _leg++;   // round the corner; on to the next one
                 to = _route[_leg] - here;
                 to.y = 0f;
+                distance = to.magnitude;
             }
             else if (distance < 0.12f)
             {
@@ -297,6 +298,13 @@ namespace PerfectPuzzle.Runtime
             }
 
             Vector3 step = to.normalized;
+
+            // Never further than the corner itself. A full stride on a slow
+            // frame is longer than the distance left, so he stepped past the
+            // corner, turned round, and stepped past it again for as long as
+            // anybody cared to watch.
+            float stride = moveSpeed * Time.deltaTime;
+            if (stride > 0f && distance < stride) step *= distance / stride;
 
             // Walking straight at the destination is enough in an empty room
             // and not enough in this one. Every prop on the floor is solid, so

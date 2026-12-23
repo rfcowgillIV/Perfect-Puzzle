@@ -2816,6 +2816,11 @@ namespace PerfectPuzzle.EditorTools
             runner.promptText = MakeText(promptHolder, "PromptText", "", font, 24,
                                          FontStyle.Normal, Color.white);
             runner.promptTypewriter = AudioKit.AddTypewriter(runner.promptText);
+            // The rooms behind this are busier than they were when a dim panel
+            // was enough to read white letters on.
+            var edge = runner.promptText.gameObject.AddComponent<Outline>();
+            edge.effectColor = new Color(0.02f, 0.02f, 0.05f, 0.95f);
+            edge.effectDistance = new Vector2(1.6f, -1.6f);
             StretchToParent(runner.promptText.rectTransform, 16f);
             runner.promptText.alignment = TextAnchor.MiddleCenter;
 
