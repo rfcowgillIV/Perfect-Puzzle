@@ -29,6 +29,8 @@ SNOW = ramp("5a6f9c", "7f97c2", "a5bbdd", "c6d8ee", "e2eefa", "ffffff")
 
 # ---------------------------------------------------------------- textures
 def textures():
+    f = paint(np.full((16, 16), .80)+(noise(16, 16, 8, 8, 77)-.5)*.10, K.CREAM, .3); tex("dial", f, emit=1.0)
+    tex("black", paint(.32+(noise(32, 32, 8, 8, 78)-.5)*.35, K.IRON, .4))
     K.floorboards(); K.wood("walnut", K.WALNUT, 21, .34, .74); K.wood("oak", K.OAK, 23, .40, .80); K.wood("wood_dark", K.WALNUT, 25, .10, .34)
     K.panelling(); K.wallpaper(); K.brickwork(); K.stonework(); K.drapes()
     for n, p, s in (("wine", K.WINE, 31), ("green", K.GREEN, 32), ("navy", K.NAVY, 33), ("gold", K.GOLD, 34), ("cream", K.CREAM, 35), ("ice", K.MOON, 36)): K.cloth(n, p, s)
@@ -102,31 +104,66 @@ def structure():
     g.box("brick", 0, 0, BACK+.08, 2*HW+.12, 2*RH, .12)
     g.box("quoin", 0, 2*RH, 0, 2*HW+.5, .12, RD+.5, cut=.6); g.box("stone", 0, -.42, 0, 2*HW+.5, .32, RD+.42, cut=.6)
     # roof: long ridge, hipped ends, snow along the edge and the ridge
-    y0, y1 = 2*RH+.12, 2*RH+1.75; a, b, r = HW+.30, RD/2+.30, HW-1.5; s = Group("roof")
+    y0, y1 = 2*RH+.12, 2*RH+2.35; a, b, r = HW+.30, RD/2+.30, HW-1.05; s = Group("roof")
     sheet(s, "slate", [(-a, y0, -b), (a, y0, -b), (r, y1, 0), (-r, y1, 0)], (0, b, -(y1-y0)), .5); sheet(s, "slate", [(a, y0, b), (-a, y0, b), (-r, y1, 0), (r, y1, 0)], (0, b, y1-y0), .8)
     sheet(s, "slate", [(-a, y0, b), (-a, y0, -b), (-r, y1, 0), (-r, y1, 0)], (-(y1-y0), a-r, 0), .5); sheet(s, "slate", [(a, y0, -b), (a, y0, b), (r, y1, 0), (r, y1, 0)], (y1-y0, a-r, 0), .5)
     s.box("snow", 0, y1-.07, 0, 2*r+.16, .13, .22); s.box("snow", 0, y0-.02, -b-.01, 2*a, .09, .16, cut=.6)
-    # dormers
-    for dx, t in ((-3.4, "lit1"), (3.4, "lit0"), (-1.7, "lit2"), (1.7, "lit1")):
-        dz = -b+.42; s.box("quoin", dx, y0+.10, dz+.35, .74, .78, .8); w, h = .40, .58
-        s.quad(t, [(dx-w/2, y0+.18, dz-.06), (dx+w/2, y0+.18, dz-.06), (dx+w/2, y0+.18+h, dz-.06), (dx-w/2, y0+.18+h, dz-.06)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
-        gable(s, dx, y0+.88, dz-.14, .98, .46, 1.1)
-    # the big gable over the doors, with a clock in it
-    s.box("brick", 0, y0-.10, -b+.32, 2.3, .62, .6, cut=.4); gable(s, 0, y0+.52, -b-.06, 2.7, .95, 1.7, face="brick"); s.box("quoin", 0, y0+.46, -b+.0, 2.6, .08, .3)
-    s.box("quoin", 0, y0+.62, -b-.09, .50, .50, .06); s.box("cream", 0, y0+.67, -b-.13, .40, .40, .04); s.box("wood_dark", 0, y0+.86, -b-.16, .035, .17, .02, occ=False); s.box("wood_dark", .06, y0+.86, -b-.16, .13, .035, .02, occ=False)
-    for cx, cz, h in ((-4.3, .55, 1.75), (-1.2, .5, 1.05), (4.4, .5, 1.75)):       # chimneys
+    # two tall cross-gables, each with a pair of windows, and small dormers between
+    for sx in (-1, 1):
+        gx = sx*3.55; s.box("brick", gx, y0-.10, -b+.42, 2.0, .95, .86, cut=.4); gable(s, gx, y0+.82, -b+.02, 2.36, 1.75, 1.9, face="brick")
+        for wx, t in ((-.40, "lit0"), (.40, "lit2")): window(s, gx+wx, y0+.12, -b-.01, t, w=.44, h=.74)
+        s.box("quoin", gx, y0+1.30, -b+.06, .40, .52, .06); s.quad("lit1", [(gx-.14, y0+1.36, -b+.02), (gx+.14, y0+1.36, -b+.02), (gx+.14, y0+1.76, -b+.02), (gx-.14, y0+1.76, -b+.02)], (0, 0, -1), [(.2, .3), (.8, .3), (.8, .9), (.2, .9)])
+        spike(s, gx, y0+2.50, -b+.06, .5)
+        dx = sx*1.72; dz = -b+.26; s.box("quoin", dx, y0+.16, dz+.35, .58, .66, .8); w, h = .32, .48
+        s.quad("lit1", [(dx-w/2, y0+.24, dz-.06), (dx+w/2, y0+.24, dz-.06), (dx+w/2, y0+.24+h, dz-.06), (dx-w/2, y0+.24+h, dz-.06)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)]); gable(s, dx, y0+.80, dz-.12, .80, .55, 1.2)
+        spike(s, sx*r, y1-.05, 0, .45)
+    for cx, cz, h in ((-4.75, .55, 2.35), (-2.35, .75, 2.05), (2.35, .75, 2.05), (4.75, .55, 2.35)):       # chimneys
         yy = y0+.55; s.box("brick", cx, yy, cz, .52, h, .46, cut=.4); s.box("quoin", cx, yy+h, cz, .64, .09, .58); s.box("snow", cx, yy+h+.09, cz, .60, .07, .54)
         for o in (-.13, .13): s.box("brick", cx+o, yy+h+.12, cz, .15, .24, .15)
-    # tower on the right-hand corner
-    t = Group("tower", HW+1.02, .35); tw = 1.72; th = 6.0
-    t.box("brick", 0, -.1, 0, tw, th, tw, cut=.5); t.box("stone", 0, -.42, 0, tw+.2, .34, tw+.2)
-    for yy in (2*RH-.1, th-.12): t.box("quoin", 0, yy, 0, tw+.18, .13, tw+.18)
-    for yy, k in ((.55, 0), (2.62, 2), (4.72, 1)): window(t, 0, yy, -tw/2, f"lit{k}")
-    q = tw/2+.24; p = th+.02; top = p+2.3
+    # the clock tower, over the front doors
+    t = Group("clocktower", 0, -.62); tw = 1.75; base = 2*RH+.02; th = 3.15; f = -tw/2
+    t.box("brick", 0, base, 0, tw, th, tw, cut=.4)
+    for sx in (-1, 1):
+        for k in range(8): t.box("quoin", sx*(tw/2-.10), base+.10+k*.39, f+.02, .30 if k % 2 else .20, .27, .10, occ=False)
+    t.box("quoin", 0, base+1.12, 0, tw+.14, .10, tw+.14); t.box("snow", 0, base+1.22, 0, tw+.12, .04, tw+.12, occ=False)
+    for wx in (-.36, .36): window(t, wx, base+.22, f, "lit1", w=.38, h=.68)
+    cy = base+2.14; n = 20                                          # one big face, lit from inside
+    for k in range(n):
+        a0, a1 = k/n*2*math.pi, (k+1)/n*2*math.pi; q = lambda R_, a_, z_: (R_*math.cos(a_), cy+R_*math.sin(a_), z_)
+        t.quad("quoin", [q(.66, a0, f-.03), q(.78, a0, f-.03), q(.78, a1, f-.03), q(.66, a1, f-.03)], (0, 0, -1), [(0, 0), (.1, 0), (.1, .1), (0, .1)])
+        t.quad("dial", [q(0, a0, f-.035), q(.66, a0, f-.035), q(.66, a1, f-.035), q(0, a1, f-.035)], (0, 0, -1), [(.5, .5), (.5, .9), (.6, .9), (.5, .5)])
+    for k in range(12):
+        a_ = k/12*2*math.pi; t.box("iron", .55*math.cos(a_), cy+.55*math.sin(a_)-.04, f-.05, .055, .08 if k % 3 else .13, .02, occ=False)
+    t.box("iron", 0, cy, f-.07, .05, .46, .02, occ=False)            # nine o'clock, more or less
+    t.box("iron", -.15, cy-.025, f-.07, .32, .055, .02, occ=False); t.box("brass", 0, cy-.045, f-.09, .09, .09, .02, occ=False)
+    HALO(0, cy, -.62+f-.2, 1.25)
+    t.box("quoin", 0, base+th-.05, 0, tw+.26, .14, tw+.26); t.box("snow", 0, base+th+.09, 0, tw+.24, .05, tw+.24)
+    p = base+th+.12
+    for sx in (-1, 1):
+        for sz in (-1, 1): t.box("quoin", sx*(tw/2), p, sz*(tw/2), .20, .42, .20); spike(t, sx*(tw/2), p+.42, sz*(tw/2), .34)
+    q = tw/2+.02; top = p+3.0
     for ax in range(4):
-        c, n = [(1, 0), (0, 1), (-1, 0), (0, -1)][ax]; rot = lambda x, y, z: (x*c+z*n, y, -x*n+z*c)
-        sheet(t, "slate", [rot(-q, p, -q), rot(q, p, -q), rot(.03, top, -.03), rot(-.03, top, -.03)], rot(0, q, -(top-p)), .5)
-    t.box("snow", 0, p-.03, -q+.02, 2*q, .08, .12); t.box("brass", 0, top-.05, 0, .05, .55, .05); t.box("brass", .08, top+.32, 0, .34, .05, .03); t.box("glow", 0, top+.50, 0, .07, .07, .07, occ=False)
+        c, n_ = [(1, 0), (0, 1), (-1, 0), (0, -1)][ax]; rot = lambda x, y, z: (x*c+z*n_, y, -x*n_+z*c)
+        sheet(t, "slate", [rot(-q, p, -q), rot(q, p, -q), rot(.52, p+1.0, -.52), rot(-.52, p+1.0, -.52)], rot(0, q-.52, -1.0), .5)
+        sheet(t, "slate", [rot(-.52, p+1.0, -.52), rot(.52, p+1.0, -.52), rot(.03, top, -.03), rot(-.03, top, -.03)], rot(0, .5, -(top-p-1.0)), .5)
+    spike(t, 0, top-.05, 0, .75); t.box("brass", .10, top+.36, 0, .36, .05, .03, occ=False)
+
+def HALO(x, y, z, r): K.HALOS.append(dict(x=x, y=y, z=z, r=r))
+def spike(g, x, y, z, h):
+    """An iron finial, with a ball a third of the way up."""
+    g.box("iron", x, y, z, .05, h, .05, occ=False); g.box("iron", x, y+h*.30, z, .11, .10, .11, occ=False); g.box("snow", x, y, z, .15, .05, .15, occ=False)
+
+def car():
+    """Somebody has arrived. Black, long-nosed, and older than the detective."""
+    g = Group("car", 4.35, -5.6); y = -.42
+    g.box("black", .10, y+.22, 0, 2.05, .26, .78, cut=.4); g.box("black", .55, y+.48, 0, 1.12, .24, .72); g.box("black", -.62, y+.48, 0, .92, .12, .50); g.box("iron", -1.10, y+.24, 0, .06, .34, .42)
+    g.box("wood_dark", .50, y+.72, 0, .98, .30, .66); g.box("black", .50, y+1.02, 0, 1.08, .07, .74); g.box("snow", .50, y+1.09, 0, 1.02, .05, .68); g.box("snow", -.60, y+.60, 0, .84, .035, .44, occ=False)
+    for wx in (.22, .74): g.box("ice", wx, y+.76, -.335, .36, .22, .02, occ=False)
+    for wx in (-.66, .86):
+        for sz in (-1, 1):
+            g.box("iron", wx, y, sz*.40, .46, .46, .12); g.box("cream", wx, y+.09, sz*.465, .28, .28, .02, occ=False); g.box("iron", wx, y+.17, sz*.48, .12, .12, .02, occ=False); g.box("black", wx, y+.42, sz*.41, .62, .08, .18, occ=False)
+    for sz in (-.26, .26): g.box("brass", -1.13, y+.44, sz, .10, .16, .16); g.box("glow", -1.19, y+.47, sz, .03, .10, .10, occ=False)
+    g.box("black", .10, y+.16, -.44, 1.2, .05, .14, occ=False)
 
 def gable(g, cx, y, z, w, h, depth, face="quoin"):
     """A little pitched roof, end-on to us."""
@@ -284,11 +321,11 @@ def grounds():
         for k in range(34): w.box("iron", -5.0+k*.30, y+.86, 0, .04, .58, .04, occ=False)
         w.box("iron", 0, y+1.32, 0, 10.2, .04, .05, occ=False)
         p = Group(f"pier_{sx}", sx*1.32, -13.0); p.box("brick", 0, y, 0, .52, 1.95, .52, cut=.4); p.box("quoin", 0, y+1.95, 0, .66, .12, .66); p.box("snow", 0, y+2.07, 0, .60, .10, .60); p.box("glow", 0, y+2.17, 0, .22, .26, .22, occ=False); p.box("iron", 0, y+2.43, 0, .30, .06, .30)
-    for x, z, s in ((-10.6, -4.2, 1.5), (-9.3, -7.6, 1.15), (-7.4, -10.4, 1.35), (-5.2, -6.9, .8), (9.6, -3.4, 1.55), (8.0, -6.4, 1.1), (6.9, -10.2, 1.4), (10.8, -8.6, 1.3), (4.9, -7.3, .75), (-12.6, 1.0, 1.9), (12.0, 1.2, 1.9), (-10.4, 4.2, 2.2), (10.4, 4.6, 2.2), (-14.8, -7.5, 1.7), (14.6, -5.8, 1.8)):
+    for x, z, s in ((-10.6, -4.2, 1.5), (-9.3, -7.6, 1.15), (-7.4, -10.4, 1.35), (-5.2, -6.9, .8), (9.6, -3.4, 1.55), (8.0, -6.4, 1.1), (6.9, -10.2, 1.4), (10.8, -8.6, 1.3), (7.6, -8.6, .8), (-12.6, 1.0, 1.9), (12.0, 1.2, 1.9), (-10.4, 4.2, 2.2), (10.4, 4.6, 2.2), (-14.8, -7.5, 1.7), (14.6, -5.8, 1.8)):
         t = Group(f"fir_{x}", x, z); t.box("wood_dark", 0, y, 0, .22*s, .5*s, .22*s)
         for k in range(4): fir_tier(t, 0, y+(.32+k*.62)*s, 0, (.92-k*.20)*s, .95*s, "fir")
 
 if __name__ == "__main__":
     textures(); K.GROUPS.clear(); K.OCC.clear(); K.OWNER.clear(); K.HALOS.clear()
-    structure(); facade(); rooms(); greenhouse(); grounds()
+    structure(); facade(); rooms(); greenhouse(); grounds(); car()
     K.bake("mansion", walls=((1, -.42),), loose=("door_",))
