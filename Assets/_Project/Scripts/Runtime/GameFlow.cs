@@ -147,6 +147,42 @@ namespace PerfectPuzzle.Runtime
 
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);
 
+        // ------------------------------------------------------------ coming back to it
+
+        private const string ReachedKey = "game.reached";
+
+        /// <summary>
+        /// Remembers which case he had got to. Half an hour is one sitting on a
+        /// sofa and four on a phone, and a phone throws a page away the moment
+        /// something else wants the room.
+        ///
+        /// Only the case, not what had been found in it: a case is five
+        /// minutes, and half a notebook is harder to come back to than none.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void KeepMyPlace()
+        {
+            SceneManager.sceneLoaded += (scene, _) =>
+            {
+                if (scene.name != HomeScene && Array.IndexOf(CaseScenes, scene.name) < 0) return;
+                try { PlayerPrefs.SetString(ReachedKey, scene.name); PlayerPrefs.Save(); }
+                catch (Exception) { /* a browser that keeps nothing starts from the beginning, as before */ }
+            };
+        }
+
+        /// <summary>Where "Carry on" goes, or null when there is nothing to carry on with.</summary>
+        public static string Reached
+        {
+            get
+            {
+                string scene;
+                try { scene = PlayerPrefs.GetString(ReachedKey, ""); } catch (Exception) { return null; }
+                return scene == HomeScene || Array.IndexOf(CaseScenes, scene) >= 0 ? scene : null;
+            }
+        }
+
+        public static void CarryOn() => SceneManager.LoadScene(Reached ?? PrologueScene);
+
         /// <summary>
         /// "...Have you got another one?" Every room of the house, joined up,
         /// the morning after. Picks up wherever it was left.
