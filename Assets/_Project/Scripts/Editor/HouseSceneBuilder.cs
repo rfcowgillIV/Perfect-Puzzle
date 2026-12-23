@@ -361,6 +361,7 @@ namespace PerfectPuzzle.EditorTools
             RectTransform scrim = UiKit.MakePanel(canvas, "Plan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.08f, 0.96f));
             UiKit.StretchToParent(scrim, 0f);
             RectTransform g = UiKit.MakeGroup(scrim, "Rooms", 330f, 350f, 0.6f);
+            g.GetComponent<KeepInside>().across = 412f;
             Headline(g, "Heading", "The house", 72, new Vector2(0f, 280f), HouseInk);
 
             var at = new (Place place, float x, float y)[]

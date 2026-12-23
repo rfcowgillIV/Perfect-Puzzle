@@ -22,6 +22,9 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How far they reach below it.")]
         public float below;
 
+        [Tooltip("How far to either side, for one wide enough to need it. Nought is no matter.")]
+        public float across;
+
         [Tooltip("The most it may shrink before it starts sliding instead.")]
         public float smallest = 0.78f;
 
@@ -43,6 +46,7 @@ namespace PerfectPuzzle.Runtime
             if (half <= 0f || reach <= 0f) return;
 
             float size = Mathf.Clamp(half / reach, smallest, 1f);
+            if (across > 0f) size = Mathf.Min(size, (((RectTransform)_rect.parent).rect.width / 2f - Margin) / across);
             float slide = Mathf.Max(0f, below * size - half) - Mathf.Max(0f, above * size - half);
 
             _rect.localScale = new Vector3(size, size, 1f);

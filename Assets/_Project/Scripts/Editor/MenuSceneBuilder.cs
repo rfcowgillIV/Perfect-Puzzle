@@ -72,6 +72,7 @@ namespace PerfectPuzzle.EditorTools
             shadeInside.smallest = 1f;
 
             RectTransform lines = UiKit.MakeGroup(words.transform, "Lines", 0f, 475f);
+            lines.GetComponent<KeepInside>().across = 410f;      // the two buttons, on a phone held upright
 
             // Low, because the house has a clock tower and it is the best
             // thing up there.
@@ -156,6 +157,7 @@ namespace PerfectPuzzle.EditorTools
 
             RectTransform top = UiKit.MakeGroup(canvas.transform, "Greeting", 505f, 0f);
             RectTransform bottom = UiKit.MakeGroup(canvas.transform, "Way out", 0f, 502f);
+            bottom.GetComponent<KeepInside>().across = 425f;
 
             Text heading = UiKit.MakeText(top, "Heading", "Merry Christmas 2026",
                                           UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
