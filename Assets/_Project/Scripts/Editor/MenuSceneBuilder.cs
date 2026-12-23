@@ -35,7 +35,7 @@ namespace PerfectPuzzle.EditorTools
         {
             Scene scene = NewScene();
             var root = new GameObject("Title");
-            AudioKit.Build("music_title");
+            AudioKit.Build("music_01_title", "music_title");
 
             MansionTitle mansion = MansionBuilder.Build(root.transform);
 
@@ -130,7 +130,7 @@ namespace PerfectPuzzle.EditorTools
         {
             Scene scene = NewScene();
             var root = new GameObject("Epilogue");
-            AudioKit.Build("music_title");
+            AudioKit.Build("music_10_epilogue", "music_title");
 
             // The card is the four of them in their own library. It used to be
             // the detective alone on a flat colour, which named what the game

@@ -34,6 +34,10 @@ namespace PerfectPuzzle.EditorTools
         private sealed class CaseScene
         {
             public string Label;
+
+            /// <summary>Its own theme, without the extension. The original track comes with it.</summary>
+            public string Music;
+
             public string CaseFolder;
             public string CasePath;
             public string ScenePath;
@@ -177,6 +181,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case01 = new CaseScene
         {
             Label = "Case 1",
+            Music = "music_03_the_goal",
             CaseFolder = "Assets/_Project/Data/Cases/Case01",
             CasePath = "Assets/_Project/Data/Cases/Case01/Case01_TheGoal.asset",
             ScenePath = "Assets/_Project/Scenes/Case01_Playable.unity",
@@ -210,6 +215,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case02 = new CaseScene
         {
             Label = "Case 2",
+            Music = "music_04_the_rules",
             CaseFolder = "Assets/_Project/Data/Cases/Case02",
             CasePath = "Assets/_Project/Data/Cases/Case02/Case02_TheRules.asset",
             ScenePath = "Assets/_Project/Scenes/Case02_Playable.unity",
@@ -303,6 +309,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case03 = new CaseScene
         {
             Label = "Case 3",
+            Music = "music_05_the_clues",
             CaseFolder = "Assets/_Project/Data/Cases/Case03",
             CasePath = "Assets/_Project/Data/Cases/Case03/Case03_TheClues.asset",
             ScenePath = "Assets/_Project/Scenes/Case03_Playable.unity",
@@ -345,6 +352,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case04 = new CaseScene
         {
             Label = "Case 4",
+            Music = "music_06_red_herrings",
             CaseFolder = "Assets/_Project/Data/Cases/Case04",
             CasePath = "Assets/_Project/Data/Cases/Case04/Case04_RedHerrings.asset",
             ScenePath = "Assets/_Project/Scenes/Case04_Playable.unity",
@@ -392,6 +400,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case05 = new CaseScene
         {
             Label = "Case 5",
+            Music = "music_07_the_curve",
             CaseFolder = "Assets/_Project/Data/Cases/Case05",
             CasePath = "Assets/_Project/Data/Cases/Case05/Case05_TheCurve.asset",
             ScenePath = "Assets/_Project/Scenes/Case05_Playable.unity",
@@ -444,6 +453,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene Case06 = new CaseScene
         {
             Label = "Case 6",
+            Music = "music_08_the_aha",
             CaseFolder = "Assets/_Project/Data/Cases/Case06",
             CasePath = "Assets/_Project/Data/Cases/Case06/Case06_TheAha.asset",
             ScenePath = "Assets/_Project/Scenes/Case06_Playable.unity",
@@ -493,7 +503,7 @@ namespace PerfectPuzzle.EditorTools
             if (!LoadSprites()) return null;
 
             var root = new GameObject("Case6");
-            AudioKit.Build("music_case");
+            AudioKit.Build(Case06.Music, "music_case");
 
             BuildRoom(root.transform, Case06.Room);
             BuildLighting(root.transform, Case06.Room);
@@ -524,7 +534,7 @@ namespace PerfectPuzzle.EditorTools
             CaseScene spec = prologue ? PrologueScene : HomeScene;
 
             var root = new GameObject(prologue ? "Prologue" : "Home");
-            AudioKit.Build("music_title");
+            AudioKit.Build(spec.Music, "music_title");
 
             BuildRoom(root.transform, spec.Room);
             BuildLighting(root.transform, spec.Room);
@@ -644,6 +654,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene PrologueScene = new CaseScene
         {
             Label = "Prologue",
+            Music = "music_02_prologue",
             ScenePath = "Assets/_Project/Scenes/Prologue.unity",
             ProfilePath = "Assets/_Project/Scenes/Prologue_PostProcess.asset",
             Room = HomeMorning,
@@ -661,6 +672,7 @@ namespace PerfectPuzzle.EditorTools
         private static readonly CaseScene HomeScene = new CaseScene
         {
             Label = "Home",
+            Music = "music_09_home",
             ScenePath = "Assets/_Project/Scenes/Home.unity",
             ProfilePath = "Assets/_Project/Scenes/Home_PostProcess.asset",
             Room = Home,
@@ -741,7 +753,7 @@ namespace PerfectPuzzle.EditorTools
             if (!LoadSprites()) return;
 
             var root = new GameObject(spec.Label.Replace(" ", ""));
-            AudioKit.Build("music_case");
+            AudioKit.Build(spec.Music, "music_case");
 
             BuildRoom(root.transform, spec.Room);
             Dictionary<string, ClueObject> clueObjects = BuildClues(root.transform, caseDef, spec);

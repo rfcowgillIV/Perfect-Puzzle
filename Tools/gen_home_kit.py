@@ -195,7 +195,6 @@ def home(evening):
     else: chair("Chair_his", 4.0, 5.55, 0, "terra"); chair("Chair_yours", 4.0, 3.72, 2, "sagecloth")
     if not evening:                                                                                # it came in a box, and the box is already on the floor
         g = Group("JigsawBox", 2.55, 3.35); g.box("navy", 0, 0, 0, .74, .12, .54); g.box("cream", 0, .115, 0, .66, .01, .46, occ=False); [g.box(("navy", "green", "wine", "gold")[k % 4], q.uniform(-.28, .28), .12, q.uniform(-.18, .18), .05, .012, .05, occ=False) for k in range(12)]; art(g, "boxlid", -.30, .02, .34, 1.0, "navy"); g.solid(0, .04, .70, .56)
-    g = Group("Pendant", 4.0, 4.42); g.box("iron", 0, 3.02, 0, .03, 1.0, .03, occ=False); g.box("sagecloth", 0, 2.80, 0, .50, .16, .50, occ=False); g.box("sagecloth", 0, 2.96, 0, .28, .10, .28, occ=False); g.box("bulb", 0, 2.785, 0, .40, .02, .40, occ=False)
     # his chair, and the mustard throw
     armchair("Armchair", .95, 5.35, 3, "sagecloth", "knit")
     g = Group("Lamp", .55, 6.45); g.box("oak", 0, .52, 0, .56, .05, .50); [g.box("oak", sx*.22, 0, sz*.19, .05, .52, .05, grain="y") for sx in (-1, 1) for sz in (-1, 1)]; g.box("terra", 0, .57, .04, .16, .24, .16); g.box("milkwall", 0, .84, .04, .40, .28, .40); g.box("glow", 0, .82, .04, .30, .03, .30, occ=False); [g.box(c, .16, .57+k*.045, -.13, .22, .045, .16, occ=False) for k, c in enumerate(("wine", "navy"))]; g.solid(0, 0, .54, .48)

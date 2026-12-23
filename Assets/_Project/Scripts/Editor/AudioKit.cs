@@ -18,7 +18,7 @@ namespace PerfectPuzzle.EditorTools
         /// DontDestroyOnLoad only works on roots, and parenting it under the
         /// case root would quietly kill the music the moment a scene changed.
         /// </summary>
-        public static AudioManager Build(string musicClipName)
+        public static AudioManager Build(string theme, string original)
         {
             var go = new GameObject("Audio");
 
@@ -36,7 +36,8 @@ namespace PerfectPuzzle.EditorTools
             manager.musicSource = music;
             manager.sfxSource = sfx;
 
-            manager.music = Load(musicClipName);
+            manager.music = Load(theme);
+            manager.original = Load(original);
             manager.clueFound = Load("sfx_clue");
             manager.talk = Load("sfx_talk");
             manager.wrong = Load("sfx_wrong");
@@ -77,9 +78,30 @@ namespace PerfectPuzzle.EditorTools
 
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Folder}/{clipName}.wav");
             if (clip == null)
+                clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Folder}/Music/{clipName}.ogg");
+            if (clip == null)
                 Debug.LogWarning($"Audio: no clip at {Folder}/{clipName}.wav. " +
-                                 "Run Tools/gen_audio.py.");
+                                 "Run Tools/gen_audio.py, or Tools/soundtrack/install.py for the music.");
             return clip;
+        }
+    }
+
+    /// <summary>
+    /// The soundtrack is six minutes of stereo. At the default quality that is
+    /// a third of the whole download again, for a bed that sits under speech.
+    /// </summary>
+    public class SoundtrackImportSettings : AssetPostprocessor
+    {
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/_Project/Audio/Music/") || !assetImporter.importSettingsMissing) return;
+
+            var importer = (AudioImporter)assetImporter;
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;   // the only kind a browser loops without a gap
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.55f;
+            importer.defaultSampleSettings = settings;
         }
     }
 }
