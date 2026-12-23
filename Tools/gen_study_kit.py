@@ -375,7 +375,7 @@ def solids():
     tex("brass", paint(0.52+(noise(32, 32, 8, 2, 13)-0.5)*0.4, GOLD, 0.4))
     tex("iron", paint(0.5+(noise(32, 32, 4, 4, 14)-0.5)*0.3, IRON, 0.4))
     tex("wax", paint(0.8+(noise(16, 16, 4, 4, 15)-0.5)*0.2, CREAM, 0.3))
-    tex("glow", np.full((8, 8, 3), (255, 208, 128), np.uint8), emit=2.0)
+    tex("glow", np.full((8, 8, 3), (255, 190, 104), np.uint8), emit=2.1)
     tex("shade", paint(np.linspace(0.95, 0.55, 16)[:, None]*np.ones((1, 16)), GREEN, 0.4), emit=0.30)
     tex("plaster", paint(0.42+(noise(32, 32, 8, 8, 16)-0.5)*0.2, WALNUT, 0.3))
 

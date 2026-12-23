@@ -204,7 +204,7 @@ namespace PerfectPuzzle.EditorTools
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 120f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.03f, 0.05f, 0.11f);
+            cam.backgroundColor = new Color(0.05f, 0.09f, 0.20f);
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             go.AddComponent<AudioListener>();
 
@@ -213,7 +213,7 @@ namespace PerfectPuzzle.EditorTools
             AssetDatabase.CreateAsset(profile, ProfilePath);
             CaseSceneBuilder.Finish(profile, new CaseSceneBuilder.Grade
             {
-                Exposure = 0.25f, Contrast = 4f, Saturation = 8f, Bloom = 1.0f, BloomThreshold = 0.95f, Vignette = 0.32f
+                Exposure = 0.42f, Contrast = 6f, Saturation = 6f, Bloom = 1.5f, BloomThreshold = 0.85f, Vignette = 0.30f
             });
             CaseSceneBuilder.Keep(profile, "Title");
             var volume = new GameObject("Global Volume").AddComponent<Volume>();

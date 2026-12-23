@@ -117,6 +117,11 @@ namespace PerfectPuzzle.Runtime
             Turn(doorRight, -doorAngle * swing);
             Turn(doorGlass, doorAngle * 0.9f * Ease((_clock - Settle - 0.5f) / Swing));
 
+            // The lamps on the front face away once it is open, and their glow
+            // is drawn a little proud of where they are - enough to show
+            // through the back of the wall they hang on.
+            if (swing > 0.3f) { Dim(doorLeft); Dim(doorRight); }
+
             // One room after another, in the order they are played.
             for (int i = 0; i < rooms.Length; i++)
             {
@@ -161,6 +166,12 @@ namespace PerfectPuzzle.Runtime
         private void Shade(float a)
         {
             if (curtain != null) curtain.color = new Color(0.02f, 0.03f, 0.06f, a);
+        }
+
+        private static void Dim(Transform door)
+        {
+            Transform halos = door != null ? door.Find("Halos") : null;
+            if (halos != null) halos.gameObject.SetActive(false);
         }
 
         private static void Turn(Transform door, float angle)

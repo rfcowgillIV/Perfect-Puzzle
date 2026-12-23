@@ -76,6 +76,7 @@ namespace PerfectPuzzle.EditorTools
             house.doorLeft.localRotation = Quaternion.Euler(0f, house.doorAngle, 0f);
             house.doorRight.localRotation = Quaternion.Euler(0f, -house.doorAngle, 0f);
             house.doorGlass.localRotation = Quaternion.Euler(0f, house.doorAngle * 0.9f, 0f);
+            foreach (Transform door in new[] { house.doorLeft, house.doorRight }) door.Find("Halos").gameObject.SetActive(false);
             View("title_open", house, house.opened, 1600, 900);
         }
 

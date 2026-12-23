@@ -64,7 +64,7 @@ def textures():
         if seed % 3 == 1: a[h-14:, 9:12] = K.WALNUT[2]; a[h-16:h-13, 7:14] = K.GREEN[2]
         for x in (w//2-1, w//2): a[:, x] = K.WALNUT[1]
         for yy in (h//3, 2*h//3): a[yy] = K.WALNUT[1]
-        tex(name, a, emit=1.35)
+        tex(name, (a*np.array([1.0, .90, .74])).astype(np.uint8), emit=1.6)
     for i in range(3): lit(f"lit{i}", i)
     # sky: stars, a big low moon, hills
     H, W = 160, 384; yy, xx = np.mgrid[0:H, 0:W]; v = .03+.42*(yy/H)**1.6; d = np.hypot(xx-272, yy-44); v += np.clip(1-d/90, 0, 1)**2*.42
@@ -302,13 +302,20 @@ def greenhouse():
 
 def grounds():
     g = Group("ground_kit"); y = -.42
-    sheet(g, "snow", [(-19, y, -15), (19, y, -15), (19, y, 9), (-19, y, 9)], (0, 1, 0), .8)
-    sheet(g, "path", [(-.85, y+.012, -15), (.85, y+.012, -15), (.85, y+.012, -2.2), (-.85, y+.012, -2.2)], (0, 1, 0), .5)
+    sheet(g, "snow", [(-24, y, -30), (24, y, -30), (24, y, 9), (-24, y, 9)], (0, 1, 0), 1.2)
+    sheet(g, "path", [(-.85, y+.012, -30), (.85, y+.012, -30), (.85, y+.012, -2.2), (-.85, y+.012, -2.2)], (0, 1, 0), .5)
     n = 28                                                                                # a turning circle round the fountain
     for k in range(n):
         a0, a1 = k/n*2*math.pi, (k+1)/n*2*math.pi; p = lambda r, a: (r*math.cos(a), y+.014, -5.6+r*math.sin(a))
         g.quad("path", [p(1.15, a0), p(2.5, a0), p(2.5, a1), p(1.15, a1)], (0, 1, 0), [(0, 0), (1.3, 0), (1.3, .6), (0, .6)])
     s = Group("sky_kit", 0, 26); s.quad("night", [(-44, -8, 0), (44, -8, 0), (44, 28.6, 0), (-44, 28.6, 0)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # more night: either side for the views that look along the house, and
+    # above for a phone held upright. A moonless corner of the same sky.
+    for sx in (-1, 1): s.quad("night", [(sx*88-44, -8, 0), (sx*88+44, -8, 0), (sx*88+44, 28.6, 0), (sx*88-44, 28.6, 0)], (0, 0, -1), [(0, 0), (.6, 0), (.6, 1), (0, 1)])
+    for r in range(7):
+        for c in range(12):
+            x, y0_, u = -132+22*c, 28.6+9.4*r, .05*((r*5+c*3) % 7)
+            s.quad("night", [(x, y0_, 0), (x+22, y0_, 0), (x+22, y0_+9.4, 0), (x, y0_+9.4, 0)], (0, 0, -1), [(u, .74), (u+.25, .74), (u+.25, .995), (u, .995)])
     f = Group("fountain", 0, -5.6); f.box("stone", 0, y, 0, 1.7, .30, 1.7, cut=.4); f.box("ice", 0, y+.30, 0, 1.46, .03, 1.46, occ=False); f.box("stone", 0, y+.3, 0, .26, .72, .26); f.box("stone", 0, y+1.0, 0, .86, .12, .86); f.box("snow", 0, y+1.12, 0, .78, .08, .78); f.box("stone", 0, y+1.2, 0, .14, .34, .14); f.box("snow", 0, y+1.54, 0, .20, .10, .20)
     for sx in (-1, 1):
         f.box("snow", sx*.80, y+.30, 0, .14, .06, 1.7); f.box("snow", 0, y+.30, sx*.80, 1.7, .06, .14)
@@ -321,7 +328,7 @@ def grounds():
         for k in range(34): w.box("iron", -5.0+k*.30, y+.86, 0, .04, .58, .04, occ=False)
         w.box("iron", 0, y+1.32, 0, 10.2, .04, .05, occ=False)
         p = Group(f"pier_{sx}", sx*1.32, -13.0); p.box("brick", 0, y, 0, .52, 1.95, .52, cut=.4); p.box("quoin", 0, y+1.95, 0, .66, .12, .66); p.box("snow", 0, y+2.07, 0, .60, .10, .60); p.box("glow", 0, y+2.17, 0, .22, .26, .22, occ=False); p.box("iron", 0, y+2.43, 0, .30, .06, .30)
-    for x, z, s in ((-10.6, -4.2, 1.5), (-9.3, -7.6, 1.15), (-7.4, -10.4, 1.35), (-5.2, -6.9, .8), (9.6, -3.4, 1.55), (8.0, -6.4, 1.1), (6.9, -10.2, 1.4), (10.8, -8.6, 1.3), (7.6, -8.6, .8), (-12.6, 1.0, 1.9), (12.0, 1.2, 1.9), (-10.4, 4.2, 2.2), (10.4, 4.6, 2.2), (-14.8, -7.5, 1.7), (14.6, -5.8, 1.8)):
+    for x, z, s in ((-10.6, -4.2, 1.5), (-9.3, -7.6, 1.15), (-7.4, -10.4, 1.35), (-5.2, -6.9, .8), (9.6, -3.4, 1.55), (8.0, -6.4, 1.1), (9.4, -10.6, 1.4), (10.8, -8.6, 1.3), (8.9, -6.9, .8), (-12.6, 1.0, 1.9), (12.0, 1.2, 1.9), (-10.4, 4.2, 2.2), (10.4, 4.6, 2.2), (-14.8, -7.5, 1.7), (14.6, -5.8, 1.8)):
         t = Group(f"fir_{x}", x, z); t.box("wood_dark", 0, y, 0, .22*s, .5*s, .22*s)
         for k in range(4): fir_tier(t, 0, y+(.32+k*.62)*s, 0, (.92-k*.20)*s, .95*s, "fir")
 
