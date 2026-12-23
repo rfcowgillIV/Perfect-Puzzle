@@ -83,8 +83,11 @@ namespace PerfectPuzzle.EditorTools
             Centre(title.rectTransform, new Vector2(0f, -205f), new Vector2(1200f, 120f));
             // One line whatever the screen. On a phone it used to break in two
             // and land on the tagline.
+            // MakeText lets a box grow to hold its words, and a box that grows
+            // never asks them to shrink.
+            Object.DestroyImmediate(title.GetComponent<ContentSizeFitter>());
             title.resizeTextForBestFit = true;
-            title.verticalOverflow = VerticalWrapMode.Truncate;   // or it never has a reason to shrink
+            title.verticalOverflow = VerticalWrapMode.Truncate;
             title.resizeTextMinSize = 48;
             title.resizeTextMaxSize = 92;
 
