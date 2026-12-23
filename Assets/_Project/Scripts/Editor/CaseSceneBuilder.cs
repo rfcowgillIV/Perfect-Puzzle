@@ -126,9 +126,9 @@ namespace PerfectPuzzle.EditorTools
         /// </summary>
         private sealed class Grade
         {
-            public float Exposure = 0.45f, Contrast = 6f, Saturation = 4f;
-            public float Bloom = 0.8f, BloomThreshold = 0.90f;
-            public float Vignette = 0.34f;
+            public float Exposure = 0.30f, Contrast = 8f, Saturation = 10f;
+            public float Bloom = 1.3f, BloomThreshold = 0.85f;
+            public float Vignette = 0.30f;
             public float Focus = 11.5f, FocalLength = 100f, Aperture = 3.5f;
             public Color Shadows = new Color(0.46f, 0.49f, 0.58f);
             public Color Highlights = new Color(0.55f, 0.50f, 0.44f);
@@ -2593,16 +2593,17 @@ namespace PerfectPuzzle.EditorTools
         }
 
         /// <summary>
-        /// The finish for a rebuilt room. Filmic tonemapping is the important
-        /// one: without it a fire clips to flat yellow, and with it the middle
-        /// of the fire can be hot while its edges are still orange. The split
+        /// The finish for a rebuilt room. Tonemapping is the important one:
+        /// without it a fire clips to flat yellow, and with it the middle can
+        /// be hot while the edges are still orange. Neutral, not ACES - ACES
+        /// brings its own contrast, and it swallowed a whole bookcase. The split
         /// tone leans shadows blue and highlights amber, which is most of what
         /// people mean when they say a picture looks "graded".
         /// </summary>
         private static void Finish(VolumeProfile profile, Grade g)
         {
             var tone = profile.Add<Tonemapping>(true);
-            tone.mode.Override(TonemappingMode.ACES);
+            tone.mode.Override(TonemappingMode.Neutral);
 
             var bloom = profile.Add<Bloom>(true);
             bloom.intensity.Override(g.Bloom);
