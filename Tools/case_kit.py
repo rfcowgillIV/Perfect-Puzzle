@@ -305,13 +305,14 @@ def clue_art():
     px(a, 17, 18, 27, 29, TERRA[2]); px(a, 16, 16, 28, 19, TERRA[3]); px(a, 16, 16, 28, 17, TERRA[4]); px(a, 24, 19, 27, 29, TERRA[1]); px(a, 18, 16, 21, 18, SOIL[0]); px(a, 21, 16, 23, 22, SOIL[0]); px(a, 5, 24, 9, 28, TERRA[3]); px(a, 5, 24, 8, 25, TERRA[4])
     for (x, y) in ((11, 25), (13, 23), (12, 24), (14, 24)): px(a, x, y, x+1, y+3, LEAF[3])
     save("clue_soil", ink(a))
-    a = new(); B = K.MOON                                               # blue cotton, snagged on a splinter, half a bow still in it
-    px(a, 10, 2, 23, 5, O[5]); px(a, 10, 2, 23, 3, O[6]); px(a, 15, 5, 17, 8, O[6])
-    def tie(pts, w=2):
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            for t in np.linspace(0, 1, 24): x, y = x0+(x1-x0)*t, y0+(y1-y0)*t; px(a, int(x), int(y), int(x)+w, int(y)+1, B[3]); px(a, int(x), int(y), int(x)+1, int(y)+1, B[5])
-    tie([(16, 7), (10, 5+4), (5, 12), (6, 16), (11, 15), (16, 10)]); tie([(16, 7), (22, 9), (27, 12), (26, 16), (21, 15), (16, 10)])
-    tie([(15, 11), (13, 17), (15, 23), (12, 30)], 3); tie([(17, 11), (20, 17), (18, 22), (22, 27)], 3); px(a, 14, 8, 19, 12, B[4]); px(a, 14, 8, 19, 9, B[5]); px(a, 14, 11, 19, 12, B[2])
+    a = new(); B = K.MOON                                               # one blue apron string: snagged at the top, torn at the end
+    px(a, 3, 1, 17, 4, O[5]); px(a, 3, 1, 17, 2, O[6]); px(a, 13, 4, 16, 7, O[6]); px(a, 14, 7, 15, 9, O[6])
+    P = [(12, 5), (11, 10), (12, 15), (11, 20), (9, 24), (11, 27), (16, 28), (22, 27), (26, 24)]
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        for t in np.linspace(0, 1, 30): x, y = int(round(x0+(x1-x0)*t)), int(round(y0+(y1-y0)*t)); px(a, x, y, x+5, y+3, B[3])
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        for t in np.linspace(0, 1, 30): x, y = int(round(x0+(x1-x0)*t)), int(round(y0+(y1-y0)*t)); px(a, x, y, x+1, y+1, B[5]); px(a, x+4, y+2, x+5, y+3, B[1])
+    for k, (x, y) in enumerate(((30, 21), (31, 23), (29, 20), (31, 26))): px(a, x-1, y, x+1, y+1, B[4 if k % 2 else 5])      # threads
     save("clue_apron", ink(a))
     # Case 4
     a = new(); px(a, 1, 1, 31, 32, K.WALNUT[2]); px(a, 3, 3, 29, 32, K.WALNUT[4]); px(a, 15, 3, 17, 32, K.WALNUT[1]); px(a, 5, 5, 13, 30, K.WALNUT[3]); px(a, 19, 5, 27, 30, K.WALNUT[3]); px(a, 5, 5, 13, 6, K.WALNUT[1]); px(a, 19, 5, 27, 6, K.WALNUT[1])
