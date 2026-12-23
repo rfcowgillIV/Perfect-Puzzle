@@ -21,6 +21,11 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("\"Have you got another one?\" On the last card always, and on the title once the ending has been seen.")]
         public Button anotherOneButton;
 
+        [Header("Who made it")]
+        public Button creditsButton;
+        public GameObject credits;
+        public Button creditsClose;
+
         /// <summary>Set when the title has a house to open first.</summary>
         public MansionTitle mansion;
 
@@ -60,6 +65,12 @@ namespace PerfectPuzzle.Runtime
         {
             bool title = startGameButton != null;
             if (!title) House.FinishGame();
+            if (credits != null)
+            {
+                credits.SetActive(false);
+                if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); credits.SetActive(true); credits.transform.SetAsLastSibling(); });
+                if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); credits.SetActive(false); });
+            }
             SecondButton(title);
 
             if (startGameButton != null)

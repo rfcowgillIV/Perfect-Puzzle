@@ -114,6 +114,7 @@ namespace PerfectPuzzle.EditorTools
             menu.startGameButton = start;
             menu.anotherOneButton = another;
             menu.mansion = mansion;
+            Credits(canvas.transform, words.transform, menu, font);
 
             Text footer = UiKit.MakeText(lines, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
@@ -138,6 +139,48 @@ namespace PerfectPuzzle.EditorTools
             }
 
             Save(scene, TitlePath, "Title");
+        }
+
+        // The voices are said out loud on purpose. Half of them are recordings
+        // and half were made from the recordings, and both are him.
+        private const string WhoMadeIt =
+            "<color=#F0BD4A>Idea, direction and testing</color>\nFreddie\n\n" +
+            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read about half the lines,\nand the rest were made from his own recordings.\n\n" +
+            "<color=#F0BD4A>Code, rooms and pictures</color>\nClaude\n\n" +
+            "<color=#F0BD4A>Music</color>\nChatGPT, and two tunes by Claude\n\n" +
+            "<color=#F0BD4A>Ollie and Rufus</color>\nThemselves. Their barks are by Mewsel, GH0STY_XD\nand craigsmith, from freesound.org\n\n" +
+            "<color=#F0BD4A>Lettering</color>\nJersey 20, under the SIL Open Font License";
+
+        private static void Credits(Transform canvas, Transform words, MenuScreen menu, Font font)
+        {
+            Button open = UiKit.MakeButton(words, "CreditsButton", font, out Text openLabel);
+            openLabel.text = "Credits";
+            openLabel.alignment = TextAnchor.MiddleCenter;
+            var corner = open.GetComponent<RectTransform>();
+            corner.anchorMin = corner.anchorMax = corner.pivot = Vector2.one;
+            corner.anchoredPosition = new Vector2(-24f, -24f);
+            corner.sizeDelta = new Vector2(150f, 60f);
+
+            RectTransform scrim = UiKit.MakePanel(canvas, "Credits", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.09f, 0.94f));
+            UiKit.StretchToParent(scrim, 0f);
+            RectTransform g = UiKit.MakeGroup(scrim, "Lines", 470f, 470f, 0.5f);
+            g.GetComponent<KeepInside>().across = 400f;
+
+            Text heading = UiKit.MakeText(g, "Heading", "Made for Brandon", UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
+            Centre(heading.rectTransform, new Vector2(0f, 408f), new Vector2(1000f, 100f));
+            Text body = UiKit.MakeText(g, "Body", WhoMadeIt, font, 24, FontStyle.Normal, Ink);
+            Centre(body.rectTransform, new Vector2(0f, -10f), new Vector2(780f, 720f));
+            body.alignment = TextAnchor.UpperCenter;
+            Object.DestroyImmediate(body.GetComponent<ContentSizeFitter>());
+
+            Button close = UiKit.MakeButton(g, "Close", font, out Text closeLabel);
+            closeLabel.text = "Back";
+            closeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(close.GetComponent<RectTransform>(), new Vector2(0f, -426f), new Vector2(300f, 70f));
+
+            menu.creditsButton = open;
+            menu.credits = scrim.gameObject;
+            menu.creditsClose = close;
         }
 
         [MenuItem("Perfect Puzzle/Build Epilogue Scene")]
