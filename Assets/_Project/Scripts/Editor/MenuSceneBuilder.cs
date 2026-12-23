@@ -67,10 +67,15 @@ namespace PerfectPuzzle.EditorTools
             shade.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             shade.rectTransform.anchoredPosition = new Vector2(0f, -315f);
             shade.rectTransform.sizeDelta = new Vector2(0f, 440f);
+            var shadeInside = shadeGo.AddComponent<KeepInside>();
+            shadeInside.below = 475f;     // moves with the words, and stays as wide as the screen
+            shadeInside.smallest = 1f;
+
+            RectTransform lines = Group(words.transform, "Lines", 0f, 475f);
 
             // Low, because the house has a clock tower and it is the best
             // thing up there.
-            Text title = UiKit.MakeText(words.transform, "Title", "The Perfect Puzzle",
+            Text title = UiKit.MakeText(lines, "Title", "The Perfect Puzzle",
                                         UiKit.HeadingFont, 116, FontStyle.Normal, Ink);
             Centre(title.rectTransform, new Vector2(0f, -205f), new Vector2(1200f, 120f));
             // One line whatever the screen. On a phone it used to break in two
@@ -83,12 +88,12 @@ namespace PerfectPuzzle.EditorTools
             title.resizeTextMinSize = 48;
             title.resizeTextMaxSize = 116;
 
-            Text tagline = UiKit.MakeText(words.transform, "Tagline",
+            Text tagline = UiKit.MakeText(lines, "Tagline",
                 "A detective goes looking for the perfect puzzle, and learns what one is made of.",
                 font, 24, FontStyle.Italic, Ink);
             Centre(tagline.rectTransform, new Vector2(0f, -285f), new Vector2(1100f, 60f));
 
-            Button start = UiKit.MakeButton(words.transform, "StartButton", font,
+            Button start = UiKit.MakeButton(lines, "StartButton", font,
                                             out Text startLabel);
             startLabel.text = "Take the case";
             startLabel.alignment = TextAnchor.MiddleCenter;
@@ -100,7 +105,7 @@ namespace PerfectPuzzle.EditorTools
             menu.startGameButton = start;
             menu.mansion = mansion;
 
-            Text footer = UiKit.MakeText(words.transform, "Footer",
+            Text footer = UiKit.MakeText(lines, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
                 font, 19, FontStyle.Normal, Ink);
             Centre(footer.rectTransform, new Vector2(0f, -450f), new Vector2(900f, 40f));
@@ -140,11 +145,14 @@ namespace PerfectPuzzle.EditorTools
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            Text heading = UiKit.MakeText(canvas.transform, "Heading", "Merry Christmas 2026",
+            RectTransform top = Group(canvas.transform, "Greeting", 505f, 0f);
+            RectTransform bottom = Group(canvas.transform, "Way out", 0f, 502f);
+
+            Text heading = UiKit.MakeText(top, "Heading", "Merry Christmas 2026",
                                           UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
             Centre(heading.rectTransform, new Vector2(0f, 452f), new Vector2(1000f, 100f));
 
-            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
+            Text title = UiKit.MakeText(top, "Title", "The Perfect Puzzle",
                                         font, 28, FontStyle.Italic, Dim);
             Centre(title.rectTransform, new Vector2(0f, 386f), new Vector2(1000f, 44f));
 
@@ -152,7 +160,7 @@ namespace PerfectPuzzle.EditorTools
             // been earned by the time anyone reads it - but it is no longer
             // the point of the screen, so it sits above the picture rather
             // than in place of one.
-            Text body = UiKit.MakeText(canvas.transform, "Body",
+            Text body = UiKit.MakeText(top, "Body",
                 "A clear goal. Rules worth obeying. Clues that connect and can be found.\n" +
                 "A lie, and the thing that undoes it. A curve that makes the end need " +
                 "the beginning.\n" +
@@ -161,7 +169,7 @@ namespace PerfectPuzzle.EditorTools
             Centre(body.rectTransform, new Vector2(0f, 300f), new Vector2(1000f, 130f));
             body.alignment = TextAnchor.UpperCenter;
 
-            Button back = UiKit.MakeButton(canvas.transform, "TitleButton", font,
+            Button back = UiKit.MakeButton(bottom, "TitleButton", font,
                                            out Text backLabel);
             backLabel.text = "Back to the title";
             backLabel.alignment = TextAnchor.MiddleCenter;
@@ -171,6 +179,22 @@ namespace PerfectPuzzle.EditorTools
             root.AddComponent<MenuScreen>().backToTitleButton = back;
 
             Save(scene, EpiloguePath, "Epilogue");
+        }
+
+        /// <summary>A group as big as the screen that keeps what is in it on the screen.</summary>
+        private static RectTransform Group(Transform parent, string name, float above, float below)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+
+            var inside = go.AddComponent<KeepInside>();
+            inside.above = above;
+            inside.below = below;
+            return rect;
         }
 
         private static void BuildHome() => HomeSceneBuilder.Build();
