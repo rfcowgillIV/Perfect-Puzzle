@@ -50,6 +50,7 @@ namespace PerfectPuzzle.Runtime
         [Header("The bookcase, at home")]
         public Transform[] bookcase;
         public float slide = 1.75f;
+        public GameObject finished;     // the jigsaw, done, on the table
 
         [Header("Heard")]
         public AudioClip doorSound;
@@ -113,6 +114,7 @@ namespace PerfectPuzzle.Runtime
                 if (wanted) _noteNpc = Stand("note", "Read", "his note", new Vector3(at.x, 0.5f, at.z - 0.25f), at);
             }
 
+            if (finished != null) finished.SetActive(House.Built);
             if (letter != null) letter.SetActive(false);
             if (letterClose != null) letterClose.onClick.AddListener(CloseLetter);
             if (letterText != null) letterText.text = HouseText.Letter;
@@ -166,6 +168,7 @@ namespace PerfectPuzzle.Runtime
             player.Talked += OnTalked;
             hud.ReadNote = () => ReadNote(null);
             hud.Travel = to => Leave(to, null);
+            PauseMenu.BackOut = BackOut;
             hud.PlanOpen = on => { if (!talk.Open) player.enabled = !on; };
             if (jigsaw != null) jigsaw.Finished = AfterJigsaw;
             hud.Arrive(place);
@@ -173,8 +176,18 @@ namespace PerfectPuzzle.Runtime
             StartCoroutine(ComeIn());
         }
 
+        /// <summary>Escape shuts whatever is open on top of the room before it is the menu.</summary>
+        private bool BackOut()
+        {
+            if (hud.plan.activeSelf) { hud.ShowPlan(false); return true; }
+            if (jigsaw != null && jigsaw.Open) { jigsaw.Leave(); return true; }
+            if (letter != null && letter.activeSelf) { CloseLetter(); return true; }
+            return false;
+        }
+
         private void OnDestroy()
         {
+            PauseMenu.BackOut = null;
             if (player != null) player.Talked -= OnTalked;
         }
 
@@ -263,7 +276,7 @@ namespace PerfectPuzzle.Runtime
 
         private void OnTalked(NpcController who)
         {
-            if (_leaving || talk.Open || who == null) return;
+            if (_leaving || talk.Open || talk.JustShut || who == null) return;
             Debug.Log($"House: {who.examineVerb} {who.displayName}, from {player.transform.position.x:0.00},{player.transform.position.z:0.00}.");
             if (_doors.TryGetValue(who, out Way w)) { Leave(w.to, w); return; }
             if (who == _noteNpc) { ReadNote(who); return; }
@@ -403,6 +416,7 @@ namespace PerfectPuzzle.Runtime
         private void AfterJigsaw()
         {
             House.Build();
+            if (finished != null) finished.SetActive(true);
             Debug.Log("House: the jigsaw is finished.");
             Tell(HouseText.AfterJigsaw);
         }

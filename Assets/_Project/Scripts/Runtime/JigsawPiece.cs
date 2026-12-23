@@ -15,10 +15,11 @@ namespace PerfectPuzzle.Runtime
 
         private Vector2 _grip;
 
-        public void Deal(Vector2 at, bool leaveIt)
+        public void Deal(Vector2 at, float size, bool leaveIt)
         {
             if (Fixed || leaveIt) return;
             Rect.anchoredPosition = at;
+            Rect.localScale = Vector3.one * size;
         }
 
         public void Fix(Vector2 home)
@@ -35,15 +36,17 @@ namespace PerfectPuzzle.Runtime
         public void OnPointerDown(PointerEventData e)
         {
             if (Fixed || !Under(e, out Vector2 at)) return;
-            _grip = Rect.anchoredPosition - at;
+            // It grows as it is picked up, and the bit of picture he has hold of stays under his finger.
+            _grip = (Rect.anchoredPosition - at) * (1.06f / Mathf.Max(0.1f, Rect.localScale.x));
             Rect.SetAsLastSibling();
             Rect.localScale = Vector3.one * 1.06f;
+            Moved = true;
+            Rect.anchoredPosition = at + _grip;
         }
 
         public void OnDrag(PointerEventData e)
         {
             if (Fixed || !Under(e, out Vector2 at)) return;
-            Moved = true;
             Rect.anchoredPosition = at + _grip;
         }
 

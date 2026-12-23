@@ -67,6 +67,28 @@ if __name__ == "__main__":
     note = np.zeros((32, 32, 4), np.uint8); note[5:28, 6:26] = (244, 232, 204, 255); note[5:28, 25] = note[27, 6:26] = (196, 176, 136, 255); note[5, 6:26] = (255, 250, 232, 255); note[16, 6:25] = (226, 208, 172, 255)
     for y, x1 in ((9, 21), (11, 23), (13, 18), (18, 22), (20, 20), (22, 23)): note[y, 9:x1:1] = (88, 72, 110, 255); note[y, 9+(y % 5):x1:4] = (244, 232, 204, 255)
     note[24:26, 18:21] = (150, 42, 52, 255); Image.fromarray(note).save(ROOT/"Assets/_Project/Art/Rooms/HouseCases/clue_note_his.png"); Image.fromarray(note[4:29, 5:27]).save(UI/"note.png")
+    # finished, and lying on the table at home: 64 pixels to a unit, on a cloth
+    d = np.zeros((60, 116, 3), np.uint8); k = np.random.default_rng(5).random((60, 116)); d[:] = (52, 64, 58); d[k > .8] = (58, 72, 64); d[k > .95] = (44, 54, 50); d[[1, 58]] = d[:, [1, 114]] = (120, 104, 62)
+    d[5:57, 24:94] = (28, 32, 30); d[3:55, 22:92] = np.array(Image.fromarray(pic).resize((70, 52), Image.BOX)); Image.fromarray(d).save(UI/"table_done.png")
+    # the letter: a sheet of cream card with a printed edge and holly in two corners, cut in nine
+    q2 = np.random.default_rng(8); L = 64; v = np.zeros((L, L, 4), np.uint8); v[:] = (246, 236, 212, 255); v[q2.random((L, L)) > .93] = (240, 228, 200, 255)
+    v[[0, L-1]] = v[:, [0, L-1]] = (120, 92, 60, 255); v[1, 1:-1] = v[1:-1, 1] = (255, 250, 234, 255); v[L-2, 1:-1] = v[1:-1, L-2] = (214, 194, 156, 255)
+    for i, c_ in ((4, (170, 52, 56, 255)), (6, (70, 112, 74, 255))): v[i, i:L-i] = v[L-1-i, i:L-i] = v[i:L-i, i] = v[i:L-i, L-1-i] = c_
+    H = [".gg...gg..", "gGGg.gGGg.", "gGGGgGGGGg", ".gGGrRGGg.", "..gRrrrg..", ".gGrrRGGg.", "gGGGgrGGGg", "gGGg.gGGGg", ".gg...ggg."]
+    ink = {"g": (38, 74, 48, 255), "G": (78, 134, 82, 255), "r": (188, 48, 52, 255), "R": (236, 104, 96, 255)}
+    for y0, x0, flip in ((1, 1, 1), (L-10, L-11, -1)):
+        for y, row in enumerate(H):
+            for x, ch in enumerate(row[::flip]):
+                if ch in ink: v[y0+y, x0+x] = ink[ch]
+    Image.fromarray(v).save(UI/"letter_paper.png")
+    # and signed by the other two
+    BIG = ["...##.##...", "...##.##...", "##.##.##.##", "##.......##", "##..###..##", "...#####...", "..#######..", "..#######..", "..###.###.."]; SMALL = ["..#.#..", "#.#.#.#", "#.....#", "..###..", ".#####.", ".##.##."]
+    w2 = np.zeros((16, 26, 4), np.uint8)
+    for art_, y0, x0 in ((BIG, 5, 15), (SMALL, 1, 1), (SMALL, 9, 5)):
+        for y, row in enumerate(art_):
+            for x, ch in enumerate(row):
+                if ch == "#": w2[y0+y, x0+x] = (122, 88, 62, 255)
+    Image.fromarray(w2).save(UI/"paws.png")
     sheet = Image.new("RGB", (AC*110+340, DN*110+10), (60, 62, 80)); sheet.paste(Image.fromarray(f), (AC*110+10, 5))
     for r in range(DN):
         for c in range(AC): p = Image.open(UI/f"piece_{c}_{r}.png").resize((100, 100)); sheet.paste(p, (c*110+5, r*110+5), p)

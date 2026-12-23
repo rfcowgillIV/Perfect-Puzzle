@@ -80,7 +80,17 @@ namespace PerfectPuzzle.EditorTools
                 importer.spriteImportMode = SpriteImportMode.Single;
             }
             else if (assetPath.StartsWith(JigsawRoot))
+            {
                 importer.spriteImportMode = SpriteImportMode.Single;
+                // Photographs of the rooms, more or less, and shown at any size at all.
+                if (file.StartsWith("room_")) importer.filterMode = FilterMode.Bilinear;
+                if (file.StartsWith("table_")) importer.spritePixelsPerUnit = 64f;
+                if (file.StartsWith("letter_"))
+                {
+                    importer.spriteBorder = new Vector4(14f, 14f, 14f, 14f);
+                    importer.spritePixelsPerUnit = 100f / 3f;
+                }
+            }
             else if (assetPath.StartsWith(UiRoot))
                 importer.spriteBorder = new Vector4(UiBorder, UiBorder, UiBorder, UiBorder);
         }

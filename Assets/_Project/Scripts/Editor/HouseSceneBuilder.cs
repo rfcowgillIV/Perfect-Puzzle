@@ -163,6 +163,17 @@ namespace PerfectPuzzle.EditorTools
                 Transform furniture = root.transform.Find("Room");
                 room.bookcase = new[] { furniture.Find("Bookcase"), furniture.Find("OnTop") };
                 if (room.bookcase.Any(b => b == null)) Debug.LogError("House: there is no bookcase to push at home.");
+
+                // Lying on the table once he has done it.
+                var done = new GameObject("Finished");
+                done.transform.SetParent(root.transform, false);
+                done.transform.localPosition = new Vector3(4f, 0.835f, 4.42f);
+                done.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                var flat = done.AddComponent<SpriteRenderer>();
+                flat.sprite = Cut("table_done");
+                flat.sharedMaterial = RenderPipelineSetup.SpriteMaterial;
+                flat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                room.finished = done;
             }
 
             if (h.Place == Place.Library)
@@ -347,7 +358,7 @@ namespace PerfectPuzzle.EditorTools
         /// </summary>
         private static void Plan(Transform canvas, HouseHud hud, Font font)
         {
-            RectTransform scrim = UiKit.MakePanel(canvas, "Plan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.08f, 0.90f));
+            RectTransform scrim = UiKit.MakePanel(canvas, "Plan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.08f, 0.96f));
             UiKit.StretchToParent(scrim, 0f);
             RectTransform g = UiKit.MakeGroup(scrim, "Rooms", 330f, 350f, 0.6f);
             Headline(g, "Heading", "The house", 72, new Vector2(0f, 280f), HouseInk);
@@ -360,17 +371,30 @@ namespace PerfectPuzzle.EditorTools
             };
             hud.rooms = at.Select(r =>
             {
-                Button b = SmallButton(g, $"Room_{r.place}", "", font, new Vector2(r.x, r.y), new Vector2(198f, 130f));
+                Button b = SmallButton(g, $"Room_{r.place}", "", font, new Vector2(r.x, r.y), new Vector2(202f, 136f));
+                // One he cannot go to is not one he cannot see.
+                ColorBlock c = b.colors;
+                c.disabledColor = Color.white;
+                b.colors = c;
+                Image picture = Picture(b.transform, "Picture", Cut($"room_{r.place.ToString().ToLowerInvariant()}"), new Vector2(0f, 14f), new Vector2(186f, 88.5f));
                 Text title = b.GetComponentInChildren<Text>();
-                title.fontSize = 22;
-                title.alignment = TextAnchor.UpperCenter;
+                title.fontSize = 19;
+                title.alignment = TextAnchor.MiddleCenter;
                 UnityEngine.Object.DestroyImmediate(title.GetComponent<ContentSizeFitter>());
-                Middle(title.rectTransform, new Vector2(0f, -4f), new Vector2(186f, 104f));
-                Text small = UiKit.MakeText(b.transform, "Note", "", font, 17, FontStyle.Italic, HouseInk);
+                Middle(title.rectTransform, new Vector2(0f, -46f), new Vector2(190f, 30f));
+                Edge(title, 0.7f);
+                Text small = UiKit.MakeText(b.transform, "Note", "", UiKit.HeadingFont, 60, FontStyle.Normal, new Color(0.42f, 0.46f, 0.60f));
                 UnityEngine.Object.DestroyImmediate(small.GetComponent<ContentSizeFitter>());
-                small.alignment = TextAnchor.LowerCenter;
-                Middle(small.rectTransform, new Vector2(0f, 2f), new Vector2(186f, 104f));
-                return new HouseHud.PlanRoom { place = r.place, button = b, title = title, note = small };
+                small.alignment = TextAnchor.MiddleCenter;
+                Middle(small.rectTransform, new Vector2(0f, 14f), new Vector2(186f, 88f));
+                Image piece = Picture(b.transform, "Found", Cut("counter"), new Vector2(76f, 40f), new Vector2(40f, 40f));
+                Shadow under = piece.gameObject.AddComponent<Shadow>();
+                under.effectColor = new Color(0f, 0f, 0f, 0.7f);
+                under.effectDistance = new Vector2(2f, -3f);
+                return new HouseHud.PlanRoom
+                {
+                    place = r.place, button = b, title = title, note = small, face = b.GetComponent<Image>(), picture = picture, piece = piece.gameObject
+                };
             }).ToArray();
 
             Text how = UiKit.MakeText(g, "How", "Tap a room you have been in to go straight there.", font, 20, FontStyle.Italic, new Color(0.68f, 0.68f, 0.72f));
@@ -443,6 +467,10 @@ namespace PerfectPuzzle.EditorTools
 
             RectTransform card = UiKit.MakePanel(scrim, "Card", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 560f), new Color(0.96f, 0.92f, 0.82f));
             card.pivot = new Vector2(0.5f, 0.5f);
+            Image paper = card.GetComponent<Image>();
+            paper.sprite = Cut("letter_paper");
+            paper.type = Image.Type.Sliced;
+            paper.color = Color.white;
             card.gameObject.AddComponent<FitToCanvas>();
             Text words = UiKit.MakeText(card, "Words", HouseText.Letter, UiKit.HeadingFont, 40, FontStyle.Normal, new Color(0.24f, 0.16f, 0.20f));
             words.alignment = TextAnchor.UpperLeft;
@@ -452,6 +480,7 @@ namespace PerfectPuzzle.EditorTools
             var fit = card.gameObject.AddComponent<LetterFit>();
             fit.words = words;
             fit.close = close.GetComponent<RectTransform>();
+            fit.paws = Picture(card, "Paws", Cut("paws"), Vector2.zero, new Vector2(104f, 64f)).rectTransform;
             room.letter = scrim.gameObject;
             room.letterText = words;
             room.letterClose = close;

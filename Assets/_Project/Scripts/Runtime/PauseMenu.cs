@@ -190,10 +190,16 @@ namespace PerfectPuzzle.Runtime
                     return;
                 }
 
-                if (_paused) Resume();
-                else Pause();
+                if (_paused) { Resume(); return; }
+
+                // Something of the scene's own is open on top of it, and it is that he wants out of.
+                if (k.escapeKey.wasPressedThisFrame && BackOut != null && BackOut()) return;
+                Pause();
             }
         }
+
+        /// <summary>Set by a scene with something Escape should shut first. True if it did.</summary>
+        public static System.Func<bool> BackOut;
 
         /// <summary>
         /// Points a slider at one of the mix levels and keeps its readout in

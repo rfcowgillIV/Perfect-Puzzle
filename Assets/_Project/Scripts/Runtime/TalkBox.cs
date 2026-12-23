@@ -40,8 +40,14 @@ namespace PerfectPuzzle.Runtime
         private readonly Queue<Page> _pages = new Queue<Page>();
         private Action _then;
         private string _full = "";
-        private float _openedAt;
+        private float _openedAt, _closedAt = -1f;
         private float _floor = float.NaN;
+
+        /// <summary>
+        /// Just shut. The press that shut it, or one more from somebody in a
+        /// hurry, is not a wish to read the whole thing again.
+        /// </summary>
+        public bool JustShut => Time.unscaledTime - _closedAt < 0.35f;
 
         private void Awake()
         {
@@ -86,6 +92,7 @@ namespace PerfectPuzzle.Runtime
         private void Close()
         {
             panel.SetActive(false);
+            _closedAt = Time.unscaledTime;
             VoicePlayer.Silence();
             if (player != null) player.enabled = true;
 

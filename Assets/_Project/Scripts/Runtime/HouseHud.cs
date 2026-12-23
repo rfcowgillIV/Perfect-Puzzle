@@ -17,6 +17,8 @@ namespace PerfectPuzzle.Runtime
             public House.Place place;
             public Button button;
             public Text title, note;
+            public Image face, picture;
+            public GameObject piece;
         }
 
         public Button piecesButton;
@@ -34,6 +36,8 @@ namespace PerfectPuzzle.Runtime
         public Action<House.Place> Travel;
         public Action<bool> PlanOpen;
 
+        private static readonly Color Face = new Color(0.27f, 0.31f, 0.42f), HereFace = new Color(0.93f, 0.70f, 0.30f);
+        private static readonly Color Unlit = new Color(0.09f, 0.10f, 0.16f);
         private static readonly Color Missing = new Color(0.05f, 0.06f, 0.10f, 0.55f);
         private House.Place _here;
         private float _nameLeft, _bannerLeft, _pop;
@@ -83,10 +87,12 @@ namespace PerfectPuzzle.Runtime
                     bool library = r.place == House.Place.Library, been = House.HasBeenIn(r.place), here = r.place == _here;
                     r.button.gameObject.SetActive(!library || House.BookcaseOpen);
                     r.button.interactable = been && !here;
-                    r.title.text = been || here ? House.NameOf(r.place) : "?";
-                    r.note.text = here ? "you are here" : !been ? "not been in yet"
-                        : library ? "" : House.Has(r.place) ? "found it" : r.place == House.Place.Home ? "" : "still looking";
-                    r.note.color = House.Has(r.place) ? new Color(1f, 0.83f, 0.42f) : new Color(0.72f, 0.74f, 0.82f);
+                    r.title.text = been || here ? House.NameOf(r.place) : "";
+                    r.note.text = been || here ? "" : "?";
+                    // Nobody has put the light on in the ones he has not been in.
+                    r.picture.color = been || here ? Color.white : Unlit;
+                    r.face.color = here ? HereFace : Face;
+                    r.piece.SetActive(!library && House.Has(r.place));
                 }
                 plan.transform.SetAsLastSibling();
             }

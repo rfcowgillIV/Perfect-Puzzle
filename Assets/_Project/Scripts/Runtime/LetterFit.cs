@@ -11,9 +11,10 @@ namespace PerfectPuzzle.Runtime
     {
         public Text words;
         public RectTransform close;
+        public RectTransform paws;          // the other two have signed it, down in the corner
 
         private const int Largest = 40, Smallest = 20;
-        private const float Side = 56f, Top = 48f, Between = 30f, Below = 36f;
+        private const float Side = 68f, Top = 60f, Between = 30f, Below = 44f;
         private Vector2 _fittedTo;
         private string _fittedWords;
 
@@ -39,6 +40,8 @@ namespace PerfectPuzzle.Runtime
             words.rectTransform.sizeDelta = new Vector2(inside, h);
             words.rectTransform.anchoredPosition = new Vector2(0f, tall / 2f - Top - h / 2f);
             close.anchoredPosition = new Vector2(0f, -tall / 2f + Below + close.sizeDelta.y / 2f);
+            if (paws != null)
+                paws.anchoredPosition = new Vector2(wide / 2f - Side - paws.sizeDelta.x / 2f, -tall / 2f + Below + close.sizeDelta.y + Between + paws.sizeDelta.y / 2f - 12f);
         }
     }
 }

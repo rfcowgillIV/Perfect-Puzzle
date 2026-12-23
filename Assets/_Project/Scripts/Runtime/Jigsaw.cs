@@ -52,6 +52,9 @@ namespace PerfectPuzzle.Runtime
             LateUpdate();
         }
 
+        /// <summary>Put down for now, unless it has just been finished, when it closes by itself.</summary>
+        public void Leave() { if (!_done) Show(false); }
+
         public static Vector2 HomeOf(int column, int row) =>
             new Vector2((column - (Across - 1) / 2f) * Cell, ((Down - 1) / 2f - row) * Cell);
 
@@ -86,7 +89,10 @@ namespace PerfectPuzzle.Runtime
             board.localScale = Vector3.one * size;
             board.anchoredPosition = tall ? new Vector2(0f, tray * size / 2f) : new Vector2(-(tray + 60f) * size / 2f, 6f);
 
-            // Dealt the same way every time, and not in order.
+            // Dealt the same way every time, and not in order. They are drawn
+            // small in the tray, so that none of them is lying on another, and
+            // full size as soon as one is picked up.
+            float small = tall ? 0.8f : 0.7f;
             int[] deal = { 3, 6, 1, 4, 0, 5, 2 };
             for (int i = 0; i < loose.Length; i++)
             {
@@ -94,8 +100,8 @@ namespace PerfectPuzzle.Runtime
                 int k = deal[i % deal.Length];
                 Vector2 at = tall
                     ? new Vector2((k % 4 - 1.5f + (k > 3 ? 0.5f : 0f)) * Cell * 1.02f, -h / 2f - Cell * (0.78f + k / 4 * 1.14f))
-                    : new Vector2(w / 2f + Cell * (0.95f + k % 2 * 1.16f), (1.2f - k / 2 * 0.8f) * Cell);
-                p.Deal(at, _dealt && p.Moved);
+                    : new Vector2(w / 2f + Cell * (0.95f + k % 2 * 1.16f), (1.26f - k / 2 * 0.86f) * Cell);
+                p.Deal(at, small, _dealt && p.Moved);
             }
             _dealt = true;
         }
