@@ -373,6 +373,7 @@ def solids():
     tex("plaster", paint(0.42+(noise(32, 32, 8, 8, 16)-0.5)*0.2, WALNUT, 0.3))
 
 # ---------------------------------------------------------------- geometry
+HALOS = []                      # every flame, found as it is built
 GROUPS = []; OCC = []          # OCC: world boxes that block light, and whose they are
 OWNER = []
 class Group:
@@ -399,6 +400,8 @@ class Group:
     def box(s, t, cx, y0, cz, w, h, d, front=None, top=None, side=None, grain="x", occ=True, cut=0, skip=""):
         """A box standing on y0. front/top/side may name an atlas region."""
         x0, x1, z0, z1, y1 = cx-w/2, cx+w/2, cz-d/2, cz+d/2, y0+h
+        if t == "glow":
+            p = s.place((cx, y0+h/2, cz)); HALOS.append(dict(x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), r=round(.34+2.4*min(max(w, d), h), 3)))
         W, H = TEX[t]["w"], TEX[t]["h"]; ox, oy = R.randrange(W), R.randrange(H)
         def uv(a, b, vertical):
             if ("y" in grain) == vertical: return [((ox+u*PPU)/W, (oy+v*PPU)/H) for u, v in ((0, 0), (a, 0), (a, b), (0, b))]
@@ -546,7 +549,7 @@ def furnish():
     for sx, hh in ((-0.82, 0.30), (-0.68, 0.20), (0.80, 0.26)):
         g.box("brass", sx, 1.27, -0.20, 0.13, 0.04, 0.13); g.box("wax", sx, 1.31, -0.20, 0.07, hh, 0.07); g.box("glow", sx, 1.32+hh, -0.20, 0.045, 0.09, 0.045, occ=False)
     books(g, 0.28, 0.66, 1.27, -0.18, depth=0.20, gaps=False)
-    g.solid(0, 0, 2.0, 0.66); g.solid(0, -0.45, 2.0, 0.42, 0.3)
+    g.solid(0, 0, 2.0, 0.66); g.solid(0, -0.45, 2.0, 0.42)          # waist high to him: low enough and he climbs it
     g = Group("LogBasket", 7.72, 6.95); g.box("wood_dark", 0, 0, 0, 0.42, 0.26, 0.36)
     for k in range(4): g.box("oak", -0.13+k*0.09, 0.22+(k % 2)*0.05, 0, 0.08, 0.10, 0.44)
     g.solid(0, 0, 0.42, 0.36)
@@ -653,7 +656,7 @@ def bake(kit="study", walls=STUDY_WALLS, loose=()):
                     c.append(round(1.0 if TEX[t]["emit"] >= 1 else ao(p, N, lo, hi, who), 3))
             tris += len(quads)*2; subs.append(dict(tex=t, v=v, n=[round(float(q), 3) for q in n], uv=uv, ao=c))
         out.append(dict(name=g.name, x=g.x, z=g.z, subs=subs, solids=[dict(zip(("x", "y", "z", "w", "h", "d"), map(lambda q: round(q, 4), s))) for s in g.solids]))
-    (OUT/f"{kit}_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out), separators=(",", ":")))
+    (OUT/f"{kit}_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out, halos=HALOS), separators=(",", ":")))
     print(f"{len(TEX)} textures, {len(out)} groups, {tris} triangles, {(OUT/f'{kit}_kit.json').stat().st_size//1024} KB")
 
 if __name__ == "__main__":

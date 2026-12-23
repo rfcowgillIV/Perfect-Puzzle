@@ -1209,6 +1209,12 @@ namespace PerfectPuzzle.EditorTools
                     new Vector3(2.0f, 0.02f, 4.0f), new Vector3(3.9f, 0.02f, 4.0f),
                     new Vector3(2.7f, 3.2f, 7.3f), new Vector3(1.3f, 3.2f, 7.3f)
                 });
+                RoomKit.AddMoonPool(shell, StudyFolder, new Color(0.40f, 0.60f, 1f), 0.10f, new[]
+                {
+                    new Vector3(2.75f, 0.02f, 3.7f), new Vector3(3.95f, 0.02f, 3.7f),
+                    new Vector3(3.15f, 0.02f, 6.3f), new Vector3(1.95f, 0.02f, 6.3f)
+                }, 3, 4);
+                RoomKit.AddSparks(shell, new Vector3(9f, 0.35f, 6.95f), DustMaterial());
             }
         };
 

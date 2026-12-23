@@ -67,6 +67,10 @@ namespace PerfectPuzzle.Runtime
         /// <summary>Where a tap sent him, in world space. Null when not walking to anything.</summary>
         private Vector3? _walkingTo;
 
+        /// <summary>The corners between here and there, and which he is on.</summary>
+        private System.Collections.Generic.List<Vector3> _route = new System.Collections.Generic.List<Vector3>();
+        private int _leg;
+
         /// <summary>
         /// Who he set off to talk to, when the tap was on a character rather
         /// than on the floor. Null when the walk was just a walk.
@@ -274,11 +278,18 @@ namespace PerfectPuzzle.Runtime
             }
 
             Vector3 here = transform.position;
-            Vector3 to = _walkingTo.Value - here;
+            bool lastLeg = _leg >= _route.Count - 1;
+            Vector3 to = (_leg < _route.Count ? _route[_leg] : _walkingTo.Value) - here;
             to.y = 0f;
 
             float distance = to.magnitude;
-            if (distance < 0.12f)
+            if (distance < 0.12f && !lastLeg)
+            {
+                _leg++;   // round the corner; on to the next one
+                to = _route[_leg] - here;
+                to.y = 0f;
+            }
+            else if (distance < 0.12f)
             {
                 _walkingTo = null;
                 _walkingToTalk = null;
@@ -292,9 +303,10 @@ namespace PerfectPuzzle.Runtime
             // a detective told to cross to the fireplace walks into the side
             // of the table and pushes at it forever.
             //
-            // No pathfinding: these rooms are eleven tiles wide with furniture
-            // round the edges, and A* over that is machinery to solve a
-            // problem a sidestep solves. When he stops making ground he tries
+            // FloorRoute now plans the way round before he sets off. This used
+            // to be the whole answer, back when no prop was wider than he is,
+            // and it stays as the fallback for anything the plan did not see
+            // coming. When he stops making ground he tries
             // his heading turned aside - a narrow angle first, then wider -
             // committing to one side per attempt rather than jittering between
             // two, and gives up after about two and a half seconds, which is
@@ -477,6 +489,9 @@ namespace PerfectPuzzle.Runtime
         private void GoTo(Vector3 point)
         {
             _walkingTo = point;
+            _leg = 0;
+            _route = FloorRoute.Find(transform.position, point,
+                                     _controller != null ? _controller.radius + 0.01f : 0.29f, _controller);
             _stuckFor = 0f;
             _lastPosition = transform.position + Vector3.one;   // not "arrived"
         }

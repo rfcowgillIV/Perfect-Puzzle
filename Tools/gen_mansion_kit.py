@@ -289,6 +289,6 @@ def grounds():
         for k in range(4): fir_tier(t, 0, y+(.32+k*.62)*s, 0, (.92-k*.20)*s, .95*s, "fir")
 
 if __name__ == "__main__":
-    textures(); K.GROUPS.clear(); K.OCC.clear(); K.OWNER.clear()
+    textures(); K.GROUPS.clear(); K.OCC.clear(); K.OWNER.clear(); K.HALOS.clear()
     structure(); facade(); rooms(); greenhouse(); grounds()
     K.bake("mansion", walls=((1, -.42),), loose=("door_",))

@@ -19,7 +19,8 @@ namespace PerfectPuzzle.EditorTools
     /// </summary>
     public static class RoomKit
     {
-        [Serializable] private class Kit { public Tex[] textures; public Group[] groups; }
+        [Serializable] private class Kit { public Tex[] textures; public Group[] groups; public Halo[] halos; }
+        [Serializable] private class Halo { public float x, y, z, r; }
         [Serializable] private class Tex { public string name; public int w, h; public bool normal, cutout; public float emit; }
         [Serializable] private class Group { public string name; public float x, z; public Sub[] subs; public Solid[] solids; }
         [Serializable] private class Sub { public string tex; public float[] v, uv, ao, n; }
@@ -82,6 +83,7 @@ namespace PerfectPuzzle.EditorTools
                 }
             }
 
+            AddHalos(shell, folder, kit.halos);
             AssetDatabase.SaveAssets();
             Debug.Log($"[CI] Room kit: {kitName} built, {kit.groups.Length} pieces, " +
                       $"{triangles} triangles, {solids} solid.");
@@ -165,6 +167,114 @@ namespace PerfectPuzzle.EditorTools
             return made;
         }
 
+        /// <summary>One mesh for every flame in the room. See GlowHalo.shader.</summary>
+        private static void AddHalos(Transform parent, string folder, Halo[] halos)
+        {
+            if (halos == null || halos.Length == 0) return;
+            Material mat = Glow("PerfectPuzzle/Glow Halo", $"{folder}/Materials/halo.mat",
+                                new Color(1f, 0.62f, 0.28f), 0.30f);
+            if (mat == null) return;
+
+            var v = new List<Vector3>(); var uv = new List<Vector2>();
+            var size = new List<Vector2>(); var tris = new List<int>();
+            foreach (Halo h in halos)
+            {
+                int a = v.Count;
+                for (int i = 0; i < 4; i++)
+                {
+                    v.Add(new Vector3(h.x, h.y, h.z));
+                    uv.Add(new Vector2(i == 1 || i == 2 ? 1f : 0f, i >= 2 ? 1f : 0f));
+                    size.Add(new Vector2(h.r, 0f));
+                }
+                tris.AddRange(new[] { a, a + 2, a + 1, a, a + 3, a + 2 });
+            }
+
+            var mesh = new Mesh { name = "Halos" };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, size); mesh.SetTriangles(tris, 0);
+            // All four corners of each start in one place, so the real bounds
+            // are nothing and Unity would cull the lot. Say how big it gets.
+            mesh.RecalculateBounds();
+            Bounds b = mesh.bounds; b.Expand(3f); mesh.bounds = b;
+
+            var go = new GameObject("Halos");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        private static Material Glow(string shaderName, string path, Color colour, float strength)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) { Debug.LogError($"Room kit: shader '{shaderName}' is missing."); return null; }
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
+            mat.shader = shader;
+            mat.SetColor("_Tint", colour);
+            mat.SetFloat("_Strength", strength);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        /// <summary>
+        /// Moonlight through a window, lying on the floor pane by pane.
+        /// Corners run near left, near right, far right, far left.
+        /// </summary>
+        public static void AddMoonPool(Transform parent, string folder, Color colour, float strength,
+                                       Vector3[] c, int across, int down)
+        {
+            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/moonpool.mat", colour, strength);
+            if (mat == null) return;
+            mat.SetFloat("_Flat", 1f);
+
+            Vector3 At(float u, float w) =>
+                Vector3.Lerp(Vector3.Lerp(c[0], c[1], u), Vector3.Lerp(c[3], c[2], u), w);
+            const float Bar = 0.06f;
+            for (int i = 0; i < across; i++)
+                for (int j = 0; j < down; j++)
+                {
+                    float u0 = (i + Bar) / across, u1 = (i + 1 - Bar) / across;
+                    float w0 = (j + Bar) / down, w1 = (j + 1 - Bar) / down;
+                    Card($"Moon_{i}_{j}", parent, mat, new[] { At(u0, w0), At(u1, w0), At(u1, w1), At(u0, w1) });
+                }
+        }
+
+        /// <summary>Sparks going up the chimney. A dozen at a time.</summary>
+        public static void AddSparks(Transform parent, Vector3 at, Material additive)
+        {
+            var go = new GameObject("Sparks");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            var ps = go.AddComponent<ParticleSystem>();
+
+            ParticleSystem.MainModule main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.034f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.72f, 0.25f), new Color(1f, 0.42f, 0.12f));
+            main.maxParticles = 24;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = ps.emission;
+            emission.rateOverTime = 9f;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(0.6f, 0.05f, 0.2f);
+            shape.rotation = new Vector3(-90f, 0f, 0f);   // up, not into the room
+            ParticleSystem.NoiseModule noise = ps.noise;
+            noise.enabled = true; noise.strength = 0.25f; noise.frequency = 0.9f;
+            ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
+
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = additive;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
         /// <summary>The fire itself: one card, eight frames.</summary>
         public static void AddFlames(Transform parent, string folder, Vector3 centre, Vector2 size)
         {
@@ -182,15 +292,8 @@ namespace PerfectPuzzle.EditorTools
         /// <summary>Corners in order: floor left, floor right, window right, window left.</summary>
         public static void AddShaft(Transform parent, string folder, Color colour, float strength, Vector3[] corners)
         {
-            Shader shader = Shader.Find("PerfectPuzzle/Light Shaft");
-            if (shader == null) { Debug.LogError("Room kit: the light shaft shader is missing."); return; }
-
-            string path = $"{folder}/Materials/shaft.mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
-            mat.SetColor("_Tint", colour);
-            mat.SetFloat("_Strength", strength);
-            EditorUtility.SetDirty(mat);
+            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/shaft.mat", colour, strength);
+            if (mat == null) return;
             Card("MoonShaft", parent, mat, corners);
         }
 
