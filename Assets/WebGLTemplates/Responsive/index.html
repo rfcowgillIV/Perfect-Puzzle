@@ -5,7 +5,19 @@
     <!-- viewport-fit=cover is what lets the page reach under a phone's
          rounded corners and island; Unity then reports a real safe area. -->
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>{{{ PRODUCT_NAME }}}</title>
+    <title>The Perfect Puzzle</title>
+
+    <!-- What a phone shows when somebody is sent the link. These have to be
+         whole addresses, because it is not a browser that reads them. -->
+    <meta name="description" content="A small detective game about what makes a good puzzle.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="The Perfect Puzzle">
+    <meta property="og:description" content="A small detective game about what makes a good puzzle.">
+    <meta property="og:url" content="https://rfcowgilliv.github.io/Perfect-Puzzle/">
+    <meta property="og:image" content="https://rfcowgilliv.github.io/Perfect-Puzzle/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Added to the Home Screen, the game opens without Safari's address bar
          and tab strip, which on a phone in landscape were eating roughly a
@@ -93,21 +105,40 @@
         cursor: pointer;
       }
 
-      #unity-loading {
+      /* While it loads: a picture of the house, going in a piece at a time. */
+      #loading-screen {
         position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 16px;
+        box-sizing: border-box;
+        background: #12101a;
+        transition: opacity 0.6s ease;
+      }
+
+      #loading-screen.done { opacity: 0; pointer-events: none; }
+
+      #loading-jigsaw { width: min(90vw, 640px, 108vh); aspect-ratio: 16 / 9; display: block; }
+
+      #unity-loading {
         color: #d8d2c8;
         font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
         letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
       }
     </style>
   </head>
   <body>
     <div id="unity-container">
       <canvas id="unity-canvas" tabindex="-1"></canvas>
-      <div id="unity-loading">Loading&hellip;</div>
+      <div id="loading-screen">
+        <canvas id="loading-jigsaw" width="960" height="540" role="img" aria-label="A jigsaw of a house in the snow"></canvas>
+        <div id="unity-loading" role="status">Loading&hellip;</div>
+      </div>
       <div id="install-hint">
         <span>For the whole screen: Share, then <b>Add to Home Screen</b>.</span>
         <button type="button" id="install-hint-close">Got it</button>
@@ -147,8 +178,93 @@
       window.addEventListener("resize", matchCanvasToWindow);
       window.addEventListener("orientationchange", matchCanvasToWindow);
 
+      // The house, as a jigsaw of twelve, with a piece going in for every
+      // twelfth of the way there. It is the only thing on the page for the
+      // half minute the first visit takes.
+      var jigsaw = (function () {
+        var board = document.querySelector("#loading-jigsaw"), g = board.getContext("2d");
+        var COLS = 4, ROWS = 3, M = 36, W = (board.width - 2 * M) / COLS, H = (board.height - 2 * M) / ROWS;
+        var ORDER = [0, 3, 8, 11, 1, 7, 4, 10, 2, 9, 6, 5];
+        var picture = new Image(), landed = [], ready = false, running = false;
+        picture.onload = function () { ready = true; draw(); };
+        picture.src = "loading.jpg";
+
+        // Which way each join bulges: across a column edge, then a row edge.
+        function across(c, r) { return (c * 3 + r) % 2 ? 1 : -1; }
+        function down(c, r) { return (c + r * 3) % 2 ? 1 : -1; }
+
+        // One side, from the corner the pen is on, with a knob in the middle.
+        function side(x1, y1, x2, y2, bulge) {
+          if (!bulge) { g.lineTo(x2, y2); return; }
+          var dx = x2 - x1, dy = y2 - y1, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, k = Math.min(W, H) * bulge;
+          function at(t, out) { return [x1 + dx * 0.5 + ux * t * Math.abs(k) + uy * out * k, y1 + dy * 0.5 + uy * t * Math.abs(k) - ux * out * k]; }
+          function curve(a, b, c) { g.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]); }
+          var neck = at(-0.09, 0.02);
+          g.lineTo(neck[0], neck[1]);
+          curve(at(-0.05, 0.08), at(-0.16, 0.10), at(-0.14, 0.17));
+          curve(at(-0.11, 0.27), at(0.11, 0.27), at(0.14, 0.17));
+          curve(at(0.16, 0.10), at(0.05, 0.08), at(0.09, 0.02));
+          g.lineTo(x2, y2);
+        }
+
+        function outline(c, r) {
+          var x = M + c * W, y = M + r * H;
+          g.beginPath();
+          g.moveTo(x, y);
+          side(x, y, x + W, y, r ? -down(c, r - 1) : 0);
+          side(x + W, y, x + W, y + H, c < COLS - 1 ? across(c, r) : 0);
+          side(x + W, y + H, x, y + H, r < ROWS - 1 ? down(c, r) : 0);
+          side(x, y + H, x, y, c ? -across(c - 1, r) : 0);
+          g.closePath();
+        }
+
+        function draw() {
+          var now = performance.now(), moving = false;
+          g.clearRect(0, 0, board.width, board.height);
+          for (var i = 0; i < COLS * ROWS; i++) {
+            outline(i % COLS, Math.floor(i / COLS));
+            g.fillStyle = "#1f1b2c"; g.fill();
+            g.strokeStyle = "#39324a"; g.lineWidth = 2; g.stroke();
+          }
+          if (ready) landed.forEach(function (when, k) {
+            var t = Math.max(0, Math.min(1, (now - when) / 420)), ease = 1 - Math.pow(1 - t, 3), i = ORDER[k];
+            if (t < 1) moving = true;
+            g.save();
+            g.globalAlpha = ease;
+            g.translate(0, (1 - ease) * -26);
+            outline(i % COLS, Math.floor(i / COLS));
+            g.save(); g.clip(); g.drawImage(picture, M, M, board.width - 2 * M, board.height - 2 * M); g.restore();
+            g.strokeStyle = "rgba(10, 8, 24, 0.55)"; g.lineWidth = 2; g.stroke();
+            g.restore();
+          });
+          running = moving;
+          if (moving) requestAnimationFrame(draw);
+        }
+
+        draw();
+        return function (part) {
+          var want = Math.min(COLS * ROWS, Math.floor(part * COLS * ROWS + 0.001));
+          while (landed.length < want) landed.push(performance.now() + (want - landed.length - 1) * 90);
+          if (!running) { running = true; requestAnimationFrame(draw); }
+        };
+      })();
+
+      function showProgress(part) {
+        loading.textContent = "Loading " + Math.round(part * 100) + "%";
+        jigsaw(part);
+      }
+
+      function showGame() {
+        var screen = document.querySelector("#loading-screen");
+        jigsaw(1);
+        loading.textContent = "";
+        setTimeout(function () { screen.classList.add("done"); }, 350);
+        setTimeout(function () { screen.remove(); }, 1100);
+        matchCanvasToWindow();
+      }
+
       // The hint is for one case only: an iPhone or iPad, in Safari, not yet
-       // added to the Home Screen. Chrome and Firefox on iOS have no Add to
+      // added to the Home Screen. Chrome and Firefox on iOS have no Add to
       // Home Screen, so offering it there would be a dead end.
       (function offerInstall() {
         var hint = document.querySelector("#install-hint");
@@ -179,12 +295,7 @@
       var script = document.createElement("script");
       script.src = "Build/{{{ LOADER_FILENAME }}}";
       script.onload = function () {
-        createUnityInstance(canvas, config, function (progress) {
-          loading.textContent = "Loading " + Math.round(progress * 100) + "%";
-        }).then(function () {
-          loading.style.display = "none";
-          matchCanvasToWindow();
-        }).catch(function (message) {
+        createUnityInstance(canvas, config, showProgress).then(showGame).catch(function (message) {
           loading.textContent = message;
         });
       };
