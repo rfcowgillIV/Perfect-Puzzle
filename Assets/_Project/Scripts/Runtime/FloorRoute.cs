@@ -32,10 +32,11 @@ namespace PerfectPuzzle.Runtime
         /// Empty when he is somewhere the grid does not cover, which means
         /// "walk straight there", exactly as before.
         /// </summary>
-        public static List<Vector3> Find(Vector3 from, Vector3 to, float radius, Collider self)
+        public static List<Vector3> Find(Vector3 from, Vector3 to, float radius, Collider self,
+                                         Vector3? round = null)
         {
             var route = new List<Vector3>();
-            if (Clear(from, to, radius, self)) { route.Add(to); return route; }
+            if (Clear(from, to, radius, self, round)) { route.Add(to); return route; }
 
             int start = Index(from), count = Wide * Deep;
             if (start < 0) return route;
@@ -48,7 +49,7 @@ namespace PerfectPuzzle.Runtime
             {
                 cost[i] = float.MaxValue;
                 via[i] = -1;
-                open[i] = Fits(At(i, from.y), radius, self);
+                open[i] = Fits(At(i, from.y), radius, self, round);
             }
             open[start] = true;   // he is standing there, whatever the maths says
             cost[start] = 0f;
@@ -108,7 +109,7 @@ namespace PerfectPuzzle.Runtime
             {
                 int far = i0;
                 for (int j = cells.Count - 1; j > i0; j--)
-                    if (Clear(stand, cells[j], radius, self)) { far = j; break; }
+                    if (Clear(stand, cells[j], radius, self, round)) { far = j; break; }
                 route.Add(cells[far]);
                 stand = cells[far];
                 i0 = far + 1;
@@ -130,21 +131,27 @@ namespace PerfectPuzzle.Runtime
             return Mathf.Sqrt(x * x + z * z);
         }
 
-        private static bool Fits(Vector3 p, float radius, Collider self)
+        /// <summary>
+        /// Room to stand here? <paramref name="round"/> is somebody to keep
+        /// clear of who is not solid, which is everyone but the player.
+        /// </summary>
+        public static bool Fits(Vector3 p, float radius, Collider self, Vector3? round = null)
         {
+            if (round.HasValue && Gap(p, round.Value) < radius + 0.28f) return false;
             int n = Physics.OverlapSphereNonAlloc(p, radius, Hits, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
                 if (Hits[i] != null && Hits[i] != self) return false;
             return true;
         }
 
-        private static bool Clear(Vector3 a, Vector3 b, float radius, Collider self)
+        /// <summary>Could he walk from one to the other in a straight line?</summary>
+        public static bool Clear(Vector3 a, Vector3 b, float radius, Collider self, Vector3? round = null)
         {
             b.y = a.y;
             float length = Vector3.Distance(a, b);
             int steps = Mathf.Max(1, Mathf.CeilToInt(length / 0.12f));
             for (int i = 1; i <= steps; i++)
-                if (!Fits(Vector3.Lerp(a, b, i / (float)steps), radius, self)) return false;
+                if (!Fits(Vector3.Lerp(a, b, i / (float)steps), radius, self, round)) return false;
             return true;
         }
     }

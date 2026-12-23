@@ -31,6 +31,15 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Walk frames per second.")]
         public float frameRate = 8f;
 
+        [Header("Down on one knee, for the dogs")]
+        public Sprite[] kneelLeft;
+        public Sprite[] kneelRight;
+        public Sprite[] kneelLowLeft;
+        public Sprite[] kneelLowRight;
+
+        private Sprite[] _kneeling;
+        private float _kneelTime;
+
         [Header("Interaction")]
         public CaseRunner caseRunner;
         [Tooltip("How close the detective must be to examine something.")]
@@ -81,6 +90,11 @@ namespace PerfectPuzzle.Runtime
 
         private NpcController _walkingToTalk;
 
+        /// <summary>Who he is on his way over to, so that a dog can wait for him.</summary>
+        public NpcController Approaching => _walkingToTalk;
+
+        public bool Walking => _walkingTo != null;
+
         // Stuck watchdog. Being unable to move is the one failure that ends a
         // playthrough, and from a screenshot it looks identical to a player
         // who simply is not pressing anything. So the game says so itself.
@@ -106,6 +120,14 @@ namespace PerfectPuzzle.Runtime
 
             Vector2 input = ReadMoveInput();
 
+            // Any key or tap gets him up again. A pose nobody can leave is a
+            // cutscene, and this is a man petting a dog.
+            if (_kneeling != null)
+            {
+                if (input.sqrMagnitude > 0.0001f || TappedTheRoom()) GetUp();
+                else { StrokeOnce(); return; }
+            }
+
             // Keys win. A tap sets a destination and the detective walks to
             // it on his own; the moment a key goes down the player is driving
             // again and the destination is abandoned mid-stride. The iPad has
@@ -125,6 +147,46 @@ namespace PerfectPuzzle.Runtime
             FindNearestInteractable();
             HandleExamine();
             HandleTap();
+        }
+
+        public bool Kneeling => _kneeling != null;
+
+        /// <summary>Gets down on one knee, a hand out to one side, high for a head or low for a belly.</summary>
+        public void Kneel(bool toHisRight, bool low)
+        {
+            Sprite[] pose = toHisRight ? (low ? kneelLowRight : kneelRight) : (low ? kneelLowLeft : kneelLeft);
+            if (pose == null || pose.Length == 0) return;
+            _walkingTo = null;
+            _walkingToTalk = null;
+            _kneeling = pose;
+            _kneelTime = 0f;
+            CurrentFacing = toHisRight ? Facing.Right : Facing.Left;
+            spriteRenderer.sprite = pose[0];
+        }
+
+        public void GetUp() => _kneeling = null;
+
+        private void StrokeOnce()
+        {
+            _kneelTime += Time.deltaTime;
+            spriteRenderer.sprite = _kneeling[(int)(_kneelTime * 3.6f) % _kneeling.Length];
+        }
+
+        private static bool TappedTheRoom()
+        {
+            Pointer pointer = Pointer.current;
+            return pointer != null && pointer.press.wasPressedThisFrame &&
+                   (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject());
+        }
+
+        /// <summary>A few steps to an exact spot. False if he does not fit there.</summary>
+        public bool StepTo(Vector3 spot)
+        {
+            float r = _controller != null ? _controller.radius + 0.01f : 0.29f;
+            if (!FloorRoute.Fits(new Vector3(spot.x, transform.position.y, spot.z), r, _controller)) return false;
+            _walkingToTalk = null;
+            GoTo(spot);
+            return true;
         }
 
         /// <summary>
@@ -518,8 +580,11 @@ namespace PerfectPuzzle.Runtime
         {
             const float reach = 0.7f;
 
+            // A dog is a small thing that moves, and a finger is neither.
+            const float petReach = 1.0f;
+
             NpcController best = null;
-            float bestDistance = reach * reach;
+            float bestDistance = float.MaxValue;
 
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
@@ -528,7 +593,8 @@ namespace PerfectPuzzle.Runtime
                 float dz = at.z - point.z;
                 float d = dx * dx + dz * dz;
 
-                if (d > bestDistance) continue;
+                float within = npc.isPet ? petReach : reach;
+                if (d > within * within || d > bestDistance) continue;
                 bestDistance = d;
                 best = npc;
             }
@@ -642,12 +708,17 @@ namespace PerfectPuzzle.Runtime
                 clue = candidate;
             }
 
+            // People first. Two dogs at his heels must not come between him
+            // and the one conversation this room is for, so a dog only counts
+            // when there is nobody else in reach.
             float bestNpc = reach;
             NpcController person = null;
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
                 float d = FloorDistanceSquared(npc.transform.position);
-                if (d > bestNpc) continue;
+                if (d > reach) continue;
+                if (person != null && npc.isPet && !person.isPet) continue;
+                if (d > bestNpc && !(person != null && person.isPet && !npc.isPet)) continue;
 
                 bestNpc = d;
                 person = npc;

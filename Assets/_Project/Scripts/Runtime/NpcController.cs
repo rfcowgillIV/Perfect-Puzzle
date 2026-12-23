@@ -27,6 +27,10 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("True for the character who puts this case's puzzle to the player.")]
         public bool asksTheQuestion;
 
+        [Tooltip("A dog. It moves itself, it is petted rather than talked to, and it never " +
+                 "gets between the player and somebody with something to say.")]
+        public bool isPet;
+
         [Header("Voice")]
         [Tooltip("The blip played as this character's lines type out.")]
         public AudioClip voice;
@@ -69,6 +73,8 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            if (isPet) return;   // Dog has him
+
             Bob();
             FacePlayer();
         }

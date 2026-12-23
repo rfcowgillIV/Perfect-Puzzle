@@ -158,9 +158,8 @@ namespace PerfectPuzzle.EditorTools
             public bool Asks;
 
             /// <summary>
-            /// What the walk-up prompt says. "Talk to" for people; the dogs
-            /// get "Say hello to", because you do not talk to a chihuahua,
-            /// you address him.
+            /// What the walk-up prompt says. "Talk to" for people, "Pet" for
+            /// the two who would rather that.
             /// </summary>
             public string ExamineVerb;
 
@@ -550,7 +549,18 @@ namespace PerfectPuzzle.EditorTools
             // marked as asking anything: the ending is keyed to the partner
             // specifically, so these two can be talked to without starting it.
             for (int i = 1; i < spec.Npcs.Length; i++)
-                BuildNpc(root.transform, spec.Npcs[i], null, spec.Label);
+            {
+                NpcController pet = BuildNpc(root.transform, spec.Npcs[i], null, spec.Label);
+                if (pet == null) continue;
+                pet.isPet = true;
+                BringToLife(pet.gameObject, spec.Npcs[i].Name.ToLowerInvariant(),
+                            prologue ? Dog.Room.Morning : Dog.Room.Evening);
+            }
+
+            player.kneelLeft = DogFrames("detective", "kneel_l");
+            player.kneelRight = DogFrames("detective", "kneel_r");
+            player.kneelLowLeft = DogFrames("detective", "kneel_low_l");
+            player.kneelLowRight = DogFrames("detective", "kneel_low_r");
 
             Camera cam = BuildCamera(root.transform, spec);
             AttachFollow(cam, player);
@@ -579,8 +589,8 @@ namespace PerfectPuzzle.EditorTools
 
             StandStill(root, "detective", new Vector3(4.40f, 0.5f, 3.1f));
             StandStill(root, "partner", new Vector3(5.55f, 0.5f, 3.1f));
-            StandStill(root, "ollie", new Vector3(3.50f, 0.4f, 2.6f), SmallDog);
-            StandStill(root, "rufus", new Vector3(6.40f, 0.4f, 2.6f), SmallDog);
+            BringToLife(StandStill(root, "ollie", new Vector3(3.50f, 0.4f, 2.6f), SmallDog), "ollie", Dog.Room.Card);
+            BringToLife(StandStill(root, "rufus", new Vector3(6.40f, 0.4f, 2.6f), SmallDog), "rufus", Dog.Room.Card);
 
             Camera cam = BuildCamera(root, LibraryCard);
             cam.transform.localPosition = new Vector3(5f, 6.6f, -8.8f);
@@ -588,10 +598,66 @@ namespace PerfectPuzzle.EditorTools
             cam.GetComponent<CameraFraming>().widestFieldOfView = 72f;
         }
 
-        private static void StandStill(Transform parent, string who, Vector3 at, float scale = 1f)
+        /// <summary>One of Tools/gen_dogs_hd.py's sets, in order: cast_who_what0, 1, 2...</summary>
+        private static Sprite[] DogFrames(string who, string what)
+        {
+            var frames = new List<Sprite>();
+            while (true)
+            {
+                var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_{who}_{what}{frames.Count}.png");
+                if (s == null) break;
+                frames.Add(s);
+            }
+            if (frames.Count == 0) Debug.LogError($"Scene builder: nothing drawn for {who} {what}. Run Tools/gen_dogs_hd.py.");
+            return frames.ToArray();
+        }
+
+        /// <summary>Turns a picture of a dog into a dog.</summary>
+        private static void BringToLife(GameObject go, string who, Dog.Room room)
+        {
+            if (go == null) return;
+            bool ollie = who == "ollie";
+            Sprite[] sheet = LoadCharacterFrames($"{CastFolder}/cast_{who}", who);
+            if (sheet == null) return;
+
+            var dog = go.AddComponent<Dog>();
+            dog.spriteRenderer = go.GetComponent<SpriteRenderer>();
+            dog.room = room;
+            dog.sitting = Row(sheet, 0);
+            dog.walkLeft = Row(sheet, 1);
+            dog.walkRight = Row(sheet, 2);
+
+            var acts = new List<Dog.Act>();
+            foreach (string what in new[] { "run", "wag", "bark", "bow", "petted", "nap" })
+                acts.Add(new Dog.Act { name = what, left = DogFrames(who, what + "_l"), right = DogFrames(who, what + "_r") });
+            if (!ollie) acts.Add(new Dog.Act { name = "belly", left = DogFrames(who, "belly_l"), right = DogFrames(who, "belly_r") });
+            foreach (string what in new[] { "trot_f", "trot_b", "pant_f" })
+            {
+                Sprite[] same = DogFrames(who, what);
+                acts.Add(new Dog.Act { name = what, left = same, right = same });
+            }
+            dog.acts = acts.ToArray();
+
+            dog.heart = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_heart.png");
+            dog.zed = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_zed.png");
+            dog.puff = new[] { 0, 1, 2 }.Select(i => AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_puff_{i}.png")).ToArray();
+
+            dog.barks = new[] { 1, 2, 3, 4 }.Take(ollie ? 4 : 3).Select(i => AudioKit.LoadClip($"dog_{who}_{i}")).ToArray();
+            dog.pant = AudioKit.LoadClip("dog_pant");
+
+            // Ollie has the basket. Rufus has everywhere else.
+            dog.firstSpotIsBed = ollie;
+            dog.napSpots = ollie
+                ? new[] { new Vector3(9.70f, 0f, 4.70f), new Vector3(8.2f, 0f, 5.0f), new Vector3(6.6f, 0f, 2.6f) }
+                : new[] { new Vector3(8.5f, 0f, 4.5f), new Vector3(2.9f, 0f, 2.4f), new Vector3(6.3f, 0f, 3.2f), new Vector3(2.4f, 0f, 5.0f) };
+            dog.storySpot = ollie ? new Vector3(6.55f, 0f, 4.35f) : new Vector3(7.35f, 0f, 4.75f);
+            dog.topSpeed = ollie ? 6.6f : 5.9f;
+        }
+
+        private static GameObject StandStill(Transform parent, string who, Vector3 at, float scale = 1f)
         {
             Sprite[] frames = LoadCharacterFrames($"{CastFolder}/cast_{who}", who);
-            if (frames == null) return;
+            if (frames == null) return null;
 
             var go = new GameObject(who);
             go.transform.SetParent(parent, false);
@@ -600,6 +666,7 @@ namespace PerfectPuzzle.EditorTools
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
             Dress(sr);
+            return go;
         }
 
         /// <summary>
@@ -632,7 +699,7 @@ namespace PerfectPuzzle.EditorTools
             new NpcSpec
             {
                 Name = "Ollie",
-                ExamineVerb = "Say hello to",
+                ExamineVerb = "Pet",
                 VoiceClip = "voice_clue",
                 VoicePitch = 1.35f,
                 SheetPath = $"{CastFolder}/cast_ollie",
@@ -643,7 +710,7 @@ namespace PerfectPuzzle.EditorTools
             new NpcSpec
             {
                 Name = "Rufus",
-                ExamineVerb = "Say hello to",
+                ExamineVerb = "Pet",
                 VoiceClip = "voice_clue",
                 VoicePitch = 1.18f,
                 SheetPath = $"{CastFolder}/cast_rufus",
