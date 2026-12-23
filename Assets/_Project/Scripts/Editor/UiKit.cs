@@ -1,4 +1,5 @@
 using PerfectPuzzle.Runtime;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -71,6 +72,48 @@ namespace PerfectPuzzle.EditorTools
             }
         }
 
+        private const string UiArt = "Assets/_Project/Art/UI/";
+
+        /// <summary>
+        /// Lettering for the big words only: the title, the last card, the top
+        /// of a menu. Everything there is to actually read stays in the plain
+        /// font, which is easier on a phone and has not moved a line of text.
+        /// Jersey 20, under the Open Font License (Art/Fonts).
+        /// </summary>
+        public static Font HeadingFont
+        {
+            get
+            {
+                var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/Art/Fonts/Jersey20-Regular.ttf");
+                if (font != null) return font;
+                Debug.LogError("UiKit: Jersey20-Regular.ttf is missing from Art/Fonts.");
+                return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+        }
+
+        /// <summary>
+        /// A brass edge round a panel, drawn at the size of the pixels in the
+        /// room behind it. Its own object rather than the panel's sprite, so
+        /// the panel keeps whatever colour and fade it already had.
+        /// </summary>
+        public static void AddFrame(RectTransform panel)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + "frame_panel.png");
+            if (sprite == null) { Debug.LogError("UiKit: frame_panel.png is missing from Art/UI."); return; }
+
+            var go = new GameObject("Frame", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            go.transform.SetParent(panel, false);
+            go.transform.SetAsFirstSibling();
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            StretchToParent(go.GetComponent<RectTransform>(), 0f);
+
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Sliced;
+            image.fillCenter = false;
+            image.raycastTarget = false;
+        }
+
         public static RectTransform MakePanel(Transform parent, string name, Vector2 anchorMin,
                                               Vector2 anchorMax, Vector2 anchoredPos,
                                               Vector2 size, Color color)
@@ -113,7 +156,13 @@ namespace PerfectPuzzle.EditorTools
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = new Color(0.22f, 0.25f, 0.34f, 1f);
+            // The sprite is grey and darker than white, so the colour is a
+            // little brighter than the flat rectangle's was.
+            var face = go.GetComponent<Image>();
+            face.color = new Color(0.27f, 0.31f, 0.42f, 1f);
+            face.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiArt + "frame_button.png");
+            if (face.sprite != null) face.type = Image.Type.Sliced;
+            else Debug.LogError("UiKit: frame_button.png is missing from Art/UI.");
 
             var le = go.AddComponent<LayoutElement>();
             le.minHeight = 56f;
@@ -147,13 +196,13 @@ namespace PerfectPuzzle.EditorTools
                 new Color(0.04f, 0.05f, 0.08f, 0.88f));
             StretchToParent(scrim, 0f);
 
-            Text paused = MakeText(scrim, "Paused", "Paused", font, 64, FontStyle.Bold, ink);
+            Text paused = MakeText(scrim, "Paused", "Paused", HeadingFont, 84, FontStyle.Normal, ink);
             Centre(paused.rectTransform, new Vector2(0f, 240f), new Vector2(1200f, 90f));
 
             Text heading = MakeText(scrim, "Heading", "", font, 30, FontStyle.Bold, dim);
             Centre(heading.rectTransform, new Vector2(0f, 130f), new Vector2(1200f, 50f));
 
-            Text title = MakeText(scrim, "CaseTitle", "", font, 44, FontStyle.Bold, ink);
+            Text title = MakeText(scrim, "CaseTitle", "", HeadingFont, 56, FontStyle.Normal, ink);
             Centre(title.rectTransform, new Vector2(0f, 70f), new Vector2(1200f, 70f));
 
             Text teaches = MakeText(scrim, "Teaches", "", font, 24, FontStyle.Italic, dim);
@@ -311,8 +360,8 @@ namespace PerfectPuzzle.EditorTools
                 new Color(0.05f, 0.05f, 0.09f, 1f));
             StretchToParent(panel, 0f);
 
-            Text heading = MakeText(panel, "SoundHeading", "Sound", font, 48,
-                                    FontStyle.Bold, ink);
+            Text heading = MakeText(panel, "SoundHeading", "Sound", HeadingFont, 64,
+                                    FontStyle.Normal, ink);
             Centre(heading.rectTransform, new Vector2(0f, 270f), new Vector2(900f, 70f));
 
             soundMusic = MakeVolumeRow(panel, "Music", "Music", font, 150f, out soundMusicVal);
@@ -412,8 +461,8 @@ namespace PerfectPuzzle.EditorTools
                 new Color(0.05f, 0.05f, 0.09f, 1f));
             StretchToParent(panel, 0f);
 
-            Text heading = MakeText(panel, "ControlsHeading", "Controls", font, 48,
-                                    FontStyle.Bold, ink);
+            Text heading = MakeText(panel, "ControlsHeading", "Controls", HeadingFont, 64,
+                                    FontStyle.Normal, ink);
             Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(900f, 70f));
 
             // Action on the left, how you do it on the right. Two columns of

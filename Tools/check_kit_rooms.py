@@ -13,18 +13,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; ART = ROOT/"Assets/_Project/Art/Rooms"
 RADIUS, REACH, STEP, TALK = .30, 1.3, .1, 1.45; START = (5.0, .5); bad = 0
 BUILDER = (ROOT/"Assets/_Project/Scripts/Editor/CaseSceneBuilder.cs").read_text()
-ROOMS = dict(Case02="hall", Case03="greenhouse", Case04="backstage", Case05="workshop", Case06="lecture")
+ROOMS = dict(Case02="hall", Case03="greenhouse", Case04="backstage", Case05="workshop", Case06="lecture", Prologue="Home/home_morning", Home="Home/home")
 
 def scene(case):
     """Clues and people, read from the scene builder so this cannot drift."""
-    a = BUILDER.index(f"CaseScene {case} = new"); body = BUILDER[a:BUILDER.index("\n        };", a)]; n = r"\s*(-?[\d.]+)f"
+    start = f"CaseScene {case} = new" if case.startswith("Case") else "NpcSpec[] HomeCast ="      # the same three, morning and evening
+    a = BUILDER.index(start); body = BUILDER[a:BUILDER.index("\n        };", a)]; n = r"\s*(-?[\d.]+)f"
     clues = {m[1]: (m[2], *map(float, m.groups()[2:])) for m in re.finditer(r'\["(\w+)"\] = \(\$"\{CasesFolder\}/(\w+)\.png", new Vector3\('+n+","+n+","+n+r"\)", body)}
     people = [tuple(map(float, m.groups())) for m in re.finditer(r"Position = new Vector3\("+n+","+n+","+n+r"\)", body)]
     names = re.findall(r'Name = "([^"]+)"', body); return clues, dict(zip(names, people))
 
 for case, room in ROOMS.items():
     clues, cast = scene(case); things = {k: (v[1], v[3]) for k, v in clues.items()}; things.update({'_'+k: (v[0], v[2]) for k, v in cast.items()})
-    kit = json.loads((ART/f"Cases/{room}_kit.json").read_text()); boxes = [s for g in kit["groups"] for s in g.get("solids", [])]
+    kit = json.loads((ART/f"{room if '/' in room else 'Cases/'+room}_kit.json").read_text()); boxes = [s for g in kit["groups"] for s in g.get("solids", [])]
     def field(s, k, i): return s[k] if isinstance(s, dict) else s[i]
     B = [(field(s, "x", 0), field(s, "z", 2), field(s, "w", 3)/2, field(s, "d", 5)/2, field(s, "h", 4)) for s in boxes]
     # An upright clue has a hit box 1.3 wide, and it is solid if it comes down as far as the player's head.

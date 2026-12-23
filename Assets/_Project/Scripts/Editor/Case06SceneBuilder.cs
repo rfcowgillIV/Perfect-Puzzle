@@ -55,6 +55,7 @@ namespace PerfectPuzzle.EditorTools
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, -40f), new Vector2(1180f, 700f),
                 new Color(0.07f, 0.08f, 0.12f, 0.95f));
+            UiKit.AddFrame(panel);
 
             // Case 6 builds its puzzle on a 1180-wide board, which is wider
             // than a phone's canvas - so without this the choices run off the

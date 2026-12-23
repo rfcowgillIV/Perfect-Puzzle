@@ -163,7 +163,16 @@ namespace PerfectPuzzle.EditorTools
             /// <summary>Blip clip name in Assets/_Project/Audio, without .wav.</summary>
             public string VoiceClip;
             public float VoicePitch;
+
+            /// <summary>
+            /// Drawn as big as a person so there is room for a face, then
+            /// shrunk to the size of a dog. The feet are half a unit below the
+            /// position at full size, so the height has to come down with it.
+            /// </summary>
+            public float Scale = 1f;
         }
+
+        private const float SmallDog = 0.8f;
 
         private static readonly CaseScene Case01 = new CaseScene
         {
@@ -235,8 +244,8 @@ namespace PerfectPuzzle.EditorTools
         private const string DetectiveSheetPath =
             "Assets/_Project/Art/Characters/detective_walk.png";
 
-        // Tiles for Home, the one room still made of them. Cell keys are
-        // written col_row.
+        // Tiles, for a room with no kit. Every room has one now; these stay for
+        // the look tests, which are the before picture. Cell keys are col_row.
         private const string Floor = "6_4";          // wooden boards
         private const string Wall = "14_12";
         private const string WallTrim = "13_12";
@@ -521,7 +530,7 @@ namespace PerfectPuzzle.EditorTools
             BuildLighting(root.transform, spec.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
-            player = BuildPlayer(root.transform);
+            player = BuildPlayer(root.transform, spec.Room);
 
             // Built directly rather than through BuildNpcs, which logs an
             // error when nobody asks the question. Here nobody should.
@@ -535,6 +544,46 @@ namespace PerfectPuzzle.EditorTools
 
             AttachFollow(BuildCamera(root.transform, spec), player);
             return root;
+        }
+
+        /// <summary>
+        /// The last picture: the four of them in their own library, from the
+        /// photograph. Nobody walks and nobody talks, so there is no player,
+        /// no collision and nothing to press.
+        ///
+        /// The camera is lower and further back than a room's, which leaves
+        /// the top third of the screen dark for the words. They used to sit
+        /// across the bookshelves.
+        /// </summary>
+        public static void BuildLibraryCard(Transform root)
+        {
+            BuildRoom(root, Library);
+            BuildLighting(root, Library);
+            BuildDust(root);
+
+            StandStill(root, "detective", new Vector3(4.40f, 0.5f, 3.1f));
+            StandStill(root, "partner", new Vector3(5.55f, 0.5f, 3.1f));
+            StandStill(root, "ollie", new Vector3(3.50f, 0.4f, 2.6f), SmallDog);
+            StandStill(root, "rufus", new Vector3(6.40f, 0.4f, 2.6f), SmallDog);
+
+            Camera cam = BuildCamera(root, LibraryCard);
+            cam.transform.localPosition = new Vector3(5f, 6.6f, -8.8f);
+            cam.transform.localRotation = Quaternion.Euler(17f, 0f, 0f);
+            cam.GetComponent<CameraFraming>().widestFieldOfView = 72f;
+        }
+
+        private static void StandStill(Transform parent, string who, Vector3 at, float scale = 1f)
+        {
+            Sprite[] frames = LoadCharacterFrames($"{CastFolder}/cast_{who}", who);
+            if (frames == null) return;
+
+            var go = new GameObject(who);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = Vector3.one * scale;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = frames[0];
+            Dress(sr);
         }
 
         /// <summary>
@@ -556,7 +605,7 @@ namespace PerfectPuzzle.EditorTools
                 Name = "Brandon",
                 VoiceClip = "voice_gola",
                 VoicePitch = 0.92f,
-                SheetPath = "Assets/_Project/Art/Characters/partner_walk.png",
+                SheetPath = $"{CastFolder}/cast_partner",
 
                 // At the end of the table, not behind it. See the Home room's
                 // table comment: the straight walk from the door has to
@@ -570,8 +619,9 @@ namespace PerfectPuzzle.EditorTools
                 ExamineVerb = "Say hello to",
                 VoiceClip = "voice_clue",
                 VoicePitch = 1.35f,
-                SheetPath = "Assets/_Project/Art/Characters/ollie_walk.png",
-                Position = new Vector3(8.4f, 0.5f, 5.2f),
+                SheetPath = $"{CastFolder}/cast_ollie",
+                Position = new Vector3(8.4f, 0.4f, 5.2f),
+                Scale = SmallDog,
                 Asks = false
             },
             new NpcSpec
@@ -580,8 +630,9 @@ namespace PerfectPuzzle.EditorTools
                 ExamineVerb = "Say hello to",
                 VoiceClip = "voice_clue",
                 VoicePitch = 1.18f,
-                SheetPath = "Assets/_Project/Art/Characters/rufus_walk.png",
-                Position = new Vector3(8.9f, 0.5f, 4.2f),
+                SheetPath = $"{CastFolder}/cast_rufus",
+                Position = new Vector3(8.9f, 0.4f, 4.2f),
+                Scale = SmallDog,
                 Asks = false
             },
         };
@@ -595,9 +646,16 @@ namespace PerfectPuzzle.EditorTools
             Label = "Prologue",
             ScenePath = "Assets/_Project/Scenes/Prologue.unity",
             ProfilePath = "Assets/_Project/Scenes/Prologue_PostProcess.asset",
-            Room = Home,
+            Room = HomeMorning,
             Placements = new Dictionary<string, (string, Vector3)>(),
             Npcs = HomeCast
+        };
+
+        private static readonly CaseScene LibraryCard = new CaseScene
+        {
+            Label = "Epilogue",
+            ProfilePath = "Assets/_Project/Scenes/Epilogue_PostProcess.asset",
+            Room = Library
         };
 
         private static readonly CaseScene HomeScene = new CaseScene
@@ -1181,10 +1239,10 @@ namespace PerfectPuzzle.EditorTools
         private static RoomStyle Workshop   => _workshop   ??= FromKit("workshop", "the workshop");
         private static RoomStyle Lecture    => _lecture    ??= FromKit("lecture", "the lecture room");
 
-        private static RoomStyle FromKit(string kit, string name)
+        private static RoomStyle FromKit(string kit, string name, string folder = CasesFolder)
         {
-            var style = new RoomStyle { Name = name, Kit = kit, KitFolder = CasesFolder, Finish = new Grade() };
-            RoomKit.Look look = RoomKit.ReadLook(CasesFolder, kit);
+            var style = new RoomStyle { Name = name, Kit = kit, KitFolder = folder, Finish = new Grade() };
+            RoomKit.Look look = RoomKit.ReadLook(folder, kit);
             if (look == null) return style;
 
             style.AmbientSky = C(look.sky); style.AmbientEquator = C(look.equator); style.AmbientGround = C(look.ground);
@@ -1204,142 +1262,29 @@ namespace PerfectPuzzle.EditorTools
                 Intensity = l.power, Range = l.reach, Shadows = l.shadows,
                 Mood = (LightMood.Mood)System.Enum.Parse(typeof(LightMood.Mood), l.mood)
             });
-            style.KitExtras = shell => RoomKit.AddWeather(shell, CasesFolder, kit, look, DustMaterial());
+            style.KitExtras = shell => RoomKit.AddWeather(shell, folder, kit, look, DustMaterial());
             return style;
         }
 
         private static Color C(float[] rgb) => new Color(rgb[0], rgb[1], rgb[2]);
 
         /// <summary>
-        /// Home, for the ending.
+        /// Home, twice. Tools/gen_home_kit.py says what is in it.
         ///
         /// Every other room in this game is somewhere the detective went to
-        /// find something out. This is the one he comes back to, and the
-        /// whole style is built on one difference: it is the only room with
-        /// no cold light in it at all.
+        /// find something out. This is the one he comes back to, and in the
+        /// evening it is the only one with no cold light in it at all.
         ///
-        /// Every case room has a window lamp - the drill hall is lit by them,
-        /// the lecture room is almost nothing else. Daylight is the game's
-        /// colour for being out in the world and on the clock. Taking it out
-        /// entirely is what makes this read as evening and as over, without a
-        /// line of dialogue doing that work.
-        ///
-        /// It is also the only room arranged for two people. The study has a
-        /// desk and one chair; this has a table and two, and both are pulled
-        /// out. That is the whole argument of the ending stated in furniture
-        /// before anybody speaks: the detective spent six rooms learning what
-        /// a puzzle is made of, and the answer involves somebody else.
+        /// It is one room at two times of day because the ending talks about
+        /// the difference: "a cleared space in front of him, which there was
+        /// not this morning, and two chairs pulled out". The player stood here
+        /// this morning, so those have to be things he could have seen.
         /// </summary>
-        private static RoomStyle _home;
-        private static RoomStyle Home => _home ??= new RoomStyle
-        {
-            Name = "home",
-
-            // Warmer and lighter than the study, which is the same wood. The
-            // study is a warm room photographed at midnight; this one has the
-            // fire properly going.
-            FloorTint = new Color(0.86f, 0.70f, 0.53f),
-            WallTint  = new Color(0.40f, 0.33f, 0.33f),
-            TrimTint  = new Color(0.58f, 0.46f, 0.38f),
-
-            AmbientSky     = new Color(0.26f, 0.21f, 0.21f),
-            AmbientEquator = new Color(0.22f, 0.17f, 0.16f),
-            AmbientGround  = new Color(0.15f, 0.11f, 0.10f),
-
-            // Warm fog, close in. The far corners go soft rather than black,
-            // so the room reads as small and held rather than as a lit patch
-            // in a dark building - which is what every other room is.
-            FogColor = new Color(0.10f, 0.07f, 0.06f),
-            FogStart = 7f, FogEnd = 17f,
-
-            // The key is warm here. In every other room it is blue - the cold
-            // outside getting in. Nothing is getting in here.
-            KeyColor = new Color(0.72f, 0.56f, 0.44f),
-            KeyIntensity = 0.26f,
-            KeyEuler = new Vector3(50f, -28f, 0f),
-            KeyShadowStrength = 0.75f,
-
-            Lamps = new[]
-            {
-                // The hearth does most of it, and it is the biggest fire in
-                // the game: range 9 against the study's 7.
-                new Lamp { Name = "Light_Hearth", Pos = new Vector3(9.2f, 1.2f, RoomDepth - 1.2f),
-                           Color = new Color(1f, 0.56f, 0.24f), Intensity = 9.5f, Range = 9f,
-                           Shadows = true, Mood = LightMood.Mood.Fire },
-
-                // Over the table, where the puzzle is going to be solved. The
-                // brightest small light in the room, because that is where
-                // the player's eye has to end up.
-                new Lamp { Name = "Light_Table", Pos = new Vector3(4.6f, 1.5f, 4.4f),
-                           Color = new Color(1f, 0.86f, 0.62f), Intensity = 4.0f, Range = 4.6f,
-                           Shadows = true, Mood = LightMood.Mood.Candle },
-
-                new Lamp { Name = "Light_Mantel", Pos = new Vector3(7.4f, 1.6f, 6.6f),
-                           Color = new Color(1f, 0.78f, 0.46f), Intensity = 2.4f, Range = 3.8f,
-                           Mood = LightMood.Mood.Candle },
-
-                // By the door the detective walks in through, so he is lit
-                // from the moment the scene opens rather than stepping out of
-                // a black patch.
-                new Lamp { Name = "Light_Door", Pos = new Vector3(5f, 1.8f, 0.8f),
-                           Color = new Color(1f, 0.80f, 0.54f), Intensity = 2.6f, Range = 4.2f }
-            },
-
-            Props = room =>
-            {
-                float backZ = RoomDepth - 0.5f;
-
-                PlaceUpright(room, Fireplace, 9.2f, RoomDepth - 1.2f, 0, "Hearth");
-                PlaceUpright(room, CandleTall, 7.4f, 6.6f, 0, "MantelCandle");
-                PlaceUpright(room, Corkboard, 3f, backZ - 0.01f, 2, "FramedPicture");
-                PlaceUpright(room, CuckooClock, 6.2f, backZ - 0.01f, 2, "Clock");
-
-                // A rug four by three - bigger than the study's three by
-                // three, and centred under the table rather than under a
-                // desk. Rooms people sit down in have more floor covered.
-                for (int x = 2; x <= 5; x++)
-                    for (int z = 3; z <= 5; z++)
-                    {
-                        GameObject tile = PlaceFlat(room, RugC, x, z, $"rug_{x}_{z}");
-                        if (tile != null) tile.transform.localPosition += new Vector3(0f, 0.01f, 0f);
-                    }
-
-                // The table and BOTH chairs, pulled out, facing each other.
-                // This is the one piece of staging in the room that matters.
-                //
-                // Set LEFT of centre, which is not decoration. MakePropsSolid
-                // puts a solid box on every floor prop, so a table between
-                // the door and the partner is a wall. The first build had him
-                // squarely behind it: still reachable - you can walk around
-                // the end - but the straight walk from the door stops dead at
-                // the table with the character 1.9 away and E doing nothing,
-                // which is indistinguishable from a broken scene. In the last
-                // room of the game the obvious walk has to arrive.
-                //
-                // The table sits at x 4 and he stands at the end of it, so it
-                // does.
-                PlaceUpright(room, Desk, 4.0f, 4.4f, 0, "Table");
-                PlaceUpright(room, Chair, 4.0f, 5.7f, 0, "Chair_his");
-                PlaceUpright(room, Chair, 4.0f, 3.1f, 0, "Chair_yours");
-
-                // On and around the table: the lidless jigsaw box that has
-                // been there since Case 1's study, and supper for two.
-                PlaceUpright(room, Drawers, 2.8f, 4.4f, 0, "JigsawBox");
-                PlaceUpright(room, TablePlate, 2.6f, 6.5f, 0, "Supper");
-                PlaceUpright(room, TableBottle, 1.4f, 5.6f, 0, "SideTable");
-
-                // Lived in, but tidier than the study. Someone here puts
-                // books on the shelf.
-                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf");
-                PlaceUpright(room, BookRed, 0.8f, 3.1f, 0, "Books_floor");
-                PlaceUpright(room, BooksOpen, 1.4f, 5.6f, 1, "Books_open");
-                PlaceUpright(room, FlowersWarm, 8.0f, 2.4f, 0, "Flowers");
-                PlaceUpright(room, FlowersPale, 9.0f, 1.8f, 0, "Flowers_pale");
-                PlaceUpright(room, Papers, 9.6f, 3.4f, 0, "TheCard");
-                PlaceUpright(room, SmallCrate, 0.7f, 6.6f, 0, "Box");
-                PlaceUpright(room, Thistle, 9.9f, 5.6f, 0, "DriedSprig");
-            }
-        };
+        private const string HomeFolder = "Assets/_Project/Art/Rooms/Home";
+        private static RoomStyle _home, _homeMorning, _library;
+        private static RoomStyle Home        => _home        ??= FromKit("home", "home", HomeFolder);
+        private static RoomStyle HomeMorning => _homeMorning ??= FromKit("home_morning", "home", HomeFolder);
+        private static RoomStyle Library     => _library     ??= FromKit("library", "the library", HomeFolder);
 
         /// <summary>
         /// A mark on the floor lies on the floor instead of standing up to face
@@ -1602,6 +1547,7 @@ namespace PerfectPuzzle.EditorTools
             var go = new GameObject(entry.Name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = entry.Position;
+            go.transform.localScale = Vector3.one * entry.Scale;
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = frames[0];
@@ -2286,6 +2232,7 @@ namespace PerfectPuzzle.EditorTools
             RectTransform dialogue = MakePanel(canvasGo.transform, "DialoguePanel",
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f),
                 new Vector2(1180f, 380f), new Color(0.11f, 0.12f, 0.17f, 0.96f));
+            UiKit.AddFrame(dialogue);
             runner.dialoguePanel = dialogue.gameObject;
 
             // 1180 across is right for a desktop and wider than a phone's whole
@@ -2330,6 +2277,7 @@ namespace PerfectPuzzle.EditorTools
             RectTransform hintHolder = MakePanel(canvasGo.transform, "HintPanel",
                 new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -30f),
                 new Vector2(420f, 150f), new Color(0.15f, 0.26f, 0.26f, 0.9f));
+            UiKit.AddFrame(hintHolder);
 
             // Narrower than the story panels, so it only bites on a really
             // small screen - but it is pinned to the right edge, which is the

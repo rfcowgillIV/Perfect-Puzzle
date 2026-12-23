@@ -70,7 +70,15 @@ namespace PerfectPuzzle.EditorTools
             // Image set to Sliced with a zero border silently draws as a plain
             // stretched quad, which looks like the art is wrong rather than
             // the import.
-            if (assetPath.StartsWith(UiRoot))
+            if (file.StartsWith("frame_"))
+            {
+                // Three canvas units to a pixel, whatever the canvas is.
+                float edge = file.StartsWith("frame_panel") ? 6f : 4f;
+                importer.spriteBorder = new Vector4(edge, edge, edge, edge);
+                importer.spritePixelsPerUnit = 100f / 3f;
+                importer.spriteImportMode = SpriteImportMode.Single;
+            }
+            else if (assetPath.StartsWith(UiRoot))
                 importer.spriteBorder = new Vector4(UiBorder, UiBorder, UiBorder, UiBorder);
         }
 

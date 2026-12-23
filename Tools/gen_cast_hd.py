@@ -501,8 +501,151 @@ def aha(face, f):
         c.px([(20, 17+b), (21, 17+b), (19, 17+b)], (176, 74, 70)); arm_side(c, y+2, st*2, OLIVE, SKIN, n=8, cuff=WHITE[1]); c.px([(17+st*2, y+11), (18+st*2, y+11)], CHALK[3])
     return c.image()
 
+# ---------------------------------------------------------------- the ones at home
+# Brandon, Ollie and Rufus, from the photographs Freddie sent. The cap is plain:
+# the one in the picture carries a team's name.
+ROSE = ramp("8a4a5a", "b46c78", "d98f97", "efb0b2", "fbd2cd")
+JEAN = ramp("3f5a86", "5d7eac", "86a6cc", "b3cbe4")
+SNEAK = ramp("7a3444", "a4505e", "cf7680")
+BEARD = ramp("3a3236", "564b4c", "796d6a", "aaa098")
+CAP = ramp("16151c", "24232c", "34333e", "484754", "686775")
+COATW = ramp("8f8ba8", "c2bed0", "e8e4e4", "fffaf2")
+PATCH = ramp("1d171c", "332a2d", "4e4140", "6f5e59")
+AMBER = ramp("8a4228", "c06a3e", "eba06a", "ffcf9a")
+TAN = ramp("8c5a34", "ba8048", "dcaa6c")
+FOX = ramp("66301a", "96502a", "c4773c", "e6a25a")
+
+def partner(face, f):
+    """The one it is all for. Rose jumper, light jeans, a cap and a greying beard."""
+    c = Canvas(); st = STEP[f]; b = 1 if st else 0
+    def cable(x, y0, n):
+        for k in range(n): c.px([(x+(k//2 % 2), y0+k)], ROSE[4]); c.px([(x+1-(k//2 % 2), y0+k)], ROSE[1])
+    def feet(pts):
+        for (x0, x1, y) in pts: c.row(y, x0, x1, SNEAK[1]); c.px([(x0, y), (x0+1, y)], SNEAK[2]); c.row(y+1, x0, x1, WHITE[2])
+    if face in ("down", "up"):
+        legs_front(c, 31, st, JEAN, [WHITE[2], SNEAK[1], SNEAK[2]])
+        for x in (13, 18): c.px([(x, 34), (x, 35)], JEAN[3])
+        y = 18+b
+        c.rows(y, [(11, 20), (9, 22), (8, 23), (8, 23), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22), (9, 22)], ROSE)
+        for x in (12, 15, 18): cable(x, y+2, 8)
+        c.row(y+10, 9, 22, ROSE[2]); c.px([(x, y+10) for x in range(9, 23, 2)], ROSE[1]); c.row(y+11, 10, 21, ROSE[1]); c.px([(x, y+11) for x in range(10, 22, 2)], ROSE[0])
+        c.row(y+12, 10, 21, WHITE[1]); c.px([(20, y+12), (21, y+12)], WHITE[0])                      # a grey T-shirt showing under it
+        arms_front(c, y+2, st, ROSE, SKIN, n=8, cuff=ROSE[1])
+        if face == "down":
+            c.row(y, 12, 19, WHITE[1]); c.row(y+1, 11, 20, ROSE[1]); c.px([(x, y+1) for x in range(11, 21, 2)], ROSE[3])
+            h = 9+b; face_front(c, h, BEARD[0], eyes=(12, 18))
+            c.rows(h+5, [(10, 21), (10, 21), (11, 20), (12, 19), (14, 17)], BEARD); c.row(h+5, 12, 19, SKIN[2]); c.px([(12, h+5), (19, h+5)], BEARD[2])
+            c.row(h+6, 13, 18, BEARD[1]); c.px([(13, h+6), (15, h+6)], BEARD[2]); c.row(h+7, 14, 17, (178, 92, 84)); c.px([(14, h+8), (16, h+8), (13, h+8), (15, h+9)], BEARD[3])
+            c.px([(10, h+4), (21, h+4)], BEARD[1]); c.px([(15, h+4)], SKIN[3]); c.px([(16, h+5)], SKIN[1]); c.px([(8, h+4), (23, h+4)], SKIN[1])
+        else:
+            h = 9+b; c.rows(h, [(9, 22), (9, 22), (9, 22), (10, 21), (10, 21), (11, 20), (12, 19)], [PATCH[0], PATCH[1], PATCH[2], BEARD[1]])
+            c.row(h+6, 12, 19, SKIN[1]); c.row(h+7, 12, 19, SKIN[1]); c.row(h+8, 12, 19, SKIN[1]); c.row(y, 11, 20, ROSE[1]); c.px([(8, h+4), (23, h+4)], SKIN[1])
+        for k in range(1, 9): c.px([(9, y+2+k)], ROSE[1]); c.px([(22, y+2+k)], ROSE[0])            # where the sleeves meet the body
+        k = (2 if face == "down" else 3)+b                                                            # the cap: low crown, a bill that curves
+        c.rows(k, [(12, 19), (10, 21), (9, 22), (8, 23), (8, 23)], CAP); c.px([(15, k), (16, k)], CAP[4]); c.px([(12, k+j) for j in range(1, 5)]+[(19, k+j) for j in range(1, 5)], CAP[1])
+        if face == "down":
+            c.row(k+5, 8, 23, CAP[1]); c.row(k+6, 10, 21, WHITE[1]); c.px([(x, k+6) for x in range(11, 21, 2)], WHITE[2]); c.px([(8, k+6), (9, k+6), (22, k+6), (23, k+6)], CAP[1])
+            c.row(k+7, 10, 21, CAP[3]); c.px([(x, k+7) for x in range(10, 15)], CAP[4]); c.row(k+8, 9, 22, CAP[1]); c.px([(9, k+7), (22, k+7)], CAP[1])
+        else: c.row(k+5, 8, 23, CAP[1]); c.row(k+4, 13, 18, PATCH[2]); c.row(k+5, 12, 19, CAP[3]); c.px([(12, k+4), (19, k+4)], CAP[1])
+    else:
+        legs_side(c, 31, st, JEAN, [WHITE[2], SNEAK[1], SNEAK[2]]); y = 18+b
+        c.rows(y, [(12, 19), (11, 20), (11, 20), (11, 21), (11, 21), (11, 21), (11, 20), (11, 20), (11, 20), (11, 20), (11, 20), (11, 20)], ROSE)
+        cable(17, y+2, 8); c.row(y+10, 11, 20, ROSE[1]); c.px([(x, y+10) for x in range(11, 21, 2)], ROSE[2]); c.row(y+11, 11, 20, ROSE[1]); c.px([(x, y+11) for x in range(11, 21, 2)], ROSE[0]); c.row(y+12, 11, 20, WHITE[1])
+        c.row(y, 13, 19, WHITE[1]); c.row(y+1, 12, 20, ROSE[1])
+        arm_side(c, y+2, st*2, ROSE, SKIN, n=8, cuff=ROSE[1]); h = 9+b; face_side(c, h, BEARD[0])
+        for q in range(0, 7): c.row(h+q, 10, 13 if q < 3 else 12, [PATCH[2], PATCH[2], PATCH[1], PATCH[1], BEARD[1], BEARD[1], BEARD[0]][q])
+        c.rows(h+5, [(13, 16), (13, 21), (14, 21), (14, 20)], BEARD); c.row(h+6, 18, 21, BEARD[2]); c.px([(20, h+7), (21, h+7)], (178, 92, 84)); c.px([(16, h+8), (18, h+8), (15, h+7)], BEARD[3])
+        k = 3+b; c.rows(k, [(12, 18), (10, 20), (9, 21), (9, 22), (9, 22), (9, 22)], CAP); c.px([(14, k)], CAP[4]); c.px([(15, k+j) for j in range(1, 5)], CAP[1]); c.row(k+5, 16, 23, WHITE[1]); c.row(k+6, 17, 26, CAP[3]); c.row(k+7, 20, 28, CAP[1]); c.px([(27, k+8), (28, k+8)], CAP[0]); c.row(k+6, 10, 16, CAP[1])
+    return c.image()
+
+def lump(c, cx, cy, rx, ry, pal, where=None):
+    """A round of something soft, lit from the upper left."""
+    q = np.hypot((c.xx-cx)/rx, (c.yy-cy)/ry); m = q < 1
+    if where is not None: m &= where
+    l = ((c.xx-cx)/rx+(c.yy-cy)/ry*1.25); n = len(pal)
+    for lo, hi, i in ((-9, -.55, n-1), (-.55, .45, n-2), (.45, 1.05, n-3), (1.05, 9, max(0, n-4))): c.put(m & (l >= lo) & (l < hi), pal[i])
+    return m
+
+def tri(c, a, b_, d):
+    """Mask of a triangle."""
+    s_ = lambda p, q: (c.xx-q[0])*(p[1]-q[1])-(p[0]-q[0])*(c.yy-q[1])
+    u, v, w = s_(a, b_), s_(b_, d), s_(d, a); return ~(((u < 0) | (v < 0) | (w < 0)) & ((u > 0) | (v > 0) | (w > 0)))
+
+def paws(c, xs, y0, st, order, pal=COATW, w=3, side=False):
+    for i, x in enumerate(xs):
+        s_ = st*order[i]; dx = s_*2 if side else 0; up = 1 if (s_ < 0 and side) or (s_ > 0 and not side) else 0
+        for k in range(39-y0-up):
+            q = int(round(dx*k/max(1, 38-y0))); c.row(y0+k, x+q, x+q+w-1, pal[2 if order[i] > 0 or not side else 1]); c.px([(x+q, y0+k)], pal[3 if order[i] > 0 or not side else 2]); c.px([(x+q+w-1, y0+k)], pal[1 if order[i] > 0 or not side else 0])
+        c.px([(x+dx+w-1+(1 if side else 0), 38-up)], pal[1])
+
+def ollie(face, f):
+    """All ears. White, with dark patches and light coming through the ears."""
+    c = Canvas(); st = STEP[f]
+    if face == "down":
+        c.put(tri(c, (27, 30), (24, 35), (22, 32)), COATW[1])                                        # tail
+        lump(c, 15.5, 33, 8.2, 5.6, COATW); lump(c, 21, 32, 3.6, 4.2, PATCH)                          # haunches, one of them dark
+        lump(c, 15.5, 29.5, 5.2, 6.8, COATW); paws(c, (11, 17), 31, st, (1, -1), w=4)
+        c.px([(15, y) for y in range(33, 39)], COATW[0]); c.px([(16, y) for y in range(34, 39)], COATW[0]); c.px([(12, 38), (18, 38), (14, 38), (20, 38)], COATW[0])
+        
+        for sx in (-1, 1):
+            u, v = c.xx-15.5, c.yy-14.0; a_ = u*.80+sx*v*.60; b_ = -sx*u*.60+v*.80; a_ = a_*sx-6.6; b_ = b_+5.2        # along the ear, then across it
+            r_ = np.hypot(b_/9.4, a_/(4.7-.26*np.clip(-b_, 0, 9))); c.put(r_ < 1, PATCH[1])
+            c.put((np.hypot(b_/7.6, (a_+.3*sx)/(3.4-.24*np.clip(-b_, 0, 9))) < 1), AMBER[1]); c.put(np.hypot((b_-1.4)/6.2, a_/2.6) < 1, AMBER[2]); c.put(np.hypot((b_-3.4)/4.2, a_/1.9) < 1, AMBER[3])
+        lump(c, 15.5, 19.5, 7.6, 5.6, COATW)
+        for sx in (-1, 1):
+            e = 15.5+sx*3.9; lump(c, e, 18.8, 2.9, 2.6, PATCH); m = lump(c, 15.5+sx*5.3, 21.6, 1.8, 1.7, TAN)
+            x = 11 if sx < 0 else 19; c.px([(x, 18), (x+1, 18), (x, 19), (x+1, 19), (x, 20), (x+1, 20)], (12, 9, 14)); c.px([(x, 18)], (255, 255, 255)); c.px([(x+1, 20)], (96, 66, 52)); c.px([(x-1 if sx < 0 else x+2, 17)], TAN[2])
+        c.rows(14, [(14, 17), (14, 17), (14, 17), (14, 17), (15, 16), (15, 16)], COATW[1:]+[COATW[3]])
+        lump(c, 15.5, 23, 4.2, 2.9, COATW); c.row(21, 14, 17, PATCH[1]); c.row(22, 14, 17, PATCH[0]); c.px([(14, 21), (15, 21)], PATCH[3]); c.px([(15, 23), (16, 23)], PATCH[0]); c.row(24, 13, 18, COATW[0]); c.px([(12, 23), (19, 23)], PATCH[2]); c.row(26, 13, 18, COATW[1])
+    elif face == "up":
+        lump(c, 15.5, 33, 8.2, 5.8, COATW); lump(c, 11, 32, 4.4, 4.4, PATCH); lump(c, 15.5, 28, 5.6, 6, COATW); paws(c, (9, 19), 34, st, (1, -1), w=4)
+        for k, x in enumerate((17, 18, 19, 20, 20, 19)): c.px([(x, 33-k), (x+1, 33-k)], COATW[3 if k > 3 else 2]); c.px([(x+2, 33-k)], COATW[0])
+        
+        for sx in (-1, 1):
+            u, v = c.xx-15.5, c.yy-14.0; a_ = u*.80+sx*v*.60; b_ = -sx*u*.60+v*.80; a_ = a_*sx-6.6; b_ = b_+5.2
+            c.put(np.hypot(b_/9.4, a_/(4.7-.26*np.clip(-b_, 0, 9))) < 1, PATCH[1]); c.put(np.hypot(b_/7.0, (a_+.8)/2.6) < 1, PATCH[2])
+        lump(c, 15.5, 19.5, 7.4, 5.4, PATCH); c.rows(14, [(14, 17), (14, 17), (14, 17), (13, 18), (13, 18), (12, 19), (12, 19), (11, 20), (11, 20), (10, 21), (11, 20)], COATW)
+    else:
+        for k, (x, y) in enumerate(((5, 28), (4, 27), (3, 26), (2, 25), (2, 24))): c.px([(x, y), (x, y+1)], COATW[2 if k else 1])
+        paws(c, (7, 17), 32, st, (-1, 1), side=True); lump(c, 12.5, 29.5, 8.6, 4.8, COATW); lump(c, 8.5, 28.5, 4.4, 3.8, PATCH); paws(c, (9, 19), 32, st, (1, -1), side=True)
+        lump(c, 19, 25.5, 3.8, 5.6, COATW); 
+        c.put(np.hypot((c.xx-16.2-(c.yy-11)*.22)/3.4, (c.yy-11.5)/7.4) < 1, PATCH[1]); c.put(np.hypot((c.xx-15.8-(c.yy-11)*.22)/1.7, (c.yy-11.5)/5.4) < 1, PATCH[2])
+        c.put(np.hypot((c.xx-21-(c.yy-11)*.06)/3.6, (c.yy-11.2)/7.6) < 1, PATCH[1]); c.put(np.hypot((c.xx-21.4-(c.yy-11)*.06)/2.4, (c.yy-11.8)/5.8) < 1, AMBER[1]); c.put(np.hypot((c.xx-21.6)/1.6, (c.yy-13)/4.4) < 1, AMBER[2])
+        lump(c, 21, 18.8, 5.6, 4.8, COATW); lump(c, 21.6, 17.8, 3.0, 2.5, PATCH); lump(c, 18.6, 20.6, 2.0, 1.8, TAN); c.rows(20, [(22, 28), (22, 29), (23, 28)], COATW); c.px([(29, 19), (30, 19), (29, 20), (30, 20)], PATCH[0]); c.px([(29, 19)], PATCH[3]); c.row(22, 25, 28, PATCH[2])
+        c.px([(22, 17), (23, 17), (22, 18), (23, 18)], (12, 9, 14)); c.px([(22, 17)], (255, 255, 255)); c.px([(23, 16)], TAN[2])
+    return c.image()
+
+def rufus(face, f):
+    """Ears that fold, a blaze up the middle, and a saddle of ginger."""
+    c = Canvas(); st = STEP[f]
+    if face == "down":
+        for k, x in enumerate((24, 25, 26, 26, 26, 25)): c.px([(x, 29-k), (x+1, 29-k)], COATW[3 if k > 2 else 2])
+        lump(c, 15.5, 33, 8.8, 5.6, FOX); lump(c, 15.5, 30, 6.0, 7.0, COATW); paws(c, (10, 17), 31, st, (1, -1), w=5)
+        c.px([(15, y) for y in range(33, 39)], COATW[0]); c.px([(12, 38), (13, 38), (19, 38), (20, 38)], COATW[0]); lump(c, 7.6, 31.5, 2.2, 3.6, FOX)
+        lump(c, 15.5, 18.5, 8.2, 6.2, FOX)
+        for sx in (-1, 1):                                                                             # ears fold forward and out
+            x0 = 15.5+sx*7.2; c.put(tri(c, (x0-sx*3, 12.5), (x0+sx*4.6, 14.5), (x0+sx*1.8, 21.5)), FOX[1]); c.put(tri(c, (x0-sx*2.4, 12.6), (x0+sx*3.8, 14), (x0+sx*.6, 15.6)), FOX[2 if sx < 0 else 1]); c.px([(int(x0+sx*1.6), 20), (int(x0+sx*2), 19)], FOX[0])
+        c.rows(12, [(15, 16), (15, 16), (15, 16), (15, 16), (15, 16), (14, 17), (14, 17), (13, 18), (12, 19)], COATW)
+        lump(c, 15.5, 22.4, 5.0, 3.6, COATW); c.row(20, 14, 17, PATCH[1]); c.row(21, 14, 17, PATCH[0]); c.px([(14, 20), (15, 20)], PATCH[3]); c.px([(15, 22), (16, 22)], PATCH[0]); c.row(23, 13, 18, COATW[0]); c.row(24, 14, 17, (214, 116, 118)); c.px([(12, 22), (19, 21), (18, 24)], FOX[2])
+        for x in (11, 19): c.px([(x, 17), (x+1, 17), (x, 18), (x+1, 18)], (24, 14, 14)); c.px([(x, 17)], (255, 255, 255)); c.row(16, x-1, x+2, FOX[1])
+        c.row(26, 13, 18, COATW[1])
+    elif face == "up":
+        lump(c, 15.5, 32.6, 9.0, 6.0, COATW); lump(c, 11.4, 31, 3.8, 3.4, FOX); lump(c, 20, 33.6, 3.0, 2.6, FOX); lump(c, 15.5, 27, 6.4, 4.0, FOX); paws(c, (8, 19), 34, st, (1, -1), w=5)
+        for k, x in enumerate((15, 15, 16, 17, 18, 19, 19)): c.px([(x, 31-k), (x+1, 31-k)], COATW[3]); c.px([(x+2, 31-k)], COATW[0])
+        c.row(24, 11, 20, COATW[2]); lump(c, 15.5, 18, 8.2, 6.4, FOX)
+        for sx in (-1, 1): x0 = 15.5+sx*7.2; c.put(tri(c, (x0-sx*3, 12.5), (x0+sx*4.6, 14.5), (x0+sx*1.8, 21.5)), FOX[1])
+        c.px([(15, 12), (16, 12), (15, 13), (16, 13), (15, 14)], COATW[2])
+    else:
+        for k, (x, y) in enumerate(((4, 27), (3, 26), (3, 25), (2, 24), (2, 23), (2, 22), (3, 21))): c.px([(x, y), (x+1, y)], COATW[3 if k > 2 else 2])
+        paws(c, (6, 17), 32, st, (-1, 1), side=True, w=4); lump(c, 12.5, 29, 9.4, 5.2, COATW); lump(c, 13.5, 27.2, 5.2, 3.4, FOX); lump(c, 6.2, 28.2, 2.4, 2.2, FOX); paws(c, (8, 19), 32, st, (1, -1), side=True, w=4)
+        lump(c, 19.5, 25.5, 3.8, 4.8, COATW); lump(c, 21, 18.6, 6.4, 5.6, FOX); c.rows(19, [(24, 28), (23, 30), (22, 30), (23, 29)], COATW); c.px([(29, 18), (30, 18), (30, 19), (29, 19)], PATCH[0]); c.px([(29, 18)], PATCH[3]); c.row(21, 26, 29, PATCH[2]); c.px([(25, 22), (24, 20)], FOX[2])
+        c.px([(24, 14), (25, 15), (25, 16), (26, 17), (25, 14)], COATW[2]); c.put(tri(c, (15, 12.5), (21.5, 13), (16.5, 21.5)), FOX[1]); c.put(tri(c, (15.6, 12.6), (20.6, 13), (18, 16)), FOX[2]); c.px([(17, 20), (17, 19)], FOX[0])
+        c.px([(23, 16), (24, 16), (23, 17), (24, 17)], (24, 14, 14)); c.px([(23, 16)], (255, 255, 255)); c.row(15, 22, 24, FOX[1])
+    return c.image()
+
 CAST = {"detective": detective, "gola": gola, "captain": captain, "clue": twin(MOSS, HAIR, False),
-        "clue_ette": twin(PLUM, BLOND, True), "misdirection": misdirection, "dial": dial, "aha": aha}
+        "clue_ette": twin(PLUM, BLOND, True), "misdirection": misdirection, "dial": dial, "aha": aha,
+        "partner": partner, "ollie": ollie, "rufus": rufus}
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True); board = Image.new("RGBA", (W*4*len(CAST), H*4), (92, 88, 104, 255))
     for i, (name, draw) in enumerate(CAST.items()):

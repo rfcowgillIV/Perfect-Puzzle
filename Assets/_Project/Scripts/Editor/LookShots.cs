@@ -43,6 +43,9 @@ namespace PerfectPuzzle.EditorTools
                 CaseSceneBuilder.AuthorAndBuildCase5(); Room(5);
                 Case06Authoring.Author(); Case06SceneBuilder.Build(); Room(6);
                 Title();
+                HomeSceneBuilder.BuildPrologue(); InScene("prologue", "Prologue");
+                HomeSceneBuilder.Build(); InScene("home", "Home");
+                MenuSceneBuilder.BuildEpilogue(); Card();
             }
             catch (System.Exception e) { failed = true; Debug.LogError($"[CI] {e}"); }
             finally { Application.logMessageReceived -= Watch; }
@@ -51,21 +54,31 @@ namespace PerfectPuzzle.EditorTools
             EditorApplication.Exit(failed ? 1 : 0);
         }
 
-        private static void Room(int number)
+        private static void Card()
         {
-            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/Case0{number}_Playable.unity");
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Epilogue.unity");
+            Camera cam = Camera.main;
+            Picture("card", cam, 1600, 900, 34f);
+            Picture("card_phone", cam, 860, 1864, 34f);
+        }
+
+        private static void Room(int number) => InScene($"case{number}", $"Case0{number}_Playable");
+
+        private static void InScene(string name, string scene)
+        {
+            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/{scene}.unity");
 
             // Which frame a flipbook shows is worked out while playing, so in a
             // still the whole strip would be in the fireplace.
             foreach (FlipbookStrip strip in Object.FindObjectsByType<FlipbookStrip>(FindObjectsSortMode.None))
                 strip.Show(2);
 
-            Shoot($"case{number}_wide", 1600, 900, new Vector3(5f, 7f, -6.5f));
+            Shoot($"{name}_wide", 1600, 900, new Vector3(5f, 7f, -6.5f));
             ReportFinish();
-            Shoot($"case{number}_back", 1600, 900, new Vector3(5f, 7f, -3.5f));
-            Shoot($"case{number}_left", 1600, 900, new Vector3(2f, 7f, -4.5f));
-            Shoot($"case{number}_right", 1600, 900, new Vector3(8f, 7f, -4.5f));
-            Shoot($"case{number}_phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
+            Shoot($"{name}_back", 1600, 900, new Vector3(5f, 7f, -3.5f));
+            Shoot($"{name}_left", 1600, 900, new Vector3(2f, 7f, -4.5f));
+            Shoot($"{name}_right", 1600, 900, new Vector3(8f, 7f, -4.5f));
+            Shoot($"{name}_phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
         }
 
         /// <summary>The title from every place it is seen from, shut and open.</summary>
