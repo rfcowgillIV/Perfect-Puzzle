@@ -264,6 +264,7 @@ namespace PerfectPuzzle.Runtime
         private void OnTalked(NpcController who)
         {
             if (_leaving || talk.Open || who == null) return;
+            Debug.Log($"House: {who.examineVerb} {who.displayName}, from {player.transform.position.x:0.00},{player.transform.position.z:0.00}.");
             if (_doors.TryGetValue(who, out Way w)) { Leave(w.to, w); return; }
             if (who == _noteNpc) { ReadNote(who); return; }
             if (who.isPet) { _petting = true; return; }     // the dog does the rest; see WatchThePetting
