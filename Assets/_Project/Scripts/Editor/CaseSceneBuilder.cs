@@ -1203,7 +1203,8 @@ namespace PerfectPuzzle.EditorTools
 
             KitExtras = shell =>
             {
-                RoomKit.AddFlames(shell, StudyFolder, new Vector3(9f, 0.52f, 6.98f), new Vector2(1f, 0.875f));
+                RoomKit.AddStrip(shell, StudyFolder, "flames", new Vector3(9f, 0.52f, 6.98f), new Vector2(1f, 0.875f), 8, 9f);
+                RoomKit.AddStrip(shell, StudyFolder, "view", new Vector3(2f, 2.145f, 7.44f), new Vector2(1.5f, 2.25f), 16, 6f);
                 RoomKit.AddShaft(shell, StudyFolder, new Color(0.45f, 0.65f, 1f), 0.26f, new[]
                 {
                     new Vector3(2.0f, 0.02f, 4.0f), new Vector3(3.9f, 0.02f, 4.0f),

@@ -317,9 +317,16 @@ def view():
         for r in range(s):
             w = int((r % 6+1)*0.55+r*0.20); y = ty-s+r
             img[y, max(0, tx-w):min(W, tx+w+1)] = MOON[0] if r % 6 > 1 else MOON[4]
-    sr = np.random.default_rng(3)
-    for _ in range(46): img[sr.integers(0, H), sr.integers(0, W)] = (240, 248, 255)
-    tex("view", img, emit=1.0)
+    # Sixteen frames of snow. Every flake falls a whole number of windows in
+    # that time, so the last frame runs into the first and it never stops.
+    N = 16; sr = np.random.default_rng(3); strip = np.concatenate([img]*N, 1)
+    for _ in range(58):
+        y0, x0, near, ph = sr.integers(0, H), sr.integers(0, W), sr.random() < .3, sr.random()*6.28
+        for f in range(N):
+            y = int(y0+f*H/N*(2 if near else 1)) % H; x = int(x0+(2 if near else 1)*math.sin(f/N*2*math.pi+ph)) % W
+            strip[y, f*W+x] = (255, 255, 255) if near else (214, 230, 250)
+            if near: strip[(y+1) % H, f*W+x] = (232, 240, 252)
+    tex("view", strip, emit=1.0)
 
 def flames():
     """Eight frames of hearth fire in a strip."""
@@ -502,7 +509,7 @@ def furnish():
 
     # window: a night outside, and the only cool light in the room
     g = Group("Window", 2.0, 7.44); W, H = 1.5, 2.25; y = 1.02
-    g.quad("view", [(-W/2, y, 0.0), (W/2, y, 0.0), (W/2, y+H, 0.0), (-W/2, y+H, 0.0)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # what it looks out on is a strip of frames, so the builder hangs it
     for xx in (-W/2, W/2): g.box("walnut", xx, y-0.05, -0.08, 0.11, H+0.1, 0.20, grain="y")
     g.box("walnut", 0, y+H, -0.08, W+0.2, 0.12, 0.22); g.box("walnut", 0, y-0.10, -0.12, W+0.3, 0.09, 0.34)
     for xx in (-0.25, 0.25): g.box("walnut", xx, y, -0.03, 0.045, H, 0.05, grain="y", occ=False)

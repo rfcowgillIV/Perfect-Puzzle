@@ -275,18 +275,22 @@ namespace PerfectPuzzle.EditorTools
             r.receiveShadows = false;
         }
 
-        /// <summary>The fire itself: one card, eight frames.</summary>
-        public static void AddFlames(Transform parent, string folder, Vector3 centre, Vector2 size)
+        /// <summary>A card that plays a strip: the fire, the snow outside.</summary>
+        public static void AddStrip(Transform parent, string folder, string texture, Vector3 centre,
+                                    Vector2 size, int frames, float perSecond)
         {
-            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{folder}/Materials/flames.mat");
-            if (mat == null) { Debug.LogError("Room kit: no flames material."); return; }
+            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{folder}/Materials/{texture}.mat");
+            if (mat == null) { Debug.LogError($"Room kit: no {texture} material."); return; }
 
-            GameObject go = Card("Flames", parent, mat, new[]
+            GameObject go = Card(texture, parent, mat, new[]
             {
                 centre + new Vector3(-size.x / 2f, -size.y / 2f, 0f), centre + new Vector3(size.x / 2f, -size.y / 2f, 0f),
                 centre + new Vector3(size.x / 2f, size.y / 2f, 0f), centre + new Vector3(-size.x / 2f, size.y / 2f, 0f)
             });
-            go.AddComponent<FlipbookStrip>().Show(0);
+            var strip = go.AddComponent<FlipbookStrip>();
+            strip.frames = frames;
+            strip.framesPerSecond = perSecond;
+            strip.Show(0);
         }
 
         /// <summary>Corners in order: floor left, floor right, window right, window left.</summary>
