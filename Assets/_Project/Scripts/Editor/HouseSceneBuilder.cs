@@ -360,9 +360,11 @@ namespace PerfectPuzzle.EditorTools
         {
             RectTransform scrim = UiKit.MakePanel(canvas, "Plan", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.08f, 0.96f));
             UiKit.StretchToParent(scrim, 0f);
-            RectTransform g = UiKit.MakeGroup(scrim, "Rooms", 330f, 350f, 0.6f);
-            g.GetComponent<KeepInside>().across = 412f;
-            Headline(g, "Heading", "The house", 72, new Vector2(0f, 280f), HouseInk);
+            // Drawn large, for a wide screen. A phone held upright has it come down to fit.
+            const float K = 1.3f;
+            RectTransform g = UiKit.MakeGroup(scrim, "Rooms", 420f, 450f, 0.45f);
+            g.GetComponent<KeepInside>().across = 412f * K;
+            Headline(g, "Heading", "The house", 84, new Vector2(0f, 360f), HouseInk);
 
             var at = new (Place place, float x, float y)[]
             {
@@ -372,23 +374,23 @@ namespace PerfectPuzzle.EditorTools
             };
             hud.rooms = at.Select(r =>
             {
-                Button b = SmallButton(g, $"Room_{r.place}", "", font, new Vector2(r.x, r.y), new Vector2(202f, 136f));
+                Button b = SmallButton(g, $"Room_{r.place}", "", font, new Vector2(r.x, r.y) * K, new Vector2(202f, 136f) * K);
                 // One he cannot go to is not one he cannot see.
                 ColorBlock c = b.colors;
                 c.disabledColor = Color.white;
                 b.colors = c;
-                Image picture = Picture(b.transform, "Picture", Cut($"room_{r.place.ToString().ToLowerInvariant()}"), new Vector2(0f, 14f), new Vector2(186f, 88.5f));
+                Image picture = Picture(b.transform, "Picture", Cut($"room_{r.place.ToString().ToLowerInvariant()}"), new Vector2(0f, 14f) * K, new Vector2(186f, 88.5f) * K);
                 Text title = b.GetComponentInChildren<Text>();
-                title.fontSize = 19;
+                title.fontSize = 25;
                 title.alignment = TextAnchor.MiddleCenter;
                 UnityEngine.Object.DestroyImmediate(title.GetComponent<ContentSizeFitter>());
-                Middle(title.rectTransform, new Vector2(0f, -46f), new Vector2(190f, 30f));
+                Middle(title.rectTransform, new Vector2(0f, -46f) * K, new Vector2(196f, 30f) * K);
                 Edge(title, 0.7f);
-                Text small = UiKit.MakeText(b.transform, "Note", "", UiKit.HeadingFont, 60, FontStyle.Normal, new Color(0.42f, 0.46f, 0.60f));
+                Text small = UiKit.MakeText(b.transform, "Note", "", UiKit.HeadingFont, 78, FontStyle.Normal, new Color(0.42f, 0.46f, 0.60f));
                 UnityEngine.Object.DestroyImmediate(small.GetComponent<ContentSizeFitter>());
                 small.alignment = TextAnchor.MiddleCenter;
-                Middle(small.rectTransform, new Vector2(0f, 14f), new Vector2(186f, 88f));
-                Image piece = Picture(b.transform, "Found", Cut("counter"), new Vector2(76f, 40f), new Vector2(40f, 40f));
+                Middle(small.rectTransform, new Vector2(0f, 14f) * K, new Vector2(186f, 88f) * K);
+                Image piece = Picture(b.transform, "Found", Cut("counter"), new Vector2(76f, 40f) * K, new Vector2(48f, 48f));
                 Shadow under = piece.gameObject.AddComponent<Shadow>();
                 under.effectColor = new Color(0f, 0f, 0f, 0.7f);
                 under.effectDistance = new Vector2(2f, -3f);
@@ -398,10 +400,10 @@ namespace PerfectPuzzle.EditorTools
                 };
             }).ToArray();
 
-            Text how = UiKit.MakeText(g, "How", "Tap a room you have been in to go straight there.", font, 20, FontStyle.Italic, new Color(0.68f, 0.68f, 0.72f));
+            Text how = UiKit.MakeText(g, "How", "Tap a room you have been in to go straight there.", font, 24, FontStyle.Italic, new Color(0.68f, 0.68f, 0.72f));
             how.alignment = TextAnchor.MiddleCenter;
-            Middle(how.rectTransform, new Vector2(0f, -232f), new Vector2(800f, 40f));
-            hud.planBack = SmallButton(g, "Back", "Back", font, new Vector2(0f, -300f), new Vector2(300f, 60f));
+            Middle(how.rectTransform, new Vector2(0f, -300f), new Vector2(900f, 44f));
+            hud.planBack = SmallButton(g, "Back", "Back", font, new Vector2(0f, -392f), new Vector2(360f, 76f));
             hud.plan = scrim.gameObject;
         }
 
