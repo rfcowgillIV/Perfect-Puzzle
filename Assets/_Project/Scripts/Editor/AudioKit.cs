@@ -100,7 +100,7 @@ namespace PerfectPuzzle.EditorTools
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.DecompressOnLoad;   // the only kind a browser loops without a gap
             settings.compressionFormat = AudioCompressionFormat.Vorbis;
-            settings.quality = 0.55f;
+            settings.quality = 0.2f;   // 0.55 came out at 160 kbps, seven megabytes for ten tunes
             importer.defaultSampleSettings = settings;
         }
     }
