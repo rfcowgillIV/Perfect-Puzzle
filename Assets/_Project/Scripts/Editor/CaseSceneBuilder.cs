@@ -126,10 +126,10 @@ namespace PerfectPuzzle.EditorTools
         /// </summary>
         private sealed class Grade
         {
-            public float Exposure = 0.2f, Contrast = 6f, Saturation = 6f;
-            public float Bloom = 0.7f, BloomThreshold = 0.95f;
-            public float Vignette = 0.36f;
-            public float Focus = 10.5f, FocalLength = 42f, Aperture = 7f;
+            public float Exposure = 0.32f, Contrast = 14f, Saturation = 8f;
+            public float Bloom = 1.5f, BloomThreshold = 0.80f;
+            public float Vignette = 0.42f;
+            public float Focus = 11.5f, FocalLength = 100f, Aperture = 3.5f;
             public Color Shadows = new Color(0.46f, 0.49f, 0.58f);
             public Color Highlights = new Color(0.55f, 0.50f, 0.44f);
         }
@@ -188,8 +188,8 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Gola Goalsworth",
                     VoiceClip = "voice_gola",
                     VoicePitch = 1.06f,
-                    SheetPath = "Assets/_Project/Art/Characters/gola_walk.png",
-                    Position = new Vector3(6.8f, 0.45f, 4.3f),
+                    SheetPath = $"{CastFolder}/cast_gola",
+                    Position = new Vector3(6.75f, 0.5f, 4.0f),
                     Asks = true
                 }
             },
@@ -744,7 +744,7 @@ namespace PerfectPuzzle.EditorTools
             BuildLighting(root.transform, spec.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
-            PlayerController player = BuildPlayer(root.transform);
+            PlayerController player = BuildPlayer(root.transform, spec.Room);
             NpcController npc = BuildNpcs(root.transform, spec, caseDef);
             Camera cam = BuildCamera(root.transform, spec);
 
@@ -1145,6 +1145,7 @@ namespace PerfectPuzzle.EditorTools
         // Study` declared down here would still be null when Case01 captured
         // it, and every room would throw at build time. A property defers the
         // construction to first use, which is after everything is loaded.
+        private const string CastFolder = "Assets/_Project/Art/Rooms/Cast";
         private const string StudyFolder = "Assets/_Project/Art/Rooms/Study";
         private static RoomStyle _study;
         private static RoomStyle Study => _study ??= new RoomStyle
@@ -1153,14 +1154,14 @@ namespace PerfectPuzzle.EditorTools
             Kit = "study",
             KitFolder = StudyFolder,
 
-            AmbientSky     = new Color(0.30f, 0.34f, 0.50f),
-            AmbientEquator = new Color(0.26f, 0.25f, 0.33f),
-            AmbientGround  = new Color(0.22f, 0.17f, 0.17f),
+            AmbientSky     = new Color(0.23f, 0.27f, 0.43f),
+            AmbientEquator = new Color(0.19f, 0.19f, 0.28f),
+            AmbientGround  = new Color(0.15f, 0.12f, 0.13f),
             FogColor = new Color(0.05f, 0.06f, 0.11f),
             FogStart = 10f, FogEnd = 26f,
 
             KeyColor = new Color(0.55f, 0.62f, 0.90f),
-            KeyIntensity = 0.55f,
+            KeyIntensity = 0.42f,
             KeyEuler = new Vector3(52f, 45f, 0f),
             KeyShadowStrength = 0.85f,
 
@@ -1188,8 +1189,14 @@ namespace PerfectPuzzle.EditorTools
                 new Lamp { Name = "Light_Sideboard", Pos = new Vector3(9.4f, 1.6f, 2.0f),
                            Color = new Color(1f, 0.68f, 0.34f), Intensity = 1.8f, Range = 4f,
                            Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_LanternLeft", Pos = new Vector3(2.95f, 2.75f, 4.7f),
+                           Color = new Color(1f, 0.70f, 0.36f), Intensity = 1.2f, Range = 3.6f,
+                           Mood = LightMood.Mood.Candle },
+                new Lamp { Name = "Light_LanternRight", Pos = new Vector3(7.9f, 2.65f, 4.7f),
+                           Color = new Color(1f, 0.70f, 0.36f), Intensity = 1.2f, Range = 3.6f,
+                           Mood = LightMood.Mood.Candle },
                 new Lamp { Name = "Light_Doorway", Pos = new Vector3(4.6f, 2.6f, -0.6f),
-                           Color = new Color(1f, 0.80f, 0.58f), Intensity = 1.8f, Range = 6f }
+                           Color = new Color(1f, 0.80f, 0.58f), Intensity = 1.2f, Range = 6f }
             },
 
             Finish = new Grade(),
@@ -2032,9 +2039,11 @@ namespace PerfectPuzzle.EditorTools
             go.AddComponent<BoxCollider>().size = size;
         }
 
-        private static PlayerController BuildPlayer(Transform parent)
+        private static PlayerController BuildPlayer(Transform parent, RoomStyle room = null)
         {
-            Sprite[] frames = LoadCharacterFrames(DetectiveSheetPath, "the detective");
+            bool rebuilt = room != null && !string.IsNullOrEmpty(room.Kit);
+            Sprite[] frames = LoadCharacterFrames(rebuilt ? $"{CastFolder}/cast_detective" : DetectiveSheetPath,
+                                                  "the detective");
             if (frames == null) return null;
 
             var go = new GameObject("Detective");
@@ -2066,7 +2075,9 @@ namespace PerfectPuzzle.EditorTools
             // floorboards under him had a visible hot spot. Spreading the same
             // idea over a larger radius at a third the strength lifts him off
             // the dark floor without announcing itself as a light at all.
-            glow.intensity = 0.55f;
+            // A rebuilt room lights him with its own lamps, and at full
+            // strength his face went white under them.
+            glow.intensity = rebuilt ? 0.22f : 0.55f;
             glow.range = 3.4f;
             glow.shadows = LightShadows.None;
 
@@ -2209,6 +2220,16 @@ namespace PerfectPuzzle.EditorTools
         private static Sprite[] LoadCharacterFrames(string path, string who)
         {
             var frames = new List<Sprite>();
+
+            // The redrawn cast are one file to a frame, in the same order.
+            if (path.StartsWith(CastFolder))
+                for (int row = 0; row < 4; row++)
+                    for (int col = 0; col < 4; col++)
+                    {
+                        var frame = AssetDatabase.LoadAssetAtPath<Sprite>($"{path}_{row}_{col}.png");
+                        if (frame != null) frames.Add(frame);
+                    }
+            else
             foreach (Object o in AssetDatabase.LoadAllAssetRepresentationsAtPath(path))
                 if (o is Sprite s) frames.Add(s);
 

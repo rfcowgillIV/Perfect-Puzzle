@@ -292,6 +292,17 @@ def atlas():
                     fern[yy_, xx_] = GREEN[min(5, 2+int(3*s)+(1 if o < 0 else 0))]; fa[yy_, xx_] = True
     fern[21:33, 9:21] = paint(np.tile(np.linspace(0.75, 0.35, 12), (12, 1)), BRICK, 0.2); fa[21:33, 10:20] = True; fa[21:24, 9:21] = True
     fern[23, 9:21] = BRICK[1]; region("fern", fern, fa)
+    b = np.zeros((38, 56, 3), np.uint8); b[:] = OAK[3]; b[noise(38, 56, 1, 1, 77) > .6] = OAK[4]                  # the case board
+    b[0:2] = b[-2:] = WALNUT[4]; b[:, 0:2] = b[:, -2:] = WALNUT[4]; b[0] = WALNUT[6]
+    b[7:31, 15:41] = CREAM[2]; m = noise(38, 56, 7, 7, 78) > .5; mm = np.zeros((38, 56), bool); mm[8:30, 16:40] = m[8:30, 16:40]; b[mm] = CREAM[1]; b[18:20, 16:40] = MOON[3]; b[8:30, 27] = CREAM[3]
+    for (x, y, w, h, c) in ((4, 5, 8, 9, CREAM[3]), (5, 20, 7, 11, MOON[4]), (45, 4, 7, 9, CREAM[4]), (44, 18, 9, 7, GOLD[4]), (46, 28, 6, 7, CREAM[2])):
+        b[y:y+h, x:x+w] = c; b[y+h-1, x:x+w] = (c*.7).astype(np.uint8); b[y+2:y+h-2:2, x+1:x+w-2] = (c*.6).astype(np.uint8)
+    pins = ((8, 5), (8, 21), (48, 5), (48, 19), (49, 29), (22, 12), (33, 24), (28, 17))
+    for (i, j) in ((0, 5), (5, 7), (7, 2), (1, 7), (7, 3), (6, 4), (0, 1)):
+        (x0, y0), (x1, y1) = pins[i], pins[j]
+        for t in np.linspace(0, 1, 70): b[int(round(y0+(y1-y0)*t)), int(round(x0+(x1-x0)*t))] = WINE[4]
+    for (x, y) in pins: b[y, x] = WINE[5]; b[y+1, x] = WINE[2]
+    region("caseboard", b)
     region("ember", paint(np.clip(0.35+(noise(8, 24, 2, 3, 44)-0.4)*1.2, 0, 1), FIRE, 0.6))
     tex("atlas", ATLAS, cutout=ATLAS_A)
 
@@ -362,7 +373,8 @@ def solids():
     tex("plaster", paint(0.42+(noise(32, 32, 8, 8, 16)-0.5)*0.2, WALNUT, 0.3))
 
 # ---------------------------------------------------------------- geometry
-GROUPS = []; OCC = []          # OCC: world boxes that block light, for the AO bake
+GROUPS = []; OCC = []          # OCC: world boxes that block light, and whose they are
+OWNER = []
 class Group:
     def __init__(s, name, x=0, z=0, turn=0):
         s.name, s.x, s.z, s.turn = name, x, z, turn
@@ -389,7 +401,7 @@ class Group:
         x0, x1, z0, z1, y1 = cx-w/2, cx+w/2, cz-d/2, cz+d/2, y0+h
         W, H = TEX[t]["w"], TEX[t]["h"]; ox, oy = R.randrange(W), R.randrange(H)
         def uv(a, b, vertical):
-            if (grain == "y") == vertical: return [((ox+u*PPU)/W, (oy+v*PPU)/H) for u, v in ((0, 0), (a, 0), (a, b), (0, b))]
+            if ("y" in grain) == vertical: return [((ox+u*PPU)/W, (oy+v*PPU)/H) for u, v in ((0, 0), (a, 0), (a, b), (0, b))]
             return [((ox+v*PPU)/W, (oy+u*PPU)/H) for u, v in ((0, 0), (a, 0), (a, b), (0, b))]
         def face(tag, pts, n, a, b, reg, vertical):
             if tag in skip: return
@@ -397,15 +409,15 @@ class Group:
                 rx, ry, rw, rh = REG[reg]; A = 256
                 s.quad("atlas", pts, n, [(rx/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-ry/A), (rx/A, 1-ry/A)])
             else: s.quad(t, pts, n, uv(a, b, vertical), cut)
-        face("f", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1), w, h, front, False if grain == "x" else True)
+        face("f", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1), w, h, front, "y" in grain)
         face("t", [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0), w, d, top, False)
-        face("l", [(x0, y0, z1), (x0, y0, z0), (x0, y1, z0), (x0, y1, z1)], (-1, 0, 0), d, h, side, grain == "y")
-        face("r", [(x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)], (1, 0, 0), d, h, side, grain == "y")
+        face("l", [(x0, y0, z1), (x0, y0, z0), (x0, y1, z0), (x0, y1, z1)], (-1, 0, 0), d, h, side, "y" in grain)
+        face("r", [(x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)], (1, 0, 0), d, h, side, "y" in grain)
         if "b" in skip or s.turn: pass
         if s.turn or "k" in grain: face("k", [(x1, y0, z1), (x0, y0, z1), (x0, y1, z1), (x1, y1, z1)], (0, 0, 1), w, h, None, False)
         if occ:
             a, b = s.place((x0, y0, z0)), s.place((x1, y1, z1))
-            OCC.append((min(a[0], b[0]), y0, min(a[2], b[2]), max(a[0], b[0]), y1, max(a[2], b[2])))
+            OCC.append((min(a[0], b[0]), y0, min(a[2], b[2]), max(a[0], b[0]), y1, max(a[2], b[2]))); OWNER.append(s.name)
     def card(s, reg, cx, y0, z, t="atlas"):
         rx, ry, rw, rh = REG[reg]; w, h, A = rw/PPU, rh/PPU, 256
         s.quad(t, [(cx-w/2, y0, z), (cx+w/2, y0, z), (cx+w/2, y0+h, z), (cx-w/2, y0+h, z)], (0, 0, -1),
@@ -465,6 +477,26 @@ def furnish():
     g = Group("rug_kit", 5, 3.3); w, d = RUG_W/PPU, RUG_D/PPU
     g.quad("rug", [(-w/2, .012, -d/2), (w/2, .012, -d/2), (w/2, .012, d/2), (-w/2, .012, d/2)], (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)], 0.25)
 
+    # timber: beams across the wall head with braces, as in the reference
+    g = Group("beams_kit")
+    for bx in (0.62, 3.0, 6.12, 7.92, 10.3):
+        g.box("walnut", bx, 0.0, 7.40, 0.18, WH-0.10, 0.16, grain="y", cut=0.5, occ=False)
+        g.box("walnut", bx, WH-0.62, 7.22, 0.16, 0.34, 0.28, occ=False)      # corbel
+    for lx, lz, drop in ((2.95, 5.0, 0.95), (7.9, 5.0, 1.05)):      # lanterns on chains
+        g.box("iron", lx, WH-drop, lz, 0.025, drop-0.05, 0.025, occ=False); g.box("iron", lx, WH-drop-0.06, lz, 0.22, 0.05, 0.22, occ=False)
+        g.box("glow", lx, WH-drop-0.27, lz, 0.13, 0.21, 0.13, occ=False); g.box("iron", lx, WH-drop-0.32, lz, 0.22, 0.05, 0.22, occ=False)
+        for ox in (-.09, .09):
+            for oz in (-.09, .09): g.box("iron", lx+ox, WH-drop-0.27, lz+oz, 0.025, 0.21, 0.025, occ=False)
+    # Papers somebody dropped, but only three and all by the furniture. The
+    # reference scatters them across the floor; in a game about noticing
+    # things, a page in the open that does nothing when you examine it is a
+    # lie the room tells the player.
+    g = Group("papers_kit"); q = random.Random(21)
+    for k, (px, pz) in enumerate(((3.55, 5.75), (6.35, 5.62), (1.05, 6.45))):
+        rx, ry, rw, rh = REG[f"sheet{k % 3}"]; a = q.uniform(0, 6.28); w, h = rw/PPU*.8, rh/PPU*.8; y = 0.022+k*0.0006
+        pt = lambda u, v: (px+u*math.cos(a)-v*math.sin(a), y, pz+u*math.sin(a)+v*math.cos(a))
+        g.quad("atlas", [pt(-w/2, -h/2), pt(w/2, -h/2), pt(w/2, h/2), pt(-w/2, h/2)], (0, 1, 0), [(rx/256, 1-(ry+rh)/256), ((rx+rw)/256, 1-(ry+rh)/256), ((rx+rw)/256, 1-ry/256), (rx/256, 1-ry/256)])
+
     # window: a night outside, and the only cool light in the room
     g = Group("Window", 2.0, 7.44); W, H = 1.5, 2.25; y = 1.02
     g.quad("view", [(-W/2, y, 0.0), (W/2, y, 0.0), (W/2, y+H, 0.0), (-W/2, y+H, 0.0)], (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -496,7 +528,7 @@ def furnish():
     for sx in (-0.80, 0.80):
         g.box("brass", sx, 1.78, 0, 0.10, 0.24, 0.05); g.box("brass", sx, 1.84, -0.10, 0.05, 0.05, 0.20); g.box("wax", sx, 1.89, -0.18, 0.07, 0.17, 0.07)
         g.box("glow", sx, 2.07, -0.18, 0.05, 0.09, 0.05, occ=False)
-    r = REG["landscape"]; g.box("brass", 0, 2.42, 0.0, r[2]/PPU, r[3]/PPU, 0.07, front="landscape")
+    r = REG["caseboard"]; g.box("walnut", 0, 2.20, 0.0, r[2]/PPU*.86, r[3]/PPU*.86, 0.07, front="caseboard")
 
     # fireplace: brick breast, stone surround, a real opening with a fire in it
     g = Group("Fireplace", 9.0, 7.12); bw = 2.0; d = 0.62
@@ -581,14 +613,23 @@ def furnish():
     g.solid(0, 0, 1.5, 0.48)
 
 # ---------------------------------------------------------------- bake
-def bake():
-    """Ambient occlusion into vertex colour, by casting rays at the boxes."""
-    occ = np.array(OCC, float); lo, hi = occ[:, :3], occ[:, 3:]
+STUDY_WALLS = ((0, -0.5), (0, 10.5), (2, 7.5), (1, 0.0))
+def bake(kit="study", walls=STUDY_WALLS, loose=()):
+    """
+    Ambient occlusion into vertex colour, by casting rays at the boxes.
+
+    loose names pieces that move. They neither darken what they leave behind
+    nor get darkened by it, or a door would open on a room still wearing the
+    door's shadow.
+    """
+    every = np.array(OCC, float); own = np.array(OWNER)
+    def occluders(g):
+        keep = (own == g.name) if g.name.startswith(tuple(loose)) and loose else ~np.array([o.startswith(tuple(loose)) and bool(loose) for o in own])
+        return every[keep][:, :3], every[keep][:, 3:]
     k = 72; i = np.arange(k)+0.5; phi = math.pi*(1+5**0.5)*i; ct = np.sqrt(1-i/k); st = np.sqrt(i/k)
     hemi = np.stack([np.cos(phi)*st, np.sin(phi)*st, ct], 1); cache = {}
-    walls = ((0, -0.5, 1), (0, 10.5, -1), (2, 7.5, -1), (1, 0.0, 1))
-    def ao(p, n, reach=1.5):
-        key = tuple(round(v, 3) for v in (*p, *n))
+    def ao(p, n, lo, hi, who, reach=1.5):
+        key = (who, *(round(v, 3) for v in (*p, *n)))
         if key in cache: return cache[key]
         n = np.array(n, float); a = np.array([0, 1, 0]) if abs(n[1]) < 0.9 else np.array([1, 0, 0])
         t = np.cross(a, n); t /= np.linalg.norm(t); b = np.cross(n, t)
@@ -598,22 +639,22 @@ def bake():
             t1 = (L[None]-o)/D[:, None]; t2 = (H_[None]-o)/D[:, None]
             tn = np.minimum(t1, t2).max(2); tf = np.maximum(t1, t2).min(2)
             ok = (tf > np.maximum(tn, 0)) & (tn > 0.004); dist = np.minimum(dist, np.where(ok, tn, reach).min(1))
-        for ax, v, _ in walls:
+        for ax, v in (walls if not who else ()):
             tt = (v-o[ax])/D[:, ax]; dist = np.minimum(dist, np.where(tt > 0.02, tt, reach))
         cache[key] = float(0.30+0.70*np.mean(dist/reach)**0.75); return cache[key]
     out = []; tris = 0
     for g in GROUPS:
-        subs = []
+        subs = []; lo, hi = occluders(g); who = g.name if loose and g.name.startswith(tuple(loose)) else ""
         for t, quads in g.quads.items():
             v, n, uv, c = [], [], [], []
             for P, N, U in quads:
                 for p, u in zip(P, U):
                     v += [round(p[0]-g.x, 4), round(p[1], 4), round(p[2]-g.z, 4)]; n += N; uv += [round(u[0], 5), round(u[1], 5)]
-                    c.append(round(1.0 if TEX[t]["emit"] >= 1 else ao(p, N), 3))
-            tris += len(quads)*2; subs.append(dict(tex=t, v=v, n=[int(q) for q in n], uv=uv, ao=c))
+                    c.append(round(1.0 if TEX[t]["emit"] >= 1 else ao(p, N, lo, hi, who), 3))
+            tris += len(quads)*2; subs.append(dict(tex=t, v=v, n=[round(float(q), 3) for q in n], uv=uv, ao=c))
         out.append(dict(name=g.name, x=g.x, z=g.z, subs=subs, solids=[dict(zip(("x", "y", "z", "w", "h", "d"), map(lambda q: round(q, 4), s))) for s in g.solids]))
-    (OUT/"study_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out), separators=(",", ":")))
-    print(f"{len(TEX)} textures, {len(out)} groups, {tris} triangles, {(OUT/'study_kit.json').stat().st_size//1024} KB")
+    (OUT/f"{kit}_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out), separators=(",", ":")))
+    print(f"{len(TEX)} textures, {len(out)} groups, {tris} triangles, {(OUT/f'{kit}_kit.json').stat().st_size//1024} KB")
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

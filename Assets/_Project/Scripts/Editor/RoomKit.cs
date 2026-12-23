@@ -22,7 +22,7 @@ namespace PerfectPuzzle.EditorTools
         [Serializable] private class Kit { public Tex[] textures; public Group[] groups; }
         [Serializable] private class Tex { public string name; public int w, h; public bool normal, cutout; public float emit; }
         [Serializable] private class Group { public string name; public float x, z; public Sub[] subs; public Solid[] solids; }
-        [Serializable] private class Sub { public string tex; public float[] v, uv, ao; public int[] n; }
+        [Serializable] private class Sub { public string tex; public float[] v, uv, ao, n; }
         [Serializable] private class Solid { public float x, y, z, w, h, d; }
 
         private const string SurfaceShader = "PerfectPuzzle/HD2D Surface";

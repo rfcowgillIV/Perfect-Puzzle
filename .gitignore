@@ -56,3 +56,5 @@ crashlytics-build.properties
 # diff, leave it out and let each machine regenerate it. Revisit if a build
 # ever behaves differently with and without it.
 /ProjectSettings/PackageManager.policy
+
+__pycache__/

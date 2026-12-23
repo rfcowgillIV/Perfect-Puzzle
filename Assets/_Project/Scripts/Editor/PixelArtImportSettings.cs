@@ -32,7 +32,9 @@ namespace PerfectPuzzle.EditorTools
             // Only set defaults on first import, so manual tweaks survive reimports.
             if (!importer.importSettingsMissing) return;
 
-            if (assetPath.StartsWith(RoomRoot) && !Path.GetFileName(assetPath).StartsWith("clue_"))
+            string file = Path.GetFileName(assetPath);
+            bool cast = file.StartsWith("cast_");
+            if (assetPath.StartsWith(RoomRoot) && !cast && !file.StartsWith("clue_"))
             {
                 RoomSurface(importer);
                 return;
@@ -43,6 +45,20 @@ namespace PerfectPuzzle.EditorTools
             importer.spritePixelsPerUnit = assetPath.StartsWith(RoomRoot)
                 ? PixelsPerUnit * 2f : PixelsPerUnit;
             if (assetPath.StartsWith(RoomRoot)) importer.spriteImportMode = SpriteImportMode.Single;
+
+            // The new cast are taller than they are wide. Their feet have to
+            // land where a square sprite's bottom edge did, half a unit below
+            // the character's own position, or they sink into the floor.
+            if (cast)
+            {
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = new Vector2(0.5f, 16f / 40f);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                importer.SetTextureSettings(settings);
+            }
+
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
