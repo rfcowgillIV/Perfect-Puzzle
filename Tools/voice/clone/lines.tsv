@@ -1,12 +1,12 @@
 captain_x01	captain	"Rules!" says the Captain. "He has left you RULES!" He is more pleased about this than you have ever seen him about anything. "On the lectern! Read them!"	Rules! He has left you rules! On the lectern! Read them!
 captain_x02	captain	"Obey all four," says the Captain, "and there is only one place in this hall it can possibly be. That is what rules are FOR."	Obey all four, and there is only one place in this hall it can possibly be. That is what rules are for.
 captain_x03	captain	"Ah," says the Captain. "Rule five. I should have mentioned. It is taller than you are."	Ah. Rule five. I should have mentioned. It is taller than you are.
-clue_x01	clue	"Told you," says Clue. He is talking to the beetle.	Told you.
+clue_x01	clue	"Told you," says Clue. He is talking to the beetle.	I told you. I told you so.
 clue_x02	clue	Clue doesn't look up from his magnifying glass. "He put it in something that holds water. I saw him. He thought I was looking at a beetle."	He put it in something that holds water. I saw him. He thought I was looking at a beetle.
 clue_x03	clue	"I WAS looking at a beetle," says Clue. "I can do two things."\n\nHe thinks. "Something that holds water."	I was looking at a beetle! I can do two things. Something that holds water.
 cluette_x01	cluette	"He carried it over there in one hand," says Clue-ette, checking her notebook. "So whatever he put it in has a handle. That's an inference. You're welcome."	He carried it over there in one hand. So whatever he put it in has a handle. That's an inference. You're welcome.
 cluette_x02	cluette	"One handle. That's my half," says Clue-ette. "My brother has the other half, if you can get him off that beetle."	One handle. That's my half. My brother has the other half, if you can get him off that beetle.
-gola_x01	gola	"GOAL!" says Gola, with both arms up, to an empty room.	Goal! Goal!
+gola_x01	gola	"GOAL!" says Gola, with both arms up, to an empty room.	It's a goal! What a goal!
 gola_x02	gola	"A FACE!" says Gola, who has been standing next to the note all morning so as not to miss this. "Find the FACE! That's it! That's the whole GOAL! Oh, it's PERFECT!"	A face! Find the face! That's it! That's the whole goal! Oh, it's perfect!
 gola_x03	gola	"There's one at yours and there's one in here," says Gola. "Same fella!"	There's one at yours, and there's one in here. Same fella!
 gola_x04	gola	"He's, er." Gola looks at the right-hand wall, and then very hard at the ceiling. "He's green. I've said too much."	He's, er... He's green. I've said too much.
@@ -58,5 +58,5 @@ aha_x09	aha	"The Cook? You ruled her out yourself, twice over."	The Cook? You ru
 aha_x10	aha	"The Verger. Yes. Nothing in your puzzle touches him at all - which is exactly the trouble with him."	The Verger. Yes. Nothing in your puzzle touches him at all. Which is exactly the trouble with him.
 aha_x11	aha	"The Student is in the same position as the Verger: entirely unaccounted for."	The Student is in the same position as the Verger. Entirely unaccounted for.
 aha_x12	aha	"Three. Good. Show me when you are ready."	Three. Good. Show me when you are ready.
-brandon_x02	brandon	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.	The Bursar.
+brandon_x02	brandon	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.	It's the Bursar.
 brandon_x01	brandon	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.	No... No. You've ruled him out twice over.

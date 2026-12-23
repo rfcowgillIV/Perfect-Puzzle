@@ -112,3 +112,44 @@ n_pro_4	ok	Work has been slow. Nobody has brought you a case in three weeks, and
 n_pro_5	ok	THE CASE OF THE PERFECT PUZZLE\n\nClient: me.\nFee: none.\nQuestion: what is a good puzzle actually made of?\n\nYou know people who would know. You should go and ask them.
 n_end_1	ok	He has been at the table since you left.\n\nThere is a cleared space in front of him, which there was not this morning, and two chairs pulled out, which there has not been for a while.
 n_end_4	ok	He does not look up for a long time.\n\nThe fire gets quieter. Somewhere behind you the clock does the thing it does.
+# Made by Tools/voice/clone from his own recordings of the same character, because he asked for the rest.
+aha_09	ok	"...Huh."\n\nAha sits back. He reads it again, more slowly, the way you check a step you expected to fail.\n\n"Yes. That's a puzzle."
+captain_x01	made	"Rules!" says the Captain. "He has left you RULES!" He is more pleased about this than you have ever seen him about anything. "On the lectern! Read them!"
+captain_x02	made	"Obey all four," says the Captain, "and there is only one place in this hall it can possibly be. That is what rules are FOR."
+captain_x03	made	"Ah," says the Captain. "Rule five. I should have mentioned. It is taller than you are."
+clue_x01	made	"Told you," says Clue. He is talking to the beetle.
+clue_x02	made	Clue doesn't look up from his magnifying glass. "He put it in something that holds water. I saw him. He thought I was looking at a beetle."
+clue_x03	made	"I WAS looking at a beetle," says Clue. "I can do two things."\n\nHe thinks. "Something that holds water."
+cluette_x01	made	"He carried it over there in one hand," says Clue-ette, checking her notebook. "So whatever he put it in has a handle. That's an inference. You're welcome."
+cluette_x02	made	"One handle. That's my half," says Clue-ette. "My brother has the other half, if you can get him off that beetle."
+gola_x01	made	"GOAL!" says Gola, with both arms up, to an empty room.
+gola_x02	made	"A FACE!" says Gola, who has been standing next to the note all morning so as not to miss this. "Find the FACE! That's it! That's the whole GOAL! Oh, it's PERFECT!"
+gola_x03	made	"There's one at yours and there's one in here," says Gola. "Same fella!"
+gola_x04	made	"He's, er." Gola looks at the right-hand wall, and then very hard at the ceiling. "He's green. I've said too much."
+madame_x01	made	"A herring," sighs Madame Misdirection. "A RED one. I have never been so proud of anybody in my life."
+madame_x02	made	"Darling. It's right THERE. In the case, with a light on it." Madame Misdirection fans herself. "I can't imagine why you're still looking."
+madame_x03	made	"One of the things in this room has been telling you exactly what it is since the moment you came in," says Madame. "And you said to yourself, oh, that's just a..."\n\nShe stops. "No. No, you do it."
+madame_x04	made	"It's a FISH, darling," says Madame, who has run out of patience, which she says is a thing that happens to other people.
+dial_x01	made	"That was about right," says Dial.\n\nFrom Dial, that is a parade.
+dial_x02	made	"Three steps," says Dial, not looking up. "Every one of them's easy. It's only hard if you start in the middle."
+dial_x03	made	"Cold, then hot, then loud," says Dial. "The trough, the forge, the anvil."\n\nHe goes back to his gauge. "I've made that easier than he wanted. Don't tell him."
+aha_x01	made	"...Huh," says Professor Aha.\n\nIt's the best thing he says.
+aha_x03	made	"You're searching the room," says Professor Aha. "Everybody does. What did you bring INTO the room?"
+aha_x04	made	"I would," says Professor Aha carefully, "pet the dog."\n\nHe considers this.\n\n"The brown one."
+gola_x05	made	"We DID it!" says Gola, who did not do any of it, and is crying.
+captain_x04	made	"At ease," says the Captain, to a mince pie.
+clue_x04	made	"We've known since October," says Clue.
+cluette_x03	made	"It's in the notebook," says Clue-ette, and finds the page. "October the ninth. 'He is building a ROOM.'"
+madame_x05	made	"A whole month, darling, and I didn't breathe a word," says Madame Misdirection. "It's the most honest lying I've ever done."
+dial_x04	made	"Was that hard enough?" says Dial.\n\nIt is the first time you've ever heard him ask.
+aha_x05	made	"The trick with a last piece," says Professor Aha, "is that it was never really about the piece."\n\nHe looks at the two of you, and discovers something in his eye.
+dial_x05	made	You ring the anvil. It rings.\n\n"Too soon," says Dial, without turning round. "Start with the easy one."
+aha_x06	made	"Not the Porter," says Aha. "Look at what you planted."
+aha_x07	made	"The Bursar is already out, by your own evidence."
+aha_x08	made	"Your own clues clear the Fellow. Read them again."
+aha_x09	made	"The Cook? You ruled her out yourself, twice over."
+aha_x10	made	"The Verger. Yes. Nothing in your puzzle touches him at all - which is exactly the trouble with him."
+aha_x11	made	"The Student is in the same position as the Verger: entirely unaccounted for."
+aha_x12	made	"Three. Good. Show me when you are ready."
+brandon_x02,brandon_06,n_end_5	made, built as it runs	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.
+brandon_x01	made	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.
