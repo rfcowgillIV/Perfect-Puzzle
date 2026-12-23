@@ -85,6 +85,9 @@ namespace PerfectPuzzle.Runtime
 
         private readonly List<string> _wrongAnswers = new List<string>();
         private float _messageHoldUntil;
+
+        /// <summary>How long a finished line stays, so its last words can be read.</summary>
+        private const float ReadAfterSeconds = 2.5f;
         private bool _dialogueOpen;
         private bool _solved;
 
@@ -176,6 +179,12 @@ namespace PerfectPuzzle.Runtime
             // this the prompt overwrites every message on the very next frame,
             // so anything Gola says while you are stood next to him is drawn
             // for one frame and then gone - which looks like nothing happened.
+            //
+            // And it keeps the place until it is finished. The hold used to run
+            // from the first letter, so a witness with more than four and a
+            // half seconds to say was cut off by "Talk to" in mid-sentence.
+            if (promptTypewriter != null && promptTypewriter.IsTyping)
+                _messageHoldUntil = Mathf.Max(_messageHoldUntil, Time.time + ReadAfterSeconds);
             if (Time.time < _messageHoldUntil) return;
 
             NpcController npc = player.NearestNpc;

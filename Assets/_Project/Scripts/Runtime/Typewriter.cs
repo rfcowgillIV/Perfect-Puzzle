@@ -122,6 +122,12 @@ namespace PerfectPuzzle.Runtime
 
             int spokenLetters = 0;
 
+            // Kept against the clock, not counted in waits. A wait always ends
+            // on a frame, so one letter could never take less than one, and on
+            // a slow phone a line fell further behind its own recording with
+            // every letter.
+            float due = Time.time;
+
             for (int i = 0; i < _full.Length; i++)
             {
                 char c = _full[i];
@@ -147,7 +153,8 @@ namespace PerfectPuzzle.Runtime
                     else if (c == ',' || c == '-') wait += 0.07f;
                 }
 
-                yield return new WaitForSeconds(wait);
+                due += wait;
+                while (Time.time < due) yield return null;
             }
 
             target.text = _full;
