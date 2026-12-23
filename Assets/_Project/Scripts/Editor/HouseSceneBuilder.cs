@@ -75,13 +75,13 @@ namespace PerfectPuzzle.EditorTools
                 Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward) },
                 People = new[]
                 {
-                    FreddieAt(6.35f, 4.6f),
+                    FreddieAt(5.75f, 4.1f),
                     Hatted("Gola Goalsworth", "gola", "voice_gola", 1.06f, 3.3f, 5.0f),
                     Hatted("Captain Constraint", "captain", "voice_captain", 0.96f, 1.35f, 5.9f),
                     Hatted("Clue", "clue", "voice_clue", 1f, 2.55f, 6.3f),
                     Hatted("Clue-ette", "clue_ette", "voice_clue_ette", 1.04f, 3.65f, 6.3f),
                     Hatted("Madame Misdirection", "misdirection", "voice_misdirection", 1f, 1.2f, 2.6f),
-                    Hatted("Dial", "dial", "voice_dial", 0.92f, 5.1f, 5.8f),
+                    Hatted("Dial", "dial", "voice_dial", 0.92f, 4.55f, 5.5f),
                     Hatted("Professor Aha", "aha", "voice_aha", 1.08f, 9.35f, 2.2f)
                 } },
         };
@@ -163,6 +163,14 @@ namespace PerfectPuzzle.EditorTools
                 Transform furniture = root.transform.Find("Room");
                 room.bookcase = new[] { furniture.Find("Bookcase"), furniture.Find("OnTop") };
                 if (room.bookcase.Any(b => b == null)) Debug.LogError("House: there is no bookcase to push at home.");
+            }
+
+            if (h.Place == Place.Library)
+            {
+                Transform furniture = root.transform.Find("Room");
+                var train = root.AddComponent<LittleTrain>();
+                train.cars = Enumerable.Range(0, 4).Select(i => furniture.Find($"Car_{i}")).ToArray();
+                if (train.cars.Any(c => c == null)) Debug.LogError("House: the train has lost a carriage.");
             }
 
             if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at, h.Place == Place.Library ? 0.5f : 0.78f);

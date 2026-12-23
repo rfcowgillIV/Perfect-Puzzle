@@ -89,6 +89,7 @@ def ways():
     way("way_lecture", C.MIDN, K.WALNUT, (214, 226, 255)); way("way_stage", ramp("1e1218", "38202a", "57303a", "7a4348", "9a5a56"), K.WALNUT, (255, 120, 84)); way("way_shop", K.BRICK, K.STONE, (255, 170, 84))
     way("way_library", H.INKBLUE, H.PALEOAK, (74, 92, 150), far=tree_far); way("way_up", H.MILK, K.OAK, (255, 232, 186), "up"); way("way_down", H.MILK, K.OAK, (255, 206, 140), "down")
 
+TRACK = (7.95, 4.62, 1.78, 1.70)                                               # the middle of it, and how far it goes out each way. LittleTrain has the same
 DOORS = []
 def door(leads, picture, x, z, turn, frame="walnut", dress=True):
     """
@@ -211,6 +212,16 @@ def library():
     for l in L["lamps"]:
         if l["name"] == "Light_Front": l.update(power=1.7, y=2.6, z=-.2)
         if l["name"] == "Light_Ceiling": l.update(power=3.9)
+    # The train on the card is painted on half a track. This one goes round.
+    for name in ("track_kit", "Train"): K.GROUPS[:] = [q for q in K.GROUPS if q.name != name]
+    gifts = next(q for q in K.GROUPS if q.name == "Gifts"); gifts.x -= .25                                # off the line
+    gifts.quads = {t: [([(x-.25, y, z) for x, y, z in P], n, uv) for P, n, uv in quads] for t, quads in gifts.quads.items()}
+    g = Group("track_kit", *TRACK[:2])
+    for k in range(56): t = 2*math.pi*k/56; g.box("wood_dark", TRACK[2]*math.cos(t), .002, TRACK[3]*math.sin(t), .07, .02, .20 if abs(math.cos(t)) < .7 else .10, occ=False)
+    for k, (t, h) in enumerate((("scarlet", .22), ("green", .15), ("gold", .15), ("navy", .15))):
+        c = Group(f"Car_{k}", TRACK[0]+.30*k, TRACK[1]-TRACK[3], 0); c.box(t, 0, .06, 0, .24, h, .17, grain="xk", occ=False); c.box("iron", 0, .02, 0, .22, .06, .19, grain="xk", occ=False)
+        if k == 0: c.box("iron", -.06, .28, 0, .06, .12, .06, grain="xk", occ=False); c.box("scarlet", .06, .28, 0, .10, .10, .16, grain="xk", occ=False); c.box("bulb", -.13, .14, 0, .02, .05, .05, grain="xk", occ=False)
+        else: c.box(("wrap_red", "wrap_kraft", "wrap_green")[k-1], 0, .06+h, 0, .13, .09, .11, grain="xk", occ=False)
     g = Group("mat_kit", 5, -.10); g.box("scarlet", 0, 0, 0, 1.5, .03, .62, occ=False); g.box("cream", 0, .012, 0, 1.30, .022, .46, occ=False); DOORS.append(("home", 5.0, -.45, 2))
     return L, []
 

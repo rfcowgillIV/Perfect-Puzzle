@@ -169,10 +169,10 @@ namespace PerfectPuzzle.Runtime
         {
             T("letter", "the envelope", 7.35f, 3.95f, 1.15f, "", seenX: 7.5f, seenZ: 4.2f),
             T("red_chair", "the red chair", 2.2f, 3.8f, 0.7f, "The wreath got here first, and is not going to move."),
-            T("train", "the train", 6.6f, 3.0f, 0.2f, "It has been going round under the tree since four this morning, and nobody has been able to bring themselves to turn it off."),
+            T("train", "the train", 6.6f, 2.8f, 0.2f, "It has been going round under the tree since four this morning, and nobody has been able to bring themselves to turn it off."),
             T("bears", "the bears", 0.4f, 5.5f, 1.5f, "The bears have a shelf now. They've earned it."),
             T("gifts", "the presents", 9.1f, 3.2f, 0.4f, "Some of these are for the dogs. The dogs know which."),
-            T("shelves", "the shelves", 4.95f, 6.5f, 1.8f, "Every puzzle book you have ever finished, in the order you finished them. He has kept the ones you threw across the room."),
+            T("shelves", "the shelves", 5.6f, 6.6f, 1.8f, "Every puzzle book you have ever finished, in the order you finished them. He has kept the ones you threw across the room."),
         };
 
         // ------------------------------------------------------------ his notes

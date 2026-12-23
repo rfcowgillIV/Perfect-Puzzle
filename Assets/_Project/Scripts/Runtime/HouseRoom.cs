@@ -169,6 +169,7 @@ namespace PerfectPuzzle.Runtime
             hud.PlanOpen = on => { if (!talk.Open) player.enabled = !on; };
             if (jigsaw != null) jigsaw.Finished = AfterJigsaw;
             hud.Arrive(place);
+            Debug.Log($"House: in {House.NameOf(place)}, {House.Found} found.");
             StartCoroutine(ComeIn());
         }
 
@@ -326,6 +327,7 @@ namespace PerfectPuzzle.Runtime
         {
             if (House.Has(place)) return;
             House.Find(place);
+            Debug.Log($"House: found the one in {House.NameOf(place)}, {House.Found} of {House.Pieces}.");
             _said.Clear();
             AudioManager.ClueFound();
             Rise(pieceSprite, from);
@@ -400,12 +402,14 @@ namespace PerfectPuzzle.Runtime
         private void AfterJigsaw()
         {
             House.Build();
+            Debug.Log("House: the jigsaw is finished.");
             Tell(HouseText.AfterJigsaw);
         }
 
         private IEnumerator Push()
         {
             House.OpenBookcase();
+            Debug.Log("House: the bookcase is open.");
             if (shelfSound != null) AudioManager.Instance?.Play(shelfSound);
             player.enabled = false;
             var from = bookcase.Select(b => b.localPosition).ToArray();
