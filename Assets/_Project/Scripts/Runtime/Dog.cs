@@ -348,7 +348,7 @@ namespace PerfectPuzzle.Runtime
 
             for (int i = 0; i < tries; i++)
             {
-                var p = new Vector3(Mathf.Clamp(middle + Random.Range(-4.2f, 4.2f), 0.3f, 9.3f), _floorY, Random.Range(-0.4f, 6.3f));
+                var p = new Vector3(Mathf.Clamp(middle + Random.Range(-4.2f, 4.2f), 0.3f, 9.3f), _floorY, Random.Range(0.25f, 6.3f));   // any nearer and he is off the bottom of the screen
                 float d = Flat(p - transform.position).magnitude;
                 if (d < nearest || d > furthest || d < best || !Straight(p)) continue;
                 found = p;
@@ -658,6 +658,7 @@ namespace PerfectPuzzle.Runtime
                 if (t > rollAt)
                 {
                     rollAt = 99f;
+                    Debug.Log($"Dogs: {name} rolls over.");
                     Do("belly", 6f, heIsOnMyLeft);
                     _player.Kneel(heIsOnMyLeft, true);
                 }
@@ -762,7 +763,7 @@ namespace PerfectPuzzle.Runtime
             Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
             if (!new Plane(Vector3.back, transform.position).Raycast(ray, out float enter)) return;
             Vector3 at = ray.GetPoint(enter) - transform.position;
-            if (Mathf.Abs(at.x) > 0.5f || at.y < -0.6f || at.y > 0.65f) return;
+            if (Mathf.Abs(at.x) > 0.7f || at.y < -0.7f || at.y > 0.85f) return;
             Begin(HelloFromThePicture());
         }
 

@@ -39,6 +39,11 @@ namespace PerfectPuzzle.Runtime
             if (label == null || player == null) return;
 
             bool busy = hideWhileOpen != null && hideWhileOpen.activeSelf;
+
+            // Nothing to say while he is down on one knee, and it would be
+            // written across his boots.
+            if (player.Kneeling) { label.text = string.Empty; return; }
+
             NpcController near = busy ? null : player.NearestNpc;
 
             // Assigned unconditionally. The case rooms' version of this once

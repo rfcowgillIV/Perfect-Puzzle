@@ -650,7 +650,7 @@ namespace PerfectPuzzle.EditorTools
             dog.napSpots = ollie
                 ? new[] { new Vector3(9.70f, 0f, 4.70f), new Vector3(8.2f, 0f, 5.0f), new Vector3(6.6f, 0f, 2.6f) }
                 : new[] { new Vector3(8.5f, 0f, 4.5f), new Vector3(2.9f, 0f, 2.4f), new Vector3(6.3f, 0f, 3.2f), new Vector3(2.4f, 0f, 5.0f) };
-            dog.storySpot = ollie ? new Vector3(6.55f, 0f, 4.35f) : new Vector3(7.35f, 0f, 4.75f);
+            dog.storySpot = ollie ? new Vector3(6.55f, 0f, 4.35f) : new Vector3(7.75f, 0f, 4.30f);
             dog.topSpeed = ollie ? 6.6f : 5.9f;
         }
 
