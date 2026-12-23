@@ -93,6 +93,15 @@ namespace PerfectPuzzle.EditorTools
             // which is all of our characters and props.
             Set(so, "m_DepthPrimingMode", 0);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Without this URP builds no effects pass at all, and says nothing.
+            // Bloom, focus and vignette were set in every room from the day of
+            // the move to 3D and not one of them ever ran.
+            data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (data.postProcessData == null)
+                Debug.LogError("[Rendering] URP's PostProcessData is missing, so no effect will run.");
+            EditorUtility.SetDirty(data);
         }
 
         private static bool PointAtRenderer(UniversalRenderPipelineAsset urp,

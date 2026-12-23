@@ -126,9 +126,9 @@ namespace PerfectPuzzle.EditorTools
         /// </summary>
         private sealed class Grade
         {
-            public float Exposure = 0.32f, Contrast = 14f, Saturation = 8f;
-            public float Bloom = 1.5f, BloomThreshold = 0.80f;
-            public float Vignette = 0.42f;
+            public float Exposure = 0.45f, Contrast = 6f, Saturation = 4f;
+            public float Bloom = 0.8f, BloomThreshold = 0.90f;
+            public float Vignette = 0.34f;
             public float Focus = 11.5f, FocalLength = 100f, Aperture = 3.5f;
             public Color Shadows = new Color(0.46f, 0.49f, 0.58f);
             public Color Highlights = new Color(0.55f, 0.50f, 0.44f);
@@ -2517,7 +2517,12 @@ namespace PerfectPuzzle.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.055f, 0.06f, 0.09f);
             cam.transparencySortMode = TransparencySortMode.Perspective;
-            cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+
+            // Rebuilt rooms only. Effects never ran before the visual overhaul
+            // (see RenderPipelineSetup.Configure), so every older room was lit
+            // by eye without them; switching them on there would change six
+            // finished rooms nobody has looked at that way.
+            cam.GetUniversalAdditionalCameraData().renderPostProcessing = spec.Room.Finish != null;
 
             // Every scene needs exactly one of these or nothing is audible.
             camGo.AddComponent<AudioListener>();
@@ -2582,6 +2587,7 @@ namespace PerfectPuzzle.EditorTools
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
+            if (spec.Room.Finish != null) volumeGo.AddComponent<FinishForDevice>();
 
             return cam;
         }
