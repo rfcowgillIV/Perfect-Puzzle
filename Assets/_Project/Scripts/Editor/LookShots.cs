@@ -13,14 +13,15 @@ namespace PerfectPuzzle.EditorTools
     ///
     /// A web build is most of half an hour, and nearly all of that is spent
     /// making something playable when the only question was "is the lamp too
-    /// bright". This builds one scene, takes five pictures and stops. It does
+    /// bright". This builds the scenes, photographs them and stops. It does
     /// need a graphics device, so it runs without -nographics.
     /// </summary>
     public static class LookShots
     {
         private const string Out = "Builds/Look";
 
-        public static void Case1()
+        /// <summary>Every rebuilt room, from where a player sees it.</summary>
+        public static void Rooms()
         {
             bool failed = false;
             void Watch(string message, string stack, LogType type)
@@ -33,30 +34,38 @@ namespace PerfectPuzzle.EditorTools
             try
             {
                 Debug.Log($"[CI] Graphics: {SystemInfo.graphicsDeviceType}, {SystemInfo.graphicsDeviceName}.");
-                CaseSceneBuilder.AuthorAndBuildCase1();
-                EditorSceneManager.OpenScene("Assets/_Project/Scenes/Case01_Playable.unity");
                 Directory.CreateDirectory(Out);
 
-                // Which frame a flipbook shows is worked out while playing, so
-                // in a still the whole strip would be in the fireplace.
-                foreach (FlipbookStrip strip in Object.FindObjectsByType<FlipbookStrip>(FindObjectsSortMode.None))
-                    strip.Show(2);
-
-                Shoot("wide", 1600, 900, new Vector3(5f, 7f, -6.5f));
-                ReportFinish();
-                Shoot("desk", 1600, 900, new Vector3(5f, 7f, -3.5f));
-                Shoot("window", 1600, 900, new Vector3(2f, 7f, -3.5f));
-                Shoot("fire", 1600, 900, new Vector3(8f, 7f, -3.5f));
-                Shoot("phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
-
+                CaseSceneBuilder.AuthorAndBuildCase1(); Room(1);
+                CaseSceneBuilder.AuthorAndBuildCase2(); Room(2);
+                CaseSceneBuilder.AuthorAndBuildCase3(); Room(3);
+                CaseSceneBuilder.AuthorAndBuildCase4(); Room(4);
+                CaseSceneBuilder.AuthorAndBuildCase5(); Room(5);
+                Case06Authoring.Author(); Case06SceneBuilder.Build(); Room(6);
                 Title();
-
             }
             catch (System.Exception e) { failed = true; Debug.LogError($"[CI] {e}"); }
             finally { Application.logMessageReceived -= Watch; }
 
             Debug.Log($"[CI] Look shots {(failed ? "finished WITH ERRORS" : "done")}.");
             EditorApplication.Exit(failed ? 1 : 0);
+        }
+
+        private static void Room(int number)
+        {
+            EditorSceneManager.OpenScene($"Assets/_Project/Scenes/Case0{number}_Playable.unity");
+
+            // Which frame a flipbook shows is worked out while playing, so in a
+            // still the whole strip would be in the fireplace.
+            foreach (FlipbookStrip strip in Object.FindObjectsByType<FlipbookStrip>(FindObjectsSortMode.None))
+                strip.Show(2);
+
+            Shoot($"case{number}_wide", 1600, 900, new Vector3(5f, 7f, -6.5f));
+            ReportFinish();
+            Shoot($"case{number}_back", 1600, 900, new Vector3(5f, 7f, -3.5f));
+            Shoot($"case{number}_left", 1600, 900, new Vector3(2f, 7f, -4.5f));
+            Shoot($"case{number}_right", 1600, 900, new Vector3(8f, 7f, -4.5f));
+            Shoot($"case{number}_phone", 860, 1864, new Vector3(5f, 7f, -6.5f));
         }
 
         /// <summary>The title from every place it is seen from, shut and open.</summary>
@@ -112,7 +121,7 @@ namespace PerfectPuzzle.EditorTools
             if (cam == null) { Debug.LogError("[CI] No camera to photograph with."); return; }
 
             cam.transform.localPosition = from;
-            Picture($"case1_{name}", cam, width, height, 34f);
+            Picture(name, cam, width, height, 34f);
         }
 
         private static void Picture(string name, Camera cam, int width, int height, float fov)

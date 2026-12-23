@@ -84,7 +84,7 @@ def tex(name, rgb, height=None, emit=0.0, strength=1.6, cutout=None):
                      normal=height is not None, emit=emit, cutout=cutout is not None)
 
 # ---------------------------------------------------------------- textures
-def floorboards():
+def floorboards(name="floor", pal=None):
     """Boards running into the room, so perspective does some of the work."""
     H, W, bw = 256, 256, 9
     val = np.zeros((H, W)); hgt = np.ones((H, W))
@@ -111,7 +111,7 @@ def floorboards():
             y += L
         val[:, x] = 0.0; hgt[:, x] = 0.1
         x += w; i += 1
-    tex("floor", paint(np.clip(val, 0, 1), OAK), hgt, strength=1.1)
+    tex(name, paint(np.clip(val, 0, 1), OAK if pal is None else pal), hgt, strength=1.1)
 
 def wood(name, pal, seed, lo=0.30, hi=0.62):
     """Plain timber, grain running along u."""
@@ -119,7 +119,7 @@ def wood(name, pal, seed, lo=0.30, hi=0.62):
     v = lo + (hi-lo)*(0.65*g + 0.35*g2)
     tex(name, paint(v, pal, 0.4), g*0.25, strength=0.8)
 
-def panelling():
+def panelling(name="panelling", pal=None):
     """Wainscot: one raised panel to a unit, 32 x 40."""
     H, W = 40, 32
     v = 0.40 + (noise(H, W, 20, 2, 41)-0.5)*0.16; h = np.full((H, W), 0.5)
@@ -130,9 +130,9 @@ def panelling():
     frame(6, 7, 26, 33, 0.10, 0.82, 0.75)
     v[8:32, 7:25] += 0.07
     v[:, 0] = 0.05; h[:, 0] = 0.1; v[:, 1] = 0.62
-    tex("panelling", paint(np.clip(v, 0, 1), WALNUT, 0.35), h, strength=1.4)
+    tex(name, paint(np.clip(v, 0, 1), WALNUT if pal is None else pal, 0.35), h, strength=1.4)
 
-def wallpaper():
+def wallpaper(name="wallpaper", pal=None):
     """Damask, two tones apart so it is felt before it is seen."""
     S = 32; v = 0.36 + (noise(S, S, 8, 8, 51)-0.5)*0.14
     motif = ["....##....", "...####...", "..##..##..", ".##.##.##.", "##.####.##",
@@ -145,9 +145,9 @@ def wallpaper():
     stamp(8, 8); stamp(24, 24)
     for y in range(S):
         if y % 8 in (3, 4): v[y, 24 if y < 16 else 8] = 0.60
-    tex("wallpaper", paint(v, PAPER, 0.35))
+    tex(name, paint(v, PAPER if pal is None else pal, 0.35))
 
-def brickwork():
+def brickwork(name="brick", pal=None):
     H, W = 64, 64; v = np.zeros((H, W)); h = np.zeros((H, W))
     for r in range(8):
         off = 0 if r % 2 else 8
@@ -158,7 +158,7 @@ def brickwork():
                     v[y, (x+off) % W] = t + (0.14 if y == r*8+1 else 0) - (0.12 if y == r*8+7 else 0)
                     h[y, (x+off) % W] = 0.8
     v += (noise(H, W, 2, 2, 61)-0.5)*0.22*(h > 0)
-    tex("brick", paint(np.clip(v, 0, 1), BRICK, 0.4), h, strength=1.3)
+    tex(name, paint(np.clip(v, 0, 1), BRICK if pal is None else pal, 0.4), h, strength=1.3)
 
 def stonework():
     v = 0.52 + (noise(64, 64, 8, 8, 71)-0.5)*0.30 + (noise(64, 64, 2, 2, 72)-0.5)*0.22
@@ -169,12 +169,12 @@ def cloth(name, pal, seed, base=0.5):
     v[::2, ::2] += 0.05
     tex(name, paint(v, pal, 0.4))
 
-def drapes():
+def drapes(name="drapes", pal=None):
     """Folds only: the curtain itself is geometry."""
     H, W = 32, 32; x = np.arange(W)
     f = 0.5+0.5*np.sin(x/W*2*math.pi*4+0.6*np.sin(x/W*2*math.pi))
     v = np.tile(0.14+0.66*f, (H, 1)) + (noise(H, W, 8, 2, 81)-0.5)*0.12
-    tex("drapes", paint(np.clip(v, 0, 1), WINE, 0.4), np.tile(f, (H, 1)), strength=1.8)
+    tex(name, paint(np.clip(v, 0, 1), WINE if pal is None else pal, 0.4), np.tile(f, (H, 1)), strength=1.8)
 
 RUG_W, RUG_D = 160, 112
 def rug():
@@ -208,18 +208,25 @@ def rug():
     tex("rug", img, noise(H, W, 2, 2, 92)*0.5, strength=0.7)
 
 # --- one atlas for everything small
-ATLAS = np.zeros((256, 256, 3), np.uint8); ATLAS_A = np.zeros((256, 256), bool); REG = {}
+AS = 256                        # the atlas is this many pixels square
+ATLAS = np.zeros((AS, AS, 3), np.uint8); ATLAS_A = np.zeros((AS, AS), bool); REG = {}
 _cur = [0, 0, 0]
 def region(name, rgb, alpha=None):
     h, w = rgb.shape[:2]
-    if _cur[0]+w > 256: _cur[0] = 0; _cur[1] += _cur[2]+1; _cur[2] = 0
+    if _cur[0]+w > AS: _cur[0] = 0; _cur[1] += _cur[2]+1; _cur[2] = 0
     x, y = _cur[0], _cur[1]
-    assert y+h <= 256, name
+    assert y+h <= AS, name
     ATLAS[y:y+h, x:x+w] = rgb; ATLAS_A[y:y+h, x:x+w] = True if alpha is None else alpha
     REG[name] = (x, y, w, h); _cur[0] += w+1; _cur[2] = max(_cur[2], h)
 
+def new_atlas(size):
+    """Start again, for a room that carries more small things than a study."""
+    global AS, ATLAS, ATLAS_A
+    AS = size; ATLAS = np.zeros((AS, AS, 3), np.uint8); ATLAS_A = np.zeros((AS, AS), bool)
+    REG.clear(); SPINES.clear(); _cur[:] = [0, 0, 0]
+
 SPINES = []
-def atlas():
+def spines():
     for i in range(30):                                      # book spines
         pal = [WINE, GREEN, NAVY, WALNUT, OAK, CREAM, PAPER, WINE, GREEN, WALNUT][i % 10]
         w, h = R.choice([4, 5, 5, 6, 7]), R.choice([17, 18, 20, 21, 22, 23])
@@ -232,6 +239,9 @@ def atlas():
             a[h//2-3:h//2+2, 1:w-1] = trim; a[h//2-1, 2:w-2] = pal[1]
         region(f"spine{i}", a); SPINES.append((f"spine{i}", w, h))
     pg = paint(np.tile(np.array([[0.62, 0.78]]), (8, 8))[:8, :16], CREAM, 0.2); region("pages", pg)
+
+def atlas():
+    spines()
     # fire opening glow
     region("soot", paint(0.25+(noise(32, 32, 4, 4, 5)-0.5)*0.5, IRON, 0.4))
     # drawer front with a brass pull
@@ -416,7 +426,7 @@ class Group:
         def face(tag, pts, n, a, b, reg, vertical):
             if tag in skip: return
             if reg:
-                rx, ry, rw, rh = REG[reg]; A = 256
+                rx, ry, rw, rh = REG[reg]; A = AS
                 s.quad("atlas", pts, n, [(rx/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-ry/A), (rx/A, 1-ry/A)])
             else: s.quad(t, pts, n, uv(a, b, vertical), cut)
         face("f", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)], (0, 0, -1), w, h, front, "y" in grain)
@@ -429,11 +439,11 @@ class Group:
             a, b = s.place((x0, y0, z0)), s.place((x1, y1, z1))
             OCC.append((min(a[0], b[0]), y0, min(a[2], b[2]), max(a[0], b[0]), y1, max(a[2], b[2]))); OWNER.append(s.name)
     def card(s, reg, cx, y0, z, t="atlas"):
-        rx, ry, rw, rh = REG[reg]; w, h, A = rw/PPU, rh/PPU, 256
+        rx, ry, rw, rh = REG[reg]; w, h, A = rw/PPU, rh/PPU, AS
         s.quad(t, [(cx-w/2, y0, z), (cx+w/2, y0, z), (cx+w/2, y0+h, z), (cx-w/2, y0+h, z)], (0, 0, -1),
                [(rx/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-ry/A), (rx/A, 1-ry/A)])
     def flat(s, reg, cx, y, cz):
-        rx, ry, rw, rh = REG[reg]; w, h, A = rw/PPU, rh/PPU, 256
+        rx, ry, rw, rh = REG[reg]; w, h, A = rw/PPU, rh/PPU, AS
         s.quad("atlas", [(cx-w/2, y, cz-h/2), (cx+w/2, y, cz-h/2), (cx+w/2, y, cz+h/2), (cx-w/2, y, cz+h/2)], (0, 1, 0),
                [(rx/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-(ry+rh)/A), ((rx+rw)/A, 1-ry/A), (rx/A, 1-ry/A)])
     def solid(s, cx, cz, w, d, h=1.1):
@@ -624,7 +634,7 @@ def furnish():
 
 # ---------------------------------------------------------------- bake
 STUDY_WALLS = ((0, -0.5), (0, 10.5), (2, 7.5), (1, 0.0))
-def bake(kit="study", walls=STUDY_WALLS, loose=()):
+def bake(kit="study", walls=STUDY_WALLS, loose=(), look=None):
     """
     Ambient occlusion into vertex colour, by casting rays at the boxes.
 
@@ -663,7 +673,7 @@ def bake(kit="study", walls=STUDY_WALLS, loose=()):
                     c.append(round(1.0 if TEX[t]["emit"] >= 1 else ao(p, N, lo, hi, who), 3))
             tris += len(quads)*2; subs.append(dict(tex=t, v=v, n=[round(float(q), 3) for q in n], uv=uv, ao=c))
         out.append(dict(name=g.name, x=g.x, z=g.z, subs=subs, solids=[dict(zip(("x", "y", "z", "w", "h", "d"), map(lambda q: round(q, 4), s))) for s in g.solids]))
-    (OUT/f"{kit}_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out, halos=HALOS), separators=(",", ":")))
+    (OUT/f"{kit}_kit.json").write_text(json.dumps(dict(textures=list(TEX.values()), groups=out, halos=HALOS, **(dict(look=look) if look else {})), separators=(",", ":")))
     print(f"{len(TEX)} textures, {len(out)} groups, {tris} triangles, {(OUT/f'{kit}_kit.json').stat().st_size//1024} KB")
 
 if __name__ == "__main__":

@@ -24,13 +24,9 @@ from pathlib import Path
 BUILDER = Path(__file__).resolve().parent.parent / \
     "Assets/_Project/Scripts/Editor/CaseSceneBuilder.cs"
 
-CASE_ROOM = {"Case01": "Study", "Case02": "DrillHall",
-             "Case03": "Greenhouse", "Case04": "Backstage",
-             "Case05": "Workshop", "Case06": "Lecture",
-             # Not a case, but a room with props and a character standing in
-             # it, which is all this checker needs to be useful. The ending
-             # should not ship with the partner standing inside the table.
-             "HomeScene": "Home"}
+# Home is the last room made of tiles. The rebuilt ones carry their own
+# collision, and check_kit_rooms.py looks after them.
+CASE_ROOM = {"HomeScene": "Home"}
 
 PROP_MIN = 0.85   # closer than this and two props visibly interpenetrate
 CLUE_MIN = 1.00   # closer than this and a prop can hide a floor clue

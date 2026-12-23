@@ -111,13 +111,16 @@ namespace PerfectPuzzle.EditorTools
 
             /// <summary>
             /// Set on a room that has been rebuilt as geometry: the kit's name,
-            /// as in Tools/gen_[name]_kit.py. Null means the room is still
-            /// tiles, and nothing about it changes.
+            /// as in [name]_kit.json. Null means the room is still tiles, and
+            /// nothing about it changes.
             /// </summary>
             public string Kit;
             public string KitFolder;
             public System.Action<Transform> KitExtras;
             public Grade Finish;
+
+            /// <summary>What is beyond the walls.</summary>
+            public Color Background = new Color(0.055f, 0.06f, 0.09f);
         }
 
         /// <summary>
@@ -207,10 +210,10 @@ namespace PerfectPuzzle.EditorTools
             // for them; the Captain withholds nothing the player cannot reach.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["rule_count"] = (NoticeBoard, new Vector3(4f, 1.45f, 7.48f)),
-                ["rule_red_blue"] = (Papers, new Vector3(8.3f, 1.4f, 5.2f)),
-                ["rule_green_end"] = (Papers, new Vector3(2.4f, 0.5f, 2.1f)),
-                ["rule_yellow"] = (Papers, new Vector3(5f, 1.4f, 4.5f))
+                ["rule_count"] = ($"{CasesFolder}/clue_rule1.png", new Vector3(4f, 1.42f, 7.40f)),
+                ["rule_red_blue"] = ($"{CasesFolder}/clue_rule2.png", new Vector3(8.3f, 1.42f, 5.22f)),
+                ["rule_green_end"] = ($"{CasesFolder}/clue_rule3.png", new Vector3(2.4f, 0.5f, 2.14f)),
+                ["rule_yellow"] = ($"{CasesFolder}/clue_rule4.png", new Vector3(5f, 1.42f, 4.62f))
             },
             Npcs = new[]
             {
@@ -219,7 +222,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Captain Constraint",
                     VoiceClip = "voice_captain",
                     VoicePitch = 0.96f,
-                    SheetPath = "Assets/_Project/Art/Characters/captain_walk.png",
+                    SheetPath = $"{CastFolder}/cast_captain",
                     Position = new Vector3(6.8f, 0.5f, 4.3f),
                     Asks = true
                 }
@@ -232,17 +235,15 @@ namespace PerfectPuzzle.EditorTools
         private const string DetectiveSheetPath =
             "Assets/_Project/Art/Characters/detective_walk.png";
 
-        // cell keys written col_row
+        // Tiles for Home, the one room still made of them. Cell keys are
+        // written col_row.
         private const string Floor = "6_4";          // wooden boards
-        private const string FloorStone = "7_0";     // grey flagstone
-        private const string FloorPale = "8_0";      // pale flagstone
         private const string Wall = "14_12";
         private const string WallTrim = "13_12";
         private const string RugC = "11_14";
         private const string Desk = "20_6";
         private const string Chair = "21_3";
         private const string Fireplace = "54_7";
-        private const string Window = "46_2";
         private const string CandleTall = "20_7";
         private const string Corkboard = "24_7";   // a framed MIRROR, despite the name
         private const string Papers = "31_2";      // the birthday card
@@ -250,38 +251,9 @@ namespace PerfectPuzzle.EditorTools
         // was called Crate and used as "the lidless jigsaw box" for weeks, and
         // the name was the only evidence anyone had for what it was.
         private const string Drawers = "27_0";     // a chest of drawers
-        private const string OpenBox = "22_0";     // a box with no lid on it
-        private const string NoticeBoard = "30_1"; // a board with papers pinned to it
-        // Drawn as ground, not as a thing standing on it. A clue placed with
-        // one of these is laid flat (see GroundTiles below), because a
-        // bootprint seen edge-on is a brown slab hovering in the air.
-        private const string Earth      = "9_7";   // a patch of loose earth
-        private const string EarthScuff = "5_7";   // the same earth, disturbed
-        private const string LatchDoor  = "46_7";  // a double door, latches showing
-        private const string ToolRail   = "31_3";  // tools hanging from a wall rail
-
-        // Backstage fittings. Picked by eye off a labelled contact sheet of the
-        // Kenney grid rather than guessed: a wrong index here is a silently
-        // wrong object in the room, which is the kind of thing nobody notices
-        // until a screenshot looks odd for reasons they cannot name.
-        private const string CurtainArch = "54_4";  // draped stage curtain
-        private const string Drape = "49_2";        // hanging cloth
-        private const string TallMirror = "25_8";   // full-length dressing mirror
-        private const string Candelabra = "21_8";
-        private const string WallTorch = "18_7";
-        private const string Sack = "26_2";
-
-        // Drill hall
-        private const string Banner = "49_0";
-
-        // Greenhouse
-        private const string Planter = "19_10";     // long green trough
-        private const string PottedTree = "18_11";  // dark conifer
-        private const string Bush = "28_11";
+        
         private const string FlowersWarm = "29_9";
-        private const string FlowersCool = "30_9";
         private const string FlowersPale = "31_9";
-        private const string FruitTree = "23_10";
 
         // Character props: the ones doing the work of making a room feel like
         // somebody's rather than a set. Each implies a habit.
@@ -294,45 +266,20 @@ namespace PerfectPuzzle.EditorTools
         // for days, which is how a study ends up decorated with green
         // rectangles. Look at the tile.
         private const string BookRed    = "46_15";
-        private const string BookGreen  = "48_15";
-        private const string BookBlue   = "49_15";
         private const string BooksOpen  = "50_15";  // open, face up
-        private const string Chest      = "14_7";
-        private const string Anvil      = "15_0";
         private const string Shelf      = "41_14";  // short wall shelf, full
-        private const string WallRack   = "46_13";  // the same shelf, empty
         private const string Thistle    = "15_5";
 
         // Quirky by intention. A room is made personal by the things nobody
         // would have bothered to put in it: the clock somebody wound, the pen
         // somebody left open, the letter somebody never finished.
-        private const string Inkwell    = "45_15";  // quill still standing in it
-        private const string SealedNote = "42_15";  // wax still on the corner
-        private const string Scroll     = "44_15";
         private const string CuckooClock = "26_8";
-        private const string Candlestand = "19_8";  // five-armed, unlit
-        private const string RoundMirror = "24_8";
-        private const string BottleShelf = "29_2";  // shelf with bottles on top
-
-        // For Aha's lecture room. Read off a contact sheet, as always.
-        private const string Blackboard  = "29_10"; // green chalkboard, framed
-        private const string TallWindow  = "47_3";  // tall multi-pane, cold glass
-        private const string RoundWindow = "46_1";  // porthole, cold glass
-        private const string BannerCool  = "51_3";
 
         // Small clutter. The point of these is that nobody looks at them
         // directly: they are the difference between a room and a set.
         private const string TableBottle = "12_5";   // bottle on a side table
         private const string TablePlate  = "11_4";   // plate, half eaten
-        private const string TablePapers = "11_6";   // papers left out
         private const string SmallCrate  = "13_7";
-        private const string Brazier     = "15_8";   // standing fire bowl
-        private const string DeadTwig    = "14_5";   // broom-ish; reads as swept-up
-        // Was 10_4, a table drawn side-on. Billboarded upright and viewed from
-        // this camera angle it showed its top surface edge-on and read as a
-        // plank lying on the floor, in all three rooms that used it. The chair
-        // tile has a tall back, so it still reads as furniture at this angle.
-        private const string Bench       = "21_3";
 
         private const int RoomWidth = 11;
         private const int RoomDepth = 8;
@@ -357,9 +304,9 @@ namespace PerfectPuzzle.EditorTools
             // which is what their "found where" already says.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["bootprint"] = (EarthScuff, new Vector3(2.6f, 0.03f, 1.8f)),
-                ["soil"] = (Earth, new Vector3(8f, 0.03f, 6.8f)),
-                ["apron_string"] = (Papers, new Vector3(4.2f, 1.4f, 4.5f))
+                ["bootprint"] = ($"{CasesFolder}/clue_flat_bootprint.png", new Vector3(2.6f, 0.03f, 1.8f)),
+                ["soil"] = ($"{CasesFolder}/clue_soil.png", new Vector3(8f, 1.42f, 7.20f)),
+                ["apron_string"] = ($"{CasesFolder}/clue_apron.png", new Vector3(4.2f, 0.5f, 4.26f))
             },
             Npcs = new[]
             {
@@ -368,7 +315,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Clue",
                     VoiceClip = "voice_clue",
                     VoicePitch = 1f,
-                    SheetPath = "Assets/_Project/Art/Characters/clue_walk.png",
+                    SheetPath = $"{CastFolder}/cast_clue",
                     Position = new Vector3(3f, 0.5f, 4.6f),
                     GivesClueId = "testimony_window"
                 },
@@ -377,7 +324,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Clue-ette",
                     VoiceClip = "voice_clue_ette",
                     VoicePitch = 1.04f,
-                    SheetPath = "Assets/_Project/Art/Characters/clue_ette_walk.png",
+                    SheetPath = $"{CastFolder}/cast_clue_ette",
                     Position = new Vector3(8.6f, 0.5f, 3.2f),
                     GivesClueId = "testimony_hands",
                     Asks = true
@@ -399,10 +346,10 @@ namespace PerfectPuzzle.EditorTools
             // is the joke: she tells you the truth if you bother to ask twice.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["back_latch"] = (LatchDoor, new Vector3(6f, 1.45f, 7.48f)),
-                ["glove_fibre"] = (Papers, new Vector3(8.4f, 1.4f, 5.4f)),
-                ["scuffs"] = (EarthScuff, new Vector3(2.6f, 0.03f, 2.2f)),
-                ["ticket_stub"] = (Papers, new Vector3(4.6f, 1.4f, 4.5f))
+                ["back_latch"] = ($"{CasesFolder}/clue_latch.png", new Vector3(6f, 1.45f, 7.40f)),
+                ["glove_fibre"] = ($"{CasesFolder}/clue_silk.png", new Vector3(8.4f, 1.40f, 5.24f)),
+                ["scuffs"] = ($"{CasesFolder}/clue_flat_scuffs.png", new Vector3(2.6f, 0.03f, 2.2f)),
+                ["ticket_stub"] = ($"{CasesFolder}/clue_stub.png", new Vector3(4.6f, 1.42f, 4.62f))
             },
             Npcs = new[]
             {
@@ -411,7 +358,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Madame Misdirection",
                     VoiceClip = "voice_misdirection",
                     VoicePitch = 1f,
-                    SheetPath = "Assets/_Project/Art/Characters/misdirection_walk.png",
+                    SheetPath = $"{CastFolder}/cast_misdirection",
                     Position = new Vector3(7.2f, 0.5f, 3.0f),
                     GivesClueId = "overture"
                 },
@@ -424,7 +371,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Madame Misdirection (in the mirror)",
                     VoiceClip = "voice_misdirection",
                     VoicePitch = 0.94f,
-                    SheetPath = "Assets/_Project/Art/Characters/misdirection_walk.png",
+                    SheetPath = $"{CastFolder}/cast_misdirection",
                     Position = new Vector3(3.4f, 0.5f, 5.6f),
                     GivesClueId = "madame_pocket",
                     Asks = true
@@ -452,12 +399,12 @@ namespace PerfectPuzzle.EditorTools
             // round 3 need them.
             Placements = new Dictionary<string, (string, Vector3)>
             {
-                ["empty_tray"] = (SmallCrate, new Vector3(3.4f, 1.4f, 5.6f)),
-                ["welded_box"] = (Chest, new Vector3(6.6f, 1.4f, 5.6f)),
-                ["logbook"] = (BooksOpen, new Vector3(4.6f, 1.4f, 5.2f)),
-                ["bench_note"] = (SealedNote, new Vector3(5.6f, 1.4f, 5.2f)),
-                ["tool_rack"] = (ToolRail, new Vector3(2.6f, 1.45f, 7.48f)),
-                ["shavings"] = (Papers, new Vector3(2.2f, 0.5f, 2.6f))
+                ["empty_tray"] = ($"{CasesFolder}/clue_tray.png", new Vector3(3.4f, 1.41f, 5.4f)),
+                ["welded_box"] = ($"{CasesFolder}/clue_welded.png", new Vector3(6.6f, 1.41f, 5.4f)),
+                ["logbook"] = ($"{CasesFolder}/clue_log.png", new Vector3(4.6f, 1.41f, 5.2f)),
+                ["bench_note"] = ($"{CasesFolder}/clue_margin.png", new Vector3(5.6f, 1.41f, 5.2f)),
+                ["tool_rack"] = ($"{CasesFolder}/clue_rack.png", new Vector3(2.6f, 1.45f, 7.40f)),
+                ["shavings"] = ($"{CasesFolder}/clue_shavings.png", new Vector3(2.2f, 0.5f, 2.6f))
             },
             Npcs = new[]
             {
@@ -469,7 +416,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Dial",
                     VoiceClip = "voice_dial",
                     VoicePitch = 0.92f,
-                    SheetPath = "Assets/_Project/Art/Characters/dial_walk.png",
+                    SheetPath = $"{CastFolder}/cast_dial",
                     // Clear of the right-hand stool. At (7.4, 2.8) he stood close
                     // enough to it that the layout checker flagged him as hideable,
                     // and an NPC behind a stool is a conversation the player cannot
@@ -501,7 +448,7 @@ namespace PerfectPuzzle.EditorTools
                     Name = "Professor Aha",
                     VoiceClip = "voice_aha",
                     VoicePitch = 1.08f,
-                    SheetPath = "Assets/_Project/Art/Characters/aha_walk.png",
+                    SheetPath = $"{CastFolder}/cast_aha",
                     Position = new Vector3(6.6f, 0.5f, 4.6f),
                     Asks = true
                 }
@@ -543,7 +490,7 @@ namespace PerfectPuzzle.EditorTools
             BuildLighting(root.transform, Case06.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
-            player = BuildPlayer(root.transform);
+            player = BuildPlayer(root.transform, Case06.Room);
             BuildNpcs(root.transform, Case06, box);
             AttachFollow(BuildCamera(root.transform, Case06), player);
             return root;
@@ -675,7 +622,7 @@ namespace PerfectPuzzle.EditorTools
             BuildLighting(root.transform, spec.Room);
             BuildDust(root.transform);
             BuildCollision(root.transform);
-            BuildPlayer(root.transform);
+            BuildPlayer(root.transform, spec.Room);
             BuildCamera(root.transform, spec);
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -1219,537 +1166,49 @@ namespace PerfectPuzzle.EditorTools
         };
 
         /// <summary>
-        /// The Captain's drill hall, for Case 2 (The Rules).
+        /// The rooms of Cases 2 to 6. What each one is for, and everything in
+        /// it, is in Tools/gen_case_rooms.py.
         ///
-        /// The room argues the case's point before a word is spoken. Case 2 is
-        /// about constraints, so this room is the only one where everything is
-        /// symmetrical and square on the grid: banners in matched pairs, crates
-        /// at equal distances in all four corners, no clutter anywhere. It is
-        /// the exact opposite of backstage, where nothing lines up, and the
-        /// contrast is the point - you should feel the difference between a
-        /// room that obeys rules and a room that does not.
-        ///
-        /// Cold, high and evenly lit. No hearth, no candles, nothing cosy:
-        /// drill halls are not for sitting in.
+        /// Their lamps, weather and finish are read out of the kit rather than
+        /// written here, because the browser preview reads the same numbers. A
+        /// room that is lit in one file and built in another drifts.
         /// </summary>
-        private static RoomStyle _drillHall;
-        private static RoomStyle DrillHall => _drillHall ??= new RoomStyle
+        private const string CasesFolder = "Assets/_Project/Art/Rooms/Cases";
+        private static RoomStyle _drillHall, _greenhouse, _backstage, _workshop, _lecture;
+        private static RoomStyle DrillHall  => _drillHall  ??= FromKit("hall", "the drill hall");
+        private static RoomStyle Greenhouse => _greenhouse ??= FromKit("greenhouse", "the greenhouse");
+        private static RoomStyle Backstage  => _backstage  ??= FromKit("backstage", "backstage");
+        private static RoomStyle Workshop   => _workshop   ??= FromKit("workshop", "the workshop");
+        private static RoomStyle Lecture    => _lecture    ??= FromKit("lecture", "the lecture room");
+
+        private static RoomStyle FromKit(string kit, string name)
         {
-            Name = "the drill hall",
-            FloorSprite = FloorStone,
-            FloorTint = new Color(0.82f, 0.83f, 0.86f),   // barely tinted; the tile is already stone
-            WallTint  = new Color(0.40f, 0.41f, 0.46f),
-            TrimTint  = new Color(0.48f, 0.49f, 0.54f),
+            var style = new RoomStyle { Name = name, Kit = kit, KitFolder = CasesFolder, Finish = new Grade() };
+            RoomKit.Look look = RoomKit.ReadLook(CasesFolder, kit);
+            if (look == null) return style;
 
-            // Brighter and flatter than anywhere else. A drill hall has no
-            // corners to hide in, which is itself a kind of statement.
-            AmbientSky     = new Color(0.34f, 0.37f, 0.46f),
-            AmbientEquator = new Color(0.28f, 0.29f, 0.35f),
-            AmbientGround  = new Color(0.20f, 0.20f, 0.24f),
-            FogColor = new Color(0.10f, 0.11f, 0.15f),
-            FogStart = 14f, FogEnd = 30f,
-
-            KeyColor = new Color(0.78f, 0.82f, 0.95f),
-            KeyIntensity = 0.85f,
-            KeyEuler = new Vector3(66f, -8f, 0f),   // near overhead, little drama
-            KeyShadowStrength = 0.55f,
-
-            Lamps = new[]
+            style.AmbientSky = C(look.sky); style.AmbientEquator = C(look.equator); style.AmbientGround = C(look.ground);
+            style.FogColor = C(look.fog); style.FogStart = look.fogFrom; style.FogEnd = look.fogTo;
+            style.KeyColor = C(look.key); style.KeyIntensity = look.keyPower; style.KeyShadowStrength = look.keyShadow;
+            style.KeyEuler = new Vector3(look.keyEuler[0], look.keyEuler[1], look.keyEuler[2]);
+            style.Background = C(look.bg);
+            style.Finish = new Grade
             {
-                // A matched pair of high windows, because of course they are a
-                // matched pair.
-                new Lamp { Name = "Light_HighWindow_L", Pos = new Vector3(2.5f, 2.1f, RoomDepth - 1f),
-                           Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
-                           Shadows = true, Mood = LightMood.Mood.Daylight },
-                new Lamp { Name = "Light_HighWindow_R", Pos = new Vector3(7.5f, 2.1f, RoomDepth - 1f),
-                           Color = new Color(0.80f, 0.86f, 1f), Intensity = 7f, Range = 9f,
-                           Mood = LightMood.Mood.Daylight },
-                new Lamp { Name = "Light_Hall_Front", Pos = new Vector3(5f, 3.4f, 1.5f),
-                           Color = new Color(0.84f, 0.88f, 1f), Intensity = 6f, Range = 9f }
-            },
-
-            Props = room =>
+                Exposure = look.exposure, Contrast = look.contrast, Saturation = look.saturation,
+                Bloom = look.bloom, BloomThreshold = look.threshold, Vignette = look.vignette,
+                Shadows = C(look.shadowTint), Highlights = C(look.lightTint)
+            };
+            style.Lamps = System.Array.ConvertAll(look.lamps, l => new Lamp
             {
-                float backZ = RoomDepth - 0.5f;
+                Name = l.name, Pos = new Vector3(l.x, l.y, l.z), Color = new Color(l.r, l.g, l.b),
+                Intensity = l.power, Range = l.reach, Shadows = l.shadows,
+                Mood = (LightMood.Mood)System.Enum.Parse(typeof(LightMood.Mood), l.mood)
+            });
+            style.KitExtras = shell => RoomKit.AddWeather(shell, CasesFolder, kit, look, DustMaterial());
+            return style;
+        }
 
-                PlaceUpright(room, Window, 2.5f, backZ - 0.01f, 1, "HighWindowL");
-                PlaceUpright(room, Window, 7.5f, backZ - 0.01f, 1, "HighWindowR");
-
-                // Matched banners. Mirrored about the room's centre line.
-                PlaceUpright(room, Banner, 0.6f, backZ - 0.01f, 2, "BannerL");
-                PlaceUpright(room, Banner, 9.4f, backZ - 0.01f, 2, "BannerR");
-
-                // Crates at equal distances in all four corners. A sloppy
-                // stack here would undercut the whole room.
-                PlaceUpright(room, Drawers, 0.6f, 0.6f, 0, "Crate_FL");
-                PlaceUpright(room, Drawers, 9.4f, 0.6f, 0, "Crate_FR");
-                PlaceUpright(room, Drawers, 0.6f, 6.6f, 0, "Crate_BL");
-                PlaceUpright(room, Drawers, 9.4f, 6.6f, 0, "Crate_BR");
-
-                // "Lived in" here cannot mean mess, or the room stops making
-                // its argument. It means USED - and used things in a drill
-                // hall come in matched pairs, placed where a quartermaster
-                // would put them. Everything below is mirrored about x = 4.5.
-                PlaceUpright(room, Brazier, 1.6f, 5.4f, 0, "Brazier_L");
-                PlaceUpright(room, Brazier, 8.4f, 5.4f, 0, "Brazier_R");
-                PlaceUpright(room, Bench, 1.6f, 3.4f, 0, "Bench_L");
-                PlaceUpright(room, Bench, 8.4f, 3.4f, 0, "Bench_R");
-                PlaceUpright(room, SmallCrate, 2.6f, 6.6f, 0, "Kit_L");
-                PlaceUpright(room, SmallCrate, 7.4f, 6.6f, 0, "Kit_R");
-
-                // The joke of this room is that it is funny on purpose: the
-                // Captain has an anvil placed exactly on the centre line,
-                // because a thing that heavy could not possibly be permitted
-                // to sit off-centre. Everything else arrives in pairs.
-                PlaceUpright(room, Anvil, 4.5f, 6.5f, 0, "Anvil_dead_centre");
-                PlaceUpright(room, Sack, 2.6f, 0.7f, 0, "Sandbag_L");
-                PlaceUpright(room, Sack, 6.4f, 0.7f, 0, "Sandbag_R");
-                PlaceUpright(room, WallRack, 0.5f, 4.4f, 1, "Rack_L");
-                PlaceUpright(room, WallRack, 9.5f, 4.4f, 1, "Rack_R");
-            }
-        };
-
-        /// <summary>
-        /// The greenhouse, for Case 3 (The Clues).
-        ///
-        /// Case 3's evidence has been describing this room all along and
-        /// nobody built it: soil, a bootprint, an apron string. Those are
-        /// gardener's clues, and they make far more sense among potting
-        /// benches than on a study carpet.
-        ///
-        /// It is also the only daylit room in the game, which gives the middle
-        /// of the sequence somewhere to breathe before Case 4 goes dark. Light
-        /// comes from above through glass, green-tinged from bouncing off
-        /// leaves - the one room where the bounce colour does real work.
-        /// </summary>
-        private static RoomStyle _greenhouse;
-        private static RoomStyle Greenhouse => _greenhouse ??= new RoomStyle
-        {
-            Name = "the greenhouse",
-            FloorSprite = FloorPale,
-            FloorTint = new Color(0.86f, 0.88f, 0.80f),   // pale flagstone, a touch green
-            WallTint  = new Color(0.52f, 0.58f, 0.56f),   // glass and pale frame
-            TrimTint  = new Color(0.62f, 0.68f, 0.66f),
-
-            // Bright, and green from below: light bouncing off a room full of
-            // leaves is the thing that makes a greenhouse feel like one.
-            AmbientSky     = new Color(0.44f, 0.50f, 0.54f),
-            AmbientEquator = new Color(0.32f, 0.38f, 0.34f),
-            AmbientGround  = new Color(0.20f, 0.26f, 0.20f),
-            FogColor = new Color(0.16f, 0.21f, 0.20f),
-            FogStart = 15f, FogEnd = 32f,
-
-            KeyColor = new Color(1f, 0.97f, 0.86f),
-            KeyIntensity = 1.05f,
-            KeyEuler = new Vector3(72f, -18f, 0f),   // sun almost overhead
-            KeyShadowStrength = 0.5f,                // soft, diffused by glass
-
-            Lamps = new[]
-            {
-                new Lamp { Name = "Light_Glass_Back", Pos = new Vector3(5f, 3.6f, RoomDepth - 1.2f),
-                           Color = new Color(1f, 0.98f, 0.88f), Intensity = 8f, Range = 11f,
-                           Shadows = true, Mood = LightMood.Mood.Daylight },
-                new Lamp { Name = "Light_Glass_Front", Pos = new Vector3(5f, 3.4f, 1.8f),
-                           Color = new Color(0.94f, 0.98f, 0.92f), Intensity = 6f, Range = 10f,
-                           Mood = LightMood.Mood.Daylight },
-                // A green uplight among the planters, so the leaves feel like
-                // they are throwing colour around rather than just being green.
-                // Foliage bounce. At 2.4 over 4.5 units this was a bright
-                // green blob on the floor rather than light coming off leaves.
-                // Bounce is weak and broad by nature: a third the strength
-                // over nearly twice the radius reads as the room being green
-                // rather than as a lamp someone left on.
-                new Lamp { Name = "Light_Foliage", Pos = new Vector3(8.6f, 1.1f, 6f),
-                           Color = new Color(0.62f, 0.88f, 0.60f), Intensity = 0.9f, Range = 7.5f }
-            },
-
-            Props = room =>
-            {
-                float backZ = RoomDepth - 0.5f;
-
-                PlaceUpright(room, Window, 3f, backZ - 0.01f, 1, "GlassBackL");
-                PlaceUpright(room, Window, 6f, backZ - 0.01f, 1, "GlassBackR");
-
-                // Potting benches down the right side, clear of the clue at
-                // (8.0, 2.4, 7.48) and Clue's spot at (8.6, 0.5, 3.2).
-                PlaceUpright(room, Planter, 9.7f, 6.6f, 0, "Planter_a");
-                PlaceUpright(room, Planter, 9.7f, 5.2f, 0, "Planter_b");
-                PlaceUpright(room, Planter, 0.5f, 6.2f, 0, "Planter_c");
-                PlaceUpright(room, Planter, 0.5f, 5.2f, 0, "Planter_d");
-
-                PlaceUpright(room, PottedTree, 1.1f, 7.0f, 0, "Tree_a");
-                PlaceUpright(room, FruitTree, 8.3f, 7.2f, 0, "Tree_b");
-
-                PlaceUpright(room, Bush, 0.6f, 1.2f, 0, "Bush_a");
-                PlaceUpright(room, Bush, 10.1f, 1.4f, 0, "Bush_b");
-
-                PlaceUpright(room, FlowersWarm, 1.6f, 5.9f, 0, "Flowers_a");
-                PlaceUpright(room, FlowersCool, 10.2f, 7.4f, 0, "Flowers_b");
-                PlaceUpright(room, FlowersPale, 0.9f, 2.4f, 0, "Flowers_c");
-
-                // Somebody gardens here: a bench mid-job, a pot put down and
-                // not picked up, swept cuttings in the corner. Clear of the
-                // clues at (2.6,1.8) and (4.2,4.5) and of both Clues' spots.
-                PlaceUpright(room, TablePapers, 6.6f, 6.8f, 0, "PottingBench");
-                PlaceUpright(room, SmallCrate, 5.9f, 6.3f, 0, "SeedBox");
-                PlaceUpright(room, DeadTwig, 0.6f, 4.0f, 0, "Cuttings");
-                PlaceUpright(room, Bush, 9.5f, 2.6f, 0, "Bush_c");
-                PlaceUpright(room, FlowersWarm, 10.2f, 4.0f, 0, "Flowers_d");
-
-                // Somebody is losing to this greenhouse. A barrel catching
-                // drips, a chest of bulbs nobody got round to planting, and a
-                // bush that has decided the path is also the bed.
-                PlaceUpright(room, Sack, 3.0f, 6.9f, 0, "SoilSack");
-                PlaceUpright(room, BottleShelf, 9.5f, 4.4f, 1, "FeedShelf");
-                PlaceUpright(room, Chest, 7.4f, 6.3f, 0, "BulbChest");
-                PlaceUpright(room, Bush, 5.2f, 6.9f, 0, "Bush_escaped");
-                PlaceUpright(room, Thistle, 2.0f, 6.9f, 0, "Thistle_dried");
-            }
-        };
-
-        /// <summary>
-        /// Backstage, for Case 4. The case has always been set here - a foyer
-        /// ticket stub, an usher who never came back, scuffs in the dust behind
-        /// the case, a latch reachable only from backstage - and until now it
-        /// rendered in a cosy study with a fireplace.
-        ///
-        /// The look is the opposite of the study on purpose. Backstage is not
-        /// cosy: it is a dark working space immediately behind somewhere
-        /// glamorous. So the room is nearly black, the warm light comes from
-        /// offstage rather than from anything in the room, and the only local
-        /// light is a hard work lamp and a dressing mirror's candles. Clutter
-        /// is crates and trunks, not armchairs.
-        ///
-        /// The dressing mirror earns its place twice: it dresses the room, and
-        /// it is where Madame's reflection tells you she planted the stub.
-        /// Until now she spoke from a mirror that was not there.
-        /// </summary>
-        private static RoomStyle _backstage;
-        private static RoomStyle Backstage => _backstage ??= new RoomStyle
-        {
-            Name = "backstage",
-            FloorTint = new Color(0.40f, 0.34f, 0.30f),   // scuffed boards
-            WallTint  = new Color(0.17f, 0.16f, 0.20f),   // flats, nearly black
-            TrimTint  = new Color(0.22f, 0.20f, 0.24f),
-
-            // Colder and darker than the study, and the ground bounce is almost
-            // nothing: there is no carpet back here to throw light around.
-            AmbientSky     = new Color(0.19f, 0.20f, 0.28f),
-            AmbientEquator = new Color(0.15f, 0.15f, 0.20f),
-            AmbientGround  = new Color(0.10f, 0.09f, 0.11f),
-            FogColor = new Color(0.04f, 0.04f, 0.06f),
-            FogStart = 8f, FogEnd = 21f,
-
-            KeyColor = new Color(0.36f, 0.42f, 0.62f),
-            KeyIntensity = 0.22f,
-            KeyEuler = new Vector3(58f, 22f, 0f),
-            KeyShadowStrength = 0.92f,   // harder shadows than the study
-
-            Lamps = new[]
-            {
-                // The stage, offstage left. Warm, bright, and the reason the
-                // room has any glamour at all - it is spill, not illumination.
-                new Lamp { Name = "Light_Stage", Pos = new Vector3(0.4f, 2.2f, 3.2f),
-                           Color = new Color(1f, 0.78f, 0.42f), Intensity = 16f, Range = 13f,
-                           Shadows = true, Mood = LightMood.Mood.Daylight },
-
-                // A bare work lamp. Cold, unflattering, the light people
-                // actually work by back here.
-                new Lamp { Name = "Light_Work", Pos = new Vector3(8.6f, 2.6f, 6.4f),
-                           Color = new Color(0.86f, 0.90f, 1f), Intensity = 9f, Range = 9f,
-                           Shadows = true },
-
-                // The dressing mirror's candles, where Madame holds court.
-                new Lamp { Name = "Light_Mirror", Pos = new Vector3(3.2f, 1.3f, 5.4f),
-                           Color = new Color(1f, 0.80f, 0.52f), Intensity = 4.5f, Range = 5f,
-                           Mood = LightMood.Mood.Candle },
-
-                // The near half of the room had no source at all, so the player
-                // crossed a black band to reach anything. A second rigged lamp,
-                // dimmer and further forward, without shadows so it does not
-                // fight the work lamp's.
-                new Lamp { Name = "Light_Work_Front", Pos = new Vector3(5.5f, 2.8f, 1.2f),
-                           Color = new Color(0.80f, 0.84f, 0.96f), Intensity = 6f, Range = 8f }
-            },
-
-            Props = room =>
-            {
-                float backZ = RoomDepth - 0.5f;
-
-                // The back of the stage flats, hung across the rear wall.
-                PlaceUpright(room, CurtainArch, 1.5f, backZ - 0.01f, 1, "StageCurtainL");
-                PlaceUpright(room, CurtainArch, 1.5f, backZ - 0.01f, 2, "StageCurtainL_upper");
-                PlaceUpright(room, Drape, 5f, backZ - 0.01f, 2, "DrapeC");
-                PlaceUpright(room, Drape, 7f, backZ - 0.01f, 2, "DrapeR");
-
-                // Madame's dressing mirror, full length, against the back wall.
-                PlaceUpright(room, TallMirror, 3.2f, 5.9f, 0, "DressingMirror");
-                PlaceUpright(room, Candelabra, 4.1f, 5.7f, 0, "MirrorCandles");
-
-                // Crates and trunks: the clutter of a working space. Deliberately
-                // off the grid and at mixed heights - a tidy row of boxes reads
-                // as a shop display, a leaning stack reads as somewhere people
-                // dump things between shows.
-                PlaceUpright(room, Drawers, 8.7f, 6.4f, 0, "Crate_a");
-                PlaceUpright(room, Drawers, 8.2f, 6.9f, 0, "Crate_b");
-                PlaceUpright(room, Drawers, 8.75f, 6.5f, 1, "Crate_c");
-                PlaceUpright(room, Drawers, 1.4f, 1.1f, 0, "Crate_d");
-                PlaceUpright(room, Sack, 3.4f, 0.9f, 0, "Sack_a");
-                PlaceUpright(room, Sack, 9.3f, 2.1f, 0, "Sack_b");
-
-                // A wall torch by the stage door, because a corridor off a
-                // stage always has one and it gives the right wall something.
-                PlaceUpright(room, WallTorch, 10f, 4.4f, 1, "StageDoorTorch");
-
-                // Backstage was the emptiest room in the game, which is the
-                // wrong note: the space behind a stage is where everything
-                // gets dumped between scenes. Clear of the four clues and both
-                // Madames.
-                PlaceUpright(room, TableBottle, 2.2f, 6.6f, 0, "DressingTable");
-                PlaceUpright(room, TablePapers, 1.2f, 4.6f, 0, "CueSheets");
-                PlaceUpright(room, SmallCrate, 0.6f, 3.2f, 0, "PropBox_a");
-                PlaceUpright(room, SmallCrate, 7.2f, 6.9f, 0, "PropBox_b");
-                PlaceUpright(room, Bench, 9.6f, 3.4f, 0, "WaitingBench");
-                PlaceUpright(room, DeadTwig, 10.1f, 6.2f, 0, "Broom");
-                PlaceUpright(room, Sack, 6.6f, 1.3f, 0, "Sack_c");
-                PlaceUpright(room, Drawers, 0.8f, 6.1f, 0, "Crate_e");
-
-                // A theatre's junk is more interesting than a house's: a
-                // costume trunk left open, an anvil that is almost certainly a
-                // painted prop, and a barrel that has been three different
-                // things across three different productions.
-                PlaceUpright(room, Chest, 5.6f, 6.4f, 0, "CostumeTrunk");
-                PlaceUpright(room, Anvil, 9.4f, 1.1f, 0, "PropAnvil");
-                PlaceUpright(room, Drawers, 1.6f, 2.7f, 0, "PropCrate");
-                PlaceUpright(room, BookRed, 1.1f, 6.9f, 0, "PromptBook");
-                PlaceUpright(room, Scroll, 4.2f, 1.6f, 0, "RolledScript");
-                PlaceUpright(room, RoundMirror, 0.5f, 4.4f, 1, "GreenRoomMirror");
-                PlaceUpright(room, Candlestand, 6.3f, 4.4f, 0, "Candlestand");
-            }
-        };
-
-        /// <summary>
-        /// Dial's workshop, for Case 5 (The Difficulty Curve).
-        ///
-        /// The first room designed for the diorama system rather than retrofitted
-        /// into it, and the only one where the case is played in three rounds, so
-        /// the player stands here far longer than anywhere else. That changes what
-        /// the room has to do: it is not a backdrop for one conversation, it is
-        /// somewhere to be for twenty minutes.
-        ///
-        /// It argues the case's point the way the others do. Case 5 is about a
-        /// curve - each step needing the last - so this is a room full of
-        /// mechanisms, every one of them a thing that only works in an order.
-        /// Gauges on the wall, a bench of parts, a brazier for the brass. It is
-        /// also the warmest room in the game after the study, because Dial is
-        /// precise rather than cold and the room should say so before he does.
-        /// </summary>
-        /// <summary>
-        /// Professor Aha's lecture room, for Case 6 (The Aha!).
-        ///
-        /// The last room, and the only cold one. Every other room in the game
-        /// has a fire in it somewhere - a hearth, a brazier, footlights, a
-        /// stove - because every other room is somewhere the detective is
-        /// welcome. This one has a window and a single candle, and that is the
-        /// point: it is where you take a thing you have made to find out
-        /// whether it holds. You do not check your work by firelight.
-        ///
-        /// It is also the only room that is *about* the player rather than
-        /// about a suspect. The benches face the board, and in Case 6 the
-        /// player is the one standing at the front.
-        /// </summary>
-        private static RoomStyle _lecture;
-        private static RoomStyle Lecture => _lecture ??= new RoomStyle
-        {
-            Name = "the lecture room",
-            FloorSprite = FloorPale,
-            FloorTint = new Color(0.50f, 0.52f, 0.58f),   // scrubbed, institutional
-            WallTint  = new Color(0.17f, 0.19f, 0.26f),
-            TrimTint  = new Color(0.26f, 0.28f, 0.34f),
-
-            // Brighter than any other room, and colder than all of them.
-            //
-            // The first pass read "cold" as "dim" and made the near half of
-            // the floor almost black, which is wrong twice: the player walks
-            // in through it, and a room for checking your work should be the
-            // best-lit in the game. Cold and dark is a cellar. Cold and CLEAR
-            // is a place where nothing can hide, and that is the one this
-            // room is - the only room where the detective is being examined
-            // rather than examining.
-            AmbientSky     = new Color(0.30f, 0.35f, 0.47f),
-            AmbientEquator = new Color(0.23f, 0.26f, 0.33f),
-            AmbientGround  = new Color(0.14f, 0.15f, 0.19f),
-            FogColor = new Color(0.05f, 0.06f, 0.10f),
-            FogStart = 12f, FogEnd = 26f,
-
-            KeyColor = new Color(0.50f, 0.58f, 0.80f),
-            KeyIntensity = 0.26f,
-            KeyEuler = new Vector3(58f, -18f, 0f),
-            KeyShadowStrength = 0.9f,
-
-            Lamps = new[]
-            {
-                // The window does nearly all the work here, which no other room
-                // allows. Cold, high and steady - the Daylight mood barely
-                // moves, so the room feels still rather than alive. That is the
-                // difference between somewhere you live and somewhere you think.
-                new Lamp { Name = "Light_Window", Pos = new Vector3(1.9f, 2.4f, 6.4f),
-                           Color = new Color(0.64f, 0.75f, 1f), Intensity = 19f, Range = 17f,
-                           Shadows = true, Mood = LightMood.Mood.Daylight },
-
-                // One candle on the lectern. The only warm thing in the room,
-                // and it should read as outnumbered.
-                new Lamp { Name = "Light_Candle", Pos = new Vector3(6.2f, 1.2f, 5.5f),
-                           Color = new Color(1f, 0.70f, 0.40f), Intensity = 4.5f, Range = 5f,
-                           Shadows = true, Mood = LightMood.Mood.Candle },
-
-                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.8f, 1.2f),
-                           Color = new Color(0.58f, 0.64f, 0.80f), Intensity = 8f, Range = 11f }
-            },
-
-            Props = room =>
-            {
-                float backZ = RoomDepth - 0.5f;
-
-                // A board four tiles wide, which is the biggest single object in
-                // any room in the game. It should dominate: it is what everyone
-                // in here is looking at.
-                for (int i = 0; i < 4; i++)
-                    PlaceUpright(room, Blackboard, 3.5f + i, backZ - 0.01f, 1.55f, $"Board_{i}");
-
-                PlaceUpright(room, TallWindow, 1.5f, backZ - 0.01f, 1, "Window");
-                PlaceUpright(room, RoundWindow, 9.4f, backZ - 0.01f, 2, "Porthole");
-                PlaceUpright(room, BannerCool, 2.6f, backZ - 0.01f, 2.1f, "Banner_L");
-                PlaceUpright(room, BannerCool, 8.2f, backZ - 0.01f, 2.1f, "Banner_R");
-
-                // The lectern, and the one candle.
-                PlaceUpright(room, Desk, 5f, 5.8f, 0, "Lectern");
-                PlaceUpright(room, Candlestand, 6.3f, 5.8f, 0, "Candle");
-                PlaceUpright(room, BooksOpen, 4.6f, 5.8f, 1, "OpenBook");
-                PlaceUpright(room, Scroll, 5.5f, 5.8f, 1, "Notes");
-
-                // Two rows of benches facing the board. Nothing else in the game
-                // is arranged in a grid, which is the room saying what it is
-                // before anybody speaks.
-                for (int i = 0; i < 4; i++)
-                {
-                    PlaceUpright(room, Bench, 2.5f + i * 1.6f, 3.7f, 0, $"Bench_back_{i}");
-                    PlaceUpright(room, Bench, 2.5f + i * 1.6f, 2.1f, 0, $"Bench_front_{i}");
-                }
-
-                // The edges: where the reading lives.
-                PlaceUpright(room, Shelf, 0.5f, 4.4f, 1, "Shelf_L");
-                PlaceUpright(room, Shelf, 9.5f, 4.4f, 1, "Shelf_R");
-                PlaceUpright(room, Drawers, 0.7f, 6.5f, 0, "PaperCrate");
-                PlaceUpright(room, Chest, 9.8f, 6.3f, 0, "SlideChest");
-                PlaceUpright(room, BookBlue, 0.8f, 1.3f, 0, "DroppedBook");
-                PlaceUpright(room, Papers, 9.7f, 1.4f, 0, "SweptPapers");
-            }
-        };
-
-        private static RoomStyle _workshop;
-        private static RoomStyle Workshop => _workshop ??= new RoomStyle
-        {
-            Name = "the workshop",
-            FloorSprite = FloorStone,
-            FloorTint = new Color(0.46f, 0.42f, 0.38f),   // warm grey flags
-            WallTint  = new Color(0.20f, 0.21f, 0.26f),
-            TrimTint  = new Color(0.30f, 0.26f, 0.22f),   // brass-ish trim
-
-            AmbientSky     = new Color(0.22f, 0.23f, 0.30f),
-            AmbientEquator = new Color(0.20f, 0.19f, 0.21f),
-            AmbientGround  = new Color(0.14f, 0.12f, 0.11f),
-            FogColor = new Color(0.05f, 0.05f, 0.07f),
-            FogStart = 9f, FogEnd = 22f,
-
-            KeyColor = new Color(0.44f, 0.48f, 0.64f),
-            KeyIntensity = 0.24f,
-            KeyEuler = new Vector3(54f, -28f, 0f),
-            KeyShadowStrength = 0.86f,
-
-            Lamps = new[]
-            {
-                // The bench lamp. Hard, white and close: this is the light the
-                // work is actually done by, and it is the brightest thing in the
-                // room by a long way because that is how a workbench looks.
-                new Lamp { Name = "Light_Bench", Pos = new Vector3(5f, 2.3f, 5.4f),
-                           Color = new Color(0.92f, 0.95f, 1f), Intensity = 13f, Range = 9f,
-                           Shadows = true },
-
-                // The brazier he heats brass over. Warm, alive, and the reason
-                // the room reads as somebody's rather than a laboratory.
-                new Lamp { Name = "Light_Brazier", Pos = new Vector3(9.2f, 1.1f, 6.2f),
-                           Color = new Color(1f, 0.64f, 0.30f), Intensity = 7f, Range = 8f,
-                           Shadows = true, Mood = LightMood.Mood.Fire },
-
-                // Daylight through the one window, cool against all that brass.
-                new Lamp { Name = "Light_Window", Pos = new Vector3(1.8f, 1.7f, 6.6f),
-                           Color = new Color(0.68f, 0.78f, 1f), Intensity = 5f, Range = 8f,
-                           Mood = LightMood.Mood.Daylight },
-
-                // The near half again. Without this the player walks in through a
-                // black band, which every room here has needed and none of them
-                // wants to be reminded of.
-                new Lamp { Name = "Light_Front", Pos = new Vector3(5f, 2.6f, 1.4f),
-                           Color = new Color(0.86f, 0.84f, 0.88f), Intensity = 5.5f, Range = 8f }
-            },
-
-            Props = room =>
-            {
-                float backZ = RoomDepth - 0.5f;
-
-                PlaceUpright(room, Window, 1.8f, backZ - 0.01f, 1, "Window");
-
-                // A wall of clocks, hung at slightly different heights so it
-                // reads as a collection somebody added to rather than a row
-                // somebody aligned. For a man whose job is calibration this is
-                // the most characterising thing the room can own: a clock is the
-                // one object in the set that is a mechanism AND gives a reading.
-                //
-                // This was two round mirrors and one clock, on the reasoning that
-                // the round mirror is the only circular face in the tileset and
-                // would read as a gauge at this size. Seen in the running game it
-                // did not: it reads as an oval mirror with a diagonal shine on
-                // it, because that is what it is, and a workshop wall hung with
-                // two mirrors reads as a dressing room. Tiles do not become other
-                // things by being put somewhere suggestive.
-                PlaceUpright(room, CuckooClock, 3.4f, backZ - 0.01f, 2.05f, "Clock_a");
-                PlaceUpright(room, CuckooClock, 5.2f, backZ - 0.01f, 1.85f, "Clock_b");
-                PlaceUpright(room, CuckooClock, 7.6f, backZ - 0.01f, 2.1f, "Clock_c");
-
-                // One mirror, kept and given its real job: a bench mirror for
-                // seeing the back of a mechanism without taking it apart is a
-                // tool, not decoration. Off the clock wall so it reads as one.
-                PlaceUpright(room, RoundMirror, 10.2f, 4.4f, 1, "InspectionMirror");
-
-                // The bench, running across the middle of the room. The clues of
-                // round one sit on it, so nothing else may.
-                PlaceUpright(room, Desk, 5f, 5.6f, 0, "Bench");
-                PlaceUpright(room, Chair, 5f, 4.2f, 0, "Stool_centre");
-                PlaceUpright(room, Bench, 2.2f, 3.6f, 0, "Stool_left");
-                PlaceUpright(room, Bench, 7.8f, 3.6f, 0, "Stool_right");
-
-                // The hot end. Brass is worked here, which is the reason there
-                // are brass shavings under a stool for the player to find.
-                PlaceUpright(room, Brazier, 9.2f, 6.2f, 0, "Brazier");
-                PlaceUpright(room, Anvil, 8.4f, 4.8f, 0, "Anvil");
-                PlaceUpright(room, SmallCrate, 9.8f, 3.4f, 0, "Offcuts");
-
-                // Stock and storage down the cold side.
-                PlaceUpright(room, WallRack, 0.5f, 4.4f, 1, "ToolShelf");
-                PlaceUpright(room, BottleShelf, 0.5f, 2.6f, 1, "OilShelf");
-                PlaceUpright(room, Drawers, 0.7f, 6.4f, 0, "StockCrate");
-                PlaceUpright(room, Chest, 1.9f, 1.4f, 0, "PartsChest");
-
-                // The things that make it his. A gauge-maker keeps notes, and a
-                // man who calibrates for a living owns more than one timepiece.
-                PlaceUpright(room, Inkwell, 4.2f, 5.6f, 1, "Inkwell");
-                PlaceUpright(room, Scroll, 7.0f, 6.6f, 0, "RolledPlans");
-                PlaceUpright(room, BookBlue, 8.8f, 1.2f, 0, "Manual");
-                PlaceUpright(room, Candlestand, 3.2f, 1.2f, 0, "Candlestand");
-                PlaceUpright(room, Thistle, 10.1f, 5.4f, 0, "DriedSprig");
-            }
-        };
+        private static Color C(float[] rgb) => new Color(rgb[0], rgb[1], rgb[2]);
 
         /// <summary>
         /// Home, for the ending.
@@ -1882,16 +1341,14 @@ namespace PerfectPuzzle.EditorTools
             }
         };
 
-        /// <summary>The three clues, each clickable.</summary>
         /// <summary>
-        /// Tiles the artist drew as ground. A clue placed with one lies flat on
-        /// the floor instead of standing up facing the camera. Keyed off the art
-        /// rather than a list of clue ids, so a new floor mark gets this for
-        /// free and a list cannot drift away from the placements.
+        /// A mark on the floor lies on the floor instead of standing up to face
+        /// the camera: a bootprint seen edge-on is a brown slab hovering in the
+        /// air. Said by the picture's own name, so a new one gets it for free.
         /// </summary>
-        private static readonly HashSet<string> GroundTiles =
-            new HashSet<string> { Earth, EarthScuff };
+        private static bool LiesFlat(string sprite) => sprite.Contains("/clue_flat_");
 
+        /// <summary>The clues that are lying about the room, each clickable.</summary>
         private static Dictionary<string, ClueObject> BuildClues(Transform parent, CaseDefinition def, CaseScene spec)
         {
             var holder = new GameObject("Clues");
@@ -1933,16 +1390,16 @@ namespace PerfectPuzzle.EditorTools
                 Sprite sprite = Get(p.sprite);
                 if (sprite == null) continue;
 
-                bool onTheGround = GroundTiles.Contains(p.sprite);
+                bool onTheGround = LiesFlat(p.sprite);
 
-                // A ground tile parked at chest height is a placement mistake,
+                // A floor mark parked at chest height is a placement mistake,
                 // not a style choice. Say so at build time rather than shipping
-                // a patch of earth floating against the back wall.
+                // a bootprint floating against the back wall.
                 if (onTheGround && p.pos.y > 0.3f)
                 {
-                    Debug.LogError($"{spec.Label} scene: clue '{clue.clueId}' uses the ground tile " +
-                                   $"'{p.sprite}' but sits at y={p.pos.y}. Ground tiles lie on the floor; " +
-                                   "put it at y=0.03 or give it a tile that stands up.");
+                    Debug.LogError($"{spec.Label} scene: clue '{clue.clueId}' uses the floor mark " +
+                                   $"'{p.sprite}' but sits at y={p.pos.y}. Floor marks lie on the floor; " +
+                                   "put it at y=0.03 or give it a picture that stands up.");
                 }
 
                 var go = new GameObject($"Clue_{clue.clueId}");
@@ -2514,7 +1971,7 @@ namespace PerfectPuzzle.EditorTools
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 60f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.055f, 0.06f, 0.09f);
+            cam.backgroundColor = spec.Room.Background;
             cam.transparencySortMode = TransparencySortMode.Perspective;
 
             // Rebuilt rooms only. Effects never ran before the visual overhaul

@@ -1,6 +1,6 @@
-# Pictures of a room, without building the game.
+# Pictures of the rooms, without building the game.
 #
-# For work on the visual-overhaul branch: one scene, five stills, no web build
+# For work on the visual-overhaul branch: every room, a few stills each, no web build
 # and nothing published. The live game deploys from main only.
 name: Look shots
 
@@ -111,10 +111,10 @@ jobs:
             echo "UNITY_SERIAL=$serial" >> "$GITHUB_ENV"
           fi
 
-      - name: Build Case 1 and photograph it
+      - name: Build the rooms and photograph them
         id: build
         env:
-          UNITY_METHOD: PerfectPuzzle.EditorTools.LookShots.Case1
+          UNITY_METHOD: PerfectPuzzle.EditorTools.LookShots.Rooms
           UNITY_GFX: "-force-glcore"
           IMAGE: ${{ steps.image.outputs.image }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

@@ -19,14 +19,63 @@ namespace PerfectPuzzle.EditorTools
     /// </summary>
     public static class RoomKit
     {
-        [Serializable] private class Kit { public Tex[] textures; public Group[] groups; public Halo[] halos; }
+        [Serializable] private class Kit { public Tex[] textures; public Group[] groups; public Halo[] halos; public Look look; }
         [Serializable] private class Halo { public string g; public float x, y, z, r; }
         [Serializable] private class Tex { public string name; public int w, h; public bool normal, cutout; public float emit; }
         [Serializable] private class Group { public string name; public float x, z; public Sub[] subs; public Solid[] solids; }
         [Serializable] private class Sub { public string tex; public float[] v, uv, ao, n; }
         [Serializable] private class Solid { public float x, y, z, w, h, d; }
 
+        /// <summary>
+        /// How a room is lit and what moves in it, for kits that carry their
+        /// own. Written by look() in Tools/case_kit.py.
+        /// </summary>
+        [Serializable] public class Look
+        {
+            public float[] sky, equator, ground, fog, key, keyEuler, bg, shadowTint, lightTint;
+            public float fogFrom, fogTo, keyPower, keyShadow;
+            public float exposure, contrast, saturation, bloom, threshold, vignette;
+            public LampSpec[] lamps; public Strip[] strips; public Beam[] shafts, pools; public Spark[] sparks; public Spin[] spins;
+        }
+        [Serializable] public class LampSpec { public string name, mood; public float x, y, z, r, g, b, power, reach; public bool shadows; }
+        [Serializable] public class Strip { public string tex; public float x, y, z, w, h, fps; public int frames; }
+        [Serializable] public class Beam { public float r, g, b, power; public float[] p; public int across, down; }
+        [Serializable] public class Spark { public float x, y, z; }
+        [Serializable] public class Spin { public string name; public float x, y, z, speed; }
+
         private const string SurfaceShader = "PerfectPuzzle/HD2D Surface";
+
+        public static Look ReadLook(string folder, string kitName)
+        {
+            string jsonPath = $"{folder}/{kitName}_kit.json";
+            Look look = File.Exists(jsonPath) ? JsonUtility.FromJson<Kit>(File.ReadAllText(jsonPath)).look : null;
+            if (look?.lamps == null || look.lamps.Length == 0)
+            {
+                Debug.LogError($"Room kit: {jsonPath} has no lighting in it. Run Tools/gen_case_rooms.py.");
+                return null;
+            }
+            return look;
+        }
+
+        /// <summary>Everything in a room that is light or weather rather than furniture.</summary>
+        public static void AddWeather(Transform shell, string folder, string kitName, Look look, Material sparks)
+        {
+            Vector3[] Corners(float[] p) => new[]
+            {
+                new Vector3(p[0], p[1], p[2]), new Vector3(p[3], p[4], p[5]),
+                new Vector3(p[6], p[7], p[8]), new Vector3(p[9], p[10], p[11])
+            };
+
+            foreach (Strip s in look.strips)
+                AddStrip(shell, folder, s.tex, new Vector3(s.x, s.y, s.z), new Vector2(s.w, s.h), s.frames, s.fps);
+            for (int i = 0; i < look.shafts.Length; i++)
+                AddShaft(shell, folder, new Color(look.shafts[i].r, look.shafts[i].g, look.shafts[i].b),
+                         look.shafts[i].power, Corners(look.shafts[i].p), $"{kitName}_shaft{i}");
+            for (int i = 0; i < look.pools.Length; i++)
+                AddMoonPool(shell, folder, new Color(look.pools[i].r, look.pools[i].g, look.pools[i].b), look.pools[i].power,
+                            Corners(look.pools[i].p), look.pools[i].across, look.pools[i].down, $"{kitName}_pool{i}");
+            foreach (Spark s in look.sparks) AddSparks(shell, new Vector3(s.x, s.y, s.z), sparks);
+        }
 
         /// <summary>
         /// Furniture goes into <paramref name="room"/>, which assembles itself
@@ -56,15 +105,26 @@ namespace PerfectPuzzle.EditorTools
             foreach (Group g in kit.groups)
             {
                 bool isShell = g.name.EndsWith("_kit") || g.name.StartsWith("wall_");
-                Mesh mesh = MeshFor(g);
+
+                // A wheel turns about its own middle, so its mesh is moved down
+                // to be centred there and its object is moved up to match.
+                Spin spin = g.name.StartsWith("spin_") && kit.look?.spins != null
+                    ? Array.Find(kit.look.spins, w => w.name == g.name) : null;
+                Mesh mesh = MeshFor(g, spin?.y ?? 0f);
                 if (first) AssetDatabase.CreateAsset(mesh, meshPath);
                 else AssetDatabase.AddObjectToAsset(mesh, meshPath);
                 first = false;
                 triangles += (int)(mesh.vertexCount / 2);
 
                 var go = new GameObject(g.name);
-                go.transform.SetParent(isShell ? shell : room, false);
-                go.transform.localPosition = new Vector3(g.x, 0f, g.z);
+                go.transform.SetParent(isShell || spin != null ? shell : room, false);
+                go.transform.localPosition = new Vector3(g.x, spin?.y ?? 0f, g.z);
+                if (spin != null)
+                {
+                    // Wheels on the machine arrive with the machine.
+                    if (!g.name.StartsWith("spin_wall_")) go.transform.SetParent(room.Find("Machine"), true);
+                    go.AddComponent<TurningWheel>().degreesPerSecond = spin.speed;
+                }
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterials = Array.ConvertAll(g.subs, s => materials[s.tex]);
@@ -100,7 +160,7 @@ namespace PerfectPuzzle.EditorTools
             return true;
         }
 
-        private static Mesh MeshFor(Group g)
+        private static Mesh MeshFor(Group g, float drop)
         {
             var v = new List<Vector3>(); var n = new List<Vector3>();
             var uv = new List<Vector2>(); var c = new List<Color>();
@@ -111,7 +171,7 @@ namespace PerfectPuzzle.EditorTools
                 int start = v.Count, count = s.ao.Length;
                 for (int i = 0; i < count; i++)
                 {
-                    v.Add(new Vector3(s.v[i * 3], s.v[i * 3 + 1], s.v[i * 3 + 2]));
+                    v.Add(new Vector3(s.v[i * 3], s.v[i * 3 + 1] - drop, s.v[i * 3 + 2]));
                     n.Add(new Vector3(s.n[i * 3], s.n[i * 3 + 1], s.n[i * 3 + 2]));
                     uv.Add(new Vector2(s.uv[i * 2], s.uv[i * 2 + 1]));
                     c.Add(new Color(s.ao[i], s.ao[i], s.ao[i], 1f));
@@ -233,9 +293,9 @@ namespace PerfectPuzzle.EditorTools
         /// Corners run near left, near right, far right, far left.
         /// </summary>
         public static void AddMoonPool(Transform parent, string folder, Color colour, float strength,
-                                       Vector3[] c, int across, int down)
+                                       Vector3[] c, int across, int down, string key = "moonpool")
         {
-            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/moonpool.mat", colour, strength);
+            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/{key}.mat", colour, strength);
             if (mat == null) return;
             mat.SetFloat("_Flat", 1f);
 
@@ -304,9 +364,10 @@ namespace PerfectPuzzle.EditorTools
         }
 
         /// <summary>Corners in order: floor left, floor right, window right, window left.</summary>
-        public static void AddShaft(Transform parent, string folder, Color colour, float strength, Vector3[] corners)
+        public static void AddShaft(Transform parent, string folder, Color colour, float strength,
+                                    Vector3[] corners, string key = "shaft")
         {
-            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/shaft.mat", colour, strength);
+            Material mat = Glow("PerfectPuzzle/Light Shaft", $"{folder}/Materials/{key}.mat", colour, strength);
             if (mat == null) return;
             Card("MoonShaft", parent, mat, corners);
         }
