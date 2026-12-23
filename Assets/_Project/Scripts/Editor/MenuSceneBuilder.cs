@@ -84,6 +84,7 @@ namespace PerfectPuzzle.EditorTools
             // One line whatever the screen. On a phone it used to break in two
             // and land on the tagline.
             title.resizeTextForBestFit = true;
+            title.verticalOverflow = VerticalWrapMode.Truncate;   // or it never has a reason to shrink
             title.resizeTextMinSize = 48;
             title.resizeTextMaxSize = 92;
 

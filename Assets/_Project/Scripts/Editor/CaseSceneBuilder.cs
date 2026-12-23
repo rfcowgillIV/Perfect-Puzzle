@@ -2418,8 +2418,12 @@ namespace PerfectPuzzle.EditorTools
                 le.preferredWidth = 118f;
                 le.minHeight = 84f;
                 le.preferredHeight = 84f;
+                // The row does not size its tiles, so the size is set on the tile
+                // itself. "escapement" is the longest word it has to hold.
+                tile.GetComponent<RectTransform>().sizeDelta = new Vector2(146f, 92f);
                 tileLabel.alignment = TextAnchor.MiddleCenter;
-                tileLabel.fontSize = 24;
+                tileLabel.fontSize = 21;
+                tileLabel.horizontalOverflow = HorizontalWrapMode.Overflow;   // never break a word
                 tileButtons.Add(tile);
                 tileLabels.Add(tileLabel);
             }
