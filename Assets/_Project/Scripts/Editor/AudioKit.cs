@@ -104,4 +104,38 @@ namespace PerfectPuzzle.EditorTools
             importer.defaultSampleSettings = settings;
         }
     }
+
+    /// <summary>
+    /// Three hundred lines of one man talking. Nothing about that needs what a
+    /// default import gives it: that came to twenty megabytes of download, and
+    /// a decoded copy of all of it in memory from the first screen on, which is
+    /// about two hundred more and more than a phone's browser will stand for.
+    ///
+    /// So they are small, and none of them is loaded until it is said.
+    /// VoicePlayer does that part.
+    /// </summary>
+    public class VoiceImportSettings : AssetPostprocessor
+    {
+        public override uint GetVersion() => 1;
+
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith("Assets/_Project/Audio/Voice/")) return;
+
+            var importer = (AudioImporter)assetImporter;
+            importer.forceToMono = true;
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.preloadAudioData = false;
+
+            // The ones he read are 44 kHz. The ones made from them only ever had 24.
+            string id = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            bool made = id.Contains("_x") || id.StartsWith("freddie_") || id.StartsWith("think_") || id.StartsWith("wait_");
+            settings.quality = made ? 0.3f : 0.45f;
+            settings.sampleRateSetting = made ? AudioSampleRateSetting.OverrideSampleRate : AudioSampleRateSetting.PreserveSampleRate;
+            if (made) settings.sampleRateOverride = 24000;
+            importer.defaultSampleSettings = settings;
+        }
+    }
 }

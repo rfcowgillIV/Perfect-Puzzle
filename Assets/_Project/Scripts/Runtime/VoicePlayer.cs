@@ -171,7 +171,34 @@ namespace PerfectPuzzle.Runtime
             if (_running != null) StopCoroutine(_running);
             _running = null;
             AudioMix.Speaking = false;
-            if (_source != null) _source.Stop();
+            if (_source != null)
+            {
+                _source.Stop();
+                PutBack(_source.clip);
+                _source.clip = null;
+            }
+        }
+
+        /// <summary>
+        /// Every clip used to be decoded as soon as the bank was loaded, and
+        /// they stayed that way. That was sixty of them. Now that everybody
+        /// has something to say it would be a couple of hundred megabytes, so
+        /// a line is fetched when it is about to be said and let go once it
+        /// has been.
+        /// </summary>
+        private static IEnumerator Fetch(AudioClip clip)
+        {
+            if (clip.loadState == AudioDataLoadState.Loaded) yield break;
+            clip.LoadAudioData();
+            float giveUp = Time.realtimeSinceStartup + 2f;
+            while (clip.loadState != AudioDataLoadState.Loaded && clip.loadState != AudioDataLoadState.Failed &&
+                   Time.realtimeSinceStartup < giveUp) yield return null;
+            if (clip.loadState != AudioDataLoadState.Loaded) Debug.LogWarning($"Voice: {clip.name} was not ready in time.");
+        }
+
+        private static void PutBack(AudioClip clip)
+        {
+            if (clip != null && !clip.preloadAudioData) clip.UnloadAudioData();
         }
 
         private IEnumerator Sequence(AudioClip[] clips)
@@ -183,6 +210,7 @@ namespace PerfectPuzzle.Runtime
 
             for (int i = 0; i < clips.Length; i++)
             {
+                yield return Fetch(clips[i]);
                 _source.clip = clips[i];
                 _source.volume = AudioMix.Voice;
                 _source.Play();
@@ -191,6 +219,9 @@ namespace PerfectPuzzle.Runtime
                 // line that was already speaking should finish rather than be
                 // held mid-word until the player comes back.
                 yield return new WaitForSecondsRealtime(clips[i].length);
+                _source.Stop();
+                _source.clip = null;
+                PutBack(clips[i]);
 
                 if (i < clips.Length - 1)
                     yield return new WaitForSecondsRealtime(GapBetweenClips);
