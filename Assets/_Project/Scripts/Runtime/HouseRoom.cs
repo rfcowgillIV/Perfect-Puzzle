@@ -418,6 +418,7 @@ namespace PerfectPuzzle.Runtime
         private IEnumerator AfterAMoment(float seconds, Action then)
         {
             yield return new WaitForSeconds(seconds);
+            while (letter != null && letter.activeSelf) yield return new WaitForSeconds(1.5f);   // he has opened it again, and nobody talks over that
             if (!talk.Open && !_leaving) then();
         }
 
@@ -459,11 +460,25 @@ namespace PerfectPuzzle.Runtime
             player.enabled = false;
             letter.SetActive(true);
             letter.transform.SetAsLastSibling();
+            StartCoroutine(ReadAloud());
+        }
+
+        /// <summary>
+        /// Freddie, reading it. His own recording, Dec 24, not the made voice
+        /// everybody else has. A moment late, because whatever the detective was
+        /// thinking out loud when he tapped the envelope is hushed on the next
+        /// frame, and that would hush this too.
+        /// </summary>
+        private IEnumerator ReadAloud()
+        {
+            yield return new WaitForSecondsRealtime(0.15f);
+            if (letter.activeSelf) VoicePlayer.Speak(HouseText.Letter);
         }
 
         private void CloseLetter()
         {
             AudioManager.Click();
+            VoicePlayer.Silence();
             letter.SetActive(false);
             player.enabled = true;
             bool first = !House.LetterRead;
