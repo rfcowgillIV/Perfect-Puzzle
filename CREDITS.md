@@ -30,6 +30,12 @@ Licence rules for this project:
   All three were cut from Freesound's public previews by `Tools/dogs/install_barks.py`. CC0 does not
   ask for attribution; we credit anyway.
 
+## Voices
+Every voice is Freddie's. He recorded 61 lines. The others were made from those recordings, at his
+request, with **Chatterbox** (Resemble AI, MIT licence, https://github.com/resemble-ai/chatterbox),
+run on the build machine and nowhere else. `Assets/_Project/Data/Voice/voice_lines.tsv` marks each
+of those lines "made", and Chatterbox puts an inaudible watermark in the sound that says the same.
+
 ## Fonts
 <!-- - Font name - Author - Licence - URL -->
 - **Jersey 20** - SIL Open Font License 1.1 - full text and copyright notice in

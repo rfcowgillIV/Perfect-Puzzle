@@ -29,7 +29,7 @@ There is something after the ending, too, for anybody who asks for it.
 
 ## Who did what
 
-- **Freddie** ([@rfcowgillIV](https://github.com/rfcowgillIV)) designed and directed it, play-tested it, and recorded the voices.
+- **Freddie** ([@rfcowgillIV](https://github.com/rfcowgillIV)) designed and directed it, play-tested it, and is every voice in it: he recorded 61 lines, and the rest were made from those with his say-so.
 - **Claude** (Anthropic) wrote the code, the art and room generators and the build pipeline, to his direction.
 - **ChatGPT** composed the ten scene themes.
 
