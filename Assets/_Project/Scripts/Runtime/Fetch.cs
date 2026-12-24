@@ -231,7 +231,9 @@ namespace PerfectPuzzle.Runtime
                     break;
 
                 case Where.Mouth:
-                    if (_carrier == null || _t > GivenUp) { PutDown(); break; }
+                    if (_carrier == null) { PutDown(); break; }
+                    // Whatever has kept him, he has had long enough.
+                    if (_t > GivenUp) { Gave(_carrier); break; }
                     _stick.SetPositionAndRotation(_carrier.Mouth, Quaternion.identity);
                     break;
             }

@@ -57,6 +57,15 @@ namespace PerfectPuzzle.EditorTools
             return look;
         }
 
+        /// <summary>What every piece in a room is called.</summary>
+        public static string[] Names(string folder, string kitName)
+        {
+            string jsonPath = $"{folder}/{kitName}_kit.json";
+            return File.Exists(jsonPath)
+                ? Array.ConvertAll(JsonUtility.FromJson<Kit>(File.ReadAllText(jsonPath)).groups, g => g.name)
+                : Array.Empty<string>();
+        }
+
         /// <summary>Everything in a room that is light or weather rather than furniture.</summary>
         public static void AddWeather(Transform shell, string folder, string kitName, Look look, Material sparks)
         {

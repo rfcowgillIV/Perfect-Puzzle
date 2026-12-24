@@ -21,6 +21,9 @@ namespace PerfectPuzzle.Runtime
 
         public bool Collected => _collected;
 
+        /// <summary>The frame it was picked up on, so the same tap is not also a remark about it.</summary>
+        public int CollectedOn { get; private set; } = -1;
+
         private void Awake()
         {
             _renderer = GetComponentInChildren<SpriteRenderer>();
@@ -42,6 +45,7 @@ namespace PerfectPuzzle.Runtime
         public void MarkCollected()
         {
             _collected = true;
+            CollectedOn = Time.frameCount;
             if (_renderer != null) _renderer.color = _baseColor * 0.65f;
         }
     }

@@ -20,7 +20,7 @@ dial_x03	dial	"Cold, then hot, then loud," says Dial. "The trough, the forge, th
 aha_x01	aha	"...Huh," says Professor Aha.\n\nIt's the best thing he says.	Huh.
 aha_x02	aha	Professor Aha reads the note over your shoulder. Then he looks at you. Then he looks at somewhere around your knees.\n\n"Hm," he says.	Hmm.
 aha_x03	aha	"You're searching the room," says Professor Aha. "Everybody does. What did you bring INTO the room?"	You're searching the room. Everybody does. What did you bring into the room?
-aha_x04	aha	"I would," says Professor Aha carefully, "pet the dog."\n\nHe considers this.\n\n"The brown one."	I would... pet the dog. The brown one.
+aha_x04	aha	"Aha! Yes! I would," says Professor Aha, with one finger in the air, "pet the DOG!"\n\nThe finger stays up. The rest of him goes away and thinks.\n\n"Hmm. Yes, yes. The BROWN one!"	Aha! Yes! I would... pet the DOG! Hmm. Yes, yes. The brown one!
 freddie_x01	freddie	"What bookcase?" says Freddie, who is standing with his back to it.	What bookcase?
 freddie_x02	freddie	"Well, go on, then," says Freddie, and pulls out your chair.	Well, go on, then.
 freddie_x03	freddie	He counts them. Then he counts them again, the way you do when you already know.\n\n"Six," he says. "That's all the ones that are hidden."	Six. That's all the ones that are hidden.
@@ -60,3 +60,129 @@ aha_x11	aha	"The Student is in the same position as the Verger: entirely unaccou
 aha_x12	aha	"Three. Good. Show me when you are ready."	Three. Good. Show me when you are ready.
 brandon_x02	brandon	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.	It's the Bursar.
 brandon_x01	brandon	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.	No... No. You've ruled him out twice over.
+think_study_desk	freddie	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.
+think_study_desk2	freddie	Still a desk. Good. I'd have looked silly.	Still a desk. Good. I'd have looked silly.
+think_study_chair	freddie	A chair. I can tell by how much I want to sit in it.	A chair. I can tell by how much I want to sit in it.
+think_study_window	freddie	A window. For looking out of. Or in, if you're outside.	A window. For looking out of. Or in, if you're outside.
+think_study_windowseat	freddie	A seat. By a window. They've called it a window seat. No notes.	A seat. By a window. They've called it a window seat. No notes.
+think_study_bookcase_a	freddie	Books. Dozens of them. All shut.	Books. Dozens of them. All shut.
+think_study_bookcase_a2	freddie	I've read the one on the end. It was about a door. It ended.	I've read the one on the end. It was about a door. It ended.
+think_study_bookcase_left	freddie	More books, on more shelves. It's a system, and it's working.	More books, on more shelves. It's a system, and it's working.
+think_study_clock	freddie	A clock. It's telling me the time. I didn't even ask.	A clock. It's telling me the time. I didn't even ask.
+think_study_clocktable	freddie	The world. It's smaller than I was told.	The world. It's smaller than I was told.
+think_study_sconces	freddie	Candles, stuck to a wall. That's either lighting or a very slow accident.	Candles, stuck to a wall. That's either lighting or a very slow accident.
+think_study_fireplace	freddie	Fire. Hot. I know it's hot because I checked, and I'm not checking again.	Fire. Hot. I know it's hot because I checked, and I'm not checking again.
+think_study_fireplace2	freddie	It's a fireplace. It's a place. For fire. I should be paid more.	It's a fireplace. It's a place. For fire. I should be paid more.
+think_study_logbasket	freddie	Logs. That's just a tree, waiting its turn.	Logs. That's just a tree, waiting its turn.
+think_study_armchair_fire	freddie	An armchair. It's got arms. It's a chair. Whoever named that one went home early.	An armchair. It's got arms. It's a chair. Whoever named that one went home early.
+think_study_fern	freddie	It's a plant. It's not saying anything. Typical plant.	It's a plant. It's not saying anything. Typical plant.
+think_study_puzzletable	freddie	That's a puzzle. Not THE puzzle. A puzzle. I'm not touching it. I've touched it. I've stopped.	That's a puzzle. Not the puzzle. A puzzle. I'm not touching it. I've touched it. I've stopped.
+think_study_books_chair	freddie	Books on the floor. The floor is not a shelf. Unless you're a book, and you're tired.	Books on the floor. The floor is not a shelf. Unless you're a book, and you're tired.
+think_study_books_floor	freddie	A pile of books. Somebody meant to put those away. I've met that somebody. It's me.	A pile of books. Somebody meant to put those away. I've met that somebody. It's me.
+think_study_sidetable	freddie	A tiny table. Or a normal table, very far away. No. It's tiny.	A tiny table. Or a normal table, very far away. No. It's tiny.
+think_study_pictures_right	freddie	Two paintings. They're both just hanging there.	Two paintings. They're both just hanging there.
+think_study_sideboard	freddie	A sideboard. It's a board. It's at the side. Detective work.	A sideboard. It's a board. It's at the side. Detective work.
+think_study_papers_kit	freddie	Paper, on the floor. I could pick it up. I could also not.	Paper, on the floor. I could pick it up. I could also not.
+think_study_beams_kit	freddie	A lantern. It's hanging from the ceiling. I'd be up there too, it's warmer.	A lantern. It's hanging from the ceiling. I'd be up there too, it's warmer.
+think_study_wall_back	freddie	A wall. It's been holding that ceiling up all day and nobody's said thank you.	A wall. It's been holding that ceiling up all day and nobody's said thank you.
+think_hall_dummy	freddie	A man made of straw, with a target on his chest. We've all had weeks like that.	A man made of straw, with a target on his chest. We've all had weeks like that.
+think_hall_dummy2	freddie	He's not talking. He's good. He's very good.	He's not talking. He's good. He's very good.
+think_hall_drill_table	freddie	A table, in a tablecloth. It's dressed better than me.	A table, in a tablecloth. It's dressed better than me.
+think_hall_anvil	freddie	An anvil. Heavy. I'm guessing heavy. I've seen the cartoons.	An anvil. Heavy. I'm guessing heavy. I've seen the cartoons.
+think_hall_highwindow_l	freddie	It's snowing out there. It isn't snowing in here. I've checked both.	It's snowing out there. It isn't snowing in here. I've checked both.
+think_hall_orders	freddie	A notice board. I noticed it.	A notice board. I noticed it.
+think_hall_crest	freddie	A shield, on a wall. It's protecting the wall.	A shield, on a wall. It's protecting the wall.
+think_hall_banners	freddie	Four flags, and they all say number one. That can't have been much of a competition.	Four flags, and they all say number one. That can't have been much of a competition.
+think_hall_rack_l	freddie	Sticks. A whole rack of sticks. The dogs must never see this room.	Sticks. A whole rack of sticks. The dogs must never see this room.
+think_hall_brazier_l	freddie	Fire, in a bowl. I'll have the soup, thanks.	Fire, in a bowl. I'll have the soup, thanks.
+think_hall_lectern_l	freddie	A little stand for a book. My arms do that for free.	A little stand for a book. My arms do that for free.
+think_hall_crates_l	freddie	A crate. On top of another crate. It's crates the whole way down.	A crate. On top of another crate. It's crates the whole way down.
+think_hall_sandbags_l	freddie	Bags of sand. In case we run out of beach.	Bags of sand. In case we run out of beach.
+think_hall_bench_l	freddie	A bench. It's a chair for people who get along.	A bench. It's a chair for people who get along.
+think_hall_lantern_l	freddie	A lantern. You can tell it's on, because it's not off.	A lantern. You can tell it's on, because it's not off.
+think_hall_wall_back	freddie	A stone wall. Made of stone. I don't know what I expected.	A stone wall. Made of stone. I don't know what I expected.
+think_greenhouse_sheddoor	freddie	A door. It's shut. If it was open, it'd be a hole.	A door. It's shut. If it was open, it'd be a hole.
+think_greenhouse_pottingbench	freddie	A bench, covered in pots. That's a potting bench. I got there in the end.	A bench, covered in pots. That's a potting bench. I got there in the end.
+think_greenhouse_bed_left	freddie	Flowers. They haven't moved since I came in. I'm told that's normal.	Flowers. They haven't moved since I came in. I'm told that's normal.
+think_greenhouse_bed_right	freddie	It's a flower bed. Nobody's asleep in it.	It's a flower bed. Nobody's asleep in it.
+think_greenhouse_bed_front	freddie	Leaves. Loads of leaves. I'm going to say... plant.	Leaves. Loads of leaves. I'm going to say, plant.
+think_greenhouse_palm_a	freddie	A palm tree. Indoors. In December. Somebody should tell it.	A palm tree. Indoors. In December. Somebody should tell it.
+think_greenhouse_orange_a	freddie	Oranges. They're orange. I love it when things are honest.	Oranges. They're orange. I love it when things are honest.
+think_greenhouse_fern_a	freddie	That's a fern. Or a very calm spider.	That's a fern. Or a very calm spider.
+think_greenhouse_barrow	freddie	A wheelbarrow. One wheel. One barrow. It adds up.	A wheelbarrow. One wheel. One barrow. It adds up.
+think_greenhouse_sacks	freddie	Sacks. Full of something. That's what makes it a sack and not a cloth.	Sacks. Full of something. That's what makes it a sack and not a cloth.
+think_greenhouse_can	freddie	A watering can. And it can.	A watering can. And it can.
+think_greenhouse_potstack	freddie	Empty pots. Just sat there, waiting for something to happen. I know the feeling.	Empty pots. Just sat there, waiting for something to happen. I know the feeling.
+think_greenhouse_birdbath	freddie	A bath, for birds. No taps. No birds. No towel.	A bath, for birds. No taps. No birds. No towel.
+think_greenhouse_teatable	freddie	Tea. It's cold. I know it's cold because I've drunk it. That's called procedure.	Tea. It's cold. I know it's cold because I've drunk it. That's called procedure.
+think_greenhouse_basket_235	freddie	A plant, in a basket, on a chain. It's made some choices.	A plant, in a basket, on a chain. It's made some choices.
+think_greenhouse_ivy	freddie	Ivy. It's climbing the wall. No rope. No plan. Respect.	Ivy. It's climbing the wall. No rope. No plan. Respect.
+think_greenhouse_weeds_kit	freddie	A weed. It's only a weed if you don't like it. Hello, plant.	A weed. It's only a weed if you don't like it. Hello, plant.
+think_greenhouse_wall_back	freddie	Glass. The whole room is glass. Nobody throw anything.	Glass. The whole room is glass. Nobody throw anything.
+think_backstage_herring	freddie	That's a fish. A red one. It's a red... Oh. Oh, that's very good.	That's a fish. A red one. It's a red... Oh! Oh, that's very good.
+think_backstage_herring2	freddie	I'm not writing the fish down.	I'm not writing the fish down.
+think_backstage_greatmirror	freddie	A mirror. There's a detective in it. Suspiciously good-looking.	A mirror. There's a detective in it. Suspiciously good-looking.
+think_backstage_wings	freddie	A big red curtain. There's always somebody behind the curtain. Not this time. This time it's a wall.	A big red curtain. There's always somebody behind the curtain. Not this time. This time it's a wall.
+think_backstage_curtain_kit	freddie	More curtain. They really didn't want anybody seeing this wall.	More curtain. They really didn't want anybody seeing this wall.
+think_backstage_sandbag_ropes	freddie	Sandbags. On ropes. Above my head. I'm going to go and stand somewhere else.	Sandbags. On ropes. Above my head. I'm going to go and stand somewhere else.
+think_backstage_scenery	freddie	The moon. On a string. That explains a lot, actually.	The moon. On a string. That explains a lot, actually.
+think_backstage_dressingtable	freddie	Makeup. I could touch up, but I don't like to improve on a classic.	Makeup. I could touch up, but I don't like to improve on a classic.
+think_backstage_dressingmirror	freddie	A mirror, with lights all round it. So that's what I look like. Huh. Tired.	A mirror, with lights all round it. So that's what I look like. Huh. Tired.
+think_backstage_powderstool	freddie	A stool. It's a chair that gave up halfway.	A stool. It's a chair that gave up halfway.
+think_backstage_rail	freddie	Costumes. I could be anybody. I'll be a detective.	Costumes. I could be anybody. I'll be a detective.
+think_backstage_hatboxes	freddie	Boxes, for hats. Mine lives on my head, rent free.	Boxes, for hats. Mine lives on my head, rent free.
+think_backstage_crates_thread	freddie	A crate. It's shut. I'd say it's an open and shut case, but it's only the one.	A crate. It's shut. I'd say it's an open and shut case, but it's only the one.
+think_backstage_crates_front	freddie	Crates. Every room I walk into, there's crates. I've never once seen anybody carrying one.	Crates. Every room I walk into, there's crates. I've never once seen anybody carrying one.
+think_backstage_displaycase	freddie	A glass case. You can see right through it. Like half the people I interview.	A glass case. You can see right through it. Like half the people I interview.
+think_backstage_trunk	freddie	A trunk. No elephant.	A trunk. No elephant.
+think_backstage_ladder	freddie	A ladder. It goes up. It also goes down. Two for one.	A ladder. It goes up. It also goes down. Two for one.
+think_backstage_bills	freddie	Posters, for shows I've missed. By about a hundred years.	Posters, for shows I've missed. By about a hundred years.
+think_backstage_ghostlight	freddie	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.
+think_backstage_rope_kit	freddie	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.
+think_backstage_wall_back	freddie	Bricks. One on top of the other. Somebody had a plan.	Bricks. One on top of the other. Somebody had a plan.
+think_workshop_clocks	freddie	Clocks. Lots of clocks. No two of them agree. That's not a wall. That's a meeting.	Clocks. Lots of clocks. No two of them agree. That's not a wall. That's a meeting.
+think_workshop_machine	freddie	Big wheel turns the little wheel. Little wheel turns the big wheel. Nobody knows who started it.	Big wheel turns the little wheel. Little wheel turns the big wheel. Nobody knows who started it.
+think_workshop_spin_drive	freddie	It's going round. It's still going round. I could watch this all day. I shouldn't.	It's going round. It's still going round. I could watch this all day. I shouldn't.
+think_workshop_spin_drive2	freddie	Round it goes.	Round it goes.
+think_workshop_spin_wall_a	freddie	Cogs, on the wall. For decoration. Even the wall's got a job in here.	Cogs, on the wall. For decoration. Even the wall's got a job in here.
+think_workshop_forge	freddie	It's a fireplace, with a job.	It's a fireplace, with a job.
+think_workshop_bellows	freddie	Bellows. It's a bag that breathes. I'm fine with it. I'm fine.	Bellows. It's a bag that breathes. I'm fine with it. I'm fine.
+think_workshop_anvil	freddie	Another anvil. I've gone years without an anvil, and now it's two in a week.	Another anvil. I've gone years without an anvil, and now it's two in a week.
+think_workshop_trough	freddie	Water, for hot metal. It's not a bath. I asked.	Water, for hot metal. It's not a bath. I asked.
+think_workshop_longbench	freddie	A workbench. It's a bench, and it works.	A workbench. It's a bench, and it works.
+think_workshop_stool_a	freddie	A stool. Nobody's on it. So I can rule out sitting.	A stool. Nobody's on it. So I can rule out sitting.
+think_workshop_partsshelf	freddie	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.
+think_workshop_coalbin	freddie	Coal. If you've been bad this year, that's your Christmas sorted.	Coal. If you've been bad this year, that's your Christmas sorted.
+think_workshop_crates_right	freddie	A crate. I've stopped being surprised.	A crate. I've stopped being surprised.
+think_workshop_barrel	freddie	A barrel. It's round. I've got nothing to add. It's a very good barrel.	A barrel. It's round. I've got nothing to add. It's a very good barrel.
+think_workshop_safe	freddie	A safe. It's locked. So it works.	A safe. It's locked. So it works.
+think_workshop_pegboard	freddie	Tools, on hooks. I know what one of those does. It's the hammer. It hammers.	Tools, on hooks. I know what one of those does. It's the hammer. It hammers.
+think_workshop_highwindow	freddie	A window, up high. Good for light. Bad for nosy people. Hello.	A window, up high. Good for light. Bad for nosy people. Hello.
+think_workshop_hang_kit	freddie	A lamp. It gives off light. Somebody should be told about this.	A lamp. It gives off light. Somebody should be told about this.
+think_workshop_wall_back	freddie	A brick wall. I've hit a few of those this week.	A brick wall. I've hit a few of those this week.
+think_lecture_blackboards	freddie	A puzzle piece, a line going up, and a question mark. Yep. That's the whole job.	A puzzle piece, a line going up, and a question mark. Yep. That's the whole job.
+think_lecture_globe	freddie	It's the world. I've found it. Case closed.	It's the world. I've found it. Case closed.
+think_lecture_bust	freddie	That's a head. The rest of him's running late.	That's a head. The rest of him's running late.
+think_lecture_bust2	freddie	He hasn't blinked. I've checked. I've got all day, pal.	He hasn't blinked. I've checked. I've got all day, pal.
+think_lecture_orrery	freddie	The planets. On sticks. They're a lot closer together than I was told.	The planets. On sticks. They're a lot closer together than I was told.
+think_lecture_lectern	freddie	A book, a candle, and nobody reading. So that's either a ghost, or lunch.	A book, a candle, and nobody reading. So that's either a ghost, or lunch.
+think_lecture_desk_a	freddie	A school desk. My knees remember this.	A school desk. My knees remember this.
+think_lecture_desk_c	freddie	A desk with nobody at it. Easiest class I've ever taught.	A desk with nobody at it. Easiest class I've ever taught.
+think_lecture_tallwindow	freddie	Snow. Falling down. It never falls up. Somebody should look into that.	Snow. Falling down. It never falls up. Somebody should look into that.
+think_lecture_shelves_back	freddie	Books. I'd read one, but I'm working. That's my excuse at home as well.	Books. I'd read one, but I'm working. That's my excuse at home as well.
+think_lecture_shelves_left	freddie	Still books.	Still books.
+think_lecture_shelves_right	freddie	Books about books. It has to stop somewhere.	Books about books. It has to stop somewhere.
+think_lecture_sidetable	freddie	A small table, hiding in the corner at a party. I know how it feels.	A small table, hiding in the corner at a party. I know how it feels.
+think_lecture_wall_back	freddie	Blue wall. It's a wall, and it's blue. I'm on fire today.	Blue wall. It's a wall, and it's blue. I'm on fire today.
+think_again1	freddie	Yep. Still there.	Yep. Still there.
+think_again2	freddie	I've thought about that one already. I stand by it.	I've thought about that one already. I stand by it.
+think_again3	freddie	Same thing. Same place. Good. Consistent.	Same thing. Same place. Good. Consistent.
+think_again4	freddie	I don't get paid by the thought.	I don't get paid by the thought.
+think_again5	freddie	It hasn't changed. Neither have I.	It hasn't changed. Neither have I.
+think_again6	freddie	I'm starting to think it's looking at me.	I'm starting to think it's looking at me.
+think_got1	freddie	Got that one. It's in the notebook.	Got that one. It's in the notebook.
+think_got2	freddie	That's a clue. I've already clued it.	That's a clue. I've already clued it.
+think_nothing1	freddie	Nothing here. I'll write that down. Nothing.	Nothing here. I'll write that down. Nothing.
+think_nothing2	freddie	Air. Fresh-ish.	Air. Fresh-ish.
+think_floor1	freddie	That's the floor. I've been standing on it this whole time.	That's the floor. I've been standing on it this whole time.
+think_floor2	freddie	Floor again. Once you've seen it, it's everywhere.	Floor again. Once you've seen it, it's everywhere.

@@ -69,6 +69,15 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public event System.Action<NpcController> Talked;
 
+        /// <summary>
+        /// A tap that was not for anybody: where it went, and the clue on the
+        /// way there if there was one, with how far off that was.
+        /// </summary>
+        public event System.Action<Ray, ClueObject, float> LookedAt;
+
+        /// <summary>The examine key, with nobody there and nothing to pick up.</summary>
+        public event System.Action LookedAbout;
+
         private CharacterController _controller;
         private float _frameTimer;
         private int _frameIndex;
@@ -477,15 +486,16 @@ namespace PerfectPuzzle.Runtime
             // A clue on a table is above the floor, so the floor behind the
             // finger is the floor behind the table - and that is where he used
             // to go, to peer at it over the back. He goes to the front of it.
-            ClueObject clue = ClueUnder(ray);
+            ClueObject clue = ClueUnder(ray, out float clueAway);
+            LookedAt?.Invoke(ray, clue, clueAway);
             GoTo(clue != null && InFrontOf(clue, out Vector3 spot) ? spot : Standable(point));
         }
 
         /// <summary>The clue a tap collected. The same rule CaseRunner collects it by.</summary>
-        private static ClueObject ClueUnder(Ray ray)
+        private static ClueObject ClueUnder(Ray ray, out float best)
         {
             ClueObject nearest = null;
-            float best = float.MaxValue;
+            best = float.MaxValue;
             foreach (RaycastHit h in Physics.RaycastAll(ray, 100f))
             {
                 if (h.distance >= best) continue;
@@ -792,11 +802,16 @@ namespace PerfectPuzzle.Runtime
 
         private void HandleExamine()
         {
-            if (NearestClue == null && NearestNpc == null && PressTaken == null) return;
-
             Keyboard k = Keyboard.current;
             bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
             if (!pressed || (PressTaken != null && PressTaken())) return;
+
+            if (NearestClue == null && NearestNpc == null)
+            {
+                // Space also hurries a line along, and that is all it is for then.
+                if (k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
+                return;
+            }
 
             if (NearestNpc != null)
             {

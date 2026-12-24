@@ -37,10 +37,14 @@ namespace PerfectPuzzle.Runtime
             {
                 Do("sniff", 9f);
                 yield return Wait(0.22f);
-                for (int tries = 0; tries < 4 && Flat(whereTo(this) - transform.position).magnitude > 0.45f; tries++)
+                // Beside him if there is room, but his brother is very often
+                // standing exactly there, and near enough is near enough.
+                bool There(float close) => Flat(whereTo(this) - transform.position).magnitude < close;
+                float since = Time.time;
+                for (int tries = 0; tries < 6 && !There(0.45f) && !(tries > 0 && There(0.95f)) && Time.time - since < 7f; tries++)
                 {
                     Vector3 to = whereTo(this);
-                    yield return GoRound(to, topSpeed * 0.62f, () => Flat(whereTo(this) - to).magnitude > 0.8f);
+                    yield return GoRound(to, topSpeed * 0.62f, () => Flat(whereTo(this) - to).magnitude > 0.8f || Time.time - since > 7f);
                 }
                 if (_player != null) Face(_player.transform.position);
                 gave(this);

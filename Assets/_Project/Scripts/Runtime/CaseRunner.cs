@@ -221,6 +221,9 @@ namespace PerfectPuzzle.Runtime
             return npc.givesClue == null || notebook.Has(npc.givesClue);
         }
 
+        /// <summary>A question is up, or it is all over, or somebody is in the middle of a sentence.</summary>
+        public bool Busy => _solved || _dialogueOpen || (promptTypewriter != null && promptTypewriter.IsTyping);
+
         private void Update()
         {
             if (SkipRequested()) CompleteTyping();

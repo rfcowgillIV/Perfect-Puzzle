@@ -233,7 +233,7 @@ def garden():
         l_ = math.hypot(.62, .42); g.quad("snowfield", [(sx*.62, .62, -.52), (0, 1.04, -.52), (0, 1.04, .46), (sx*.62, .62, .46)][::(1 if sx < 0 else -1)], (sx*.42/l_, .62/l_, 0), [(0, 0), (.2, 0), (.2, .25), (0, .25)])
     g.quad("oak", [(-.50, .64, -.415), (.50, .64, -.415), (0, .99, -.415), (0, .99, -.415)], (0, 0, -1), [(0, 0), (1, 0), (.5, .4), (.5, .4)]); H.garland(g, -.46, .46, .62, -.46, .04, 2, 6, .08); g.solid(0, 0, .98, .80)
     g = Group("Sledge", .95, .75, 0); [g.box("scarlet", 0, .02, sz*.17, 1.0, .05, .05) for sz in (-1, 1)]; [g.box("oak", 0, .14, dz, .92, .04, .12, occ=False) for dz in (-.14, 0, .14)]; [g.box("scarlet", dx, .05, sz*.17, .05, .10, .05, occ=False) for dx in (-.34, .34) for sz in (-1, 1)]; g.box("scarlet", .50, .05, 0, .05, .16, .38, occ=False); H.gift(g, -.16, .18, 0, .34, .24, .28, "wrap_green", "scarlet"); g.solid(0, 0, 1.0, .40)
-    g = Group("Sticks", 3.35, .85)                                              # gathered, chewed and gathered again
+    g = Group("Sticks", 1.20, 4.15)                                              # gathered, chewed and gathered again
     for k, (dx, dz, turned) in enumerate(((0, 0, 0), (.05, .13, 0), (-.06, .26, 0), (-.16, .10, 1), (.20, .15, 1), (.02, .08, 0), (-.03, .20, 0))):
         y = (.0, .0, .0, .06, .06, .12, .12)[k]; w_, d_ = (.78-.05*k, .06) if not turned else (.06, .52); g.box("oak" if k % 2 else "walnut", dx, y, dz, w_, .06, d_)
         if k % 3 == 0: g.box("walnut", dx+.18, y+.05, dz+.02, .05, .11, .05, occ=False)

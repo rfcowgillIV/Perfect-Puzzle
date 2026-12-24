@@ -34,7 +34,7 @@ SAY = {   # how to say it, where the words between the quotes are not enough by 
 'dial_x03':"Cold, then hot, then loud. The trough, the forge, the anvil. I've made that easier than he wanted. Don't tell him.",
 'aha_x01':"Huh.", 'aha_x02':"Hmm.",
 'aha_x03':"You're searching the room. Everybody does. What did you bring into the room?",
-'aha_x04':"I would... pet the dog. The brown one.",
+'aha_x04':"Aha! Yes! I would... pet the DOG! Hmm. Yes, yes. The brown one!",
 'aha_x05':"The trick with a last piece, is that it was never really about the piece.",
 'freddie_x02':"Well, go on, then.", 'freddie_x03':"Six. That's all the ones that are hidden.",
 'freddie_x05':"One in every room. I've left you a note wherever I was being clever. And everyone's here, if you get stuck. I said there'd be breakfast.",
@@ -43,6 +43,9 @@ SAY = {   # how to say it, where the words between the quotes are not enough by 
 'freddie_x10':"Merry Christmas.", 'freddie_x11':"They've been good all morning. The garden door's open. It's through the greenhouse.",
 'freddie_x12':"It took ages. The shelves alone!", 'freddie_x13':"That's the last one. I promise.",
 'freddie_g1':"I did say that was the last one. This isn't one. This is just the garden.", 'freddie_g2':"Rufus brings it back. Ollie takes it somewhere better, and you have to go and admire it.",
+'think_study_puzzletable':"That's a puzzle. Not the puzzle. A puzzle. I'm not touching it. I've touched it. I've stopped.",
+'think_greenhouse_bed_front':"Leaves. Loads of leaves. I'm going to say, plant.",
+'think_backstage_herring':"That's a fish. A red one. It's a red... Oh! Oh, that's very good.",
 'freddie_g3':"Stay out here a bit. It's not that cold.",
 }
 # lines that are not in the characters' own section of HouseText, and a few from Case 6 and the ending
@@ -94,4 +97,14 @@ for number in ('One', 'Two', 'Three', 'Four', 'Five'):
 outside = section('private static string[] Outside(', '// ------------------------------------------------------------ the bits in between')
 for k, (d, text) in enumerate(LIT.findall(outside), 1): t = unescape(text); rows.append((f'freddie_g{k}', 'freddie', t.replace('\n', '\\n'), spoken(t)))
 rows += MORE
+
+# What the detective thinks about the furniture: every word of it is said.
+rooms = open('Assets/_Project/Scripts/Runtime/Thoughts.cs').read()
+for room, body in re.findall(r'\["(\w+)"\] = new\[\]\s*\{(.*?)\n            \},', rooms, re.S):
+    for call in re.findall(r'^\s*T\((.*)\),$', body, re.M):
+        pieces, *said = [unescape(t) for _, t in LIT.findall(call)]
+        for k, t in enumerate(said, 1): rows.append((f"think_{room}_{pieces.split()[0].lower().replace('.', '')}{k if k > 1 else ''}", 'freddie', t, t))
+for name in ('Again', 'Got', 'Nothing', 'Floor'):
+    body = rooms[rooms.index(f'string[] {name} ='):]
+    for k, (_, t) in enumerate(LIT.findall(body[:body.index('};')]), 1): rows.append((f'think_{name.lower()}{k}', 'freddie', unescape(t), unescape(t)))
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))

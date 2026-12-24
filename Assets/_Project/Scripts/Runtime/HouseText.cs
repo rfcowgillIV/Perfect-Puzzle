@@ -177,7 +177,7 @@ namespace PerfectPuzzle.Runtime
 
         private static readonly Thing[] Garden =
         {
-            T("sticks", "a stick", 3.35f, 0.55f, 0.2f, "", seenZ: 0.95f),
+            T("sticks", "a stick", 1.35f, 3.65f, 0.2f, "", seenX: 1.2f, seenZ: 4.25f),
             T("snowman", "the snowman", 2.1f, 5.0f, 1.2f, "He is wearing Freddie's other hat. He wears it better, and neither of you is ever going to say so.", seenZ: 5.7f),
             T("pond", "the pond", 6.4f, 3.45f, 0.05f, "Frozen solid. You put one foot on it, to be sure.\n\nThen the other one. Then you get hold of Freddie's sleeve and go round twice.", seenX: 7.05f, seenZ: 4.75f),
             T("kennel", "the kennel", 8.6f, 1.45f, 0.5f, "Two names over the door, in gold. Neither of them has ever slept in it. They have a house.", seenX: 9.15f, seenZ: 1.8f),
@@ -325,7 +325,7 @@ namespace PerfectPuzzle.Runtime
                     if (found) return One("\"...Huh,\" says Professor Aha.\n\nIt's the best thing he says.");
                     if (said == 0) return One("Professor Aha reads the note over your shoulder. Then he looks at you. Then he looks at somewhere around your knees.\n\n\"Hm,\" he says.");
                     if (said == 1) return One("\"You're searching the room,\" says Professor Aha. \"Everybody does. What did you bring INTO the room?\"");
-                    return One("\"I would,\" says Professor Aha carefully, \"pet the dog.\"\n\nHe considers this.\n\n\"The brown one.\"");
+                    return One("\"Aha! Yes! I would,\" says Professor Aha, with one finger in the air, \"pet the DOG!\"\n\nThe finger stays up. The rest of him goes away and thinks.\n\n\"Hmm. Yes, yes. The BROWN one!\"");
             }
             return One("...");
         }

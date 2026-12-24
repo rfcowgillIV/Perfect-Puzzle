@@ -79,6 +79,19 @@ namespace PerfectPuzzle.EditorTools
                 importer.spritePixelsPerUnit = 100f / 3f;
                 importer.spriteImportMode = SpriteImportMode.Single;
             }
+            else if (file.StartsWith("thought"))
+            {
+                // A cloud, whose edge repeats rather than stretches, and the
+                // two small ones it comes up from.
+                float edge = file == "thought.png" ? 10f : 0f;
+                importer.spriteBorder = new Vector4(edge, edge, edge, edge);
+                importer.spritePixelsPerUnit = 100f / 3f;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                var flat = new TextureImporterSettings();
+                importer.ReadTextureSettings(flat);
+                flat.spriteMeshType = SpriteMeshType.FullRect;
+                importer.SetTextureSettings(flat);
+            }
             else if (assetPath.StartsWith(JigsawRoot))
             {
                 importer.spriteImportMode = SpriteImportMode.Single;

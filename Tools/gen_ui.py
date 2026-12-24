@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-The frame round a panel, and the face of a button.
+The frame round a panel, the face of a button, and the cloud a thought comes in.
 
-Both are nine-sliced and drawn at three canvas units to a pixel, which is close
+All of them are nine-sliced and drawn at three canvas units to a pixel, which is close
 to the size of a pixel in the rooms behind them. The button is grey because the
 game tints it: selected, disabled and Home's brown are all the same picture.
 
@@ -36,4 +36,20 @@ def button(n=14):
     for y, x in ((1, 1), (1, m-1), (m-1, 1), (m-1, m-1)): a[y, x, :3] = 46
     Image.fromarray(a).save(OUT/"frame_button.png")
 
-if __name__ == "__main__": panel(); button()
+def cloud():
+    """A thought. Its edge is a row of bumps ten pixels long, laid end to end rather than stretched, so a cloud is
+    only ever a whole number of tens across. Musing.cs keeps to that."""
+    def finish(m, name):
+        m = np.pad(m, 1); n, w = m.shape; edge = m & ~(m[np.clip(np.arange(n)-1, 0, n-1)] & m[np.clip(np.arange(n)+1, 0, n-1)] & m[:, np.clip(np.arange(w)-1, 0, w-1)] & m[:, np.clip(np.arange(w)+1, 0, w-1)])
+        a = np.zeros((n, w, 4), np.uint8); a[m] = (250, 246, 236, 255)
+        low = m & ~np.roll(m, -2, 0) | m & ~np.roll(m, -3, 0); a[low] = (214, 206, 226, 255); a[edge] = (44, 34, 62, 255)
+        Image.fromarray(a[1:-1, 1:-1]).save(OUT/name)
+    y, x = np.mgrid[:30, :30]+.5; m = (x > 2) & (x < 28) & (y > 2) & (y < 28)
+    for c in (5, 15, 25):
+        for e in (5, 25): m |= (x-c)**2+(y-e)**2 <= 25; m |= (x-e)**2+(y-c)**2 <= 25
+    for cx, cy, sx, sy in ((5, 5, -1, -1), (25, 5, 1, -1), (5, 25, -1, 1), (25, 25, 1, 1)): m &= ~(((x-cx)*sx > 0) & ((y-cy)*sy > 0) & ((x-cx)**2+(y-cy)**2 > 25))
+    finish(m, "thought.png")
+    for n, name in ((5, "thought_near.png"), (8, "thought_far.png")):
+        y, x = np.mgrid[:n, :n]+.5; finish((x-n/2)**2+(y-n/2)**2 <= (n/2)**2+.2, name)
+
+if __name__ == "__main__": panel(); button(); cloud()

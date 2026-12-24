@@ -486,6 +486,10 @@ namespace PerfectPuzzle.EditorTools
         [MenuItem("Perfect Puzzle/Preview Room (Aha's lecture room)")]
         public static void PreviewLectureRoom() => PreviewRoom(Case06);
 
+        /// <summary>The last case's furniture, to think about. Its canvas is built after its room.</summary>
+        public static void ThinkInCase6(GameObject root, PlayerController player, GameObject panel) =>
+            MusingBuilder.Add(root.transform, Case06.Room.KitFolder, Case06.Room.Kit, player, null, panel);
+
         /// <summary>
         /// Builds Case 6's room, its lighting and its cast into the open
         /// scene, and hands back the player so the builder screen can switch
@@ -890,6 +894,7 @@ namespace PerfectPuzzle.EditorTools
             runner.gameCamera = cam;
             runner.player = player;
             if (player != null) player.caseRunner = runner;
+            MusingBuilder.Add(root.transform, spec.Room.KitFolder, spec.Room.Kit, player, runner);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, spec.ScenePath);

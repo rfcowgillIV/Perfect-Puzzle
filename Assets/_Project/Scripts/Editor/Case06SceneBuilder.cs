@@ -134,6 +134,8 @@ namespace PerfectPuzzle.EditorTools
             builder.readyButton = ready;
             builder.readyLabel = readyLabel;
 
+            CaseSceneBuilder.ThinkInCase6(root, player, panel.gameObject);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.Refresh();
