@@ -114,6 +114,7 @@ namespace PerfectPuzzle.Runtime
                 T("Trunk", "A trunk. No elephant."),
                 T("Ladder", "A ladder. It goes up. It also goes down. Two for one."),
                 T("Bills", "Posters, for shows I've missed. By about a hundred years."),
+                T("LatchFrame", "That's the back of the stage. You can tell, because it's behind the front."),
                 T("GhostLight", "A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking."),
                 T("rope_kit", "It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope."),
                 T("wall_back wall_left wall_right", "Bricks. One on top of the other. Somebody had a plan."),

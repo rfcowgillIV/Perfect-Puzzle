@@ -134,12 +134,14 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>
         /// Where the ray meets the thing itself, and not the box round it. A
-        /// box round a palm tree is mostly window.
+        /// box round a palm tree is mostly window. A window, on the other hand,
+        /// is mostly hole, and the hole is the window: those are taken whole.
         /// </summary>
         private static bool Hit(MeshRenderer part, Ray ray, float within, out float d)
         {
             d = float.MaxValue;
             if (part == null || !part.enabled || !part.bounds.IntersectRay(ray, out float box) || box > within) return false;
+            if (part.name.Contains("Window")) { d = box; return true; }
             var filter = part.GetComponent<MeshFilter>();
             Mesh m = filter != null ? filter.sharedMesh : null;
             if (m == null || !m.isReadable) { d = box; return true; }

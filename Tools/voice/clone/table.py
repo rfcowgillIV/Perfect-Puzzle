@@ -20,7 +20,7 @@ for line in LINES.read_text().splitlines():
     i, who, shown, say = line.split('\t')
     if not (CLIPS/f'{i}.ogg').exists(): waiting.append(i); continue
     if shown in taken: print(f'  {i}: he has already read that one'); continue
-    taken.add(shown); rows.append(f"{ALONG.get(i, i)}\t{'made, built as it runs' if i in BUILT else 'made'}\t{shown}")
+    taken.add(shown); rows.append(f"{ALONG.get(i, i)}\t{'made, built as it runs' if i in BUILT or i.startswith('wait_') else 'made'}\t{shown}")
 # He recorded this one, and nothing was ever listening for it: the verdict is shown whole.
 whole = '"...Huh."\\n\\nAha sits back. He reads it again, more slowly, the way you check a step you expected to fail.\\n\\n"Yes. That\'s a puzzle."'
 if whole not in taken: rows.insert(0, f'aha_09\tok\t{whole}')

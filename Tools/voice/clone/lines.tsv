@@ -60,6 +60,28 @@ aha_x11	aha	"The Student is in the same position as the Verger: entirely unaccou
 aha_x12	aha	"Three. Good. Show me when you are ready."	Three. Good. Show me when you are ready.
 brandon_x02	brandon	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.	It's the Bursar.
 brandon_x01	brandon	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.	No... No. You've ruled him out twice over.
+wait_gola_1	gola	One more! There's one more thing in here you haven't looked at! Go on!	One more! There's one more thing in here you haven't looked at! Go on!
+wait_gola_2	gola	Two things you haven't looked at yet! You can't score from the changing room!	Two things you haven't looked at yet! You can't score from the changing room!
+wait_gola_3	gola	Three things you haven't looked at yet! You can't score from the changing room!	Three things you haven't looked at yet! You can't score from the changing room!
+wait_captain_1	captain	One thing left, lad. Look lively.	One thing left, lad. Look lively.
+wait_captain_2	captain	Two things not looked at, lad. An inspection means all of it.	Two things not looked at, lad. An inspection means all of it.
+wait_captain_3	captain	Three things not looked at, lad. An inspection means all of it.	Three things not looked at, lad. An inspection means all of it.
+wait_captain_4	captain	Four things not looked at, lad. An inspection means all of it.	Four things not looked at, lad. An inspection means all of it.
+wait_cluette_1	cluette	You've missed one. I'm not going to say which. But it's bothering me.	You've missed one. I'm not going to say which. But it's bothering me.
+wait_cluette_2	cluette	Two things you haven't looked at. I've been keeping a list.	Two things you haven't looked at. I've been keeping a list.
+wait_cluette_3	cluette	Three things you haven't looked at. I've been keeping a list.	Three things you haven't looked at. I've been keeping a list.
+wait_cluette_4	cluette	Four things you haven't looked at. I've been keeping a list.	Four things you haven't looked at. I've been keeping a list.
+wait_madame_1	madame	One more, darling. You walked right past it.	One more, darling. You walked right past it.
+wait_madame_2	madame	Two things you haven't looked at, darling, and you come to me?	Two things you haven't looked at, darling, and you come to me?
+wait_madame_3	madame	Three things you haven't looked at, darling, and you come to me?	Three things you haven't looked at, darling, and you come to me?
+wait_madame_4	madame	Four things you haven't looked at, darling, and you come to me?	Four things you haven't looked at, darling, and you come to me?
+wait_madame_5	madame	Five things you haven't looked at, darling, and you come to me?	Five things you haven't looked at, darling, and you come to me?
+wait_dial_1	dial	One left. You'll want it.	One left. You'll want it.
+wait_dial_2	dial	Two left to look at. Read the dial before you turn it.	Two left to look at. Read the dial before you turn it.
+wait_dial_3	dial	Three left to look at. Read the dial before you turn it.	Three left to look at. Read the dial before you turn it.
+wait_dial_4	dial	Four left to look at. Read the dial before you turn it.	Four left to look at. Read the dial before you turn it.
+wait_dial_5	dial	Five left to look at. Read the dial before you turn it.	Five left to look at. Read the dial before you turn it.
+wait_dial_6	dial	Six left to look at. Read the dial before you turn it.	Six left to look at. Read the dial before you turn it.
 think_study_desk	freddie	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.
 think_study_desk2	freddie	Still a desk. Good. I'd have looked silly.	Still a desk. Good. I'd have looked silly.
 think_study_chair	freddie	A chair. I can tell by how much I want to sit in it.	A chair. I can tell by how much I want to sit in it.
@@ -137,6 +159,7 @@ think_backstage_displaycase	freddie	A glass case. You can see right through it. 
 think_backstage_trunk	freddie	A trunk. No elephant.	A trunk. No elephant.
 think_backstage_ladder	freddie	A ladder. It goes up. It also goes down. Two for one.	A ladder. It goes up. It also goes down. Two for one.
 think_backstage_bills	freddie	Posters, for shows I've missed. By about a hundred years.	Posters, for shows I've missed. By about a hundred years.
+think_backstage_latchframe	freddie	That's the back of the stage. You can tell, because it's behind the front.	That's the back of the stage. You can tell, because it's behind the front.
 think_backstage_ghostlight	freddie	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.
 think_backstage_rope_kit	freddie	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.
 think_backstage_wall_back	freddie	Bricks. One on top of the other. Somebody had a plan.	Bricks. One on top of the other. Somebody had a plan.

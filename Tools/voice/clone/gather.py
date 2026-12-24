@@ -98,6 +98,14 @@ outside = section('private static string[] Outside(', '// ----------------------
 for k, (d, text) in enumerate(LIT.findall(outside), 1): t = unescape(text); rows.append((f'freddie_g{k}', 'freddie', t.replace('\n', '\\n'), spoken(t)))
 rows += MORE
 
+# Asked too soon. The number goes in while the game runs, so there is one of each.
+soon = open('Assets/_Project/Scripts/Runtime/TooSoon.cs').read()
+MOST = {'Gola Goalsworth': 3, 'Captain Constraint': 4, 'Clue-ette': 4, 'Madame Misdirection (in the mirror)': 5, 'Dial': 6}
+for name, last, more in re.findall(r'"([^"]+)" => \("([^"]*)",\s*"([^"]*)"\)', soon):
+    for k in range(1, MOST[name]+1):
+        t = last if k == 1 else more.format(('One', 'Two', 'Three', 'Four', 'Five', 'Six')[k-1])
+        rows.append((f"wait_{WHO[name.split(' (')[0]] if name.split(' (')[0] in WHO else WHO[name]}_{k}", WHO[name.split(' (')[0]], t, t))
+
 # What the detective thinks about the furniture: every word of it is said.
 rooms = open('Assets/_Project/Scripts/Runtime/Thoughts.cs').read()
 for room, body in re.findall(r'\["(\w+)"\] = new\[\]\s*\{(.*?)\n            \},', rooms, re.S):

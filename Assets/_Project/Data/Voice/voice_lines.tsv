@@ -5,13 +5,13 @@ gola_01	ok	Gola plants himself in front of the table. "Before you touch a single
 gola_02	ok	Gola taps the corkboard. "Their note says looking at the lid is cheating. Finding it would spoil the gift."
 gola_03	ok	Gola points at the card. "That card is addressed to this gift. A different jigsaw isn't the one they asked for."
 gola_04	ok	Gola straightens up, delighted. "THAT is the goal. Now we can start."
-gola_05	MISSING	Nothing else to add.
+gola_05	ok, built as it runs	Gola Goalsworth: Nothing else to add.
 captain_01	ok	Captain Constraint plants a boot on the bench. "Four tiles, four slots, and rules about both. Lay them out properly and I'll let you past."
 captain_02	ok	The Captain inspects the row, then salutes. "Every rule obeyed and only one way to do it. THAT is a puzzle."
-captain_03	MISSING	Nothing else to add.
+captain_03	ok, built as it runs	Captain Constraint: Nothing else to add.
 captain_04	ok	"Ah. I should have mentioned - yellow sits left of blue."
 clue_01	ok	"They came in through the window, they did."
-clue_02	MISSING	Nothing else to add.
+clue_02	ok, built as it runs	Clue: Nothing else to add.
 cluette_01	ok	"Whoever it was, they were carrying something in both hands."
 cluette_02	ok	Clue-ette snaps her notebook shut. "Three of them were about that morning, and your notebook rules out all but one. Who went through the window?"
 cluette_03	ok	The print by the door is a size 7. The Cook's boots are size 9.
@@ -23,7 +23,7 @@ madame_03	ok	The Understudy was on stage singing the overture when it happened, 
 madame_04	ok	The case was opened from the back, which you can only reach backstage. The Usher never left the foyer.
 madame_05	ok	"That stub? I tore it myself before the doors opened, darling, and it sat in my pocket until the interval. It was never dropped. Somebody put it there for you to find."
 madame_06	ok	Madame Misdirection claps once, delighted. "You doubted the right thing. Anybody can follow evidence, darling. The trick is knowing which piece of it is lying to you."
-madame_07	MISSING	Nothing else to add.
+madame_07	ok, built as it runs	Madame Misdirection: Nothing else to add.
 dial_01	ok	Dial turns a brass gauge over in his fingers and doesn't look up. "Three things on that bench. Before we go anywhere - which one of them is a puzzle?"
 dial_02	similar 0.86	"Nothing to find and nothing to do." Dial taps the rim. "No goal. You knew that in the study."
 dial_03	similar 0.89	"No way in at all." He doesn't look up. "A goal you can't reach isn't a goal. It's a wall with a goal painted on it."
@@ -35,7 +35,7 @@ dial_08	similar 0.91	"Baskett." Dial almost smiles. "The log has him on the weld
 dial_09	similar 0.92	"Quillon's never held a fine pick, and the fine pick is the one thing missing off that rack." He turns the log round. "Also he was away. It's in the margin. He'd have mentioned it."
 dial_10	similar 0.93	"Tare?" The gauge stops. "Tare doesn't put dials on boxes, and when she meets one she sets it to seven. You know both of those now. You didn't an hour ago."
 dial_11	similar 0.82	"Nim." Dial nods slowly, the way a gauge settles. "You couldn't have said that twenty minutes ago. You didn't know which box, and you didn't know where the dial sat." He taps the bench twice. "That's all difficulty is. Not making it hard. Making the next thing need the last thing."
-dial_12	MISSING	Nothing else to add.
+dial_12	ok, built as it runs	Dial: Nothing else to add.
 aha_01	similar 0.87	"Everyone who comes to me wants to be told whether their puzzle is any good." He clears a space on the bench with his forearm. "I can only tell you whether it HOLDS. Five decisions. Make them, and I will tell you the first thing wrong."
 aha_02	ok	"What is the solver trying to find out?"
 aha_03	ok	"And how many people could have done it?"

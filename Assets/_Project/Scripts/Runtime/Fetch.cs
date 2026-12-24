@@ -38,6 +38,7 @@ namespace PerfectPuzzle.Runtime
         private Vector3 _from, _to;
         private float _t;
         private int _returned;
+        private float _callAgain, _thrownAt;
         private Dog _carrier;
 
         public bool Held => _is == Where.Hand;
@@ -146,16 +147,23 @@ namespace PerfectPuzzle.Runtime
             _from = _stick.position;
             _to = new Vector3(to.x, 0.07f, to.z);
             _t = 0f;
+            _thrownAt = Time.time;
             Settle();
             AudioManager.Swap();
             Debug.Log($"House: threw the stick to {to.x:0.0},{to.z:0.0}.");
-            foreach (Dog d in dogs) d.Chase(to, () => _is != Where.Air, Take, WhereTo, Gave);
+            SendThem();
+        }
+
+        private void SendThem()
+        {
+            foreach (Dog d in dogs) d.Chase(new Vector3(_to.x, 0f, _to.z), () => _is != Where.Air, Take, WhereTo, Gave);
         }
 
         private void Land()
         {
             _is = Where.Snow;
             _t = 0f;
+            _callAgain = 4.5f;
             if (puff == null || puff.Length == 0) return;
             var go = new GameObject("Puff");
             go.transform.position = _to;
@@ -192,7 +200,7 @@ namespace PerfectPuzzle.Runtime
             if (_carrier != who) return;
             bool elsewhere = ToTheSnowman(who);
             _returned++;
-            Debug.Log($"House: {who.name} brought it back, {_returned}{(elsewhere ? ", to the snowman" : "")}.");
+            Debug.Log($"House: {who.name} brought it back after {Time.time - _thrownAt:0.0} s, {_returned}{(elsewhere ? ", to the snowman" : "")}.");
             if (elsewhere)
             {
                 _carrier = null;
@@ -227,7 +235,11 @@ namespace PerfectPuzzle.Runtime
                     break;
 
                 case Where.Snow:
-                    if (_t > GivenUp) PutDown();
+                    // Somebody was being petted, or had found a smell. They
+                    // are told again, and in the end one of them just has it:
+                    // nobody should have to go looking for a stick.
+                    if (_t > GivenUp) { _carrier = dogs[_returned % dogs.Length]; Gave(_carrier); }
+                    else if (_t > _callAgain) { _callAgain += 4.5f; SendThem(); }
                     break;
 
                 case Where.Mouth:

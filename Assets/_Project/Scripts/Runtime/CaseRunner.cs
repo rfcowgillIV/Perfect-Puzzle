@@ -336,7 +336,10 @@ namespace PerfectPuzzle.Runtime
 
             if (!npc.asksTheQuestion)
             {
-                Say($"{npc.displayName} has nothing else to add.", npc);
+                // Looked up with the name in it: five of them recorded these
+                // same words, and each has to be heard in his own voice.
+                string done = $"{npc.displayName}: Nothing else to add.";
+                Say(done, npc, done);
                 return;
             }
 
@@ -349,10 +352,7 @@ namespace PerfectPuzzle.Runtime
             int remaining = 0;
             foreach (Clue _ in notebook.MissingRequiredClues()) remaining++;
 
-            Say(remaining == 1
-                ? $"{npc.displayName} waits, arms folded. \"There's one more thing here you haven't looked at.\""
-                : $"{npc.displayName} waits, arms folded. \"You've still got {remaining} things to look at before I'll take you seriously.\"",
-                npc);
+            SaySpoken(npc, TooSoon.Line(npc.displayName, remaining));
         }
 
         /// <summary>
