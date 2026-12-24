@@ -543,7 +543,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>At his heels, until he is noticed.</summary>
         private IEnumerator Follow()
         {
-            yield return GoRound(_player.transform.position, 2.6f, () => HimNear(0.95f));
+            yield return GoRound(_player.transform.position + Vector3.forward * (_facingRight ? 0.09f : -0.09f), 2.6f, () => HimNear(0.95f));   // never the same distance away as him, or the two of them are drawn through each other
             if (HimNear(1.6f)) yield return Notice();
         }
 

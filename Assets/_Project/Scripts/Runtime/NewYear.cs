@@ -156,7 +156,7 @@ namespace PerfectPuzzle.Runtime
             _swinging = true;
             room.nearby.fallback = "";
             Debug.Log($"Woods: Freddie to {WoodsText.Hours[hour]}.");
-            freddie.StandAt(PostFor(hour), () => StartCoroutine(Shadow(hour)));
+            freddie.StandAt(PostFor(hour), () => StartCoroutine(Shadow(hour)), true);
         }
 
         private IEnumerator Shadow(int hour)
@@ -230,11 +230,31 @@ namespace PerfectPuzzle.Runtime
                     Say(t.Look);
                     return true;
                 case "winder":
-                    if (Woods.KeyFound) Say(WoodsText.AtTheWinder, Accuse);
+                    if (Woods.KeyFound) StartCoroutine(BothOfThem());
                     else Say(WoodsText.WinderEarly);
                     return true;
             }
             return false;
+        }
+
+        private static readonly Vector3 HisPlace = new Vector3(6.05f, 0.5f, 5.10f), YourPlace = new Vector3(7.20f, 0f, 5.10f);
+
+        /// <summary>
+        /// One either side of it, facing each other. He may have asked about
+        /// it from half way across the room, with Freddie somewhere behind him
+        /// and off the bottom of the picture.
+        /// </summary>
+        private IEnumerator BothOfThem()
+        {
+            _swinging = true;
+            room.player.StepTo(HisPlace);
+            bool there = false;
+            freddie.StandAt(YourPlace, () => there = true);
+            for (float t = 0f; t < 3.5f && (!there || room.player.Walking); t += Time.deltaTime) yield return null;
+            room.player.Look(PlayerController.Facing.Right);
+            freddie.Face(room.player.transform.position);
+            _swinging = false;
+            Say(WoodsText.AtTheWinder, Accuse);
         }
 
         private void Accuse() => choices.Ask(WoodsText.WhoAsked, WoodsText.Suspects, n =>
@@ -276,9 +296,9 @@ namespace PerfectPuzzle.Runtime
         {
             _swinging = true;
             Quiet(true);
-            room.player.StepTo(new Vector3(6.05f, 0.5f, 5.10f));
+            room.player.StepTo(HisPlace);
             bool there = false;
-            freddie.StandAt(new Vector3(7.20f, 0f, 5.10f), () => there = true);
+            freddie.StandAt(YourPlace, () => there = true);
             for (float t = 0f; t < 4f && (!there || room.player.Walking); t += Time.deltaTime) yield return null;
             room.player.enabled = false;
             room.player.LookUp();

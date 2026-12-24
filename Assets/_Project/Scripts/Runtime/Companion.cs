@@ -38,7 +38,7 @@ namespace PerfectPuzzle.Runtime
         private Action _there;
         private float _floorY, _step, _plan, _brightness, _side = 1f, _wait;
         private Vector3 _light;
-        private bool _walking;
+        private bool _walking, _up;
         private Vector3 _facing = Vector3.back;
 
         /// <summary>
@@ -69,8 +69,9 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>Go and stand there, and say when you're there.</summary>
-        public void StandAt(Vector3 floor, Action there = null)
+        public void StandAt(Vector3 floor, Action there = null, bool holdItUp = false)
         {
+            _up = holdItUp;
             _post = new Vector3(floor.x, _floorY, floor.z);
             _there = there;
             Plan(_post.Value);
@@ -180,13 +181,13 @@ namespace PerfectPuzzle.Runtime
         private void Carry()
         {
             float t = Time.time, swing = _walking ? Mathf.Sin(_step * Mathf.PI) * 0.03f : Mathf.Sin(t * 1.3f) * 0.008f;
-            Vector3 want = _post != null && !_walking ? Held : Held + new Vector3(_side * 0.26f, 0f, 0f);
+            Vector3 want = _up && _post != null && !_walking ? Held : Held + new Vector3(_side * 0.26f, 0f, 0f);
             _light = Vector3.Lerp(_light, want, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
             bool away = _facing.z > 0f && Mathf.Abs(_facing.z) > Mathf.Abs(_facing.x);
             if (lantern != null)
             {
-                bool up = _post != null && !_walking;
+                bool up = _up && _post != null && !_walking;
                 lantern.localPosition = new Vector3(up ? 0.30f : _side * 0.36f, (up ? 0.22f : -0.04f) + swing, away && !up ? 0.05f : -0.06f);
             }
             if (_down is Vector3 spot)

@@ -176,10 +176,12 @@ namespace PerfectPuzzle.Runtime
         public void GetUp() => _kneeling = null;
 
         /// <summary>At something above him, while somebody else is doing the moving.</summary>
-        public void LookUp()
+        public void LookUp() => Look(Facing.Up);
+        public void Look(Facing way)
         {
-            CurrentFacing = Facing.Up;
-            if (upFrames != null && upFrames.Length > 0) spriteRenderer.sprite = upFrames[0];
+            CurrentFacing = way;
+            Sprite[] set = FramesFor(way);
+            if (set != null && set.Length > 0) spriteRenderer.sprite = set[0];
         }
 
         private void StrokeOnce()
