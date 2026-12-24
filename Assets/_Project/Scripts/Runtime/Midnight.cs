@@ -15,7 +15,8 @@ namespace PerfectPuzzle.Runtime
     /// </summary>
     public class Midnight : MonoBehaviour
     {
-        public Transform hour, minute, pendulum;
+        public Transform hour, minute, pendulum, tolling;
+        public GameObject moonbeam;
         public TurningWheel[] wheels;
         public Renderer glass;
         public Light face;
@@ -30,10 +31,10 @@ namespace PerfectPuzzle.Runtime
         public AudioClip[] bangs;
 
         private const float Turning = 10.5f;
-        private const float Night = 0.13f;   // how much of the moon is left, once it has gone in
+        private const float Night = 0.035f;   // how much of the moon is left, once it has gone in
 
         private float[] _speed;
-        private float _wheel, _pace, _swing, _faceLight, _flash;
+        private float _toll, _wheel, _pace, _swing, _faceLight, _flash;
         private Color _faceColour, _flashColour;
         private int _said = -1;
         private bool _going, _night, _showOff;
@@ -84,6 +85,9 @@ namespace PerfectPuzzle.Runtime
             _swing = Mathf.MoveTowards(_swing, swing, Time.deltaTime * 2.2f);
             pendulum.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * Mathf.PI) * _swing);
 
+            _toll = Mathf.MoveTowards(_toll, 0f, Time.deltaTime * 0.35f);
+            tolling.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 4.33f) * 15f * _toll);
+
             if (_night)
             {
                 DateTime now = DateTime.Now;
@@ -102,6 +106,7 @@ namespace PerfectPuzzle.Runtime
         {
             _paneLight = to;
             if (_pane != null) _pane.SetFloat("_Emit", to);
+            if (moonbeam != null) moonbeam.SetActive(to > 0.5f);
         }
 
         /// <summary>One go of the key. It is stiff.</summary>
@@ -133,7 +138,7 @@ namespace PerfectPuzzle.Runtime
             StartCoroutine(MoonGoesIn());
             _nextRocket = Time.time + 1.1f;
             _showOff = true;
-            for (int i = 0; i < 12; i++) { AudioManager.Instance?.Play(bell); yield return new WaitForSeconds(1.45f); }
+            for (int i = 0; i < 12; i++) { _toll = 1f; AudioManager.Instance?.Play(bell); yield return new WaitForSeconds(1.45f); }
             yield return new WaitForSeconds(20f);
             _showOff = false;
             RealTime();

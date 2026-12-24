@@ -126,6 +126,8 @@ namespace PerfectPuzzle.EditorTools
             m.hour = Pinned("Hand_hour", new Vector3(5f, 2.12f, 7.10f));
             m.minute = Pinned("Hand_minute", new Vector3(5f, 2.12f, 7.05f));
             m.pendulum = Pinned("door_pendulum", new Vector3(8.55f, 3.66f, 6.02f));
+            m.tolling = Pinned("door_bell", new Vector3(5f, 5.58f, 6.62f));
+            m.moonbeam = root.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name == "MoonShaft")?.gameObject;
             m.wheels = root.GetComponentsInChildren<TurningWheel>();
             if (m.wheels.Length < 7) Debug.LogError($"Woods: only {m.wheels.Length} wheels in the clock.");
             m.glass = root.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name == "glass_kit");

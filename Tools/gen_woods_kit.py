@@ -308,6 +308,20 @@ def clock():
     for x in (-4.95, -2.18, 2.18, 4.95): g.box("wood_dark", x, 0, .20, .20, K.WH-.05, .20, grain="y", cut=.5)
     for sx in (-1, 1): g.box("wood_dark", sx*3.57, .30, .06, 2.7, .14, .16, cut=.5); g.box("wood_dark", sx*3.57, 3.86, .06, 2.7, .14, .16, cut=.5)
     g.solid(-3.55, -.30, 2.95, .95); g.solid(3.55, -.30, 2.95, .95); g.solid(0, .20, 4.3, .20)
+    # Up above it all: more tower, and the bell. You see this much of it on a tablet, and at midnight.
+    T = TEX["brick_shop"]; tw, th = T["w"]/PPU, T["h"]/PPU; top = 8.4
+    for nm, L_, turn, x_, z_ in (("up_back_kit", 11, 0, 5, 7.5), ("up_left_kit", 12, 3, -.5, 1.5), ("up_right_kit", 12, 1, 10.5, 1.5)):
+        g = Group(nm, x_, z_, turn); g.quad("brick_shop", [(-L_/2, K.WH, 0), (L_/2, K.WH, 0), (L_/2, top, 0), (-L_/2, top, 0)], (0, 0, -1), [(0, 0), (L_/tw, 0), (L_/tw, (top-K.WH)/th), (0, (top-K.WH)/th)], 1.0)
+    g = Group("rafters_kit", 5, 6.9)
+    for x in (-4.95, -2.18, 2.18, 4.95): g.box("wood_dark", x, K.WH, .20, .20, top-K.WH, .20, grain="y", cut=1, occ=False)
+    g.box("wood_dark", 0, 5.62, -.25, 11, .26, .26, cut=1, occ=False); g.box("wood_dark", 0, 6.9, .1, 11, .22, .22, cut=1, occ=False)
+    for sx in (-1, 1): stick(g, "wood_dark", (sx*2.18, 4.55, .05), (sx*1.10, 5.66, -.2), (.14, .14)); g.box("iron", sx*.52, 5.46, -.25, .10, .20, .34, occ=False)
+    g = Group("door_bell", 5, 6.62); n = 18; prof = ((5.50, .10), (5.40, .27), (5.26, .335), (4.86, .39), (4.60, .47), (4.44, .60), (4.36, .62))
+    for (y1, r1), (y0, r0) in zip(prof, prof[1:]):
+        for k in range(n):
+            a, b = 2*math.pi*(k-.5)/n, 2*math.pi*(k+.5)/n; m = (a+b)/2; sl = math.hypot(y1-y0, r0-r1); P = [(r0*math.sin(a), y0, -r0*math.cos(a)), (r0*math.sin(b), y0, -r0*math.cos(b)), (r1*math.sin(b), y1, -r1*math.cos(b)), (r1*math.sin(a), y1, -r1*math.cos(a))]
+            g.quad("gold" if y0 > 4.4 else "copper", P, (math.sin(m)*(y1-y0)/sl, (r0-r1)/sl, -math.cos(m)*(y1-y0)/sl), [(k/6, y0), (k/6+.1, y0), (k/6+.1, y1), (k/6, y1)])
+    g.box("iron", 0, 5.48, 0, .16, .18, .16, occ=False); g.box("iron", 0, 4.24, 0, .15, .16, .15, occ=False)
     g = Group("door_pendulum", 8.55, 6.02); g.box("gold", 0, .92, 0, .045, 2.75, .04, occ=False); g.box("gold", 0, .62, 0, .42, .34, .07); g.box("gold", 0, .55, 0, .30, .48, .06, occ=False)
     g = Group("Weights", 1.55, 5.98); [g.box("iron", dx, .55+dy, 0, .035, 3.1-dy, .035, occ=False) for dx, dy in ((-.24, 0), (.24, .5))]; [g.box("copper", dx, .22+dy, 0, .24, .44, .24, grain="y") for dx, dy in ((-.24, 0), (.24, .5))]
     # where the key goes
@@ -323,7 +337,7 @@ def clock():
     g = Group("rail_kit"); g.box("oak", 5, .0, -.95, 1.5, .05, .5, occ=False)
     shafts = [C.shaft(cx-1.4, cx+1.4, 1.5, cx-2.2, cx+2.0, 1.2, .16, (.62, .76, 1.0), 6.6)]
     return look([.17, .20, .32], [.19, .18, .25], [.16, .13, .15], [.05, .06, .10], 14, 34, list(MOONLIT), .30, [48, 160, 0], [
-        lamp("Face", 5.0, 2.1, 6.2, (.66, .80, 1.0), 2.2, 6.5), lamp("Table", 4.20, .95, 4.0, AMBER, 1.5, 3.2, True, "Candle"), lamp("LanternL", 3.0, 2.75, 5.4, AMBER, 1.1, 3.6, mood="Candle"), lamp("LanternR", 7.35, 2.75, 5.1, AMBER, 1.2, 3.8, mood="Candle"), lamp("Stairs", 2.6, 2.4, .6, AMBER, 1.3, 5.0), lamp("Stairs2", 8.0, 2.4, 1.4, AMBER, 1.1, 5.0)],
+        lamp("Face", 5.0, 2.1, 6.2, (.66, .80, 1.0), 2.2, 6.5), lamp("Table", 4.20, .95, 4.0, AMBER, 1.5, 3.2, True, "Candle"), lamp("LanternL", 3.0, 2.75, 5.4, AMBER, 1.1, 3.6, mood="Candle"), lamp("LanternR", 7.35, 2.75, 5.1, AMBER, 1.2, 3.8, mood="Candle"), lamp("Bell", 5.0, 4.75, 5.35, AMBER, 1.1, 2.7, mood="Candle"), lamp("Stairs", 2.6, 2.4, .6, AMBER, 1.3, 5.0), lamp("Stairs2", 8.0, 2.4, 1.4, AMBER, 1.1, 5.0)],
         .5, bg=(.03, .035, .06), exposure=.26, contrast=9, saturation=12, bloom=1.2, threshold=.95, vignette=.32, shadow_tint=(.46, .49, .60), light_tint=(.55, .51, .45), shafts=shafts), []
 
 # ---------------------------------------------------------------- the garden, a week later

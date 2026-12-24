@@ -348,7 +348,7 @@ namespace PerfectPuzzle.EditorTools
             hud.noteButton = note;
 
             hud.roomName = Headline(canvas.transform, "RoomName", "", 72, new Vector2(0f, 190f), HouseInk);
-            hud.banner = Headline(canvas.transform, "Banner", "", 104, new Vector2(0f, 230f), new Color(1f, 0.88f, 0.56f));
+            hud.banner = Headline(canvas.transform, "Banner", "", 104, new Vector2(0f, room.place == Place.Clock ? 415f : 230f), new Color(1f, 0.88f, 0.56f));
             foreach (Text t in new[] { hud.roomName, hud.banner }) t.color = new Color(t.color.r, t.color.g, t.color.b, 0f);
 
             if (!late) Plan(canvas.transform, hud, font);
