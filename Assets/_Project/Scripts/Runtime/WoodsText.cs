@@ -107,7 +107,7 @@ namespace PerfectPuzzle.Runtime
 
         public const string NextYear = "One present left over, tied on so that it can't get away. The label says: NEXT YEAR.";
         public const string WaitForIt = NextYear + "\n\nYou look at Freddie. Freddie looks very hard at the snowman.";
-        public const string NearEnough = NextYear + "\n\n\"It's near enough,\" says Freddie.";
+        public const string NearEnough = "\"It's near enough,\" says Freddie.";
         public static readonly string[] OpenItOr = { "Open it anyway", "Next year, then" }, OpenItNow = { "Open it", "In a minute" };
         public const string StillOneLeft = "There's still one present left. It's out on the sledge.";
 

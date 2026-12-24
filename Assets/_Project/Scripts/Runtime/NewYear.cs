@@ -127,7 +127,7 @@ namespace PerfectPuzzle.Runtime
             if (t.Key == "gate") { if (Woods.Lantern) room.GoTo(House.Place.Eve); else Say(WoodsText.GateBefore); return true; }
             if (t.Key != "sledge") return false;
             if (Woods.Lantern) { Say(WoodsText.AfterTheLantern); return true; }
-            Say(Woods.Due ? WoodsText.NearEnough : WoodsText.WaitForIt, null, () => choices.Ask("NEXT YEAR", Woods.Due ? WoodsText.OpenItNow : WoodsText.OpenItOr, n =>
+            Say(Woods.Due ? new[] { (WoodsText.NextYear, (string)null), (WoodsText.NearEnough, null) } : new[] { (WoodsText.WaitForIt, (string)null) }, () => choices.Ask("NEXT YEAR", Woods.Due ? WoodsText.OpenItNow : WoodsText.OpenItOr, n =>
             {
                 if (n != 0) return;
                 Woods.OpenPresent();
