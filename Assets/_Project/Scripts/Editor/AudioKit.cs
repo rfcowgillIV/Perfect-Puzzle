@@ -107,12 +107,10 @@ namespace PerfectPuzzle.EditorTools
 
     /// <summary>
     /// Three hundred lines of one man talking. Nothing about that needs what a
-    /// default import gives it: that came to twenty megabytes of download, and
-    /// a decoded copy of all of it in memory from the first screen on, which is
-    /// about two hundred more and more than a phone's browser will stand for.
-    ///
-    /// So they are small, and none of them is loaded until it is said.
-    /// VoicePlayer does that part.
+    /// default import gives it, which came to about twenty megabytes of
+    /// download, or as much as the whole of the rest of the game. (Memory is
+    /// not the worry: measured on Dec 23, a browser decodes each one only when
+    /// it is played.)
     /// </summary>
     public class VoiceImportSettings : AssetPostprocessor
     {
@@ -127,7 +125,6 @@ namespace PerfectPuzzle.EditorTools
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.DecompressOnLoad;
             settings.compressionFormat = AudioCompressionFormat.Vorbis;
-            settings.preloadAudioData = false;
 
             // The ones he read are 44 kHz. The ones made from them only ever had 24.
             string id = System.IO.Path.GetFileNameWithoutExtension(assetPath);
