@@ -282,11 +282,13 @@ namespace PerfectPuzzle.Runtime
                     "\"Evening,\" says Dial. \"Mind the kettle.\"",
                     "\"I was sat right here,\" says Dial. \"It struck nine. I counted. And then it didn't strike anything.\"",
                     "\"And here's a funny thing. The dogs never made a sound. They go off like an ALARM, every single time I come up that path. And I've known them years.\"",
+                    // The ring wants this one, so he says it the first time, whatever else he is asked.
+                    "\"Tea?\" he says. \"It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done.\"",
                 };
             if (Woods.Has(Woods.Clue.Cog) && said == 1)
                 return new[] { "You show him the cog. \"Oh, that's mine,\" says Dial. \"That's off my bicycle.\"\n\nSo that's that.", };
             return (said - (Woods.Has(Woods.Clue.Cog) ? 2 : 1)) % 2 == 0
-                ? new[] { "\"There's nothing to mend,\" says Dial. \"I've been up and looked. It isn't broken. Somebody's just asked it to wait.\"", "\"Tea?\" he says. \"It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done.\"" }
+                ? new[] { "\"There's nothing to mend,\" says Dial. \"I've been up and looked. It isn't broken. Somebody's just asked it to wait.\"" }
                 : new[] { "\"Four o'clock,\" says Dial. \"Kettle. Never misses.\"" };
         }
 
