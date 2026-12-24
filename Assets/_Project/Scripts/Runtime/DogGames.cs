@@ -59,6 +59,7 @@ namespace PerfectPuzzle.Runtime
             // get another step in, moving a dog who is no longer playing.
             if (_other == null || _other._game != was) return;
             _other._game = null;
+            _playAt = _other._playAt = Mathf.Max(_playAt, Time.time + 4f);
             _other.Begin(_other.Potter());
         }
 

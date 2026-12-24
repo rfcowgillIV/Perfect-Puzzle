@@ -151,6 +151,13 @@ namespace PerfectPuzzle.Runtime
         private void Begin(IEnumerator next)
         {
             StopAllCoroutines();
+
+            // Spoken for while he leaves. His brother is let go in the same
+            // breath, and the first thing that one does is look for somebody
+            // to play with. He used to find him, start a new game with him,
+            // and end it a minute later in the middle of whatever this is:
+            // half way back with a stick, for one.
+            _taken = true;
             LeaveGame();
             _breath.Stop();
             _taken = _petting = _zooming = false;
