@@ -139,7 +139,7 @@ for m in LIT.finditer(late):
 # The case on the desk: what they say when it was them, and what Freddie says about it.
 desk = open('Assets/_Project/Scripts/Runtime/DailyText.cs').read(); KEY = {'clue_ette': 'cluette', 'misdirection': 'madame'}
 SAY.update({'freddie_d_card': "You asked if I had another one. One a day. All year.", 'aha_d_1': "Aha! ... Oh. It was me.", 'captain_d_2': "I was within regulations!",
- 'madame_d_1': "Look over there!", 'cluette_d_3': "It's a fair cop.", 'captain_d_8': "Rule nine. Er..."})
+ 'madame_d_1': "Look over there!", 'cluette_d_3': "It's a fair cop.", 'captain_d_8': "Rule nine! Rule... nine.", 'clue_d_8': "Cluette put me up to it.", 'freddie_d_tomorrow': "Don't worry. There'll be another one tomorrow.", 'cluette_d_8': "Took you long enough. No, it was good. It was good."})
 def tidy(t):
     """What is between the quotes. A comma before "says Gola." was only ever a full stop."""
     out = ''

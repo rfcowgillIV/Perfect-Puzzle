@@ -372,7 +372,66 @@ freddie_w_haveyoustill	made	"Have you still got that key?" says Freddie. "No rea
 dial_w_eveningmindthe	made	"Evening," says Dial. "Mind the kettle."
 dial_w_iwassat	made	"I was sat right here," says Dial. "It struck nine. I counted. And then it didn't strike anything."
 dial_w_andheresa	made	"And here's a funny thing. The dogs never made a sound. They go off like an ALARM, every single time I come up that path. And I've known them years."
+dial_w_teaitsonly	made	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."
 dial_w_ohthatsmine	made	You show him the cog. "Oh, that's mine," says Dial. "That's off my bicycle."\n\nSo that's that.
 dial_w_theresnothingto	made	"There's nothing to mend," says Dial. "I've been up and looked. It isn't broken. Somebody's just asked it to wait."
-dial_w_teaitsonly	made	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."
 dial_w_fouroclockkettle	made	"Four o'clock," says Dial. "Kettle. Never misses."
+gola_d_1	made	"I had a goal," says Gola. "I reached it."
+gola_d_2	made	"Every plan needs a first step," says Gola. "That was the first step."
+gola_d_3	made	"I planted a flag in it," says Gola. "That makes it official."
+gola_d_4	made	"I knew exactly where I was going," says Gola, "and that was on the way."
+gola_d_6	made	"It was at the top of my list," says Gola. "Well. It was near the top."
+gola_d_8	made	"Aim for the moon," says Gola, "and you'll end up in the kitchen."
+captain_d_1	made	"There was no rule against it," says the Captain. "There is now."
+captain_d_2	made	"I was within regulations," says the Captain, and shows you the regulations. The ink is wet.
+captain_d_4	made	"I measured it first," says the Captain, as if that had been the question.
+captain_d_5	made	"One infraction in thirty years," says the Captain. Clue-ette coughs. "Four," says the Captain.
+captain_d_6	made	"I shall write myself a letter," says the Captain. It arrives on Thursday. It is very stern.
+captain_d_7	made	"It was a drill," says the Captain. Nobody told the kitchen it was a drill.
+captain_d_8	made	"Rule nine," says the Captain, and turns a page, and goes a bit pink.
+clue_d_1	made	"I left you everything you needed," says Clue. "I always do."
+clue_d_2	made	"I wondered how long you'd be," says Clue, very pleased.
+clue_d_4	made	"I was testing you," says Clue. Clue-ette says he was not testing you.
+clue_d_5	made	"In my defense," says Clue, "it was in plain sight."
+clue_d_7	made	"There were three clues," says Clue. "I counted. I put them there."
+clue_d_8	made	"Clue-ette put me up to it," says Clue. Clue-ette says he's never needed putting up to anything.
+cluette_d_1	made	"I left footprints on purpose," says Clue-ette. "I'm not an animal."
+cluette_d_2	made	"Clue would have done it worse," says Clue-ette.
+cluette_d_3	made	Clue-ette holds out both wrists. "It's a fair cop," she says. She has always wanted to say it.
+cluette_d_4	made	"You read the small one," says Clue-ette. "Nobody ever reads the small one."
+cluette_d_5	made	"I'd have told you if you'd asked," says Clue-ette. You did ask. She says you asked wrong.
+cluette_d_6	made	"I'd do it again," says Clue-ette, "but I'd wear gloves."
+cluette_d_8	made	"Took you long enough," says Clue-ette, and then, "No, it was good. It was good."
+madame_d_1	made	"Look over there," says Madame Misdirection. You don't. She has nothing else prepared.
+madame_d_2	made	"I was in Vienna," says Madame Misdirection, who was in the kitchen.
+madame_d_4	made	"It was the butler," says Madame Misdirection. There has never been a butler.
+madame_d_5	made	"How delightful," says Madame Misdirection. "I was sure you'd say Gola."
+madame_d_6	made	"You were supposed to be watching the other hand," says Madame Misdirection.
+madame_d_8	made	"I confess," says Madame Misdirection, "to something else entirely."
+dial_d_1	made	"I wanted to see how hard it would be," says Dial. "About a four."
+dial_d_2	made	"I did it a bit at a time," says Dial. "You hardly notice, a bit at a time."
+dial_d_4	made	"Too easy?" says Dial, hopefully. "I can do it again tomorrow, but harder."
+dial_d_5	made	"I was only going to do half of it," says Dial, "and then it was going so well."
+dial_d_7	made	"Next time," says Dial, "there'll be two of me."
+dial_d_8	made	"You were quicker than yesterday," says Dial, writing it down.
+aha_d_1	made	"Aha!" says Professor Aha, and then remembers that it was him.
+aha_d_2	made	"In the interests of science," says Professor Aha. You ask which science. He is still thinking.
+aha_d_3	made	"I had the idea in the bath," says Professor Aha. This explains the towel.
+aha_d_5	made	"A thoroughly fair puzzle," says Professor Aha, shaking your hand. "I'd have got away with it, otherwise."
+aha_d_6	made	"It came to me all at once," says Professor Aha. "So did the consequences."
+aha_d_7	made	"I'd forgotten I did that," says Professor Aha, delighted. "How clever of me."
+freddie_d_1	made	"I was going to tell you," says Freddie. He was not going to tell you.
+freddie_d_2	made	"I'm the detective," says Freddie. "I was undercover."
+freddie_d_3	made	"You always know," says Freddie. "It's very annoying. Don't stop."
+freddie_d_4	made	"I was hoping you'd catch me," says Freddie, and he does look as though he was.
+freddie_d_6	made	"It was for your birthday," says Freddie. It isn't your birthday. He is going to have to think of something now.
+freddie_d_7	made	"The dogs made me," says Freddie. Behind him, both dogs shake their heads.
+freddie_d_8	made	"I left you a clue," says Freddie. "I left you all of them. I can't help it."
+freddie_d_first	made	"I wrote it," says Freddie. "I was only checking the spelling."
+freddie_d_tomorrow	made	"Don't worry," says Freddie. "There'll be another one tomorrow."
+freddie_d_card	made	The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.
+freddie_d_go1	made	"First go," says Freddie. "I don't know why I bother hiding them."
+freddie_d_go2	made	"In one," says Freddie. "Show-off."
+freddie_d_go3	made	"That's the one," says Freddie. "Never in doubt."
+freddie_d_go4	made	"Straight there," says Freddie. "I'm going to have to make them harder."
+freddie_d_go5	made	"How do you do that?" says Freddie. He's asked before. He really wants to know.

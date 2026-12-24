@@ -272,20 +272,20 @@ captain_d_4	captain	"I measured it first," says the Captain, as if that had been
 captain_d_5	captain	"One infraction in thirty years," says the Captain. Clue-ette coughs. "Four," says the Captain.	One infraction in thirty years. Four.
 captain_d_6	captain	"I shall write myself a letter," says the Captain. It arrives on Thursday. It is very stern.	I shall write myself a letter.
 captain_d_7	captain	"It was a drill," says the Captain. Nobody told the kitchen it was a drill.	It was a drill.
-captain_d_8	captain	"Rule nine," says the Captain, and turns a page, and goes a bit pink.	Rule nine. Er...
+captain_d_8	captain	"Rule nine," says the Captain, and turns a page, and goes a bit pink.	Rule nine! Rule... nine.
 clue_d_1	clue	"I left you everything you needed," says Clue. "I always do."	I left you everything you needed. I always do.
 clue_d_2	clue	"I wondered how long you'd be," says Clue, very pleased.	I wondered how long you'd be.
 clue_d_4	clue	"I was testing you," says Clue. Clue-ette says he was not testing you.	I was testing you.
 clue_d_5	clue	"In my defense," says Clue, "it was in plain sight."	In my defense, it was in plain sight.
 clue_d_7	clue	"There were three clues," says Clue. "I counted. I put them there."	There were three clues. I counted. I put them there.
-clue_d_8	clue	"Clue-ette put me up to it," says Clue. Clue-ette says he's never needed putting up to anything.	Clue-ette put me up to it.
+clue_d_8	clue	"Clue-ette put me up to it," says Clue. Clue-ette says he's never needed putting up to anything.	Cluette put me up to it.
 cluette_d_1	cluette	"I left footprints on purpose," says Clue-ette. "I'm not an animal."	I left footprints on purpose. I'm not an animal.
 cluette_d_2	cluette	"Clue would have done it worse," says Clue-ette.	Clue would have done it worse.
 cluette_d_3	cluette	Clue-ette holds out both wrists. "It's a fair cop," she says. She has always wanted to say it.	It's a fair cop.
 cluette_d_4	cluette	"You read the small one," says Clue-ette. "Nobody ever reads the small one."	You read the small one. Nobody ever reads the small one.
 cluette_d_5	cluette	"I'd have told you if you'd asked," says Clue-ette. You did ask. She says you asked wrong.	I'd have told you if you'd asked.
 cluette_d_6	cluette	"I'd do it again," says Clue-ette, "but I'd wear gloves."	I'd do it again, but I'd wear gloves.
-cluette_d_8	cluette	"Took you long enough," says Clue-ette, and then, "No, it was good. It was good."	Took you long enough, No, it was good. It was good.
+cluette_d_8	cluette	"Took you long enough," says Clue-ette, and then, "No, it was good. It was good."	Took you long enough. No, it was good. It was good.
 madame_d_1	madame	"Look over there," says Madame Misdirection. You don't. She has nothing else prepared.	Look over there!
 madame_d_2	madame	"I was in Vienna," says Madame Misdirection, who was in the kitchen.	I was in Vienna.
 madame_d_4	madame	"It was the butler," says Madame Misdirection. There has never been a butler.	It was the butler.
@@ -312,7 +312,7 @@ freddie_d_6	freddie	"It was for your birthday," says Freddie. It isn't your birt
 freddie_d_7	freddie	"The dogs made me," says Freddie. Behind him, both dogs shake their heads.	The dogs made me.
 freddie_d_8	freddie	"I left you a clue," says Freddie. "I left you all of them. I can't help it."	I left you a clue. I left you all of them. I can't help it.
 freddie_d_first	freddie	"I wrote it," says Freddie. "I was only checking the spelling."	I wrote it. I was only checking the spelling.
-freddie_d_tomorrow	freddie	"There'll be another one tomorrow," says Freddie.	There'll be another one tomorrow.
+freddie_d_tomorrow	freddie	"Don't worry," says Freddie. "There'll be another one tomorrow."	Don't worry. There'll be another one tomorrow.
 freddie_d_card	freddie	The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.	You asked if I had another one. One a day. All year.
 freddie_d_go1	freddie	"First go," says Freddie. "I don't know why I bother hiding them."	First go. I don't know why I bother hiding them.
 freddie_d_go2	freddie	"In one," says Freddie. "Show-off."	In one. Show-off.

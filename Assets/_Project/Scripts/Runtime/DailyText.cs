@@ -255,7 +255,7 @@ namespace PerfectPuzzle.Runtime
             "There's a desk under the window. It wasn't there yesterday.\n\nOn it there's a lamp, a calendar with one page showing, and an envelope with today's date on it.";
         public const string WelcomeCard =
             "The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.";
-        public const string Tomorrow = "\"There'll be another one tomorrow,\" says Freddie.";
+        public const string Tomorrow = "\"Don't worry,\" says Freddie. \"There'll be another one tomorrow.\"";
         /// <summary>For getting it in one, without the Professor.</summary>
         public static readonly string[] FirstGo =
         {
