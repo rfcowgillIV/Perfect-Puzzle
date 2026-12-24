@@ -57,7 +57,7 @@ namespace PerfectPuzzle.Runtime
 
         private void Start()
         {
-            if (Woods.Wound) { Dim(Night); RealTime(); }
+            if (Woods.Wound) RealTime();
             else Point(9f);
         }
 
@@ -70,6 +70,7 @@ namespace PerfectPuzzle.Runtime
 
         private void RealTime()
         {
+            Dim(0.12f);                      // enough moon to tell the time by
             _going = true;
             _pace = 1f;
             _nextRocket = Time.time + 2f;
