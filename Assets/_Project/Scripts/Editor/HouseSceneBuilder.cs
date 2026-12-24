@@ -381,7 +381,11 @@ namespace PerfectPuzzle.EditorTools
             nearby.hideWhileOpen = panel.gameObject;
             room.nearby = nearby;
 
-            if (room.chapter != null) room.chapter.choices = Choices(root, canvas.transform, player, font, warm);
+            if (room.chapter != null)
+            {
+                room.chapter.choices = Choices(root, canvas.transform, player, font, warm);
+                nearby.orThis = room.chapter.choices.panel;
+            }
 
             if (room.fetch != null)
             {

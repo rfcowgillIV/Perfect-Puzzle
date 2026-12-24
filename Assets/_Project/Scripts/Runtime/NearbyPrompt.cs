@@ -29,6 +29,7 @@ namespace PerfectPuzzle.Runtime
 
         [Tooltip("Hidden while this is showing - the builder or ending panel.")]
         public GameObject hideWhileOpen;
+        public GameObject orThis;
 
         [Tooltip("Shown when nothing is near. Leave empty for no standing line.")]
         [TextArea]
@@ -41,7 +42,7 @@ namespace PerfectPuzzle.Runtime
         {
             if (label == null || player == null) return;
 
-            bool busy = hideWhileOpen != null && hideWhileOpen.activeSelf;
+            bool busy = (hideWhileOpen != null && hideWhileOpen.activeSelf) || (orThis != null && orThis.activeSelf);
 
             // Nothing to say while he is down on one knee, and it would be
             // written across his boots.

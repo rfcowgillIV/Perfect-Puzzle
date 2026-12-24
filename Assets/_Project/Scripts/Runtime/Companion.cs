@@ -69,7 +69,7 @@ namespace PerfectPuzzle.Runtime
 
         public void Put(Vector3 floor)
         {
-            transform.position = new Vector3(floor.x, _floorY, floor.z);
+            transform.position = new Vector3(floor.x, transform.position.y, floor.z);     // this can come before Awake
             _route.Clear();
         }
 
