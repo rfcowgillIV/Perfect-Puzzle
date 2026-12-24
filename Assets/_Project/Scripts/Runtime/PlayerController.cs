@@ -31,6 +31,15 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("Walk frames per second.")]
         public float frameRate = 8f;
 
+        [Header("Down on one knee, for the dogs")]
+        public Sprite[] kneelLeft;
+        public Sprite[] kneelRight;
+        public Sprite[] kneelLowLeft;
+        public Sprite[] kneelLowRight;
+
+        private Sprite[] _kneeling;
+        private float _kneelTime;
+
         [Header("Interaction")]
         public CaseRunner caseRunner;
         [Tooltip("How close the detective must be to examine something.")]
@@ -60,12 +69,25 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public event System.Action<NpcController> Talked;
 
+        /// <summary>
+        /// A tap that was not for anybody: where it went, and the clue on the
+        /// way there if there was one, with how far off that was.
+        /// </summary>
+        public event System.Action<Ray, ClueObject, float> LookedAt;
+
+        /// <summary>The examine key, with nobody there and nothing to pick up.</summary>
+        public event System.Action LookedAbout;
+
         private CharacterController _controller;
         private float _frameTimer;
         private int _frameIndex;
 
         /// <summary>Where a tap sent him, in world space. Null when not walking to anything.</summary>
         private Vector3? _walkingTo;
+
+        /// <summary>The corners between here and there, and which he is on.</summary>
+        private System.Collections.Generic.List<Vector3> _route = new System.Collections.Generic.List<Vector3>();
+        private int _leg;
 
         /// <summary>
         /// Who he set off to talk to, when the tap was on a character rather
@@ -76,6 +98,11 @@ namespace PerfectPuzzle.Runtime
         private const float SidestepSeconds = 0.4f;
 
         private NpcController _walkingToTalk;
+
+        /// <summary>Who he is on his way over to, so that a dog can wait for him.</summary>
+        public NpcController Approaching => _walkingToTalk;
+
+        public bool Walking => _walkingTo != null;
 
         // Stuck watchdog. Being unable to move is the one failure that ends a
         // playthrough, and from a screenshot it looks identical to a player
@@ -102,6 +129,14 @@ namespace PerfectPuzzle.Runtime
 
             Vector2 input = ReadMoveInput();
 
+            // Any key or tap gets him up again. A pose nobody can leave is a
+            // cutscene, and this is a man petting a dog.
+            if (_kneeling != null)
+            {
+                if (input.sqrMagnitude > 0.0001f || TappedTheRoom()) GetUp();
+                else { StrokeOnce(); return; }
+            }
+
             // Keys win. A tap sets a destination and the detective walks to
             // it on his own; the moment a key goes down the player is driving
             // again and the destination is abandoned mid-stride. The iPad has
@@ -121,6 +156,46 @@ namespace PerfectPuzzle.Runtime
             FindNearestInteractable();
             HandleExamine();
             HandleTap();
+        }
+
+        public bool Kneeling => _kneeling != null;
+
+        /// <summary>Gets down on one knee, a hand out to one side, high for a head or low for a belly.</summary>
+        public void Kneel(bool toHisRight, bool low)
+        {
+            Sprite[] pose = toHisRight ? (low ? kneelLowRight : kneelRight) : (low ? kneelLowLeft : kneelLeft);
+            if (pose == null || pose.Length == 0) return;
+            _walkingTo = null;
+            _walkingToTalk = null;
+            _kneeling = pose;
+            _kneelTime = 0f;
+            CurrentFacing = toHisRight ? Facing.Right : Facing.Left;
+            spriteRenderer.sprite = pose[0];
+        }
+
+        public void GetUp() => _kneeling = null;
+
+        private void StrokeOnce()
+        {
+            _kneelTime += Time.deltaTime;
+            spriteRenderer.sprite = _kneeling[(int)(_kneelTime * 3.6f) % _kneeling.Length];
+        }
+
+        private static bool TappedTheRoom()
+        {
+            Pointer pointer = Pointer.current;
+            return pointer != null && pointer.press.wasPressedThisFrame &&
+                   (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject());
+        }
+
+        /// <summary>A few steps to an exact spot. False if he does not fit there.</summary>
+        public bool StepTo(Vector3 spot)
+        {
+            float r = _controller != null ? _controller.radius + 0.01f : 0.29f;
+            if (!FloorRoute.Fits(new Vector3(spot.x, transform.position.y, spot.z), r, _controller)) return false;
+            _walkingToTalk = null;
+            GoTo(spot);
+            return true;
         }
 
         /// <summary>
@@ -264,7 +339,7 @@ namespace PerfectPuzzle.Runtime
             // stuck-and-give-up path rather than in a conversation.
             if (_walkingToTalk != null &&
                 FloorDistanceSquared(_walkingToTalk.transform.position)
-                    <= examineRadius * examineRadius)
+                    <= Reach(_walkingToTalk) * Reach(_walkingToTalk))
             {
                 NpcController talkTo = _walkingToTalk;
                 _walkingToTalk = null;
@@ -274,11 +349,19 @@ namespace PerfectPuzzle.Runtime
             }
 
             Vector3 here = transform.position;
-            Vector3 to = _walkingTo.Value - here;
+            bool lastLeg = _leg >= _route.Count - 1;
+            Vector3 to = (_leg < _route.Count ? _route[_leg] : _walkingTo.Value) - here;
             to.y = 0f;
 
             float distance = to.magnitude;
-            if (distance < 0.12f)
+            if (distance < 0.12f && !lastLeg)
+            {
+                _leg++;   // round the corner; on to the next one
+                to = _route[_leg] - here;
+                to.y = 0f;
+                distance = to.magnitude;
+            }
+            else if (distance < 0.12f)
             {
                 _walkingTo = null;
                 _walkingToTalk = null;
@@ -287,14 +370,22 @@ namespace PerfectPuzzle.Runtime
 
             Vector3 step = to.normalized;
 
+            // Never further than the corner itself. A full stride on a slow
+            // frame is longer than the distance left, so he stepped past the
+            // corner, turned round, and stepped past it again for as long as
+            // anybody cared to watch.
+            float stride = moveSpeed * Time.deltaTime;
+            if (stride > 0f && distance < stride) step *= distance / stride;
+
             // Walking straight at the destination is enough in an empty room
             // and not enough in this one. Every prop on the floor is solid, so
             // a detective told to cross to the fireplace walks into the side
             // of the table and pushes at it forever.
             //
-            // No pathfinding: these rooms are eleven tiles wide with furniture
-            // round the edges, and A* over that is machinery to solve a
-            // problem a sidestep solves. When he stops making ground he tries
+            // FloorRoute now plans the way round before he sets off. This used
+            // to be the whole answer, back when no prop was wider than he is,
+            // and it stays as the fallback for anything the plan did not see
+            // coming. When he stops making ground he tries
             // his heading turned aside - a narrow angle first, then wider -
             // committing to one side per attempt rather than jittering between
             // two, and gives up after about two and a half seconds, which is
@@ -374,11 +465,12 @@ namespace PerfectPuzzle.Runtime
             if (!ground.Raycast(ray, out float enter)) return;
 
             Vector3 point = ray.GetPoint(enter);
+            if (TapTaken != null && TapTaken(point)) return;
 
-            NpcController npc = NpcNear(point);
+            NpcController npc = NpcNear(point, ray);
             if (npc != null)
             {
-                if (FloorDistanceSquared(npc.transform.position) <= examineRadius * examineRadius)
+                if (FloorDistanceSquared(npc.transform.position) <= Reach(npc) * Reach(npc))
                 {
                     Speak(npc);
                     return;
@@ -390,7 +482,50 @@ namespace PerfectPuzzle.Runtime
             }
 
             _walkingToTalk = null;
-            GoTo(Standable(point));
+
+            // A clue on a table is above the floor, so the floor behind the
+            // finger is the floor behind the table - and that is where he used
+            // to go, to peer at it over the back. He goes to the front of it.
+            ClueObject clue = ClueUnder(ray, out float clueAway);
+            LookedAt?.Invoke(ray, clue, clueAway);
+            GoTo(clue != null && InFrontOf(clue, out Vector3 spot) ? spot : Standable(point));
+        }
+
+        /// <summary>The clue a tap collected. The same rule CaseRunner collects it by.</summary>
+        private static ClueObject ClueUnder(Ray ray, out float best)
+        {
+            ClueObject nearest = null;
+            best = float.MaxValue;
+            foreach (RaycastHit h in Physics.RaycastAll(ray, 100f))
+            {
+                if (h.distance >= best) continue;
+                var clue = h.collider.GetComponent<ClueObject>();
+                if (clue == null) continue;
+                nearest = clue;
+                best = h.distance;
+            }
+            return nearest;
+        }
+
+        /// <summary>
+        /// The first place he fits, coming away from a clue toward the camera.
+        /// False if there is none within reach of it.
+        /// </summary>
+        private bool InFrontOf(ClueObject clue, out Vector3 spot)
+        {
+            float r = _controller != null ? _controller.radius + _controller.skinWidth : 0.3f;
+            Vector3 at = clue.transform.position;
+            spot = new Vector3(at.x, transform.position.y, at.z);
+
+            for (float back = 0.4f; back < examineRadius; back += 0.1f)
+            {
+                spot.z = at.z - back;
+                bool free = true;
+                foreach (Collider c in Physics.OverlapSphere(spot, r, ~0, QueryTriggerInteraction.Ignore))
+                    if (c != _controller) { free = false; break; }
+                if (free) return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -452,21 +587,40 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>The character a tap at this floor point was probably meant for.</summary>
-        private NpcController NpcNear(Vector3 point)
+        private NpcController NpcNear(Vector3 point, Ray ray)
         {
             const float reach = 0.7f;
 
+            // A dog is a small thing that moves, and a finger is neither.
+            const float petReach = 1.0f;
+
+            // A thing hangs on a wall as often as it stands on the floor, so
+            // the floor behind the finger says nothing about it. What counts
+            // is how near the finger is to the thing itself.
+            const float thingReach = 0.62f;
+
             NpcController best = null;
-            float bestDistance = reach * reach;
+            float bestDistance = float.MaxValue;
 
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
+                if (npc.isThing)
+                {
+                    float off = Vector3.Cross(ray.direction, npc.seenAt - ray.origin).magnitude;
+                    float part = off * off / (thingReach * thingReach) * (reach * reach);
+                    if (off > thingReach || part > bestDistance) continue;
+                    bestDistance = part;
+                    best = npc;
+                    continue;
+                }
+
                 Vector3 at = npc.transform.position;
                 float dx = at.x - point.x;
                 float dz = at.z - point.z;
                 float d = dx * dx + dz * dz;
 
-                if (d > bestDistance) continue;
+                float within = npc.isPet ? petReach : reach;
+                if (d > within * within || d > bestDistance) continue;
                 bestDistance = d;
                 best = npc;
             }
@@ -474,9 +628,14 @@ namespace PerfectPuzzle.Runtime
             return best;
         }
 
+        private float Reach(NpcController npc) => npc.reach > 0f ? npc.reach : examineRadius;
+
         private void GoTo(Vector3 point)
         {
             _walkingTo = point;
+            _leg = 0;
+            _route = FloorRoute.Find(transform.position, point,
+                                     _controller != null ? _controller.radius + 0.01f : 0.29f, _controller);
             _stuckFor = 0f;
             _lastPosition = transform.position + Vector3.one;   // not "arrived"
         }
@@ -577,13 +736,24 @@ namespace PerfectPuzzle.Runtime
                 clue = candidate;
             }
 
-            float bestNpc = reach;
+            // People first. Two dogs at his heels must not come between him
+            // and the one conversation this room is for, so a dog only counts
+            // when there is nobody else in reach.
+            //
+            // Then things, if he is right up against one. A dog who has come
+            // to see him outranks something he is only in the same corner as.
+            float bestNpc = reach, bestScore = float.MaxValue;
             NpcController person = null;
             foreach (NpcController npc in FindObjectsByType<NpcController>(FindObjectsSortMode.None))
             {
-                float d = FloorDistanceSquared(npc.transform.position);
-                if (d > bestNpc) continue;
+                float d = FloorDistanceSquared(npc.transform.position), own = Reach(npc);
+                if (d > own * own) continue;
 
+                float away = Mathf.Sqrt(d);
+                float score = npc.isPet ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
+                if (score >= bestScore) continue;
+
+                bestScore = score;
                 bestNpc = d;
                 person = npc;
             }
@@ -623,13 +793,25 @@ namespace PerfectPuzzle.Runtime
             if (caseRunner != null) caseRunner.TalkTo(npc);
         }
 
+        /// <summary>
+        /// Whatever he is holding gets the tap, or the press, before the room
+        /// does. They say whether they wanted it.
+        /// </summary>
+        public System.Func<Vector3, bool> TapTaken;
+        public System.Func<bool> PressTaken;
+
         private void HandleExamine()
         {
-            if (NearestClue == null && NearestNpc == null) return;
-
             Keyboard k = Keyboard.current;
             bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
-            if (!pressed) return;
+            if (!pressed || (PressTaken != null && PressTaken())) return;
+
+            if (NearestClue == null && NearestNpc == null)
+            {
+                // Space also hurries a line along, and that is all it is for then.
+                if (k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
+                return;
+            }
 
             if (NearestNpc != null)
             {

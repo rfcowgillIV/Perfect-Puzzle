@@ -107,6 +107,47 @@ namespace PerfectPuzzle.Runtime
             // detective noticing and then his husband speaking, and they play
             // in the order they are written on screen.
             if (VoicePlayer.Speak(beats[_beat].body) <= 0f) VoicePlayer.Silence();
+            FitPanel();
+        }
+
+        // ScreenFit narrows the panel when a phone turns, and narrower text is taller.
+        private void LateUpdate()
+        {
+            if (_started) FitPanel();
+        }
+
+        private float _floor = float.NaN;
+
+        /// <summary>
+        /// Makes the box as tall as this beat and no taller, growing up from a
+        /// fixed bottom edge.
+        ///
+        /// The scene is about somebody's face while he reads. One box sized
+        /// for the longest beat covered him for all seven of them.
+        /// </summary>
+        private void FitPanel()
+        {
+            if (panel == null || bodyText == null || continueButton == null) return;
+
+            const float Above = 34f, Between = 26f, Below = 30f;
+
+            var box = (RectTransform)panel.transform;
+            var button = (RectTransform)continueButton.transform;
+            RectTransform words = bodyText.rectTransform;
+
+            if (float.IsNaN(_floor)) _floor = box.anchoredPosition.y - box.sizeDelta.y / 2f;
+
+            float text = bodyText.preferredHeight;
+            float tall = Above + text + Between + button.sizeDelta.y + Below;
+
+            // Not off the bottom of a phone on its side.
+            float floor = Mathf.Max(_floor, -((RectTransform)box.parent).rect.height / 2f + 20f);
+
+            box.sizeDelta = new Vector2(box.sizeDelta.x, tall);
+            box.anchoredPosition = new Vector2(box.anchoredPosition.x, floor + tall / 2f);
+            words.sizeDelta = new Vector2(words.sizeDelta.x, text);
+            words.anchoredPosition = new Vector2(words.anchoredPosition.x, tall / 2f - Above - text / 2f);
+            button.anchoredPosition = new Vector2(button.anchoredPosition.x, -tall / 2f + Below + button.sizeDelta.y / 2f);
         }
     }
 }

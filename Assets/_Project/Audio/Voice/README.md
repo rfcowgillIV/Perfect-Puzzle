@@ -16,3 +16,9 @@ the next web build without anyone opening Unity.
 
 Lines with no clip keep the synthesised blip, so a part-recorded game is
 playable the whole way through.
+
+## The ones he did not read
+
+Files with `_x`, `_g` or `think_` in the name were made from his recordings of
+the same character by `Tools/voice/clone/`, because he asked for the rest of
+the cast to talk. The table marks every one of them `made`.

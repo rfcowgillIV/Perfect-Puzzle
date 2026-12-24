@@ -18,13 +18,75 @@ namespace PerfectPuzzle.Runtime
         public Button startGameButton;
         public Button backToTitleButton;
 
+        [Tooltip("\"Have you got another one?\" On the last card always, and on the title once the ending has been seen.")]
+        public Button anotherOneButton;
+
+        [Header("Who made it")]
+        public Button creditsButton;
+        public GameObject credits;
+        public Button creditsClose;
+
+        /// <summary>Set when the title has a house to open first.</summary>
+        public MansionTitle mansion;
+
+        /// <summary>
+        /// On the last card, "Have you got another one?" On the title, the same
+        /// for somebody who has finished, "Carry on" for somebody who had not,
+        /// and nothing at all for somebody who has never been here before.
+        /// </summary>
+        private void SecondButton(bool title)
+        {
+            if (anotherOneButton == null) return;
+
+            bool house = !title || House.GameFinished, carryOn = !house && GameFlow.Reached != null;
+            anotherOneButton.gameObject.SetActive(house || carryOn);
+            anotherOneButton.onClick.AddListener(() =>
+            {
+                AudioManager.Click();
+                if (house) GameFlow.GoToHouse(); else GameFlow.CarryOn();
+            });
+
+            if (carryOn)
+            {
+                int at = GameFlow.CaseNumber(GameFlow.Reached);
+                anotherOneButton.GetComponentInChildren<Text>().text = at > 0 ? $"Carry on with Case {at}" : "Carry on home";
+            }
+
+            // Side by side when there are two of them, and in the middle when there is one.
+            if (title && !house && !carryOn)
+            {
+                var one = (RectTransform)startGameButton.transform;
+                one.anchoredPosition = new Vector2(0f, one.anchoredPosition.y);
+                one.sizeDelta = new Vector2(420f, one.sizeDelta.y);
+            }
+        }
+
+        /// <summary>The title goes away behind them. Two sets of words in one place is neither.</summary>
+        private void Credits(bool on)
+        {
+            credits.SetActive(on);
+            credits.transform.SetAsLastSibling();
+            creditsButton.transform.parent.gameObject.SetActive(!on);
+        }
+
         private void Start()
         {
+            bool title = startGameButton != null;
+            if (!title) House.FinishGame();
+            if (credits != null)
+            {
+                credits.SetActive(false);
+                if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); Credits(true); });
+                if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); Credits(false); });
+            }
+            SecondButton(title);
+
             if (startGameButton != null)
                 startGameButton.onClick.AddListener(() =>
                 {
                     AudioManager.Click();
-                    GameFlow.StartGame();
+                    if (mansion != null) mansion.Open();
+                    else GameFlow.StartGame();
                 });
 
             if (backToTitleButton != null)

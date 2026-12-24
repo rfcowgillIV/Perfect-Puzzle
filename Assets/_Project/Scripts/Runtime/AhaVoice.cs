@@ -44,7 +44,7 @@ namespace PerfectPuzzle.Runtime
                        "there you have accused your own culprit.\"";
 
             if (p.StartsWith("Ambiguous"))
-                return "\"" + Survivors(p) + " still fit.\" Aha taps the list twice. \"Which of " +
+                return "\"" + Capital(Survivors(p)) + " still fit.\" Aha taps the list twice. \"Which of " +
                        "them did you mean? Because the solver cannot ask you.\"";
 
             if (p.Contains("ruled out by only"))
@@ -78,6 +78,20 @@ namespace PerfectPuzzle.Runtime
             // is a worse experience than an inelegant sentence.
             return "Aha frowns at the page. \"Something is wrong here that I do not have a " +
                    "tidy word for.\"\n\n<" + p + ">";
+        }
+
+        /// <summary>
+        /// The part of a line there is a recording of. Two of them have
+        /// something in them that is only known while the game runs: the names
+        /// of whoever is left, and a problem nobody has written a line for.
+        /// </summary>
+        public static string Spoken(string shown)
+        {
+            if (string.IsNullOrEmpty(shown)) return shown;
+            int names = shown.IndexOf("still fit.\" Aha", System.StringComparison.Ordinal);
+            if (names > 0) return shown.Substring(names);
+            int raw = shown.IndexOf("word for.\"\n\n<", System.StringComparison.Ordinal);
+            return raw > 0 ? shown.Substring(0, raw + "word for.\"\n\n<".Length) : shown;
         }
 
         /// <summary>What he says when Validate() comes back empty.</summary>
@@ -126,6 +140,8 @@ namespace PerfectPuzzle.Runtime
             return string.Join(", ", names.Take(names.Length - 1).Select(Title)) +
                    " and " + Title(names.Last());
         }
+
+        private static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
         private static string Title(string id) =>
             string.IsNullOrEmpty(id) ? id : "the " + id;

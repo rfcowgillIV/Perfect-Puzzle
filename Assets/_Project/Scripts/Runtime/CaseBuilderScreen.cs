@@ -86,6 +86,19 @@ namespace PerfectPuzzle.Runtime
             if (panel == null || panel.activeSelf) return;
             panel.SetActive(true);
             if (player != null) player.enabled = false;   // no walking mid-sentence
+            Say();
+        }
+
+        /// <summary>
+        /// Out loud, whatever is on the board. Freddie recorded every one of
+        /// Aha's lines on Dec 14 and this screen went on showing them in
+        /// silence until Dec 23: the other five cases speak through their
+        /// Typewriter, and this one has never had one.
+        /// </summary>
+        private void Say()
+        {
+            if (panel != null && !panel.activeSelf) return;
+            if (VoicePlayer.Speak(AhaVoice.Spoken(promptText.text)) <= 0f) VoicePlayer.Silence();
         }
 
         // ---------- the screens ----------
@@ -172,6 +185,10 @@ namespace PerfectPuzzle.Runtime
                     SetReady("Take it home");
                     break;
             }
+
+            // The verdict is still on the board when it is Done, and he is
+            // still in the middle of saying it.
+            if (step != Step.Done) Say();
         }
 
         private void ShowVerdict()
@@ -241,6 +258,7 @@ namespace PerfectPuzzle.Runtime
                 case Step.Clues:
                     Toggle(Case06TrayIds()[i]);
                     RefreshClueList();
+                    if (_picked.Count == 3) Say();
                     break;
 
                 case Step.Herring:
@@ -316,6 +334,7 @@ namespace PerfectPuzzle.Runtime
         {
             promptText.text = _picked.Count == 3
                 ? "\"Three. Good. Show me when you are ready.\""
+                : _picked.Count == 0 ? "\"Plant three of them.\""
                 : $"\"Plant three of them. You have {_picked.Count}.\"";
 
             string[] ids = Case06TrayIds();

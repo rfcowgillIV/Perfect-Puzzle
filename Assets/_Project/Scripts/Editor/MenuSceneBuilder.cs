@@ -18,8 +18,8 @@ namespace PerfectPuzzle.EditorTools
     /// is a diff rather than a half-remembered afternoon in the Inspector - and
     /// they borrow the same UiKit, so a button here looks like a button there.
     ///
-    /// Both put the detective on screen rather than being text on a colour. He
-    /// is the one the player is about to be, and at 16 pixels he costs nothing.
+    /// Neither is text on a colour: one is the whole house from outside, the
+    /// other is the library with the four of them in it.
     /// </summary>
     public static class MenuSceneBuilder
     {
@@ -27,55 +27,160 @@ namespace PerfectPuzzle.EditorTools
         private const string EpiloguePath = "Assets/_Project/Scenes/Epilogue.unity";
         private const string HomePath = "Assets/_Project/Scenes/Home.unity";
         private const string ProloguePath = "Assets/_Project/Scenes/Prologue.unity";
-        private const string DetectiveSheet =
-            "Assets/_Project/Art/Characters/detective_walk.png";
-        private const string GolaSheet = "Assets/_Project/Art/Characters/gola_walk.png";
-        private const string PartnerSheet = "Assets/_Project/Art/Characters/partner_walk.png";
-        private const string OllieSheet = "Assets/_Project/Art/Characters/ollie_walk.png";
-        private const string RufusSheet = "Assets/_Project/Art/Characters/rufus_walk.png";
-
         private static readonly Color Ink = new Color(0.95f, 0.93f, 0.88f);
         private static readonly Color Dim = new Color(0.66f, 0.67f, 0.72f);
-        private static readonly Color Backdrop = new Color(0.055f, 0.06f, 0.09f);
 
         [MenuItem("Perfect Puzzle/Build Title Scene")]
         public static void BuildTitle()
         {
             Scene scene = NewScene();
             var root = new GameObject("Title");
-            AudioKit.Build("music_title");
+            AudioKit.Build("music_01_title", "music_title");
 
-            MakeCamera(root.transform);
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.1f, -0.05f, 0f));
-            PlaceCharacter(root.transform, GolaSheet, new Vector3(1.1f, -0.12f, 0f));
+            MansionTitle mansion = MansionBuilder.Build(root.transform);
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
-                                        font, 86, FontStyle.Bold, Ink);
-            Centre(title.rectTransform, new Vector2(0f, 300f), new Vector2(1200f, 120f));
+            // Under the words, over the house: what the picture fades through
+            // between one view and the next. Oversized, because the canvas is
+            // held inside the safe area and a notch would show round the edge.
+            RectTransform curtain = UiKit.MakePanel(canvas.transform, "Curtain", Vector2.zero, Vector2.one,
+                                                    Vector2.zero, new Vector2(600f, 600f), Color.black);
+            curtain.GetComponent<Image>().raycastTarget = false;
 
-            Text tagline = UiKit.MakeText(canvas.transform, "Tagline",
+            var words = new GameObject("Words", typeof(RectTransform), typeof(CanvasGroup));
+            words.transform.SetParent(canvas.transform, false);
+            var wordsRect = words.GetComponent<RectTransform>();
+            wordsRect.anchorMin = Vector2.zero;
+            wordsRect.anchorMax = Vector2.one;
+            wordsRect.sizeDelta = Vector2.zero;
+
+            // Something dark for the words to stand on: they sit over the
+            // porch, which is the brightest part of the house.
+            var shadeGo = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
+            shadeGo.transform.SetParent(words.transform, false);
+            var shade = shadeGo.GetComponent<RawImage>();
+            shade.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Rooms/Mansion/words_shade.png");
+            if (shade.texture == null) Debug.LogError("Title: words_shade.png is missing.");
+            shade.raycastTarget = false;
+            shade.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            shade.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            shade.rectTransform.anchoredPosition = new Vector2(0f, -315f);
+            shade.rectTransform.sizeDelta = new Vector2(0f, 440f);
+            var shadeInside = shadeGo.AddComponent<KeepInside>();
+            shadeInside.below = 475f;     // moves with the words, and stays as wide as the screen
+            shadeInside.smallest = 1f;
+
+            RectTransform lines = UiKit.MakeGroup(words.transform, "Lines", 0f, 475f);
+            lines.GetComponent<KeepInside>().across = 410f;      // the two buttons, on a phone held upright
+
+            // Low, because the house has a clock tower and it is the best
+            // thing up there.
+            Text title = UiKit.MakeText(lines, "Title", "The Perfect Puzzle",
+                                        UiKit.HeadingFont, 116, FontStyle.Normal, Ink);
+            Centre(title.rectTransform, new Vector2(0f, -205f), new Vector2(1200f, 120f));
+            // One line whatever the screen. On a phone it used to break in two
+            // and land on the tagline.
+            // MakeText lets a box grow to hold its words, and a box that grows
+            // never asks them to shrink.
+            Object.DestroyImmediate(title.GetComponent<ContentSizeFitter>());
+            title.resizeTextForBestFit = true;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextMinSize = 48;
+            title.resizeTextMaxSize = 116;
+
+            Text tagline = UiKit.MakeText(lines, "Tagline",
                 "A detective goes looking for the perfect puzzle, and learns what one is made of.",
-                font, 24, FontStyle.Italic, Dim);
-            Centre(tagline.rectTransform, new Vector2(0f, 215f), new Vector2(1100f, 60f));
+                font, 24, FontStyle.Italic, Ink);
+            Centre(tagline.rectTransform, new Vector2(0f, -285f), new Vector2(1100f, 60f));
 
-            Button start = UiKit.MakeButton(canvas.transform, "StartButton", font,
+            Button start = UiKit.MakeButton(lines, "StartButton", font,
                                             out Text startLabel);
             startLabel.text = "Take the case";
             startLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(start.GetComponent<RectTransform>(), new Vector2(0f, -330f),
-                   new Vector2(420f, 76f));
+            Centre(start.GetComponent<RectTransform>(), new Vector2(-200f, -375f),
+                   new Vector2(380f, 76f));
+
+            // Only for somebody who has seen the ending. MenuScreen hides it
+            // from everybody else, and puts the other one back in the middle.
+            Button another = UiKit.MakeButton(lines, "AnotherOneButton", font, out Text anotherLabel);
+            anotherLabel.text = "Another one";
+            anotherLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(another.GetComponent<RectTransform>(), new Vector2(200f, -375f), new Vector2(380f, 76f));
+            another.GetComponent<Image>().color = new Color(0.46f, 0.20f, 0.20f);
             // Wired by MenuScreen at runtime, not here: a listener added from an
             // editor script is not serialised and vanishes when the scene saves.
-            root.AddComponent<MenuScreen>().startGameButton = start;
+            var menu = root.AddComponent<MenuScreen>();
+            menu.startGameButton = start;
+            menu.anotherOneButton = another;
+            menu.mansion = mansion;
+            Credits(canvas.transform, words.transform, menu, font);
 
-            Text footer = UiKit.MakeText(canvas.transform, "Footer",
+            Text footer = UiKit.MakeText(lines, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
-                font, 19, FontStyle.Normal, Dim);
-            Centre(footer.rectTransform, new Vector2(0f, -405f), new Vector2(900f, 40f));
+                font, 19, FontStyle.Normal, Ink);
+            Centre(footer.rectTransform, new Vector2(0f, -450f), new Vector2(900f, 40f));
+
+            // White letters over a lit window need an edge of their own.
+            foreach (Text t in new[] { title, tagline, footer })
+            {
+                var shadow = t.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0.02f, 0.03f, 0.08f, 0.9f);
+                shadow.effectDistance = new Vector2(2f, -2f);
+                var soft = t.gameObject.AddComponent<Outline>();
+                soft.effectColor = new Color(0.02f, 0.03f, 0.08f, 0.55f);
+                soft.effectDistance = new Vector2(2f, 2f);
+            }
+
+            if (mansion != null)
+            {
+                mansion.words = words.GetComponent<CanvasGroup>();
+                mansion.curtain = curtain.GetComponent<Image>();
+            }
 
             Save(scene, TitlePath, "Title");
+        }
+
+        // The voices are said out loud on purpose. Half of them are recordings
+        // and half were made from the recordings, and both are him.
+        private const string WhoMadeIt =
+            "<color=#F0BD4A>Idea, direction and testing</color>\nFreddie\n\n" +
+            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read the first sixty lines,\nand the rest were made from those recordings.\n\n" +
+            "<color=#F0BD4A>Code, rooms and pictures</color>\nClaude\n\n" +
+            "<color=#F0BD4A>Music</color>\nChatGPT, and two tunes by Claude\n\n" +
+            "<color=#F0BD4A>Ollie and Rufus</color>\nThemselves. Their barks are by Mewsel, GH0STY_XD\nand craigsmith, from freesound.org\n\n" +
+            "<color=#F0BD4A>Lettering</color>\nJersey 20, under the SIL Open Font License";
+
+        private static void Credits(Transform canvas, Transform words, MenuScreen menu, Font font)
+        {
+            Button open = UiKit.MakeButton(words, "CreditsButton", font, out Text openLabel);
+            openLabel.text = "Credits";
+            openLabel.alignment = TextAnchor.MiddleCenter;
+            var corner = open.GetComponent<RectTransform>();
+            corner.anchorMin = corner.anchorMax = corner.pivot = Vector2.one;
+            corner.anchoredPosition = new Vector2(-24f, -24f);
+            corner.sizeDelta = new Vector2(150f, 60f);
+
+            RectTransform scrim = UiKit.MakePanel(canvas, "Credits", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.05f, 0.09f, 0.94f));
+            UiKit.StretchToParent(scrim, 0f);
+            RectTransform g = UiKit.MakeGroup(scrim, "Lines", 470f, 470f, 0.5f);
+            g.GetComponent<KeepInside>().across = 400f;
+
+            Text heading = UiKit.MakeText(g, "Heading", "Made for Brandon", UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
+            Centre(heading.rectTransform, new Vector2(0f, 408f), new Vector2(1000f, 100f));
+            Text body = UiKit.MakeText(g, "Body", WhoMadeIt, font, 24, FontStyle.Normal, Ink);
+            Centre(body.rectTransform, new Vector2(0f, -10f), new Vector2(780f, 720f));
+            body.alignment = TextAnchor.UpperCenter;
+            Object.DestroyImmediate(body.GetComponent<ContentSizeFitter>());
+
+            Button close = UiKit.MakeButton(g, "Close", font, out Text closeLabel);
+            closeLabel.text = "Back";
+            closeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(close.GetComponent<RectTransform>(), new Vector2(0f, -426f), new Vector2(300f, 70f));
+
+            menu.creditsButton = open;
+            menu.credits = scrim.gameObject;
+            menu.creditsClose = close;
         }
 
         [MenuItem("Perfect Puzzle/Build Epilogue Scene")]
@@ -83,56 +188,59 @@ namespace PerfectPuzzle.EditorTools
         {
             Scene scene = NewScene();
             var root = new GameObject("Epilogue");
-            AudioKit.Build("music_title");
-
-            MakeCamera(root.transform);
+            AudioKit.Build("music_10_epilogue", "music_title");
 
             // The card is the four of them in their own library. It used to be
             // the detective alone on a flat colour, which named what the game
             // was made of; this names who it was made for, which is the better
             // last thing to see.
-            LibraryBackdrop(root.transform);
-
-            // Standing on the boards, the dogs at their feet. Smaller than the
-            // title screen's detective because there are four of them now and
-            // the shelves behind have to still read as a room.
-            PlaceCharacter(root.transform, DetectiveSheet, new Vector3(-1.05f, -1.45f, 0f), 1.9f);
-            PlaceCharacter(root.transform, PartnerSheet, new Vector3(0.35f, -1.45f, 0f), 1.9f);
-            PlaceCharacter(root.transform, OllieSheet, new Vector3(-2.25f, -1.80f, 0f), 1.5f);
-            PlaceCharacter(root.transform, RufusSheet, new Vector3(1.65f, -1.82f, 0f), 1.5f);
+            CaseSceneBuilder.BuildLibraryCard(root.transform);
 
             Canvas canvas = UiKit.MakeCanvas(root.transform, out Font font);
 
-            Text heading = UiKit.MakeText(canvas.transform, "Heading", "Merry Christmas 2026",
-                                          font, 62, FontStyle.Bold, Ink);
-            Centre(heading.rectTransform, new Vector2(0f, 395f), new Vector2(1000f, 100f));
+            RectTransform top = UiKit.MakeGroup(canvas.transform, "Greeting", 505f, 0f);
+            RectTransform bottom = UiKit.MakeGroup(canvas.transform, "Way out", 0f, 502f);
+            bottom.GetComponent<KeepInside>().across = 425f;
 
-            Text title = UiKit.MakeText(canvas.transform, "Title", "The Perfect Puzzle",
+            Text heading = UiKit.MakeText(top, "Heading", "Merry Christmas 2026",
+                                          UiKit.HeadingFont, 84, FontStyle.Normal, Ink);
+            Centre(heading.rectTransform, new Vector2(0f, 452f), new Vector2(1000f, 100f));
+
+            Text title = UiKit.MakeText(top, "Title", "The Perfect Puzzle",
                                         font, 28, FontStyle.Italic, Dim);
-            Centre(title.rectTransform, new Vector2(0f, 322f), new Vector2(1000f, 50f));
+            Centre(title.rectTransform, new Vector2(0f, 386f), new Vector2(1000f, 44f));
 
             // Kept, and compressed. It is what the game is made of, and it has
             // been earned by the time anyone reads it - but it is no longer
             // the point of the screen, so it sits above the picture rather
             // than in place of one.
-            Text body = UiKit.MakeText(canvas.transform, "Body",
+            Text body = UiKit.MakeText(top, "Body",
                 "A clear goal. Rules worth obeying. Clues that connect and can be found.\n" +
                 "A lie, and the thing that undoes it. A curve that makes the end need " +
                 "the beginning.\n" +
                 "And somebody to give it to.",
                 font, 21, FontStyle.Normal, Dim);
-            Centre(body.rectTransform, new Vector2(0f, 240f), new Vector2(1000f, 130f));
+            Centre(body.rectTransform, new Vector2(0f, 300f), new Vector2(1000f, 130f));
             body.alignment = TextAnchor.UpperCenter;
 
-            Button back = UiKit.MakeButton(canvas.transform, "TitleButton", font,
+            Button back = UiKit.MakeButton(bottom, "TitleButton", font,
                                            out Text backLabel);
             backLabel.text = "Back to the title";
             backLabel.alignment = TextAnchor.MiddleCenter;
-            // Hard to the bottom. At -410 it sat straight across the four of
-            // them, which is a poor thing to do to the last picture.
-            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -468f),
-                   new Vector2(360f, 64f));
-            root.AddComponent<MenuScreen>().backToTitleButton = back;
+            // Hard to the bottom, clear of the four of them.
+            Centre(back.GetComponent<RectTransform>(), new Vector2(-205f, -468f),
+                   new Vector2(380f, 64f));
+
+            // The last thing he says in the ending, and the way into the rest of it.
+            Button another = UiKit.MakeButton(bottom, "AnotherOneButton", font, out Text anotherLabel);
+            anotherLabel.text = "\"...Have you got another one?\"";
+            anotherLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(another.GetComponent<RectTransform>(), new Vector2(205f, -468f), new Vector2(400f, 64f));
+            another.GetComponent<Image>().color = new Color(0.46f, 0.20f, 0.20f);
+
+            var last = root.AddComponent<MenuScreen>();
+            last.backToTitleButton = back;
+            last.anotherOneButton = another;
 
             Save(scene, EpiloguePath, "Epilogue");
         }
@@ -161,11 +269,13 @@ namespace PerfectPuzzle.EditorTools
             Case06SceneBuilder.Build();
             BuildHome();
             BuildEpilogue();
+            CaseSceneBuilder.BuildHouse();
 
             var order = new List<string> { TitlePath, ProloguePath };
             order.AddRange(GameFlow.CaseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
             order.Add(HomePath);
             order.Add(EpiloguePath);
+            order.AddRange(GameFlow.HouseScenes.Select(n => $"Assets/_Project/Scenes/{n}.unity"));
 
             var missing = order.Where(p => !File.Exists(p)).ToList();
             if (missing.Count > 0)
@@ -189,174 +299,6 @@ namespace PerfectPuzzle.EditorTools
         {
             Directory.CreateDirectory("Assets/_Project/Scenes");
             return EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        }
-
-        private static void MakeCamera(Transform parent)
-        {
-            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            camGo.transform.SetParent(parent, false);
-            camGo.transform.localPosition = new Vector3(0f, 0f, -10f);
-
-            var cam = camGo.AddComponent<Camera>();
-            cam.orthographic = true;
-            cam.orthographicSize = 3.2f;
-
-            // Without this the decorations keep their world size while the
-            // visible width collapses, and on a phone held upright the
-            // detective's face covers a third of the title screen.
-            var framing = camGo.AddComponent<CameraFraming>();
-            framing.designOrthographicSize = 3.2f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Backdrop;
-            cam.transparencySortMode = TransparencySortMode.Perspective;
-
-            // Without this Unity logs "there are no audio listeners in the
-            // scene" every frame and plays nothing at all.
-            camGo.AddComponent<AudioListener>();
-        }
-
-        /// <summary>
-        /// Drops a character's standing frame into the scene, scaled up so a
-        /// 16-pixel sprite reads at title size.
-        /// </summary>
-        // ---------- the Christmas card ----------
-
-        // The same keys the case builder uses, so the card is made of the
-        // room rather than of a separate drawing that has to be kept in step.
-        private const string Floor = "6_4";
-        private const string Shelf = "41_14";
-        private const string Chair = "21_3";
-        private const string FruitTree = "23_10";   // green crown, red dots
-        private const string FlowersWarm = "29_9";
-        private const string BookRed = "46_15";
-        private const string BookGreen = "48_15";
-        private const string Candelabra = "21_8";
-        private const string CandleTall = "20_7";
-
-        private const string TileSheet =
-            "Assets/_Project/Art/Kenney_RoguelikeRPG/Spritesheet/roguelikeSheet_transparent.png";
-
-        private static Dictionary<string, Sprite> _tiles;
-
-        /// <summary>
-        /// The tileset, keyed the way the case builder keys it. Same art, so
-        /// the card is built out of the same room the game is built out of
-        /// rather than a drawing that does not match anything.
-        /// </summary>
-        private static Sprite Tile(string key)
-        {
-            if (_tiles == null)
-            {
-                _tiles = new Dictionary<string, Sprite>();
-                foreach (Object o in AssetDatabase.LoadAllAssetRepresentationsAtPath(TileSheet))
-                    if (o is Sprite sp)
-                        _tiles[sp.name.Replace("roguelikeSheet_transparent_", "")] = sp;
-            }
-
-            string[] parts = key.Split('_');
-            string lookup = parts.Length == 2 ? $"{parts[1]}_{parts[0]}" : key;
-            if (_tiles.TryGetValue(lookup, out Sprite found)) return found;
-
-            Debug.LogWarning($"Epilogue: tile '{lookup}' missing.");
-            return null;
-        }
-
-        /// <summary>
-        /// One piece of scenery. Unlit and flat, like everything else on this
-        /// screen - there are no lights here and adding some to get a card to
-        /// render would be solving the wrong problem.
-        /// </summary>
-        private static void Prop(Transform parent, string key, Vector3 pos,
-                                 float scale, int order, string name)
-        {
-            Sprite sprite = Tile(key);
-            if (sprite == null) return;
-
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = Vector3.one * scale;
-
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = order;
-        }
-
-        /// <summary>
-        /// Freddie and Brandon's library, built from the game's own tiles:
-        /// a wall of books, a tree, a chair, boards underfoot.
-        ///
-        /// Not a copy of the photograph - at this resolution a copy would read
-        /// as mush. It takes the things that make the room theirs: shelves
-        /// floor to ceiling, a tree beside them, warm light, and the red chair.
-        /// </summary>
-        private static void LibraryBackdrop(Transform parent)
-        {
-            // Boards, wall to wall, two courses deep so the floor does not
-            // stop in mid-air above the bottom of the frame.
-            for (float x = -8f; x <= 8f; x += 1f)
-            {
-                Prop(parent, Floor, new Vector3(x, -2.55f, 0f), 1.05f, -40, "Boards");
-                Prop(parent, Floor, new Vector3(x, -3.45f, 0f), 1.05f, -40, "Boards_near");
-            }
-
-            // Shelves, five courses, topping out just under the writing.
-            //
-            // Measured off the built card twice rather than worked out. The
-            // tile is about two thirds of a world unit on this screen, not
-            // one, so four courses left half the frame black above the room -
-            // and the correction for that put the top course straight through
-            // the text. This is the third set of numbers and the first that
-            // was arrived at by looking.
-            for (float x = -8f; x <= 8f; x += 1f)
-                for (float y = -2.35f; y <= 1.05f; y += 0.85f)
-                    Prop(parent, Shelf, new Vector3(x, y, 0f), 1.05f, -30, "Shelf");
-
-            // The tree is the fruit tree, not the conifer. The conifer is a
-            // solid green mass that reads as a bush the moment it is scaled
-            // up for a card; the fruit tree is a green crown with red dots in
-            // it, which at sixteen pixels is exactly a tree with baubles on.
-            Prop(parent, FruitTree, new Vector3(3.85f, -1.70f, 0f), 1.9f, -20, "Tree");
-            Prop(parent, BookRed, new Vector3(3.35f, -2.38f, 0f), 1.0f, -10, "Gift_a");
-            Prop(parent, BookGreen, new Vector3(4.35f, -2.38f, 0f), 1.0f, -10, "Gift_b");
-            Prop(parent, FlowersWarm, new Vector3(3.85f, -2.40f, 0f), 1.0f, -10, "Gift_c");
-
-            // The red chair, and warm light at both ends of the wall.
-            Prop(parent, Chair, new Vector3(-3.95f, -1.95f, 0f), 1.5f, -20, "RedChair");
-            Prop(parent, Candelabra, new Vector3(-4.95f, -1.95f, 0f), 1.2f, -20, "Lamp");
-            Prop(parent, CandleTall, new Vector3(5.15f, -2.00f, 0f), 1.1f, -20, "Candle");
-        }
-
-        private static void PlaceCharacter(Transform parent, string sheetPath, Vector3 position,
-                                           float scale = 2.6f)
-        {
-            Sprite standing = AssetDatabase.LoadAllAssetRepresentationsAtPath(sheetPath)
-                .OfType<Sprite>()
-                .FirstOrDefault(s => s.name.EndsWith("_0_0"));
-
-            if (standing == null)
-            {
-                Debug.LogWarning($"Menu scene: no standing frame in {sheetPath}. " +
-                                 "Run Perfect Puzzle > Slice Character Sheets.");
-                return;
-            }
-
-            var go = new GameObject(Path.GetFileNameWithoutExtension(sheetPath));
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = Vector3.one * scale;
-
-            // Deliberately left on the default UNLIT sprite material, unlike
-            // every sprite in the case scenes.
-            //
-            // The title and epilogue are flat presentation screens with no
-            // lights in them at all. Giving these the lit HD2D material would
-            // render them at its minimum-light floor - a dim grey smear - and
-            // the fix would be to add lights to a screen that does not want
-            // any. Flat and crisp is correct here.
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = standing;
-            sr.sortingOrder = 10;   // in front of the card's scenery
         }
 
         private static void Centre(RectTransform rt, Vector2 position, Vector2 size)

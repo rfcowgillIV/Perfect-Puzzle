@@ -24,17 +24,30 @@ namespace PerfectPuzzle.Runtime
         private void LateUpdate()
         {
             if (target == null) return;
-
-            Vector3 desired = target.position + offset;
-
-            if (clampToBounds)
-            {
-                desired.x = Mathf.Clamp(desired.x, minXZ.x, maxXZ.x);
-                desired.z = Mathf.Clamp(desired.z, minXZ.y, maxXZ.y);
-            }
-
-            transform.position = Vector3.SmoothDamp(transform.position, desired,
+            transform.position = Vector3.SmoothDamp(transform.position, Desired,
                                                     ref _velocity, smoothTime);
+        }
+
+        /// <summary>Straight there, for coming into a room by a side door.</summary>
+        public void Snap()
+        {
+            if (target == null) return;
+            _velocity = Vector3.zero;
+            transform.position = Desired;
+        }
+
+        private Vector3 Desired
+        {
+            get
+            {
+                Vector3 desired = target.position + offset;
+                if (clampToBounds)
+                {
+                    desired.x = Mathf.Clamp(desired.x, minXZ.x, maxXZ.x);
+                    desired.z = Mathf.Clamp(desired.z, minXZ.y, maxXZ.y);
+                }
+                return desired;
+            }
         }
     }
 }

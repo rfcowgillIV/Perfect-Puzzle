@@ -59,3 +59,20 @@ right NUMBER of segments will happily split a line in half at a pause inside
 it and still look correct. Only two of ten takes came out right that way, and
 there was no way to tell which two without listening. Transcription made the
 boundaries knowable instead of guessable.
+
+## Lines nobody recorded
+
+`clone/` makes them from his own takes of the same character, on this machine.
+
+1. `python3 Tools/voice/clone/gather.py > Tools/voice/clone/lines.tsv` lists
+   every unrecorded line with an id and only the words that are said aloud.
+   `SAY` in there is for the ones that need spelling out to come out right.
+2. `clone/speak.py lines.tsv <references> <out> [ids]` says them. Another model
+   writes down what it hears, and a take that cannot be written down is redone.
+3. `clone/finish.py <out> Assets/_Project/Audio/Voice` puts them in the same
+   room as the recorded ones. `clone/table.py` adds the rows, marked `made`.
+
+The references are not in the repository: they are ten to twenty seconds of him
+per character. The detective is him announcing the line ids, which is the only
+place in the takes where he is not doing a voice. Aha's has to be one where he
+swoops. The first came from a calm take, and what came out was a sensible man.

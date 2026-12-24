@@ -34,11 +34,19 @@ namespace PerfectPuzzle.Runtime
         [TextArea]
         public string fallback = "";
 
+        /// <summary>Said whoever is near, while there is something in his hands. Null for nothing.</summary>
+        [System.NonSerialized] public string instead;
+
         private void Update()
         {
             if (label == null || player == null) return;
 
             bool busy = hideWhileOpen != null && hideWhileOpen.activeSelf;
+
+            // Nothing to say while he is down on one knee, and it would be
+            // written across his boots.
+            if (player.Kneeling) { label.text = string.Empty; return; }
+
             NpcController near = busy ? null : player.NearestNpc;
 
             // Assigned unconditionally. The case rooms' version of this once
@@ -49,7 +57,27 @@ namespace PerfectPuzzle.Runtime
             // home from the last case, the only thing on screen was an empty
             // room: the prompt appears when you are ALREADY beside him, which
             // is no use to somebody wondering where to go.
-            label.text = near != null ? near.Prompt : (busy ? string.Empty : fallback);
+            label.text = !busy && instead != null ? instead : near != null ? near.Prompt : (busy ? string.Empty : fallback);
+            KeepClearOfTheMenu();
+        }
+
+        /// <summary>
+        /// The Menu button has the bottom right corner. On a phone held upright
+        /// a long line reached under it, and the word that went missing was the
+        /// last one of "Go and give him the perfect puzzle."
+        ///
+        /// So a line too long to sit beside the button sits above it.
+        /// </summary>
+        private void KeepClearOfTheMenu()
+        {
+            var line = label.rectTransform;
+            float across = ((RectTransform)line.parent).rect.width;
+            if (across <= 0f) return;
+
+            const float Menu = 30f + 132f + 16f;       // its margin, its width, and some air
+            bool tooLong = label.preferredWidth / 2f > across / 2f - Menu;
+            line.anchoredPosition = new Vector2(0f, tooLong ? 104f : 48f);
+            line.sizeDelta = new Vector2(Mathf.Min(900f, across - 48f), line.sizeDelta.y);
         }
     }
 }

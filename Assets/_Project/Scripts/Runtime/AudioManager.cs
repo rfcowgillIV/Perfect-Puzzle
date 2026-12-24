@@ -6,13 +6,17 @@ namespace PerfectPuzzle.Runtime
     /// One place that owns the music and the sound effects.
     ///
     /// It survives scene loads, and when the next scene's manager wakes up it
-    /// hands its own music over and destroys itself. That is what keeps the case
-    /// loop running unbroken from Case 1 through Case 3 instead of restarting
-    /// from the top every time a scene is swapped, while still letting the title
-    /// and the cases have different tracks.
+    /// hands its own music over and destroys itself, so one scene's tune can
+    /// fade into the next one's instead of being cut off by the loading screen.
     ///
-    /// Levels are baked into the files by Tools/gen_audio.py rather than set
-    /// here, so the balance lives in one place and survives a reimport.
+    /// Every scene has two tunes: its own theme, and the original track the
+    /// game had before there was a soundtrack. A theme is half a minute long
+    /// and a case can take ten, so they take turns - the theme twice, the
+    /// original twice, and round again.
+    ///
+    /// Levels are baked into the files by Tools/gen_audio.py and
+    /// Tools/soundtrack/install.py rather than set here, so the balance lives
+    /// in one place and survives a reimport.
     /// </summary>
     public class AudioManager : MonoBehaviour
     {
@@ -23,7 +27,11 @@ namespace PerfectPuzzle.Runtime
         public AudioSource sfxSource;
 
         [Header("Music for this scene")]
+        [Tooltip("This scene's own theme. It plays first.")]
         public AudioClip music;
+
+        [Tooltip("The original track, which takes turns with it.")]
+        public AudioClip original;
 
         [Header("Effects")]
         public AudioClip clueFound;
@@ -38,9 +46,9 @@ namespace PerfectPuzzle.Runtime
             if (Instance != null && Instance != this)
             {
                 // The manager from the previous scene is still alive and still
-                // playing. Give it this scene's track - it will keep going if
+                // playing. Give it this scene's tunes - it will keep going if
                 // nothing changed - and step aside.
-                Instance.PlayMusic(music);
+                Instance.SetScene(music, original);
                 Destroy(gameObject);
                 return;
             }
@@ -50,6 +58,48 @@ namespace PerfectPuzzle.Runtime
             PlayMusic(music);
         }
 
+        private const int TimesRound = 2;
+        private const float FadeSeconds = 1.6f;   // from full volume; from the usual level it is over half a second
+
+        private AudioClip _next;      // waiting for the old tune to get out of the way
+        private int _rounds;
+        private float _lastTime;
+
+        private void SetScene(AudioClip theme, AudioClip first)
+        {
+            if (theme == music && first == original) return;
+            music = theme;
+            original = first;
+
+            if (musicSource == null || !musicSource.isPlaying) PlayMusic(theme);
+            else _next = theme;
+        }
+
+        /// <summary>
+        /// Whose turn it is. The last time round is played without looping, so
+        /// a tune always gets to its final bar before the other one starts.
+        ///
+        /// Counted by watching the playhead go back to the start rather than
+        /// by the clock: a browser holds all sound until the first tap, and a
+        /// clock would have used the first tune up before anybody heard it.
+        /// </summary>
+        private void TakeTurns()
+        {
+            if (_next != null || music == null || original == null || musicSource.clip == null) return;
+
+            if (musicSource.loop)
+            {
+                float now = musicSource.time;
+                if (now < _lastTime - 1f) _rounds++;
+                _lastTime = now;
+                if (_rounds >= TimesRound - 1) musicSource.loop = false;
+            }
+            else if (!musicSource.isPlaying)
+            {
+                PlayMusic(musicSource.clip == music ? original : music);
+            }
+        }
+
         private void Update()
         {
             // Applied every frame rather than on a change event, because the
@@ -57,9 +107,13 @@ namespace PerfectPuzzle.Runtime
             // line starts is more distracting than the music was.
             if (musicSource != null)
             {
-                float want = AudioMix.MusicNow;
+                float want = _next != null ? 0f : AudioMix.MusicNow;
+                float over = _next != null ? FadeSeconds : AudioMix.DuckSeconds;
                 musicSource.volume = Mathf.MoveTowards(
-                    musicSource.volume, want, Time.unscaledDeltaTime / AudioMix.DuckSeconds);
+                    musicSource.volume, want, Mathf.Min(Time.unscaledDeltaTime, 0.05f) / over);   // loading a room is one long frame
+
+                if (_next != null && musicSource.volume <= 0.001f) PlayMusic(_next);
+                TakeTurns();
             }
 
             if (sfxSource != null) sfxSource.volume = AudioMix.Effects;
@@ -72,13 +126,18 @@ namespace PerfectPuzzle.Runtime
 
         public void PlayMusic(AudioClip clip)
         {
+            _next = null;
             if (musicSource == null || clip == null) return;
             if (musicSource.clip == clip && musicSource.isPlaying) return;
+
+            _rounds = 0;
+            _lastTime = 0f;
 
             musicSource.clip = clip;
             musicSource.loop = true;
             musicSource.volume = AudioMix.MusicNow;   // start at level, do not fade up
             musicSource.Play();
+            Debug.Log($"Music: {clip.name}.");
         }
 
         public void Play(AudioClip clip)

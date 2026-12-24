@@ -27,6 +27,18 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("True for the character who puts this case's puzzle to the player.")]
         public bool asksTheQuestion;
 
+        [Tooltip("A dog. It moves itself, it is petted rather than talked to, and it never " +
+                 "gets between the player and somebody with something to say.")]
+        public bool isPet;
+
+        [Tooltip("Not a person at all: something in the room to look at, or a door. It has no picture " +
+                 "of its own, so a tap is measured against where the thing it stands for is.")]
+        public bool isThing;
+        [HideInInspector] public Vector3 seenAt;
+
+        [Tooltip("How close is close enough. Zero means as close as for anybody.")]
+        public float reach;
+
         [Header("Voice")]
         [Tooltip("The blip played as this character's lines type out.")]
         public AudioClip voice;
@@ -69,6 +81,8 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            if (isPet || isThing) return;   // Dog has him, or there is nobody there
+
             Bob();
             FacePlayer();
         }

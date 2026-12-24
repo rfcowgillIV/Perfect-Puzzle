@@ -202,6 +202,9 @@ namespace PerfectPuzzle.EditorTools
                 ("https://example.com/game/?scene=home", GameFlow.HomeScene),
                 ("https://example.com/game/?scene=EPILOGUE", GameFlow.EpilogueScene),
                 ("https://example.com/game/?scene=case05_playable", GameFlow.CaseScenes[4]),
+                ("https://example.com/game/?scene=house", House.SceneFor(House.Place.Home)),
+                ("https://example.com/game/?room=lecture&found=5", House.SceneFor(House.Place.Lecture)),
+                ("https://example.com/game/?room=cellar", null),
             };
 
             foreach ((string url, string want) in cases)

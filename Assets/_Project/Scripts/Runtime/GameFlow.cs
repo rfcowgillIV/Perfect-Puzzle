@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -68,6 +69,7 @@ namespace PerfectPuzzle.Runtime
             if (SceneManager.GetActiveScene().name == wanted) return;
 
             Debug.Log($"GameFlow: the address bar asked for {wanted}.");
+            if (wanted.StartsWith(House.ScenePrefix)) PretendFrom(Application.absoluteURL);
             SceneManager.LoadScene(wanted);
         }
 
@@ -100,10 +102,22 @@ namespace PerfectPuzzle.Runtime
                     continue;
                 }
 
+                // "?room=study" is that room of the house, on Christmas
+                // morning. "&found=6" and "&built=1" say how far along it is,
+                // and "&built=2" that he has read the letter as well.
+                if (key == "room")
+                {
+                    foreach (House.Place p in Enum.GetValues(typeof(House.Place)))
+                        if (string.Equals(p.ToString(), value, StringComparison.OrdinalIgnoreCase))
+                            return House.SceneFor(p);
+                    continue;
+                }
+
                 if (key != "scene") continue;
 
                 switch (value.ToLowerInvariant())
                 {
+                    case "house": return House.SceneFor(House.Place.Home);
                     case "title": return TitleScene;
                     case "prologue": return PrologueScene;
                     case "home": return HomeScene;
@@ -119,7 +133,71 @@ namespace PerfectPuzzle.Runtime
             return null;
         }
 
+        private static void PretendFrom(string url)
+        {
+            int Number(string key)
+            {
+                int at = url.IndexOf(key + "=", StringComparison.Ordinal);
+                at += key.Length + 1;
+                return at > key.Length && at < url.Length && char.IsDigit(url[at]) ? url[at] - '0' : -1;
+            }
+
+            int found = Number("found");
+            if (found >= 0) House.Pretend(found, Number("built"));
+        }
+
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);
+
+        // ------------------------------------------------------------ coming back to it
+
+        private const string ReachedKey = "game.reached";
+
+        /// <summary>
+        /// Remembers which case he had got to. Half an hour is one sitting on a
+        /// sofa and four on a phone, and a phone throws a page away the moment
+        /// something else wants the room.
+        ///
+        /// Only the case, not what had been found in it: a case is five
+        /// minutes, and half a notebook is harder to come back to than none.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void KeepMyPlace()
+        {
+            SceneManager.sceneLoaded += (scene, _) =>
+            {
+                if (scene.name != HomeScene && Array.IndexOf(CaseScenes, scene.name) < 0) return;
+                try { PlayerPrefs.SetString(ReachedKey, scene.name); PlayerPrefs.Save(); }
+                catch (Exception) { /* a browser that keeps nothing starts from the beginning, as before */ }
+            };
+        }
+
+        /// <summary>Where "Carry on" goes, or null when there is nothing to carry on with.</summary>
+        public static string Reached
+        {
+            get
+            {
+                string scene;
+                try { scene = PlayerPrefs.GetString(ReachedKey, ""); } catch (Exception) { return null; }
+                return scene == HomeScene || Array.IndexOf(CaseScenes, scene) >= 0 ? scene : null;
+            }
+        }
+
+        public static void CarryOn() => SceneManager.LoadScene(Reached ?? PrologueScene);
+
+        /// <summary>
+        /// "...Have you got another one?" Every room of the house, joined up,
+        /// the morning after. Picks up wherever it was left.
+        /// </summary>
+        public static void GoToHouse()
+        {
+            House.From = null;
+            SceneManager.LoadScene(House.SceneFor(House.Place.Home));
+        }
+
+        public static IEnumerable<string> HouseScenes
+        {
+            get { foreach (House.Place p in Enum.GetValues(typeof(House.Place))) yield return House.SceneFor(p); }
+        }
 
         public static void GoToTitle() => SceneManager.LoadScene(TitleScene);
 

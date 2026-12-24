@@ -85,6 +85,9 @@ namespace PerfectPuzzle.Runtime
 
         private readonly List<string> _wrongAnswers = new List<string>();
         private float _messageHoldUntil;
+
+        /// <summary>How long a finished line stays, so its last words can be read.</summary>
+        private const float ReadAfterSeconds = 2.5f;
         private bool _dialogueOpen;
         private bool _solved;
 
@@ -176,6 +179,12 @@ namespace PerfectPuzzle.Runtime
             // this the prompt overwrites every message on the very next frame,
             // so anything Gola says while you are stood next to him is drawn
             // for one frame and then gone - which looks like nothing happened.
+            //
+            // And it keeps the place until it is finished. The hold used to run
+            // from the first letter, so a witness with more than four and a
+            // half seconds to say was cut off by "Talk to" in mid-sentence.
+            if (promptTypewriter != null && promptTypewriter.IsTyping)
+                _messageHoldUntil = Mathf.Max(_messageHoldUntil, Time.time + ReadAfterSeconds);
             if (Time.time < _messageHoldUntil) return;
 
             NpcController npc = player.NearestNpc;
@@ -211,6 +220,9 @@ namespace PerfectPuzzle.Runtime
             if (npc.asksTheQuestion) return false;
             return npc.givesClue == null || notebook.Has(npc.givesClue);
         }
+
+        /// <summary>A question is up, or it is all over, or somebody is in the middle of a sentence.</summary>
+        public bool Busy => _solved || _dialogueOpen || (promptTypewriter != null && promptTypewriter.IsTyping);
 
         private void Update()
         {
@@ -324,7 +336,10 @@ namespace PerfectPuzzle.Runtime
 
             if (!npc.asksTheQuestion)
             {
-                Say($"{npc.displayName} has nothing else to add.", npc);
+                // Looked up with the name in it: five of them recorded these
+                // same words, and each has to be heard in his own voice.
+                string done = $"{npc.displayName}: Nothing else to add.";
+                Say(done, npc, done);
                 return;
             }
 
@@ -337,10 +352,7 @@ namespace PerfectPuzzle.Runtime
             int remaining = 0;
             foreach (Clue _ in notebook.MissingRequiredClues()) remaining++;
 
-            Say(remaining == 1
-                ? $"{npc.displayName} waits, arms folded. \"There's one more thing here you haven't looked at.\""
-                : $"{npc.displayName} waits, arms folded. \"You've still got {remaining} things to look at before I'll take you seriously.\"",
-                npc);
+            SaySpoken(npc, TooSoon.Line(npc.displayName, remaining));
         }
 
         /// <summary>

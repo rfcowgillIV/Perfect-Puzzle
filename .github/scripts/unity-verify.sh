@@ -45,6 +45,8 @@ done
 
 docker run --rm \
   -e UNITY_SERIAL -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_LICENSE \
+  -e UNITY_METHOD="${UNITY_METHOD:-PerfectPuzzle.EditorTools.ContinuousIntegration.VerifyAndBuild}" \
+  -e UNITY_GFX="${UNITY_GFX:--nographics}" \
   -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
   -v "$GITHUB_WORKSPACE":/work -w /work \
   "$image" \
@@ -130,9 +132,9 @@ docker run --rm \
     done
 
     echo "== Verifying and building"
-    timeout --signal=KILL 5400 unity-editor -batchmode -nographics -accept-apiupdate \
+    timeout --signal=KILL 5400 unity-editor -batchmode $UNITY_GFX -accept-apiupdate \
       -projectPath /work \
-      -executeMethod PerfectPuzzle.EditorTools.ContinuousIntegration.VerifyAndBuild \
+      -executeMethod "$UNITY_METHOD" \
       -logFile /work/unity-logs/verify.log
     code=$?
     echo "$code" > /work/unity-logs/verify.code
