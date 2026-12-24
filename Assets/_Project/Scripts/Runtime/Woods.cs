@@ -31,6 +31,9 @@ namespace PerfectPuzzle.Runtime
         /// <summary>It is after midnight.</summary>
         public static bool Wound => Bit(WoundBit);
 
+        /// <summary>It really is New Year's Eve, or later. Nobody has to open it a week early any more.</summary>
+        public static bool Due => DateTime.Now >= new DateTime(2026, 12, 31);
+
         public static void OpenPresent() => Set(LanternBit);
         public static void Begin() => Set(SetOutBit);
         public static void FindKey() => Set(KeyBit);

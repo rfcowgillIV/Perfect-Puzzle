@@ -57,7 +57,7 @@ namespace PerfectPuzzle.Runtime
         public string Idle()
         {
             if (_swinging) return "";
-            if (Here == House.Place.Garden) return null;
+            if (Here == House.Place.Garden) return null;      // the room has the stick to think about
             if (Here == House.Place.Ring && !Woods.KeyFound && _wrong >= 3) return WoodsText.OnlyTheLight;
             return WoodsText.Idle(Here);
         }
@@ -127,7 +127,7 @@ namespace PerfectPuzzle.Runtime
             if (t.Key == "gate") { if (Woods.Lantern) room.GoTo(House.Place.Eve); else Say(WoodsText.GateBefore); return true; }
             if (t.Key != "sledge") return false;
             if (Woods.Lantern) { Say(WoodsText.AfterTheLantern); return true; }
-            Say(WoodsText.WaitForIt, null, () => choices.Ask("NEXT YEAR", WoodsText.OpenItOr, n =>
+            Say(Woods.Due ? WoodsText.NearEnough : WoodsText.WaitForIt, null, () => choices.Ask("NEXT YEAR", Woods.Due ? WoodsText.OpenItNow : WoodsText.OpenItOr, n =>
             {
                 if (n != 0) return;
                 Woods.OpenPresent();

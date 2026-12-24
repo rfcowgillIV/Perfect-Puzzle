@@ -253,6 +253,7 @@ namespace PerfectPuzzle.Runtime
         {
             if (!player.enabled) return "";
             if (chapter != null && chapter.Idle() is string late) return late;
+            if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "")) return WoodsText.StillOneLeft;
             if (place == House.Place.Garden) return fetch != null ? fetch.Remark : "";
             if (House.LetterRead && !House.HasBeenIn(House.Place.Garden))
                 return place == House.Place.Greenhouse ? "That door isn't locked any more." : "The dogs want to go out. Try the greenhouse.";

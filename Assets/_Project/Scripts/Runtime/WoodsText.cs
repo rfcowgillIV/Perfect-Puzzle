@@ -107,7 +107,9 @@ namespace PerfectPuzzle.Runtime
 
         public const string NextYear = "One present left over, tied on so that it can't get away. The label says: NEXT YEAR.";
         public const string WaitForIt = NextYear + "\n\nYou look at Freddie. Freddie looks very hard at the snowman.";
-        public static readonly string[] OpenItOr = { "Open it anyway", "Next year, then" };
+        public const string NearEnough = NextYear + "\n\n\"It's near enough,\" says Freddie.";
+        public static readonly string[] OpenItOr = { "Open it anyway", "Next year, then" }, OpenItNow = { "Open it", "In a minute" };
+        public const string StillOneLeft = "There's still one present left. It's out on the sledge.";
 
         public static readonly (string text, string button)[] TheLantern =
         {
@@ -122,7 +124,7 @@ namespace PerfectPuzzle.Runtime
 
         public static readonly (string text, string button)[] TheNight =
         {
-            ("A week later, and late, and in coats.\n\nFreddie has lit the lantern. The dogs have known since breakfast that something was going on.", null),
+            ("It's late, and you're both in coats.\n\nFreddie has lit the lantern. The dogs have known since breakfast that something was going on.", null),
             ("\"Listen,\" says Freddie.\n\nYou listen. There isn't anything.\n\n\"Exactly,\" he says. \"There ought to be a clock.\"", null),
             ("You look back at the house. There it is over the front doors, saying nine, the way it has said nine every single time you've ever looked at it.", null),
             ("\"It's New Year's Eve,\" says Freddie. \"And if it never gets past nine, it never gets to midnight.\"\n\nThe dogs look at each other.", null),
