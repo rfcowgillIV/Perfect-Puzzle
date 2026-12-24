@@ -61,6 +61,14 @@ namespace PerfectPuzzle.Runtime
             }
         }
 
+        /// <summary>The title goes away behind them. Two sets of words in one place is neither.</summary>
+        private void Credits(bool on)
+        {
+            credits.SetActive(on);
+            credits.transform.SetAsLastSibling();
+            creditsButton.transform.parent.gameObject.SetActive(!on);
+        }
+
         private void Start()
         {
             bool title = startGameButton != null;
@@ -68,8 +76,8 @@ namespace PerfectPuzzle.Runtime
             if (credits != null)
             {
                 credits.SetActive(false);
-                if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); credits.SetActive(true); credits.transform.SetAsLastSibling(); });
-                if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); credits.SetActive(false); });
+                if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); Credits(true); });
+                if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); Credits(false); });
             }
             SecondButton(title);
 
