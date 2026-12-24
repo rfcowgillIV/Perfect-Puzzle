@@ -48,7 +48,7 @@ namespace PerfectPuzzle.Runtime
         public static IReadOnlyList<Thing> ThingsIn(Place p) => p switch
         {
             Place.Home => Home, Place.Hall => Hall, Place.Greenhouse => Greenhouse, Place.Study => Study,
-            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, Place.Garden => Garden, _ => Library
+            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, Place.Garden => Garden, Place.Library => Library, _ => WoodsText.ThingsIn(p)
         };
 
         private static readonly Thing[] Home =
@@ -278,6 +278,7 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public static string[] LinesFor(string who, Place where, int said)
         {
+            if (IsLate(where)) return WoodsText.LinesFor(who, where, said);
             if (where == Place.Library) return Party(who, said);
             if (where == Place.Garden) return Outside(said);
             bool found = Has(where);

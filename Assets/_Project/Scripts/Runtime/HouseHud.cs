@@ -67,6 +67,7 @@ namespace PerfectPuzzle.Runtime
 
         public void Refresh()
         {
+            if (House.IsLate(_here)) { if (noteButton != null) noteButton.gameObject.SetActive(Woods.Knows); return; }
             for (int i = 0; i < pieces.Length; i++) pieces[i].color = House.Has((House.Place)i) ? Color.white : Missing;
             if (noteButton != null)
                 noteButton.gameObject.SetActive(House.HasRead(_here) && !House.Has(_here) && HouseText.NoteFor(_here) != null);
@@ -74,6 +75,9 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>The one that has just been found, so it can be seen to land.</summary>
         public void Pop(House.Place p) { _popped = (int)p; _pop = 1f; Refresh(); }
+
+        /// <summary>The same big letters, for something other than the name of a room.</summary>
+        public void Name(string words) { if (roomName != null) { roomName.text = words; _nameLeft = 3.2f; } }
 
         public void Announce(string words) { if (banner != null) { banner.text = words; _bannerLeft = 9f; } }
 

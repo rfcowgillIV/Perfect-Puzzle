@@ -175,6 +175,13 @@ namespace PerfectPuzzle.Runtime
 
         public void GetUp() => _kneeling = null;
 
+        /// <summary>At something above him, while somebody else is doing the moving.</summary>
+        public void LookUp()
+        {
+            CurrentFacing = Facing.Up;
+            if (upFrames != null && upFrames.Length > 0) spriteRenderer.sprite = upFrames[0];
+        }
+
         private void StrokeOnce()
         {
             _kneelTime += Time.deltaTime;
@@ -750,7 +757,7 @@ namespace PerfectPuzzle.Runtime
                 if (d > own * own) continue;
 
                 float away = Mathf.Sqrt(d);
-                float score = npc.isPet ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
+                float score = npc.isPet || npc.tagsAlong ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
                 if (score >= bestScore) continue;
 
                 bestScore = score;

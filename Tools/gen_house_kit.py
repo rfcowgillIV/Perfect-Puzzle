@@ -160,7 +160,7 @@ def snowman(g, occ=False, snow="fleece"):
     g.box("scarlet", 0, 1.60, -.04, .66, .13, .6, occ=occ); g.box("scarlet", .22, 1.22, -.34, .14, .42, .06, occ=occ); [g.box("iron", sx*.12, 1.98, -.27, .07, .07, .03, occ=occ) for sx in (-1, 1)]; g.box("terra", 0, 1.86, -.36, .07, .07, .24, occ=occ); [g.box("iron", 0, y, -.33, .07, .07, .03, occ=occ) for y in (1.22, 1.42)]
     g.box("wood_dark", 0, 2.16, 0, .74, .05, .6, occ=occ); g.box("wood_dark", 0, 2.20, 0, .46, .22, .42, occ=occ); [g.box("wood_dark", sx*.72, 1.28, 0, .62, .05, .05, occ=occ) for sx in (-1, 1)]
 
-def garden():
+def garden(night=False):
     """
     Out of the door by the potting shed. The only room without a roof, so it is
     also the only one with something further off than the back wall: a phone held
@@ -179,7 +179,7 @@ def garden():
     def ground(name, x0, x1, z0, z1, cut):
         g = Group(name); W = TEX["snowfield"]["w"]/PPU; g.quad("snowfield", [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], (0, 1, 0), [(x0/W, z0/W), (x1/W, z0/W), (x1/W, z1/W), (x0/W, z1/W)], cut)
     ground("floor_kit", -6, 16, -6, 9, .34); ground("far_kit", -44, 54, 9, 70, 4); ground("side_kit", -44, -6, -6, 9, 4); ground("side2_kit", 16, 54, -6, 9, 4)
-    s = Group("sky_kit"); s.quad("morning", [(-60, -2, 70), (70, -2, 70), (70, 30, 70), (-60, 30, 70)], (0, 0, -1), [(0, 0), (3, 0), (3, 1), (0, 1)])
+    s = Group("sky_kit"); s.quad("night" if night else "morning", [(-60, -2, 70), (70, -2, 70), (70, 30, 70), (-60, 30, 70)], (0, 0, -1), [(0, 0), (3, 0), (3, 1), (0, 1)])
 
     def fir(name, x, z, s_, solid=False):
         g = Group(name, x, z); g.box("wood_dark", 0, 0, 0, .18*s_, .5*s_, .18*s_, grain="y", occ=False)
@@ -199,10 +199,16 @@ def garden():
     # the fence, and a gate in it that nobody has got round to opening
     g = Group("Fence", 5, 7.42)
     for x in np.arange(-5.5, 5.51, 1.1): g.box("iron", x, 0, 0, .09, 1.02, .09, grain="y"); g.box("snow", x, 1.02, 0, .13, .06, .13, occ=False)
-    for y in (.22, .82): g.box("iron", 0, y, 0, 11, .05, .04, occ=False)
-    for x in np.arange(-5.3, 5.4, .22): g.box("iron", x, .10, 0, .03, .82, .03, grain="y", occ=False)
+    for y in (.22, .82):
+        if night: [g.box("iron", sx*3.12, y, 0, 4.76, .05, .04, occ=False) for sx in (-1, 1)]
+        else: g.box("iron", 0, y, 0, 11, .05, .04, occ=False)
+    for x in np.arange(-5.3, 5.4, .22):
+        if not (night and abs(x) < .74): g.box("iron", x, .10, 0, .03, .82, .03, grain="y", occ=False)
+    if night:                                                                  # and a gate that somebody has
+        for z in np.arange(.06, .74, .20): g.box("iron", -.70, .06, z, .035, .90, .035, grain="y", occ=False)
+        for y in (.14, .84): g.box("iron", -.70, y, .37, .05, .05, .70, occ=False)
     for sx in (-1, 1): g.box("blocks", sx*.90, 0, 0, .34, 1.30, .34, grain="y"); g.box("snow", sx*.90, 1.30, 0, .40, .10, .40, occ=False)
-    H.garland(Group("fence_garland_kit", 0, 7.34), .2, 3.9, .94, 0, .10, 3, 5, .13); H.garland(Group("fence_garland2_kit", 0, 7.34), 6.1, 9.9, .94, 0, .10, 3, 5, .13); gw = Group("Gate_wreath", 5, 7.34); art(gw, "wreath_bow", 0, .42, 0, .8)
+    H.garland(Group("fence_garland_kit", 0, 7.34), .2, 3.9, .94, 0, .10, 3, 5, .13); H.garland(Group("fence_garland2_kit", 0, 7.34), 6.1, 9.9, .94, 0, .10, 3, 5, .13); gw = Group("Gate_wreath", 5-.9*night, 7.34-.12*night); art(gw, "wreath_bow", 0, .42+.24*night, 0, .8-.25*night)
 
     # the greenhouse, from outside
     g = Group("wall_left", -.5, 1.5, 3); L, SILL, Hh = 12, .92, 3.4; g.box("blocks_pale", 0, 0, .12, L, SILL-.08, .24, cut=.35); g.box("snow", 0, SILL-.08, .06, L, .07, .36, cut=.5, occ=False); bays = 6; bw = L/bays

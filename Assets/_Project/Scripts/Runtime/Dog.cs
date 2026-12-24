@@ -490,6 +490,21 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>Something good has happened. He has no idea what.</summary>
+        public void LieDown(Vector3 where)
+        {
+            if (_taken || _settled) return;
+            _asleep = false;
+            Begin(LyingDown(where));
+        }
+
+        private IEnumerator LyingDown(Vector3 where)
+        {
+            yield return GoRound(where, topSpeed * 0.5f);
+            yield return CircleTwice();
+            yield return Asleep(45f);
+            yield return Potter();
+        }
+
         public void WellDone()
         {
             if (_taken || _settled || _asleep || _inBed) return;

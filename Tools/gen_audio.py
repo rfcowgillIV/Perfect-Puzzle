@@ -318,3 +318,53 @@ def sfx_shelf():
 
 write("sfx_door",  sfx_door(),  peak=0.42)
 write("sfx_shelf", sfx_shelf(), peak=0.62)
+
+
+# ---------------------------------------------------------------- the woods, on New Year's Eve
+def sfx_owl():
+    """Two notes, the second one longer, from somebody who has seen all this before."""
+    t = np.zeros(int(1.5*SR))
+    def hoot(at, long, f0):
+        n = int(long*SR); k = np.arange(n)/SR; f = f0*(1+.045*np.sin(np.linspace(0, math.pi, n))); e = np.sin(np.linspace(0, math.pi, n))**.7*(1+.10*np.sin(2*math.pi*23*k)); p = 2*math.pi*np.cumsum(f)/SR
+        i = int(at*SR); t[i:i+n] += (np.sin(p)+.16*np.sin(2*p)+.05*np.sin(3*p))*e
+    hoot(.02, .22, 372); hoot(.36, .14, 366); hoot(.62, .62, 352); q = np.random.default_rng(8); d = int(.11*SR); echo = np.zeros(len(t)); echo[d:] = np.convolve(t, np.ones(9)/9, "same")[:-d]*.28; return t+echo
+
+def sfx_hour(f=392.0):
+    """A stone agreeing with you. Struck glass, a long way down."""
+    n = int(2.4*SR); k = np.arange(n)/SR; return sum(a*np.sin(2*math.pi*f*m*k)*np.exp(-k*d) for m, a, d in ((1, 1, 1.9), (2.01, .45, 2.8), (3.02, .22, 4.4), (.5, .5, 1.5), (4.24, .10, 7)))*np.minimum(1, k/.006)
+
+def sfx_stone():
+    """Something very heavy, changing its mind."""
+    n = int(2.2*SR); q = np.random.default_rng(9); k = np.arange(n)/SR; e = np.minimum(1, k/.12)*np.minimum(1, (2.2-k)/.5); low = np.convolve(q.normal(size=n), np.ones(160)/160, "same"); low /= np.abs(low).max(); grit = np.convolve(q.normal(size=n), np.ones(9)/9, "same")*(.5+.5*np.sign(np.sin(2*math.pi*13*k+3*np.sin(2*math.pi*1.7*k))))
+    t = low*.9*e+grit*.10*e; m = int(.4*SR); j = np.arange(m)/SR; i = int(1.78*SR); t[i:i+m] += (.9*np.sin(2*math.pi*58*j)+.4*np.sin(2*math.pi*91*j))*np.exp(-j*13); return t
+
+def sfx_ratchet():
+    """One turn of a key as long as your hand."""
+    t = np.zeros(int(1.15*SR)); q = np.random.default_rng(10)
+    for i, at in enumerate(np.cumsum(np.linspace(.105, .062, 12))):
+        n = int(.07*SR); k = np.arange(n)/SR; s = int(at*SR); t[s:s+n] += (.55*np.sin(2*math.pi*(1250+40*i)*k)*np.exp(-k*120)+.5*np.sin(2*math.pi*310*k)*np.exp(-k*70)+.35*q.normal(size=n)*np.exp(-k*210))*(.65+.03*i)
+    return t
+
+def sfx_tick(f=1750.0):
+    n = int(.09*SR); k = np.arange(n)/SR; q = np.random.default_rng(11); return .6*np.sin(2*math.pi*f*k)*np.exp(-k*170)+.5*np.sin(2*math.pi*f*.27*k)*np.exp(-k*80)+.2*q.normal(size=n)*np.exp(-k*320)
+
+def sfx_bell():
+    """A big one, heard from underneath."""
+    n = int(5.0*SR); k = np.arange(n)/SR; f = 130.8; parts = ((.5, .55, .55), (1, 1, .75), (1.19, .55, 1.1), (1.5, .42, 1.3), (2.0, .62, 1.5), (2.52, .24, 2.3), (3.01, .20, 3.0), (4.1, .13, 4.2), (5.4, .07, 6.5))
+    t = sum(a*np.sin(2*math.pi*f*m*k+.7*i)*(1+.06*np.sin(2*math.pi*(1.1+.3*i)*k))*np.exp(-k*d) for i, (m, a, d) in enumerate(parts))*np.minimum(1, k/.004); q = np.random.default_rng(12); m = int(.05*SR); t[:m] += .8*q.normal(size=m)*np.exp(-np.arange(m)/SR*110); return t*np.minimum(1, (5.0-k)/.8)
+
+def sfx_firework(seed=13, crackle=True):
+    """From indoors, and some way off."""
+    n = int(2.3*SR); q = np.random.default_rng(seed); k = np.arange(n)/SR; t = np.zeros(n); b = int(.02*SR); j = k[:n-b]; boom = np.convolve(q.normal(size=n-b), np.ones(70)/70, "same"); boom /= np.abs(boom).max(); t[b:] += boom*np.exp(-j*5.5)+.7*np.sin(2*math.pi*(62*j-16*j*j))*np.exp(-j*7)
+    if crackle:
+        for at in q.uniform(.25, 1.7, 46): m = int(.018*SR); i = int(at*SR); g = np.arange(m)/SR; t[i:i+m] += .16*q.normal(size=m)*np.exp(-g*260)*(1-at/2)
+    return np.convolve(t, np.ones(4)/4, "same")
+
+write("sfx_owl",       sfx_owl(),       peak=0.30)
+write("sfx_hour",      sfx_hour(),      peak=0.40)
+write("sfx_stone",     sfx_stone(),     peak=0.60)
+write("sfx_ratchet",   sfx_ratchet(),   peak=0.40)
+write("sfx_tick",      sfx_tick(),      peak=0.11)
+write("sfx_bell",      sfx_bell(),      peak=0.62)
+write("sfx_firework_1", sfx_firework(13, True),  peak=0.46)
+write("sfx_firework_2", sfx_firework(17, False), peak=0.42)

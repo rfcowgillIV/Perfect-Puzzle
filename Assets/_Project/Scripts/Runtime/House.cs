@@ -17,7 +17,7 @@ namespace PerfectPuzzle.Runtime
     /// </summary>
     public static class House
     {
-        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library, Garden }
+        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library, Garden, Eve, Woods, Ring, Clock }
 
         /// <summary>How many rooms have a piece in them. The library has the reason for them.</summary>
         public const int Pieces = 7;
@@ -39,6 +39,9 @@ namespace PerfectPuzzle.Runtime
 
         public static string SceneFor(Place p) => ScenePrefix + p;
 
+        /// <summary>A week later. Out of the garden gate, where there are no pieces and no notes: see Woods.</summary>
+        public static bool IsLate(Place p) => p >= Place.Eve;
+
         public static string NameOf(Place p) => p switch
         {
             Place.Home => "Home",
@@ -49,6 +52,10 @@ namespace PerfectPuzzle.Runtime
             Place.Lecture => "The lecture room",
             Place.Workshop => "The workshop",
             Place.Garden => "The garden",
+            Place.Eve => "New Year's Eve",
+            Place.Woods => "The woods",
+            Place.Ring => "The ring",
+            Place.Clock => "The clock",
             _ => "The library"
         };
 
@@ -56,7 +63,7 @@ namespace PerfectPuzzle.Runtime
 
         public static bool Has(Place p) => p < Place.Library && Bit((int)p);
         public static bool HasRead(Place p) => p < Place.Library && Bit(NoteBit + (int)p);
-        public static bool HasBeenIn(Place p) => Bit(VisitOf(p));
+        public static bool HasBeenIn(Place p) => IsLate(p) ? Woods.Been(p) : Bit(VisitOf(p));
         public static bool Built => Bit(BuiltBit);
         public static bool BookcaseOpen => Bit(OpenBit);
         public static bool LetterRead => Bit(LetterBit);
@@ -65,7 +72,7 @@ namespace PerfectPuzzle.Runtime
 
         public static void Find(Place p) => Set((int)p);
         public static void Read(Place p) => Set(NoteBit + (int)p);
-        public static void Visit(Place p) => Set(VisitOf(p));
+        public static void Visit(Place p) { if (IsLate(p)) Woods.Visit(p); else Set(VisitOf(p)); }
         public static void Build() => Set(BuiltBit);
         public static void OpenBookcase() => Set(OpenBit);
         public static void ReadLetter() => Set(LetterBit);
@@ -105,6 +112,7 @@ namespace PerfectPuzzle.Runtime
             _loaded = true;
             From = null;
             Save();
+            Woods.StartAgain();
         }
 
         /// <summary>For looking at the far end of it without walking there. See GameFlow.</summary>

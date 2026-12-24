@@ -37,6 +37,8 @@ namespace PerfectPuzzle.EditorTools
         private static (Place, Vector3, Vector3) Right(Place to, float z) => (to, new Vector3(10f, 0f, z), Vector3.left);
         private static (Place, Vector3, Vector3) Back(Place to, float x) => (to, new Vector3(x, 0f, 6.75f), Vector3.back);
 
+        private static (Place, Vector3, Vector3) Front(Place to, float x) => (to, new Vector3(x, 0f, -0.45f), Vector3.forward);
+
         private static NpcSpec Hatted(string name, string who, string voice, float pitch, float x, float z) => new NpcSpec
         {
             Name = name, SheetPath = $"{CastFolder}/cast_xmas_{who}", VoiceClip = voice, VoicePitch = pitch, Position = new Vector3(x, 0.5f, z)
@@ -72,8 +74,18 @@ namespace PerfectPuzzle.EditorTools
                 Ways = new[] { Left(Place.Lecture, 2.15f), Right(Place.Study, 3.42f) },
                 People = new[] { Hatted("Dial", "dial", "voice_dial", 0.92f, 6.5f, 2.6f) } },
             new HouseSpec { Place = Place.Garden, Kit = "garden", Folder = "HouseCases", Music = "music_02_prologue",
-                Ways = new[] { Left(Place.Greenhouse, 2.60f) },
+                Ways = new[] { Left(Place.Greenhouse, 2.60f), Back(Place.Eve, 5.00f) },
                 People = new[] { FreddieAt(5.55f, 6.0f) } },
+            // A week later. See WoodsSceneBuilder for what these four have that the others don't.
+            new HouseSpec { Place = Place.Eve, Kit = "eve", Folder = "HouseWoods", Music = "music_02_prologue",
+                Ways = new[] { Left(Place.Greenhouse, 2.60f), Back(Place.Woods, 5.00f) } },
+            new HouseSpec { Place = Place.Woods, Kit = "woods", Folder = "HouseWoods", Music = "music_05_the_clues",
+                Ways = new[] { Front(Place.Eve, 5.00f), Back(Place.Ring, 8.20f) },
+                People = new[] { Hatted("Dial", "dial", "voice_dial", 0.92f, 3.30f, 5.75f) } },
+            new HouseSpec { Place = Place.Ring, Kit = "ring", Folder = "HouseWoods", Music = "music_07_the_curve",
+                Ways = new[] { Left(Place.Woods, 3.00f), Right(Place.Clock, 3.40f) } },
+            new HouseSpec { Place = Place.Clock, Kit = "clock", Folder = "HouseWoods", Music = "music_10_epilogue",
+                Ways = new[] { Front(Place.Ring, 5.00f) } },
             new HouseSpec { Place = Place.Library, Kit = "library", Folder = "HouseHome", Music = "music_10_epilogue",
                 Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward) },
                 People = new[]
@@ -108,7 +120,7 @@ namespace PerfectPuzzle.EditorTools
             AudioKit.Build(h.Music, h.Place == Place.Home || h.Place == Place.Library ? "music_title" : "music_case");
             BuildRoom(root.transform, style);
             BuildLighting(root.transform, style);
-            if (h.Place == Place.Garden) MansionBuilder.Snow(root.transform, new Vector3(5f, 9f, 6f), new Vector3(26f, 18f, 0.1f));
+            if (h.Place == Place.Garden || House.IsLate(h.Place) && h.Place != Place.Clock) MansionBuilder.Snow(root.transform, new Vector3(5f, 9f, 6f), new Vector3(26f, 18f, 0.1f));
             else BuildDust(root.transform);
             BuildCollision(root.transform);
 
@@ -199,6 +211,8 @@ namespace PerfectPuzzle.EditorTools
                 fetch.material = RenderPipelineSetup.SpriteMaterial;
                 room.fetch = fetch;
             }
+
+            if (h.Place == Place.Garden || House.IsLate(h.Place)) NewYearsEve(root, room, h.Place, cam);
 
             if (HouseText.NoteAt(h.Place) is Vector3 at) room.note = Note(root.transform, at, h.Place == Place.Library ? 0.5f : 0.78f);
             foreach (HouseText.Thing t in HouseText.ThingsIn(h.Place))
@@ -312,17 +326,23 @@ namespace PerfectPuzzle.EditorTools
             // ---- the seven
             var hud = root.AddComponent<HouseHud>();
             room.hud = hud;
-            Button count = UiKit.MakeButton(canvas.transform, "Pieces", font, out Text none);
-            none.text = "";
-            Pin(count.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(350f, 64f));
-            hud.piecesButton = count;
-            Sprite one = Cut("counter");
-            hud.pieces = Enumerable.Range(0, House.Pieces)
-                .Select(i => Picture(count.transform, $"Piece_{i}", one, new Vector2((i - 3) * 46f, 0f), new Vector2(40f, 40f))).ToArray();
+            bool late = House.IsLate(room.place);           // no pieces to count, and no plan of a wood
+            hud.pieces = Array.Empty<Image>();
+            hud.rooms = Array.Empty<HouseHud.PlanRoom>();
+            if (!late)
+            {
+                Button count = UiKit.MakeButton(canvas.transform, "Pieces", font, out Text none);
+                none.text = "";
+                Pin(count.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(350f, 64f));
+                hud.piecesButton = count;
+                Sprite one = Cut("counter");
+                hud.pieces = Enumerable.Range(0, House.Pieces)
+                    .Select(i => Picture(count.transform, $"Piece_{i}", one, new Vector2((i - 3) * 46f, 0f), new Vector2(40f, 40f))).ToArray();
+            }
 
             Button note = UiKit.MakeButton(canvas.transform, "NoteButton", font, out Text noteLabel);
             noteLabel.text = "";
-            Pin(note.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -94f), new Vector2(72f, 72f));
+            Pin(note.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, late ? -20f : -94f), new Vector2(72f, 72f));
             Picture(note.transform, "His note", Cut("note"), Vector2.zero, new Vector2(44f, 50f));
             hud.noteButton = note;
 
@@ -330,7 +350,7 @@ namespace PerfectPuzzle.EditorTools
             hud.banner = Headline(canvas.transform, "Banner", "", 104, new Vector2(0f, 230f), new Color(1f, 0.88f, 0.56f));
             foreach (Text t in new[] { hud.roomName, hud.banner }) t.color = new Color(t.color.r, t.color.g, t.color.b, 0f);
 
-            Plan(canvas.transform, hud, font);
+            if (!late) Plan(canvas.transform, hud, font);
 
             // ---- somebody talking
             RectTransform panel = UiKit.MakePanel(canvas.transform, "TalkPanel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
@@ -361,6 +381,8 @@ namespace PerfectPuzzle.EditorTools
             nearby.hideWhileOpen = panel.gameObject;
             room.nearby = nearby;
 
+            if (room.chapter != null) room.chapter.choices = Choices(root, canvas.transform, player, font, warm);
+
             if (room.fetch != null)
             {
                 room.fetch.nearby = nearby;
@@ -374,7 +396,7 @@ namespace PerfectPuzzle.EditorTools
             if (room.place == Place.Library) Letter(canvas.transform, room, font);
 
             PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
-            pause.sceneLabel = "Christmas morning";
+            pause.sceneLabel = late ? "New Year's Eve" : "Christmas morning";
         }
 
         /// <summary>

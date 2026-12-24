@@ -14,15 +14,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; S = ROOT/"Assets/_Project/Scripts"
 TEXT = (S/"Runtime/HouseText.cs").read_text(); BUILD = (S/"Editor/HouseSceneBuilder.cs").read_text()
 R, STEP, REACH, DOOR, IN = .30, .1, 1.9, .62, .8; N = r"\s*(-?[\d.]+)f"; bad = 0
-PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library Garden".split()
+PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library Garden Eve Woods Ring Clock".split()
+LATE = (S/"Runtime/WoodsText.cs").read_text(); TABLE = dict(Eve="Eve", Woods="Woodland", Ring="Ring", Clock="Clock")          # New Year's Eve has a file of its own
 
 def things(place):
-    a = TEXT.index(f"private static readonly Thing[] {place} ="); body = TEXT[a:TEXT.index("\n        };", a)]
-    return [(m[1], float(m[2]), float(m[3])) for m in re.finditer(r'T\("(\w+)", "[^"]+",'+N+","+N+",", body)]
+    text = LATE if place in TABLE else TEXT; a = text.index(f"private static readonly Thing[] {TABLE.get(place, place)} ="); body = text[a:text.index("\n        };", a)]
+    return [(f"stone_{m[1]}", float(m[2]), float(m[3])) for m in re.finditer(r"\bS\((\d+),"+N+","+N, body)]+[(m[1], float(m[2]), float(m[3])) for m in re.finditer(r'T\("(\w+)", "[^"]+",'+N+","+N+",", body)]
 def note(place): m = re.search(rf"Place\.{place} => new Vector3\({N},{N},{N}\)", TEXT); return (float(m[1]), float(m[3])-.25) if m else None
 def spec(place):
     a = BUILD.index(f"Place = Place.{place},"); b = BUILD.find("new HouseSpec", a); body = BUILD[a:b if b > 0 else BUILD.index("};", a)]; ways = []
-    for kind, to, v in re.findall(r"(Left|Right|Back)\(Place\.(\w+), ([\d.]+)f\)", body): v = float(v); ways.append((to, *{"Left": (0, v, 1, 0), "Right": (10, v, -1, 0), "Back": (v, 6.75, 0, -1)}[kind]))
+    for kind, to, v in re.findall(r"(Left|Right|Back|Front)\(Place\.(\w+), ([\d.]+)f\)", body): v = float(v); ways.append((to, *{"Front": (v, -.45, 0, 1), "Left": (0, v, 1, 0), "Right": (10, v, -1, 0), "Back": (v, 6.75, 0, -1)}[kind]))
     if place == "Library": ways.append(("Home", 5, -.45, 0, 1))
     people = [(m[0] or "Freddie", float(m[1]), float(m[2])) for m in re.findall(r'(?:Hatted\("([^"]+)"[^)]*?|FreddieAt\()(-?[\d.]+)f, (-?[\d.]+)f\)', body)]
     return re.search(r'Kit = "(\w+)"', body)[1], re.search(r'Folder = "(\w+)"', body)[1], ways, people
@@ -59,6 +60,6 @@ for place in PLACES:
             mine = score(kind, d)
             if all(m == n or math.hypot(px-a, pz-b) > r2 or score(k2, math.hypot(px-a, pz-b)) > mine for k2, m, a, b, r2 in ALL): wins += 1
         if wins < 6 and not n.startswith("way_"): print(f"  {place}: only {wins} places to stand where E means {n}"); bad += 1
-    lamps = len(data["look"]["lamps"])+1+(0 if place == "Library" else len(people)); bad += lamps > 16
+    lamps = len(data["look"]["lamps"])+1+(place in TABLE)+(0 if place == "Library" else len(people)); bad += lamps > 16
     print(f"{place:10s} {len(seen)} of {len(cells)} cells, {len(ways)} doors, {len(people)} people, {len(look)} things, {lamps} lamps")
 sys.exit(bad > 0)
