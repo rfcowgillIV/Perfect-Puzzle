@@ -418,6 +418,7 @@ namespace PerfectPuzzle.Runtime
         private IEnumerator AfterAMoment(float seconds, Action then)
         {
             yield return new WaitForSeconds(seconds);
+            while (letter != null && letter.activeSelf) yield return new WaitForSeconds(1.5f);   // he has opened it again, and nobody talks over that
             if (!talk.Open && !_leaving) then();
         }
 
