@@ -35,6 +35,7 @@ namespace PerfectPuzzle.Runtime
             public bool Holds;                  // the piece is here
             public int Step;                    // or this is one of the workshop's three
             public string Verb = "Look at";
+            public float TapReach;              // can be done from over here
         }
 
         private static Thing T(string key, string name, float x, float z, float y, string look, bool holds = false,

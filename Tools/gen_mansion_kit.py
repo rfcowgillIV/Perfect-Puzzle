@@ -134,8 +134,9 @@ def structure():
         t.quad("dial", [q(0, a0, f-.035), q(.66, a0, f-.035), q(.66, a1, f-.035), q(0, a1, f-.035)], (0, 0, -1), [(.5, .5), (.5, .9), (.6, .9), (.5, .5)])
     for k in range(12):
         a_ = k/12*2*math.pi; t.box("iron", .55*math.cos(a_), cy+.55*math.sin(a_)-.04, f-.05, .055, .08 if k % 3 else .13, .02, occ=False)
-    t.box("iron", 0, cy, f-.07, .05, .46, .02, occ=False)            # nine o'clock, more or less
-    t.box("iron", -.15, cy-.025, f-.07, .32, .055, .02, occ=False); t.box("brass", 0, cy-.045, f-.09, .09, .09, .02, occ=False)
+    # nine o'clock, more or less. In pieces of their own, because once somebody has wound it they go round
+    Group("clockhand_minute", 0, -.62+f-.07).box("iron", 0, cy, 0, .05, .46, .02, occ=False)
+    Group("clockhand_hour", 0, -.62+f-.07).box("iron", -.15, cy-.025, 0, .32, .055, .02, occ=False); t.box("brass", 0, cy-.045, f-.09, .09, .09, .02, occ=False)
     HALO(0, cy, -.62+f-.2, 1.25)
     t.box("quoin", 0, base+th-.05, 0, tw+.26, .14, tw+.26); t.box("snow", 0, base+th+.09, 0, tw+.24, .05, tw+.24)
     p = base+th+.12

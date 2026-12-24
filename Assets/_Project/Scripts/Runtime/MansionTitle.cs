@@ -32,6 +32,7 @@ namespace PerfectPuzzle.Runtime
         public Transform doorLeft, doorRight, doorGlass;
         public float doorAngle = 112f;
         public Light[] rooms;                  // in the order the cases are played
+        public Transform hourHand, minuteHand; // stopped at nine, until somebody winds it. See Woods
         public CanvasGroup words;
         public Image curtain;
 
@@ -68,8 +69,22 @@ namespace PerfectPuzzle.Runtime
             if (words != null) words.interactable = words.blocksRaycasts = false;
         }
 
+        /// <summary>
+        /// It has said nine since before anybody pressed play. If he has been
+        /// up there and wound it, it is right, here as well.
+        /// </summary>
+        private void TellTheTime()
+        {
+            if (!Woods.Wound || hourHand == null || minuteHand == null) return;
+            DateTime now = DateTime.Now;
+            float hours = now.Hour % 12 + now.Minute / 60f;
+            hourHand.localRotation = Quaternion.Euler(0f, 0f, -30f * (hours - 9f));     // drawn pointing at the nine
+            minuteHand.localRotation = Quaternion.Euler(0f, 0f, -360f * (hours % 1f));
+        }
+
         private void Update()
         {
+            TellTheTime();
             _clock += Time.deltaTime;
             if (_opening) Opening(); else Touring();
         }

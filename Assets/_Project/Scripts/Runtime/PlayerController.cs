@@ -477,7 +477,8 @@ namespace PerfectPuzzle.Runtime
             NpcController npc = NpcNear(point, ray);
             if (npc != null)
             {
-                if (FloorDistanceSquared(npc.transform.position) <= Reach(npc) * Reach(npc))
+                float near = Mathf.Max(Reach(npc), npc.tapReach);
+                if (FloorDistanceSquared(npc.transform.position) <= near * near)
                 {
                     Speak(npc);
                     return;

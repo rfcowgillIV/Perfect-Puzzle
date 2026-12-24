@@ -32,6 +32,9 @@ namespace PerfectPuzzle.EditorTools
             if (title.doorLeft == null || title.doorRight == null)
                 Debug.LogError("Mansion: the front of the house has no hinges.");
 
+            title.hourHand = Hand(house, "clockhand_hour");
+            title.minuteHand = Hand(house, "clockhand_minute");
+
             title.rooms = Lights(root);
             Cast(root);
             Snow(root);
@@ -48,6 +51,18 @@ namespace PerfectPuzzle.EditorTools
             title.opened = View(new Vector3(-0.7f, 3.9f, -17.0f), new Vector3(0f, 1.1f, -4.6f),
                                 new Vector3(-0.7f, 3.15f, 0f), new Vector3(0f, 0.75f, 0f), 38f, 1f);
             return title;
+        }
+
+        /// <summary>A pin through the middle of the clock, for it to turn about.</summary>
+        private static Transform Hand(Transform house, string name)
+        {
+            Transform hand = house.Find(name);
+            if (hand == null) { Debug.LogError($"Mansion: the clock has no {name}."); return null; }
+            var pin = new GameObject($"Pin_{name}").transform;
+            pin.SetParent(house, false);
+            pin.localPosition = new Vector3(0f, 6.46f, hand.localPosition.z);
+            hand.SetParent(pin, true);
+            return pin;
         }
 
         private static MansionTitle.View View(Vector3 a, Vector3 b, Vector3 la, Vector3 lb, float fov, float s) =>

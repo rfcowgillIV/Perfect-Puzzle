@@ -113,6 +113,7 @@ namespace PerfectPuzzle.Runtime
             {
                 if (t.Key == "shed" && House.LetterRead) continue;       // it is a door now
                 NpcController n = Stand(t.Key, t.Verb, t.Name, new Vector3(t.X, 0.5f, t.Z), new Vector3(t.SeenX, t.Y, t.SeenZ));
+                n.tapReach = t.TapReach;
                 _things[n] = t;
                 if (place == House.Place.Home && t.Key == "bookcase") { _shelf = n; if (House.BookcaseOpen) MoveTheShelf(); }
             }

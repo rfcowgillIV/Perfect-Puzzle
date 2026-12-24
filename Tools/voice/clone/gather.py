@@ -116,4 +116,24 @@ for room, body in re.findall(r'\["(\w+)"\] = new\[\]\s*\{(.*?)\n            \},'
 for name in ('Again', 'Got', 'Nothing', 'Floor'):
     body = rooms[rooms.index(f'string[] {name} ='):]
     for k, (_, t) in enumerate(LIT.findall(body[:body.index('};')]), 1): rows.append((f'think_{name.lower()}{k}', 'freddie', unescape(t), unescape(t)))
+
+# New Year's Eve. Everybody out there is Freddie, except Dial, who has a function to himself.
+late = open('Assets/_Project/Scripts/Runtime/WoodsText.cs').read(); his = late.index('private static string[] Dial('); done = late.index("what you've got so far")
+SAY.update({
+ 'freddie_w_couldbe': "Could be anybody's.", 'freddie_w_ahawellthat': "Aha! Well. That settles it. Dial.", 'freddie_w_dialdialcried': "Dial? Dial cried at a sundial once! Because it was cloudy.",
+ 'freddie_w_anditworked': "And it worked, is the awful thing. It was lovely. Only then, I started thinking about everything else that can't get in, if it's always nine o'clock.",
+ 'freddie_w_newyearbreakfast': "New Year. Breakfast... The next one.", 'freddie_w_lookatit': "Look at it go!", 'freddie_w_everybodylooksat': "Everybody looks at me. It's the coat. You want to be looking at what's behind the needle.",
+ 'freddie_w_mewellthats': "Me. Well... That's a big thing to say to a detective. You'd want to be able to prove it.", 'freddie_w_haveigot': "Have I got another one? I've got all of them.",
+ 'freddie_w_onlydontyou': "Only... don't you want to say who did it first? It's sort of the whole thing.",
+ 'dial_w_andheresa': "And here's a funny thing. The dogs never made a sound. They go off like an alarm, every single time I come up that path. And I've known them years."})
+used = set()
+for m in LIT.finditer(late):
+    t = unescape(m[2])
+    if m[1] or '"' not in t or m.start() > done: continue
+    say = re.sub(r',$', '.', re.sub(r',(?= [A-Z])(?! I\b| Freddie| Dial| Brandon)', '.', spoken(t))); who = 'dial' if his < m.start() else 'freddie'
+    if m.start() > his and 'says Freddie' in t: who = 'freddie'
+    key = f"{who}_w_{''.join(re.sub('[^a-z ]', '', say.lower()).split()[:3])}"[:28]
+    while key in used: key += 'b'
+    used.add(key); rows.append((key, who, t.replace('\n', '\\n'), say))
+
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))

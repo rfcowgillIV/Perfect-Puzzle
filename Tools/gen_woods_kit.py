@@ -225,7 +225,7 @@ def woods():
     paws(g, way, .55, .085, 2); paws(g, [(4.6, .3), (5.8, 1.6), (6.1, 3.0)], .75, .070, 7); paws(g, [(6.3, 4.9), (7.6, 5.7), (8.4, 6.9)], .50, .085, 4); paws(g, [(6.1, 5.0), (6.9, 5.9), (8.0, 7.1)], .62, .070, 9)
     m = Group("mounds_kit"); [mound(m, x, z, w, d, h) for x, z, w, d, h in ((.4, 1.9, .9, .6, .12), (9.7, 4.9, .8, .5, .10), (7.6, .5, 1.0, .5, .08), (4.0, 6.9, .7, .5, .09), (2.7, .2, .8, .4, .07))]
     woodland(5, lambda x, z: abs(x-8.8-(z-9)*.10) > 1.7, 32, ((-2.4, 4.6, 1.3), (-1.9, 1.6, 1.2), (-2.6, 8.4, 1.5), (12.3, 1.4, 1.3), (12.0, 4.4, 1.35), (12.9, 7.6, 1.5), (2.8, 9.3, 1.35), (5.4, 9.6, 1.5), (.2, 9.9, 1.5), (7.0, 10.8, 1.4), (11.0, 10.0, 1.5), (3.9, 11.6, 1.7), (-3.0, 11.6, 1.7), (13.4, 11.4, 1.7)))
-    return look(**NIGHT, key_power=.34, key_euler=[52, 34, 0], key_shadow=.72, lamps=[lamp("Campfire", 2.30, .55, 5.70, FLAME, 2.4, 4.6, True, "Hearth")], **STYLE, strips=[dict(tex="flames", x=2.30, y=.40, z=5.74, w=.62, h=.55, frames=8, fps=9)], sparks=[(2.30, .40, 5.75)]), []
+    return look(**NIGHT, key_power=.34, key_euler=[52, 34, 0], key_shadow=.72, lamps=[lamp("Campfire", 2.30, .55, 5.70, FLAME, 2.4, 4.6, True, "Fire")], **STYLE, strips=[dict(tex="flames", x=2.30, y=.40, z=5.74, w=.62, h=.55, frames=8, fps=9)], sparks=[(2.30, .40, 5.75)]), []
 
 # ---------------------------------------------------------------- the ring
 CENTRE, RADIUS = (5.0, 3.35), (2.75, 2.45)                                     # a little wider than it is deep, so that it looks round from where you are

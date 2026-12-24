@@ -42,6 +42,9 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("How close is close enough. Zero means as close as for anybody.")]
         public float reach;
 
+        [Tooltip("How far off a tap still does it without walking over there first.")]
+        public float tapReach;
+
         [Header("Voice")]
         [Tooltip("The blip played as this character's lines type out.")]
         public AudioClip voice;

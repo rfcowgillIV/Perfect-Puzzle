@@ -30,6 +30,7 @@ SCRIPTS = [
     'Assets/_Project/Scripts/Runtime/Prologue.cs',
     'Assets/_Project/Scripts/Runtime/HomeEnding.cs',
     'Assets/_Project/Scripts/Runtime/HouseText.cs',
+    'Assets/_Project/Scripts/Runtime/WoodsText.cs',
     'Assets/_Project/Scripts/Runtime/Thoughts.cs',
 ]
 

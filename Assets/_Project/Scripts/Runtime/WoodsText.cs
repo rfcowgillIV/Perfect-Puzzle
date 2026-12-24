@@ -30,8 +30,8 @@ namespace PerfectPuzzle.Runtime
 
         // ------------------------------------------------------------ things to look at
 
-        private static Thing T(string key, string name, float x, float z, float y, string look, float seenX = float.NaN, float seenZ = float.NaN, string verb = "Look at") =>
-            new Thing { Key = key, Name = name, X = x, Z = z, Y = y, Look = look, SeenX = float.IsNaN(seenX) ? x : seenX, SeenZ = float.IsNaN(seenZ) ? z : seenZ, Verb = verb };
+        private static Thing T(string key, string name, float x, float z, float y, string look, float seenX = float.NaN, float seenZ = float.NaN, string verb = "Look at", float tapReach = 0f) =>
+            new Thing { TapReach = tapReach, Key = key, Name = name, X = x, Z = z, Y = y, Look = look, SeenX = float.IsNaN(seenX) ? x : seenX, SeenZ = float.IsNaN(seenZ) ? z : seenZ, Verb = verb };
 
         public static IReadOnlyList<Thing> ThingsIn(Place p) => p switch { Place.Eve => Eve, Place.Woods => Woodland, Place.Ring => Ring, _ => Clock };
 
@@ -67,7 +67,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>Which hour, and in which order. He puts the kettle on; the one after nine; and midnight.</summary>
         public static readonly int[] Wanted = { 4, 10, 0 };
 
-        private static Thing S(int hour, float x, float z, float y, float seenX, float seenZ) => T($"stone_{hour}", Hours[hour], x, z, y, "", seenX, seenZ, "Stand Freddie at");
+        private static Thing S(int hour, float x, float z, float y, float seenX, float seenZ) => T($"stone_{hour}", Hours[hour], x, z, y, "", seenX, seenZ, "Stand Freddie at", 30f);
 
         private static readonly Thing[] Ring =
         {
