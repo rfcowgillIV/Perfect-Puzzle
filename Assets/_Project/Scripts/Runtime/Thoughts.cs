@@ -35,7 +35,7 @@ namespace PerfectPuzzle.Runtime
             {
                 T("Desk", "A desk. Flat on top. Drawers down the side. I'm calling it. Desk.", "Still a desk. Good. I'd have looked silly."),
                 T("Chair", "A chair. I can tell by how much I want to sit in it."),
-                T("Window", "A window. For looking out of. Or in, if you're outside."),
+                T("Window", "It's a window. For looking out of. Or in, if you're outside."),
                 T("WindowSeat", "A seat. By a window. They've called it a window seat. No notes."),
                 T("Bookcase_a Bookcase_b", "Books. Dozens of them. All shut.", "I've read the one on the end. It was about a door. It ended."),
                 T("Bookcase_left", "More books, on more shelves. It's a system, and it's working."),

@@ -153,3 +153,99 @@ aha_x11	made	"The Student is in the same position as the Verger: entirely unacco
 aha_x12	made	"Three. Good. Show me when you are ready."
 brandon_x02,brandon_06,n_end_5	made, built as it runs	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.
 brandon_x01	made	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.
+think_study_desk	made	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.
+think_study_desk2	made	Still a desk. Good. I'd have looked silly.
+think_study_chair	made	A chair. I can tell by how much I want to sit in it.
+think_study_window	made	It's a window. For looking out of. Or in, if you're outside.
+think_study_windowseat	made	A seat. By a window. They've called it a window seat. No notes.
+think_study_bookcase_a	made	Books. Dozens of them. All shut.
+think_study_bookcase_a2	made	I've read the one on the end. It was about a door. It ended.
+think_study_bookcase_left	made	More books, on more shelves. It's a system, and it's working.
+think_study_clock	made	A clock. It's telling me the time. I didn't even ask.
+think_study_clocktable	made	The world. It's smaller than I was told.
+think_study_sconces	made	Candles, stuck to a wall. That's either lighting or a very slow accident.
+think_study_fireplace	made	Fire. Hot. I know it's hot because I checked, and I'm not checking again.
+think_study_fireplace2	made	It's a fireplace. It's a place. For fire. I should be paid more.
+think_study_logbasket	made	Logs. That's just a tree, waiting its turn.
+think_study_armchair_fire	made	An armchair. It's got arms. It's a chair. Whoever named that one went home early.
+think_study_fern	made	It's a plant. It's not saying anything. Typical plant.
+think_study_puzzletable	made	That's a puzzle. Not THE puzzle. A puzzle. I'm not touching it. I've touched it. I've stopped.
+think_study_books_chair	made	Books on the floor. The floor is not a shelf. Unless you're a book, and you're tired.
+think_study_books_floor	made	A pile of books. Somebody meant to put those away. I've met that somebody. It's me.
+think_study_sidetable	made	A tiny table. Or a normal table, very far away. No. It's tiny.
+think_study_pictures_right	made	Two paintings. They're both just hanging there.
+think_study_sideboard	made	A sideboard. It's a board. It's at the side. Detective work.
+think_study_papers_kit	made	Paper, on the floor. I could pick it up. I could also not.
+think_study_beams_kit	made	A lantern. It's hanging from the ceiling. I'd be up there too, it's warmer.
+think_study_wall_back	made	A wall. It's been holding that ceiling up all day and nobody's said thank you.
+think_hall_dummy	made	A man made of straw, with a target on his chest. We've all had weeks like that.
+think_hall_dummy2	made	He's not talking. He's good. He's very good.
+think_hall_drill_table	made	A table, in a tablecloth. It's dressed better than me.
+think_hall_anvil	made	An anvil. Heavy. I'm guessing heavy. I've seen the cartoons.
+think_hall_highwindow_l	made	It's snowing out there. It isn't snowing in here. I've checked both.
+think_hall_orders	made	A notice board. I noticed it.
+think_hall_crest	made	A shield, on a wall. It's protecting the wall.
+think_hall_banners	made	Four flags, and they all say number one. That can't have been much of a competition.
+think_hall_rack_l	made	Sticks. A whole rack of sticks. The dogs must never see this room.
+think_hall_brazier_l	made	Fire, in a bowl. I'll have the soup, thanks.
+think_hall_lectern_l	made	A little stand for a book. My arms do that for free.
+think_hall_crates_l	made	A crate. On top of another crate. It's crates the whole way down.
+think_hall_sandbags_l	made	Bags of sand. In case we run out of beach.
+think_hall_bench_l	made	A bench. It's a chair for people who get along.
+think_hall_lantern_l	made	A lantern. You can tell it's on, because it's not off.
+think_hall_wall_back	made	A stone wall. Made of stone. I don't know what I expected.
+think_greenhouse_sheddoor	made	A door. It's shut. If it was open, it'd be a hole.
+think_greenhouse_pottingbench	made	A bench, covered in pots. That's a potting bench. I got there in the end.
+think_greenhouse_bed_left	made	Flowers. They haven't moved since I came in. I'm told that's normal.
+think_greenhouse_bed_right	made	It's a flower bed. Nobody's asleep in it.
+think_greenhouse_bed_front	made	Leaves. Loads of leaves. I'm going to say... plant.
+think_greenhouse_palm_a	made	A palm tree. Indoors. In December. Somebody should tell it.
+think_greenhouse_orange_a	made	Oranges. They're orange. I love it when things are honest.
+think_greenhouse_fern_a	made	That's a fern. Or a very calm spider.
+think_greenhouse_barrow	made	A wheelbarrow. One wheel. One barrow. It adds up.
+think_greenhouse_sacks	made	Sacks. Full of something. That's what makes it a sack and not a cloth.
+think_greenhouse_can	made	A watering can. And it can.
+think_greenhouse_potstack	made	Empty pots. Just sat there, waiting for something to happen. I know the feeling.
+think_greenhouse_birdbath	made	A bath, for birds. No taps. No birds. No towel.
+think_greenhouse_teatable	made	Tea. It's cold. I know it's cold because I've drunk it. That's called procedure.
+think_greenhouse_basket_235	made	A plant, in a basket, on a chain. It's made some choices.
+think_greenhouse_ivy	made	Ivy. It's climbing the wall. No rope. No plan. Respect.
+think_greenhouse_weeds_kit	made	A weed. It's only a weed if you don't like it. Hello, plant.
+think_greenhouse_wall_back	made	Glass. The whole room is glass. Nobody throw anything.
+think_backstage_herring	made	That's a fish. A red one. It's a red... Oh. Oh, that's very good.
+think_backstage_herring2	made	I'm not writing the fish down.
+think_backstage_greatmirror	made	A mirror. There's a detective in it. Suspiciously good-looking.
+think_backstage_wings	made	A big red curtain. There's always somebody behind the curtain. Not this time. This time it's a wall.
+think_backstage_curtain_kit	made	More curtain. They really didn't want anybody seeing this wall.
+think_backstage_sandbag_ropes	made	Sandbags. On ropes. Above my head. I'm going to go and stand somewhere else.
+think_backstage_scenery	made	The moon. On a string. That explains a lot, actually.
+think_backstage_dressingtable	made	Makeup. I could touch up, but I don't like to improve on a classic.
+think_backstage_dressingmirror	made	A mirror, with lights all round it. So that's what I look like. Huh. Tired.
+think_backstage_powderstool	made	A stool. It's a chair that gave up halfway.
+think_backstage_rail	made	Costumes. I could be anybody. I'll be a detective.
+think_backstage_hatboxes	made	Boxes, for hats. Mine lives on my head, rent free.
+think_backstage_crates_thread	made	A crate. It's shut. I'd say it's an open and shut case, but it's only the one.
+think_backstage_crates_front	made	Crates. Every room I walk into, there's crates. I've never once seen anybody carrying one.
+think_backstage_displaycase	made	A glass case. You can see right through it. Like half the people I interview.
+think_backstage_trunk	made	A trunk. No elephant.
+think_backstage_ladder	made	A ladder. It goes up. It also goes down. Two for one.
+think_backstage_bills	made	Posters, for shows I've missed. By about a hundred years.
+think_backstage_ghostlight	made	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.
+think_backstage_rope_kit	made	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.
+think_backstage_wall_back	made	Bricks. One on top of the other. Somebody had a plan.
+think_workshop_clocks	made	Clocks. Lots of clocks. No two of them agree. That's not a wall. That's a meeting.
+think_workshop_machine	made	Big wheel turns the little wheel. Little wheel turns the big wheel. Nobody knows who started it.
+think_workshop_spin_drive	made	It's going round. It's still going round. I could watch this all day. I shouldn't.
+think_workshop_spin_drive2	made	Round it goes.
+think_workshop_spin_wall_a	made	Cogs, on the wall. For decoration. Even the wall's got a job in here.
+think_workshop_forge	made	It's a fireplace, with a job.
+think_workshop_bellows	made	Bellows. It's a bag that breathes. I'm fine with it. I'm fine.
+think_workshop_anvil	made	Another anvil. I've gone years without an anvil, and now it's two in a week.
+think_workshop_trough	made	Water, for hot metal. It's not a bath. I asked.
+think_workshop_longbench	made	A workbench. It's a bench, and it works.
+think_workshop_stool_a	made	A stool. Nobody's on it. So I can rule out sitting.
+think_workshop_partsshelf	made	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.
+think_workshop_coalbin	made	Coal. If you've been bad this year, that's your Christmas sorted.
+think_workshop_crates_right	made	A crate. I've stopped being surprised.
+think_workshop_barrel	made	A barrel. It's round. I've got nothing to add. It's a very good barrel.
+think_workshop_safe	made	A safe. It's locked. So it works.

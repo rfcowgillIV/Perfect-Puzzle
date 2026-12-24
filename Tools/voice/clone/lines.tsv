@@ -58,6 +58,7 @@ aha_x09	aha	"The Cook? You ruled her out yourself, twice over."	The Cook? You ru
 aha_x10	aha	"The Verger. Yes. Nothing in your puzzle touches him at all - which is exactly the trouble with him."	The Verger. Yes. Nothing in your puzzle touches him at all. Which is exactly the trouble with him.
 aha_x11	aha	"The Student is in the same position as the Verger: entirely unaccounted for."	The Student is in the same position as the Verger. Entirely unaccounted for.
 aha_x12	aha	"Three. Good. Show me when you are ready."	Three. Good. Show me when you are ready.
+aha_x13	aha	"Plant three of them."	Plant three of them!
 brandon_x02	brandon	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.	It's the Bursar.
 brandon_x01	brandon	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.	No... No. You've ruled him out twice over.
 wait_gola_1	gola	One more! There's one more thing in here you haven't looked at! Go on!	One more! There's one more thing in here you haven't looked at! Go on!
@@ -85,7 +86,7 @@ wait_dial_6	dial	Six left to look at. Read the dial before you turn it.	Six left
 think_study_desk	freddie	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.
 think_study_desk2	freddie	Still a desk. Good. I'd have looked silly.	Still a desk. Good. I'd have looked silly.
 think_study_chair	freddie	A chair. I can tell by how much I want to sit in it.	A chair. I can tell by how much I want to sit in it.
-think_study_window	freddie	A window. For looking out of. Or in, if you're outside.	A window. For looking out of. Or in, if you're outside.
+think_study_window	freddie	It's a window. For looking out of. Or in, if you're outside.	It's a window. For looking out of. Or in, if you're outside.
 think_study_windowseat	freddie	A seat. By a window. They've called it a window seat. No notes.	A seat. By a window. They've called it a window seat. No notes.
 think_study_bookcase_a	freddie	Books. Dozens of them. All shut.	Books. Dozens of them. All shut.
 think_study_bookcase_a2	freddie	I've read the one on the end. It was about a door. It ended.	I've read the one on the end. It was about a door. It ended.

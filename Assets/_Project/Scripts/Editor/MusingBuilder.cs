@@ -71,7 +71,7 @@ namespace PerfectPuzzle.EditorTools
             cloud.GetComponent<Image>().type = Image.Type.Tiled;
 
             Text words = UiKit.MakeText(cloud, "Words", "", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), 25,
-                                        FontStyle.Normal, new Color(0.13f, 0.10f, 0.19f));
+                                        FontStyle.Bold, new Color(0.10f, 0.07f, 0.15f));
             words.alignment = TextAnchor.MiddleCenter;
             words.raycastTarget = false;
             words.rectTransform.anchorMin = words.rectTransform.anchorMax = words.rectTransform.pivot = new Vector2(0.5f, 0.5f);
