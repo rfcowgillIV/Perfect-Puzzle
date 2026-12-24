@@ -44,6 +44,9 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("In the order of DailyText.Cast.")]
         public Sprite[] portraits;
 
+        /// <summary>Two of the ten don't say anything when they are caught. Not in words.</summary>
+        [NonSerialized] public Dog[] dogs;
+
         public bool Open => panel != null && panel.activeSelf;
 
         /// <summary>What he had worked out, for as long as the page is open. Putting it down is not giving up.</summary>
@@ -94,6 +97,7 @@ namespace PerfectPuzzle.Runtime
             panel.SetActive(on);
             if (player != null) player.enabled = !on;
             VoicePlayer.Silence();
+            _toSay.Clear();
             if (!on) return;
             panel.transform.SetAsLastSibling();
             _openedAt = Time.unscaledTime;
@@ -113,6 +117,7 @@ namespace PerfectPuzzle.Runtime
         private void Put(int number)
         {
             VoicePlayer.Silence();
+            _toSay.Clear();
             _case = DailyCase.For(DailyCase.DayOf(number));
             if (!Kept.TryGetValue(number, out _n)) Kept[number] = _n = new Notes { Marks = new int[_case.Suspects.Length] };
             _naming = false;
@@ -169,7 +174,28 @@ namespace PerfectPuzzle.Runtime
             _newPiece = Daily.PieceFor(_case.Number);
             _fresh = Time.unscaledTime;
             Draw();
-            if (_case.Number == Daily.Today) VoicePlayer.Speak(DailyText.Tomorrow);
+
+            // The one who did it, and then Freddie, who has been waiting to say something.
+            _toSay.Clear();
+            _toSay.Enqueue(_case.Excuse);
+            if (FirstGo) _toSay.Enqueue(Remark);
+            else if (_case.Number == Daily.Today) _toSay.Enqueue(DailyText.Tomorrow);
+            _sayAt = Time.unscaledTime + 0.9f;
+            string key = _case.Suspects[_case.Answer].Who.Key;
+            Dog dog = dogs == null || dogs.Length < 2 ? null : key == "ollie" ? dogs[0] : key == "rufus" ? dogs[1] : null;
+            if (dog != null && dog.barks.Length > 0) AudioManager.Instance?.Play(dog.barks[_case.Number % dog.barks.Length]);
+        }
+
+        private readonly Queue<string> _toSay = new Queue<string>();
+        private float _sayAt;
+
+        private bool FirstGo => Daily.Goes(_case.Number) == 1;
+        private string Remark => DailyText.FirstGo[_case.Number % DailyText.FirstGo.Length];
+
+        private void Say()
+        {
+            if (_toSay.Count == 0 || Time.unscaledTime < _sayAt) return;
+            _sayAt = Time.unscaledTime + VoicePlayer.Speak(_toSay.Dequeue()) + 0.7f;
         }
 
         /// <summary>The Professor will do one for you. He would do them all, if you let him.</summary>
@@ -272,9 +298,8 @@ namespace PerfectPuzzle.Runtime
                 leave.GetComponentInChildren<Text>().text = "Leave it there";
                 DailyCase.Suspect s = _case.Suspects[_case.Answer];
                 culprit.sprite = portraits[Array.IndexOf(DailyText.Cast, s.Who)];
-                string how = _n.Goes == 0 ? "" : _n.Goes == 1 && _n.Hints == 0 ? "\n\nFirst go." : "";
-                verdict.text = $"<b>It was {s.Who.Name}.</b>\n\n{_case.Excuse}\n\n{_case.What.Closing}{how}" +
-                               (_case.Number == Daily.Today ? $"\n\n{DailyText.Tomorrow}" : "");
+                verdict.text = $"<b>It was {s.Who.Name}.</b>\n\n{_case.Excuse}\n\n{_case.What.Closing}" +
+                               (FirstGo ? $"\n\n{Remark}" : _case.Number == Daily.Today ? $"\n\n{DailyText.Tomorrow}" : "");
             }
             if (answer || all) Uncover();
             _laidOutFor = Vector2.zero;
@@ -329,6 +354,8 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            if (Open) Say();
+
             // The new one goes in a moment after he has been told who it was.
             if (!Open || _newPiece < 0 || Time.unscaledTime - _fresh < 1.1f) return;
             string says = Tally();
@@ -347,6 +374,11 @@ namespace PerfectPuzzle.Runtime
             if (room.x < 1f || (room - _laidOutFor).sqrMagnitude < 1f) return;
             _laidOutFor = room;
             Lay(room.x, room.y);
+
+            // Where everything went, as a share of the screen, so that something with no eyes can play it.
+            string At(Component c) { var rt = (RectTransform)c.transform; Vector3 p = ((RectTransform)panel.transform).InverseTransformPoint(rt.TransformPoint(rt.rect.center)); return $"{p.x / room.x + 0.5f:0.000},{0.5f - p.y / room.y:0.000}"; }
+            Debug.Log($"Desk: {_showing} on {room.x:0}x{room.y:0}. " + string.Join(" ", new[] { accuse, ask, look, leave, older, newer }.Where(b => b.gameObject.activeSelf).Select(b => $"{b.name}={At(b)}")) +
+                      " " + string.Join(" ", cards.Where(c => c.button.gameObject.activeSelf).Select((c, i) => $"card{i}={At(c.button)}")));
         }
 
         private static void Set(Component what, float x, float y, float w, float h)

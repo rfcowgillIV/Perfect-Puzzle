@@ -256,6 +256,16 @@ namespace PerfectPuzzle.Runtime
         public const string WelcomeCard =
             "The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.";
         public const string Tomorrow = "\"There'll be another one tomorrow,\" says Freddie.";
+        /// <summary>For getting it in one, without the Professor.</summary>
+        public static readonly string[] FirstGo =
+        {
+            "\"First go,\" says Freddie. \"I don't know why I bother hiding them.\"",
+            "\"In one,\" says Freddie. \"Show-off.\"",
+            "\"That's the one,\" says Freddie. \"Never in doubt.\"",
+            "\"Straight there,\" says Freddie. \"I'm going to have to make them harder.\"",
+            "\"How do you do that?\" says Freddie. He's asked before. He really wants to know.",
+        };
+
         /// <summary>When the last piece goes in. Three hundred and sixty-five of them.</summary>
         public const string Whole = "That's all of it. All four of you.";
 

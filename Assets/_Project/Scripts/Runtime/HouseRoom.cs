@@ -195,6 +195,7 @@ namespace PerfectPuzzle.Runtime
             PauseMenu.BackOut = BackOut;
             hud.PlanOpen = on => { if (!talk.Open) player.enabled = !on; };
             if (jigsaw != null) jigsaw.Finished = AfterJigsaw;
+            if (desk != null) desk.dogs = dogs;
             if (fetch != null) fetch.Say = line => { if (!talk.Open && !_leaving) Tell(line); };
             hud.Arrive(place);
             Debug.Log($"House: in {House.NameOf(place)}, {House.Found} found.");

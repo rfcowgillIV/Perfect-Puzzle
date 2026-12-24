@@ -256,7 +256,66 @@ freddie_w_haveyoustill	freddie	"Have you still got that key?" says Freddie. "No 
 dial_w_eveningmindthe	dial	"Evening," says Dial. "Mind the kettle."	Evening. Mind the kettle.
 dial_w_iwassat	dial	"I was sat right here," says Dial. "It struck nine. I counted. And then it didn't strike anything."	I was sat right here. It struck nine. I counted. And then it didn't strike anything.
 dial_w_andheresa	dial	"And here's a funny thing. The dogs never made a sound. They go off like an ALARM, every single time I come up that path. And I've known them years."	And here's a funny thing. The dogs never made a sound. They go off like an alarm, every single time I come up that path. And I've known them years.
+dial_w_teaitsonly	dial	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."	Tea? It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done.
 dial_w_ohthatsmine	dial	You show him the cog. "Oh, that's mine," says Dial. "That's off my bicycle."\n\nSo that's that.	Oh, that's mine. That's off my bicycle.
 dial_w_theresnothingto	dial	"There's nothing to mend," says Dial. "I've been up and looked. It isn't broken. Somebody's just asked it to wait."	There's nothing to mend, I've been up and looked. It isn't broken. Somebody's just asked it to wait.
-dial_w_teaitsonly	dial	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."	Tea? It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done.
 dial_w_fouroclockkettle	dial	"Four o'clock," says Dial. "Kettle. Never misses."	Four o'clock. Kettle. Never misses.
+gola_d_1	gola	"I had a goal," says Gola. "I reached it."	I had a goal. I reached it.
+gola_d_2	gola	"Every plan needs a first step," says Gola. "That was the first step."	Every plan needs a first step. That was the first step.
+gola_d_3	gola	"I planted a flag in it," says Gola. "That makes it official."	I planted a flag in it. That makes it official.
+gola_d_4	gola	"I knew exactly where I was going," says Gola, "and that was on the way."	I knew exactly where I was going, and that was on the way.
+gola_d_6	gola	"It was at the top of my list," says Gola. "Well. It was near the top."	It was at the top of my list. Well. It was near the top.
+gola_d_8	gola	"Aim for the moon," says Gola, "and you'll end up in the kitchen."	Aim for the moon, and you'll end up in the kitchen.
+captain_d_1	captain	"There was no rule against it," says the Captain. "There is now."	There was no rule against it. There is now.
+captain_d_2	captain	"I was within regulations," says the Captain, and shows you the regulations. The ink is wet.	I was within regulations!
+captain_d_4	captain	"I measured it first," says the Captain, as if that had been the question.	I measured it first.
+captain_d_5	captain	"One infraction in thirty years," says the Captain. Clue-ette coughs. "Four," says the Captain.	One infraction in thirty years. Four.
+captain_d_6	captain	"I shall write myself a letter," says the Captain. It arrives on Thursday. It is very stern.	I shall write myself a letter.
+captain_d_7	captain	"It was a drill," says the Captain. Nobody told the kitchen it was a drill.	It was a drill.
+captain_d_8	captain	"Rule nine," says the Captain, and turns a page, and goes a bit pink.	Rule nine. Er...
+clue_d_1	clue	"I left you everything you needed," says Clue. "I always do."	I left you everything you needed. I always do.
+clue_d_2	clue	"I wondered how long you'd be," says Clue, very pleased.	I wondered how long you'd be.
+clue_d_4	clue	"I was testing you," says Clue. Clue-ette says he was not testing you.	I was testing you.
+clue_d_5	clue	"In my defense," says Clue, "it was in plain sight."	In my defense, it was in plain sight.
+clue_d_7	clue	"There were three clues," says Clue. "I counted. I put them there."	There were three clues. I counted. I put them there.
+clue_d_8	clue	"Clue-ette put me up to it," says Clue. Clue-ette says he's never needed putting up to anything.	Clue-ette put me up to it.
+cluette_d_1	cluette	"I left footprints on purpose," says Clue-ette. "I'm not an animal."	I left footprints on purpose. I'm not an animal.
+cluette_d_2	cluette	"Clue would have done it worse," says Clue-ette.	Clue would have done it worse.
+cluette_d_3	cluette	Clue-ette holds out both wrists. "It's a fair cop," she says. She has always wanted to say it.	It's a fair cop.
+cluette_d_4	cluette	"You read the small one," says Clue-ette. "Nobody ever reads the small one."	You read the small one. Nobody ever reads the small one.
+cluette_d_5	cluette	"I'd have told you if you'd asked," says Clue-ette. You did ask. She says you asked wrong.	I'd have told you if you'd asked.
+cluette_d_6	cluette	"I'd do it again," says Clue-ette, "but I'd wear gloves."	I'd do it again, but I'd wear gloves.
+cluette_d_8	cluette	"Took you long enough," says Clue-ette, and then, "No, it was good. It was good."	Took you long enough, No, it was good. It was good.
+madame_d_1	madame	"Look over there," says Madame Misdirection. You don't. She has nothing else prepared.	Look over there!
+madame_d_2	madame	"I was in Vienna," says Madame Misdirection, who was in the kitchen.	I was in Vienna.
+madame_d_4	madame	"It was the butler," says Madame Misdirection. There has never been a butler.	It was the butler.
+madame_d_5	madame	"How delightful," says Madame Misdirection. "I was sure you'd say Gola."	How delightful. I was sure you'd say Gola.
+madame_d_6	madame	"You were supposed to be watching the other hand," says Madame Misdirection.	You were supposed to be watching the other hand.
+madame_d_8	madame	"I confess," says Madame Misdirection, "to something else entirely."	I confess, to something else entirely.
+dial_d_1	dial	"I wanted to see how hard it would be," says Dial. "About a four."	I wanted to see how hard it would be. About a four.
+dial_d_2	dial	"I did it a bit at a time," says Dial. "You hardly notice, a bit at a time."	I did it a bit at a time. You hardly notice, a bit at a time.
+dial_d_4	dial	"Too easy?" says Dial, hopefully. "I can do it again tomorrow, but harder."	Too easy? I can do it again tomorrow, but harder.
+dial_d_5	dial	"I was only going to do half of it," says Dial, "and then it was going so well."	I was only going to do half of it, and then it was going so well.
+dial_d_7	dial	"Next time," says Dial, "there'll be two of me."	Next time, there'll be two of me.
+dial_d_8	dial	"You were quicker than yesterday," says Dial, writing it down.	You were quicker than yesterday.
+aha_d_1	aha	"Aha!" says Professor Aha, and then remembers that it was him.	Aha! ... Oh. It was me.
+aha_d_2	aha	"In the interests of science," says Professor Aha. You ask which science. He is still thinking.	In the interests of science.
+aha_d_3	aha	"I had the idea in the bath," says Professor Aha. This explains the towel.	I had the idea in the bath.
+aha_d_5	aha	"A thoroughly fair puzzle," says Professor Aha, shaking your hand. "I'd have got away with it, otherwise."	A thoroughly fair puzzle. I'd have got away with it, otherwise.
+aha_d_6	aha	"It came to me all at once," says Professor Aha. "So did the consequences."	It came to me all at once. So did the consequences.
+aha_d_7	aha	"I'd forgotten I did that," says Professor Aha, delighted. "How clever of me."	I'd forgotten I did that. How clever of me.
+freddie_d_1	freddie	"I was going to tell you," says Freddie. He was not going to tell you.	I was going to tell you.
+freddie_d_2	freddie	"I'm the detective," says Freddie. "I was undercover."	I'm the detective. I was undercover.
+freddie_d_3	freddie	"You always know," says Freddie. "It's very annoying. Don't stop."	You always know. It's very annoying. Don't stop.
+freddie_d_4	freddie	"I was hoping you'd catch me," says Freddie, and he does look as though he was.	I was hoping you'd catch me.
+freddie_d_6	freddie	"It was for your birthday," says Freddie. It isn't your birthday. He is going to have to think of something now.	It was for your birthday.
+freddie_d_7	freddie	"The dogs made me," says Freddie. Behind him, both dogs shake their heads.	The dogs made me.
+freddie_d_8	freddie	"I left you a clue," says Freddie. "I left you all of them. I can't help it."	I left you a clue. I left you all of them. I can't help it.
+freddie_d_first	freddie	"I wrote it," says Freddie. "I was only checking the spelling."	I wrote it. I was only checking the spelling.
+freddie_d_tomorrow	freddie	"There'll be another one tomorrow," says Freddie.	There'll be another one tomorrow.
+freddie_d_card	freddie	The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.	You asked if I had another one. One a day. All year.
+freddie_d_go1	freddie	"First go," says Freddie. "I don't know why I bother hiding them."	First go. I don't know why I bother hiding them.
+freddie_d_go2	freddie	"In one," says Freddie. "Show-off."	In one. Show-off.
+freddie_d_go3	freddie	"That's the one," says Freddie. "Never in doubt."	That's the one. Never in doubt.
+freddie_d_go4	freddie	"Straight there," says Freddie. "I'm going to have to make them harder."	Straight there. I'm going to have to make them harder.
+freddie_d_go5	freddie	"How do you do that?" says Freddie. He's asked before. He really wants to know.	How do you do that?

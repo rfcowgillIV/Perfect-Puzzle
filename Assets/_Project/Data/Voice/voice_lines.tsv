@@ -112,6 +112,7 @@ n_pro_4	ok	Work has been slow. Nobody has brought you a case in three weeks, and
 n_pro_5	ok	THE CASE OF THE PERFECT PUZZLE\n\nClient: me.\nFee: none.\nQuestion: what is a good puzzle actually made of?\n\nYou know people who would know. You should go and ask them.
 n_end_1	ok	He has been at the table since you left.\n\nThere is a cleared space in front of him, which there was not this morning, and two chairs pulled out, which there has not been for a while.
 n_end_4	ok	He does not look up for a long time.\n\nThe fire gets quieter. Somewhere behind you the clock does the thing it does.
+letter	freddie, his own recording	I wanted to build you a puzzle from the bottom of my heart.\n\nI love you to the moon and back and beyond.\n\nMerry Christmas 2026. May 2027 be full of more exciting puzzles for the detective and you.\n\nB.F.O.R.E
 # Made by Tools/voice/clone from his own recordings of the same character, because he asked for the rest.
 aha_09	ok	"...Huh."\n\nAha sits back. He reads it again, more slowly, the way you check a step you expected to fail.\n\n"Yes. That's a puzzle."
 captain_x01	made	"Rules!" says the Captain. "He has left you RULES!" He is more pleased about this than you have ever seen him about anything. "On the lectern! Read them!"
@@ -375,4 +376,3 @@ dial_w_ohthatsmine	made	You show him the cog. "Oh, that's mine," says Dial. "Tha
 dial_w_theresnothingto	made	"There's nothing to mend," says Dial. "I've been up and looked. It isn't broken. Somebody's just asked it to wait."
 dial_w_teaitsonly	made	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."
 dial_w_fouroclockkettle	made	"Four o'clock," says Dial. "Kettle. Never misses."
-letter	freddie, his own recording	I wanted to build you a puzzle from the bottom of my heart.\n\nI love you to the moon and back and beyond.\n\nMerry Christmas 2026. May 2027 be full of more exciting puzzles for the detective and you.\n\nB.F.O.R.E

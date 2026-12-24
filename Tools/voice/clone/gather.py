@@ -136,4 +136,24 @@ for m in LIT.finditer(late):
     while key in used: key += 'b'
     used.add(key); rows.append((key, who, t.replace('\n', '\\n'), say))
 
+# The case on the desk: what they say when it was them, and what Freddie says about it.
+desk = open('Assets/_Project/Scripts/Runtime/DailyText.cs').read(); KEY = {'clue_ette': 'cluette', 'misdirection': 'madame'}
+SAY.update({'freddie_d_card': "You asked if I had another one. One a day. All year.", 'aha_d_1': "Aha! ... Oh. It was me.", 'captain_d_2': "I was within regulations!",
+ 'madame_d_1': "Look over there!", 'cluette_d_3': "It's a fair cop.", 'captain_d_8': "Rule nine. Er..."})
+def tidy(t):
+    """What is between the quotes. A comma before "says Gola." was only ever a full stop."""
+    out = ''
+    for m in re.finditer(r'"([^"]*)"([^"]*)', t):
+        q = m[1].strip(); out += ' '+(q[:-1]+'.' if q.endswith(',') and re.search(r'[.!?]', m[2]) else q)
+    return re.sub(r',$', '.', re.sub(r'\s+', ' ', out).strip())
+for key, body in re.findall(r'^            P\("(\w+)", "[^"]+",\n(.*?)\),$', desk, re.S | re.M):
+    for k, (_, t) in enumerate(LIT.findall(body), 1):
+        t = unescape(t); who = KEY.get(key, key)
+        if '"' in t: rows.append((f'{who}_d_{k}', who, t, tidy(t)))
+for name, one in (('FirstExcuse', 'freddie_d_first'), ('Tomorrow', 'freddie_d_tomorrow')):
+    t = unescape(LIT.search(desk[desk.index(f'string {name} ='):])[2]); rows.append((one, 'freddie', t, tidy(t)))
+card = unescape(LIT.search(desk[desk.index('string WelcomeCard ='):])[2]); rows.append(('freddie_d_card', 'freddie', card.replace('\n', '\\n'), card.replace('\n', ' ')))
+go = desk[desk.index('string[] FirstGo ='):]
+for k, (_, t) in enumerate(LIT.findall(go[:go.index('};')]), 1): t = unescape(t); rows.append((f'freddie_d_go{k}', 'freddie', t, tidy(t)))
+
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))
