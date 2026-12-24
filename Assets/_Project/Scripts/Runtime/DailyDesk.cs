@@ -436,7 +436,7 @@ namespace PerfectPuzzle.Runtime
             if (n == 4) across = 2;
             int rows = (n + across - 1) / across;
             // A tablet has room to spare, and is held further away.
-            bool roomy = !tall && foot - y > 700f;
+            bool roomy = foot - y > (tall ? 1000f : 700f) && w > 900f;
             story.fontSize = message.fontSize = roomy ? 29 : 25;
             float left = tall ? wide : Mathf.Round(wide * 0.60f), told = Tall(story, left);
             Set(story, x, y, left, told);
@@ -449,8 +449,15 @@ namespace PerfectPuzzle.Runtime
 
             float space = foot - cy - say - Gap - (tall ? need + Gap : 0f);
             float ch = Mathf.Clamp((space - Gap * (rows - 1)) / rows, 128f, roomy ? 292f : _case.Kind == DailyCase.Kinds.Order ? 190f : 230f), cw = (left - Gap * (across - 1)) / across;
-            for (int i = 0; i < n; i++) LayCard(cards[i], x + i % across * (cw + Gap), cy + i / across * (ch + Gap), cw, ch);
             float after = cy + rows * ch + (rows - 1) * Gap + Gap * 0.6f;
+
+            // What is left over goes above it as well as below.
+            float spare = Mathf.Max(0f, foot - (tall ? after + say + Gap * 0.6f + need : Mathf.Max(after + say, y + need))) * 0.4f;
+            y += spare;
+            cy += spare;
+            after += spare;
+            Set(story, x, y, left, told);
+            for (int i = 0; i < n; i++) LayCard(cards[i], x + i % across * (cw + Gap), cy + i / across * (ch + Gap), cw, ch);
             Set(message, x, after, left, say);
             if (tall) Set(page, pageX, after + say + Gap * 0.6f, pageW, need);
             else Set(page, pageX, y, pageW, Mathf.Max(need, Mathf.Min(after + say, foot) - y));
@@ -473,7 +480,9 @@ namespace PerfectPuzzle.Runtime
             float named = Tall(c.who, tw);
             c.who.alignment = alone ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft;
             int size = h > 240f ? 29 : 24;
-            do c.words.fontSize = size--; while (Tall(c.words, tw) > h - named - 22f && size > 16);
+            // And "the greenhouse" stays on one.
+            bool Broken() => c.words.text.Contains("\n") && Tall(c.words, tw) > Tall(c.words, 4000f) + 2f;
+            do c.words.fontSize = size--; while ((Tall(c.words, tw) > h - named - 22f || Broken()) && size > 16);
             float block = named + 4f + Tall(c.words, tw), top = h > 240f ? (h - block) / 2f : 10f;
             Set(c.who, tx, alone ? 0f : top, tw, alone ? h : named);
             Set(c.words, tx, top + named + 4f, tw, h - top - named - 8f);
