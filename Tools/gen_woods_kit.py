@@ -104,10 +104,16 @@ def surfaces():
     ground_cover()
     n = np.zeros((128, 256, 3), float); yy = np.linspace(0, 1, 128)[:, None]; n[:] = np.array([10, 14, 34])*(1-yy[..., None])+np.array([34, 54, 104])*yy[..., None]; q = random.Random(12)
     for _ in range(210): y, x = int(q.random()**1.5*100), q.randrange(256); n[y, x] = np.array([236, 240, 255])*q.choice((.45, .7, 1))
-    tex("night", n.astype(np.uint8), emit=1.0); tex("goldlit", np.full((8, 8, 3), (255, 206, 104), np.uint8), emit=1.8)
+    tex("night", n.astype(np.uint8), emit=1.0); shadow_hand(); tex("goldlit", np.full((8, 8, 3), (255, 206, 104), np.uint8), emit=1.8)
     for nm, s in (("frog", FROG), ("owl", OWL), ("cog_small", COG)): drawn(nm, s)
     board("sign_a", ">abc de", 38); board("sign_b", "<fgh ijk", 42)
     tex("atlas", K.ATLAS, cutout=K.ATLAS_A)
+
+def shadow_hand():
+    """A stone needle, laid out flat and a long way: straight sides, and a point. The edge is dithered, because that is what an edge is here."""
+    Hh, W = 96, 32; yy, xx = np.mgrid[0:Hh, 0:W]; t = 1-(yy+.5)/Hh; half = np.where(t < .84, .66-.28*t/.84, .38*(1-t)/.16)*W/2; d = half-np.abs(xx-(W-1)/2)
+    b = np.tile(K.BAYER, (Hh//4+1, W//4+1))[:Hh, :W]; soft = 1.0+1.6*t; al = np.clip(d/soft+.35, 0, 1) > b*.98+.01; al[:, 0] = al[:, -1] = False
+    v = .4+(noise(Hh, W, 8, 4, 541)-.5)*.5; tex("shadowhand", paint(np.clip(v, 0, 1), ramp("1c2850", "222f5e", "2a3a70"), .7), cutout=al)
 
 # ---------------------------------------------------------------- what a wood is made of
 def ground():
@@ -243,6 +249,9 @@ def ring():
     g = Group("Needle", *CENTRE); g.box("menhir", 0, 0, 0, .52, .20, .44); g.box("menhir", 0, .20, 0, .34, .40, .30, grain="y")
     for y0, y1, w0, w1 in ((.60, 1.35, .27, .20), (1.35, 2.15, .20, .09)): stick(g, "menhir", (0, y0, 0), (0, y1, 0), (w0, w1))
     g.box("snowfield", 0, .20, .10, .46, .04, .18, occ=False); g.solid(0, 0, .46, .40)
+    # Its shadow. There is a real one as well, but at this distance a lantern is not much of a sun, and this is the hand of
+    # the clock: it has to be the first thing you see. Drawn pointing away from you, one unit long; ShadowHand does the rest.
+    g = Group("Shadow_hand", *CENTRE); g.quad("shadowhand", [(-.5, .017, 0), (.5, .017, 0), (.5, .017, 1), (-.5, .017, 1)], (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
     g = Group("door_needle", CENTRE[0], CENTRE[1]-.17); g.box("menhir", 0, .28, 0, .21, .18, .06, occ=False); g.box("gold", 0, .355, -.035, .05, .035, .02, occ=False)       # slides, when it has made its mind up
     for k, (x, z, s_) in enumerate(((.35, 6.1, 1.15), (2.6, 7.3, 1.2), (5.0, 7.75, 1.35), (7.4, 7.3, 1.2), (9.7, 6.0, 1.15), (-.1, 1.0, 1.05), (10.2, .9, 1.1), (9.9, 5.0, .0))):
         if s_: fir(f"Fir_{k}", x, z, s_, True)

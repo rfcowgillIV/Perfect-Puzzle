@@ -39,6 +39,10 @@ namespace PerfectPuzzle.EditorTools
                 room.follow.maxXZ = new Vector2(5.2f, -6.3f);
                 chapter.marks = WoodsText.Wanted.Select(h => furniture.Find($"Mark_{(h == 0 ? 12 : h)}")?.gameObject).ToArray();
                 chapter.needleDoor = furniture.Find("door_needle");
+                Transform hand = furniture.Find("Shadow_hand");
+                var shadow = hand.gameObject.AddComponent<ShadowHand>();
+                shadow.lantern = chapter.freddie.glow.transform;
+                hand.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 if (chapter.marks.Any(m => m == null) || chapter.needleDoor == null) Debug.LogError("Woods: the ring has a stone missing.");
             }
             if (place == Place.Clock) chapter.midnight = TheClock(root, cam, room);
@@ -52,6 +56,7 @@ namespace PerfectPuzzle.EditorTools
             // His own light is the lantern, and his own shadow would fall on whatever he is trying to show you.
             UnityEngine.Object.DestroyImmediate(n.transform.Find("PresenceLight").gameObject);
             n.spriteRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            n.spriteRenderer.sharedMaterial = ByLanternLight();
 
             var c = n.gameObject.AddComponent<Companion>();
             c.spriteRenderer = n.spriteRenderer;
@@ -64,6 +69,7 @@ namespace PerfectPuzzle.EditorTools
             sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_lantern.png");
             if (sr.sprite == null) Debug.LogError("Woods: cast_fx_lantern.png is missing. Run Tools/gen_woods_kit.py.");
             Dress(sr, false);
+            sr.sharedMaterial = n.spriteRenderer.sharedMaterial;
             c.lantern = lamp.transform;
             c.halo = RoomKit.AddHalo(n.transform, $"{Rooms}HouseWoods", 0.85f);
 
@@ -80,6 +86,22 @@ namespace PerfectPuzzle.EditorTools
             light.shadowNormalBias = 0.2f;
             c.glow = light;
             return c;
+        }
+
+        /// <summary>The same as everybody's, except that a lantern a foot from his nose doesn't turn him into one.</summary>
+        private static Material ByLanternLight()
+        {
+            const string Path = Rooms + "HouseWoods/Materials/by_lantern_light.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(Path);
+            if (mat == null)
+            {
+                mat = new Material(RenderPipelineSetup.SpriteMaterial);
+                AssetDatabase.CreateAsset(mat, Path);
+            }
+            if (!mat.HasProperty("_Cap")) Debug.LogError("Woods: the sprite shader has no _Cap.");
+            mat.SetFloat("_Cap", 1.12f);
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         /// <summary>
