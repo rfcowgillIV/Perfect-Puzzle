@@ -27,7 +27,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>From the middle of him to the light. In front, so that he is lit by it himself.</summary>
         public static readonly Vector3 Held = new Vector3(0f, 0.62f, -0.46f);
 
-        private const float Radius = 0.26f, Near = 0.95f, Far = 1.45f, FramesPerSecond = 7.5f;
+        private const float Radius = 0.26f, Near = 0.92f, FramesPerSecond = 7.5f;
 
         private NpcController _me;
         private PlayerController _player;
@@ -36,8 +36,9 @@ namespace PerfectPuzzle.Runtime
         private Vector3? _post;             // where he has been asked to stand
         private Vector3? _down;             // where he left the lantern
         private Action _there;
-        private float _floorY, _step, _plan, _brightness, _side = 1f, _wait;
-        private Vector3 _light;
+        private float _floorY, _step, _plan, _brightness, _side = 1f;
+        private Vector3 _light, _lastSaw, _beside, _going = Vector3.forward;
+        private float _by = 1f;
         private bool _walking, _up;
         private Vector3 _facing = Vector3.back;
 
@@ -97,16 +98,14 @@ namespace PerfectPuzzle.Runtime
             _route.Clear();
             Vector3 from = transform.position; from.y = _floorY;
             _route.AddRange(FloorRoute.Find(from, new Vector3(to.x, _floorY, to.z), Radius, _body));
-            _plan = Time.time + 0.45f;
         }
 
         private void Update()
         {
             if (_player == null) return;
             Vector3 him = _player.transform.position, me = transform.position; him.y = me.y = 0f;
-            float away = (him - me).magnitude;
 
-            if (_post == null) Follow(him, me, away);
+            if (_post == null) Follow(him, me);
 
             Walk();
 
@@ -115,26 +114,38 @@ namespace PerfectPuzzle.Runtime
             Carry();
         }
 
-        private void Follow(Vector3 him, Vector3 me, float away)
+        /// <summary>
+        /// Beside him, not behind him. Behind is off the bottom of the picture
+        /// most of the time, and it isn't how the two of them walk.
+        /// </summary>
+        private void Follow(Vector3 him, Vector3 me)
         {
-            if (_route.Count > 0 && away < Near) { _route.Clear(); return; }
-            if (away > Far)
-            {
-                if (Time.time >= _plan) Plan(him);
-                return;
-            }
+            Vector3 moved = him - _lastSaw;
+            _lastSaw = him;
+            if (moved.sqrMagnitude > 1e-6f) _going = moved.normalized;
 
-            // Standing in the same boots as him. Move over.
-            _wait = away < 0.5f && !_player.Walking && _player.enabled ? _wait + Time.deltaTime : 0f;
-            if (_wait < 0.35f || _route.Count > 0) return;
-            _wait = 0f;
-            foreach (Vector3 side in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
+            // Changing sides is a decision, or he would dither every time he is walked round.
+            if (Mathf.Abs(me.x - him.x) > 0.3f) _by = me.x < him.x ? -1f : 1f;
+
+            bool settled = _route.Count == 0;
+            if (Time.time < _plan) return;
+            _plan = Time.time + 0.2f;
+            Vector3 want = Beside(him);
+            if (settled ? (want - me).magnitude < 0.45f : (want - _beside).magnitude < 0.12f) return;
+            _beside = want;
+            Plan(want);
+        }
+
+        private Vector3 Beside(Vector3 him)
+        {
+            Vector3 from = him; from.y = _floorY;
+            foreach (Vector3 d in new[] { new Vector3(_by * Near, 0f, 0.06f), new Vector3(-_by * Near, 0f, 0.06f), _going * -0.8f })
             {
-                Vector3 to = him + side * 0.85f * (me.x < him.x && side.z == 0f ? -1f : 1f); to.y = _floorY;
-                if (!FloorRoute.Fits(to, Radius, _body) || !FloorRoute.Clear(new Vector3(me.x, _floorY, me.z), to, Radius, _body)) continue;
-                _route.Add(to);
-                return;
+                Vector3 to = from + d;
+                if (to.x < -0.1f || to.x > 10.1f || to.z < -0.35f) continue;
+                if (FloorRoute.Fits(to, Radius, _body) && FloorRoute.Clear(from, to, Radius, _body)) { to.y = 0f; return to; }
             }
+            return him;
         }
 
         private void Walk()
@@ -148,7 +159,8 @@ namespace PerfectPuzzle.Runtime
 
             Vector3 here = transform.position, to = _route[0]; to.y = here.y;
             Vector3 gap = to - here;
-            float stride = speed * Time.deltaTime;
+            float behind = _post == null ? (_beside - new Vector3(here.x, 0f, here.z)).magnitude : 0f;
+            float stride = speed * (behind > 0.9f ? 1.35f : 1f) * Time.deltaTime;      // a few quick steps, when he has been left behind
             if (gap.magnitude <= stride)
             {
                 transform.position = to;
