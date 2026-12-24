@@ -116,10 +116,18 @@ namespace PerfectPuzzle.EditorTools
             menu.mansion = mansion;
             Credits(canvas.transform, words.transform, menu, font);
 
+            menu.todayButton = UiKit.MakeButton(lines, "TodayButton", font, out Text todayLabel);
+            todayLabel.alignment = TextAnchor.MiddleCenter;
+            todayLabel.fontSize = 26;
+            Centre(menu.todayButton.GetComponent<RectTransform>(), new Vector2(0f, -368f), new Vector2(780f, 78f));
+            menu.todayButton.GetComponent<Image>().color = new Color(0.62f, 0.44f, 0.16f);
+
             Text footer = UiKit.MakeText(lines, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
                 font, 19, FontStyle.Normal, Ink);
             Centre(footer.rectTransform, new Vector2(0f, -450f), new Vector2(900f, 40f));
+
+            menu.footer = footer.gameObject;
 
             // White letters over a lit window need an edge of their own.
             foreach (Text t in new[] { title, tagline, footer })

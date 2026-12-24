@@ -52,6 +52,11 @@ namespace PerfectPuzzle.Runtime
         public float slide = 1.75f;
         public GameObject finished;     // the jigsaw, done, on the table
 
+        [Header("The desk, at home, from January")]
+        public DailyDesk desk;
+        public GameObject deskItself;
+        public SpriteRenderer envelope;
+
         [Header("Heard")]
         public AudioClip doorSound;
         public AudioClip shelfSound;
@@ -112,6 +117,7 @@ namespace PerfectPuzzle.Runtime
             foreach (HouseText.Thing t in HouseText.ThingsIn(place))
             {
                 if (t.Key == "shed" && House.LetterRead) continue;       // it is a door now
+                if (t.Key == "desk" && !Daily.Open || t.Key == "window" && place == House.Place.Home && Daily.Open) continue;      // one is in front of the other
                 NpcController n = Stand(t.Key, t.Verb, t.Name, new Vector3(t.X, 0.5f, t.Z), new Vector3(t.SeenX, t.Y, t.SeenZ));
                 n.tapReach = t.TapReach;
                 _things[n] = t;
@@ -129,6 +135,8 @@ namespace PerfectPuzzle.Runtime
             }
 
             if (finished != null) finished.SetActive(House.Built);
+            if (deskItself != null) deskItself.SetActive(Daily.Open);
+            if (envelope != null) envelope.gameObject.SetActive(Daily.Open);
             if (letter != null) letter.SetActive(false);
             if (letterClose != null) letterClose.onClick.AddListener(CloseLetter);
             if (letterText != null) letterText.text = HouseText.Letter;
@@ -199,6 +207,7 @@ namespace PerfectPuzzle.Runtime
             if (hud.plan != null && hud.plan.activeSelf) { hud.ShowPlan(false); return true; }
             if (jigsaw != null && jigsaw.Open) { jigsaw.Leave(); return true; }
             if (letter != null && letter.activeSelf) { CloseLetter(); return true; }
+            if (desk != null && desk.Open) { if (!desk.Back()) desk.Show(false); return true; }
             return fetch != null && fetch.Drop();
         }
 
@@ -213,7 +222,8 @@ namespace PerfectPuzzle.Runtime
             for (float t = 0f; t < 0.45f; t += Mathf.Min(Time.deltaTime, 0.05f)) { curtain.color = Dark(1f - t / 0.45f); yield return null; }
             curtain.color = Dark(0f);
 
-            if (House.IsLate(place)) chapter.ComeIn();
+            if (Daily.Straight && desk != null) { Daily.Straight = false; SitDown(); }
+            else if (House.IsLate(place)) chapter.ComeIn();
             else if (place == House.Place.Home && !House.Begun)
             {
                 House.Begin();
@@ -244,6 +254,7 @@ namespace PerfectPuzzle.Runtime
 
             nearby.fallback = Idle();
             Breathe();
+            if (envelope != null) envelope.enabled = !Daily.Solved(Daily.Today);
             LetTheDogsTell();
             WatchThePetting();
         }
@@ -254,6 +265,7 @@ namespace PerfectPuzzle.Runtime
             if (!player.enabled) return "";
             if (chapter != null && chapter.Idle() is string late) return late;
             if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "")) return WoodsText.StillOneLeft;
+            if (desk != null && Daily.Open && !Daily.Solved(Daily.Today)) return "There's one on the desk.";
             if (place == House.Place.Garden) return fetch != null ? fetch.Remark : "";
             if (House.LetterRead && !House.HasBeenIn(House.Place.Garden))
                 return place == House.Place.Greenhouse ? "That door isn't locked any more." : "The dogs want to go out. Try the greenhouse.";
@@ -349,12 +361,21 @@ namespace PerfectPuzzle.Runtime
             if (place == House.Place.Home && t.Key == "bookcase" && House.BookcaseOpen) { Tell("It's on wheels. It has been on wheels this whole time."); return; }
             if (place == House.Place.Home && t.Key == "bookcase" && House.Built) { Tell(HouseText.PushBookcase, () => StartCoroutine(Push())); return; }
             if (t.Key == "letter") { OpenLetter(); return; }
+            if (t.Key == "desk" && desk != null) { SitDown(); return; }
             if (t.Key == "sticks" && fetch != null) { fetch.PickUp(); return; }
             if (t.Step > 0) { TryStep(t, at); return; }
 
             bool here = t.Holds && !House.Has(place);
             if (t.Holds && !here) { Tell("That's where it was."); return; }
             Tell(t.Look, here ? "Take it" : null, here ? () => Found(at.seenAt) : (Action)null);
+        }
+
+        /// <summary>The first time, there is a card to read.</summary>
+        private void SitDown()
+        {
+            if (Daily.Welcomed) { desk.Show(true); return; }
+            Daily.Welcome();
+            Tell(new[] { (DailyText.Welcome, "Read the card"), (DailyText.WelcomeCard, "Open the envelope") }, () => desk.Show(true));
         }
 
         private void TryStep(HouseText.Thing t, NpcController at)

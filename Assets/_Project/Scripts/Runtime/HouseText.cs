@@ -74,6 +74,7 @@ namespace PerfectPuzzle.Runtime
               "Two bowls, both empty. Two witnesses, both prepared to swear they have never been fed in their lives."),
             T("boots", "the boots", 1.0f, 0.75f, 0.3f,
               "Freddie's boots, still wet. He has been up for hours."),
+            T("desk", "the desk", 1.85f, 6.45f, 0.95f, "Somebody has left the lamp on."),      // not until January: see Daily
         };
 
         private static readonly Thing[] Hall =

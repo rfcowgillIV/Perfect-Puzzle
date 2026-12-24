@@ -191,6 +191,13 @@ namespace PerfectPuzzle.EditorTools
                 flat.sharedMaterial = RenderPipelineSetup.SpriteMaterial;
                 flat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 room.finished = done;
+
+                // Not there until January. Nor is what you would walk into.
+                Transform desk = furniture.Find("Desk");
+                if (desk == null) Debug.LogError("House: there is no desk at home. Run Tools/gen_house_kit.py home.");
+                else room.deskItself = desk.gameObject;
+                room.envelope = Note(root.transform, new Vector3(1.72f, 0.98f, 6.78f), 0.42f);
+                room.envelope.name = "Envelope";
             }
 
             if (h.Place == Place.Library)
@@ -398,6 +405,7 @@ namespace PerfectPuzzle.EditorTools
             }
 
             if (room.place == Place.Home) room.jigsaw = JigsawPanel(root, canvas.transform, player, font, warm);
+            if (room.place == Place.Home) room.desk = DeskPanel(root, canvas.transform, player, font, warm);
             if (room.place == Place.Library) Letter(canvas.transform, room, font);
 
             PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
@@ -513,6 +521,114 @@ namespace PerfectPuzzle.EditorTools
             j.seams = pieces.GetComponent<CanvasGroup>();
             j.player = player;
             return j;
+        }
+
+        /// <summary>
+        /// The desk, from the chair. Only what is on it: where everything goes
+        /// depends on the screen and on how much there is to say today, so
+        /// DailyDesk does that itself.
+        /// </summary>
+        private static DailyDesk DeskPanel(GameObject root, Transform canvas, PlayerController player, Font font, Color warm)
+        {
+            RectTransform scrim = UiKit.MakePanel(canvas, "DeskPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.115f, 0.075f, 0.062f, 0.985f));
+            UiKit.StretchToParent(scrim, 0f);
+            var desk = root.AddComponent<DailyDesk>();
+            desk.player = player;
+            desk.panel = scrim.gameObject;
+
+            Text Words(Transform parent, string name, int size, Color ink, TextAnchor where, bool heading = false)
+            {
+                Text t = UiKit.MakeText(parent, name, "", heading ? UiKit.HeadingFont : font, size, FontStyle.Normal, ink);
+                UnityEngine.Object.DestroyImmediate(t.GetComponent<ContentSizeFitter>());
+                t.alignment = where;
+                t.raycastTarget = false;
+                t.lineSpacing = heading ? 1f : 1.08f;
+                return t;
+            }
+            Button Push(string name, string label, Color face)
+            {
+                Button b = SmallButton(scrim, name, label, font, Vector2.zero, new Vector2(300f, 66f), face);
+                b.GetComponentInChildren<Text>().fontSize = 25;
+                return b;
+            }
+
+            desk.title = Words(scrim, "Title", 64, HouseInk, TextAnchor.MiddleLeft, true);
+            desk.title.resizeTextForBestFit = true;
+            desk.title.resizeTextMinSize = 34;
+            desk.title.resizeTextMaxSize = 64;
+            desk.title.verticalOverflow = VerticalWrapMode.Truncate;
+            desk.date = Words(scrim, "Date", 24, new Color(0.86f, 0.78f, 0.62f), TextAnchor.MiddleCenter);
+            desk.story = Words(scrim, "Story", 25, HouseInk, TextAnchor.UpperLeft);
+            desk.message = Words(scrim, "Message", 24, HouseInk, TextAnchor.MiddleLeft);
+
+            RectTransform page = UiKit.MakePanel(scrim, "Page", new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(400f, 400f), new Color(0.95f, 0.91f, 0.80f));
+            UiKit.AddFrame(page);
+            desk.page = page.GetComponent<Image>();
+            desk.clues = Words(page, "Clues", 26, new Color(0.17f, 0.11f, 0.10f), TextAnchor.UpperLeft);
+
+            var paper = new Color(0.62f, 0.16f, 0.14f);
+            desk.cards = Enumerable.Range(0, 6).Select(i =>
+            {
+                Button b = SmallButton(scrim, $"Card_{i}", "", font, Vector2.zero, new Vector2(300f, 200f));
+                UnityEngine.Object.DestroyImmediate(b.GetComponentInChildren<Text>().gameObject);
+                var card = new DailyDesk.Card { button = b, face = b.GetComponent<Image>() };
+                card.portrait = Picture(b.transform, "Portrait", null, Vector2.zero, new Vector2(96f, 120f));
+                card.who = Words(b.transform, "Who", 25, HouseInk, TextAnchor.UpperLeft);
+                card.who.resizeTextForBestFit = true;
+                card.who.resizeTextMinSize = 16;
+                card.who.resizeTextMaxSize = 27;
+                card.who.verticalOverflow = VerticalWrapMode.Truncate;
+                card.words = Words(b.transform, "Words", 24, HouseInk, TextAnchor.UpperLeft);
+                card.mark = Words(b.transform, "Mark", 84, new Color(1f, 0.84f, 0.44f), TextAnchor.MiddleCenter, true);
+                Edge(card.mark);
+
+                // Two strokes of the red pencil.
+                var cross = new GameObject("Cross", typeof(RectTransform));
+                cross.transform.SetParent(b.transform, false);
+                foreach (float turn in new[] { 52f, -52f })
+                    Picture(cross.transform, "Stroke", null, Vector2.zero, new Vector2(112f, 11f)).color = paper;
+                int k = 0;
+                foreach (Transform stroke in cross.transform) stroke.localRotation = Quaternion.Euler(0f, 0f, k++ == 0 ? 52f : -52f);
+                card.cross = cross;
+                return card;
+            }).ToArray();
+
+            desk.older = Push("Older", "<", new Color(0.36f, 0.27f, 0.24f));
+            desk.newer = Push("Newer", ">", new Color(0.36f, 0.27f, 0.24f));
+            desk.accuse = Push("Accuse", "I know who it was", new Color(0.62f, 0.44f, 0.16f));
+            desk.ask = Push("Ask", "Ask the Professor", new Color(0.27f, 0.36f, 0.33f));
+            desk.look = Push("Look", "The picture", new Color(0.27f, 0.31f, 0.42f));
+            desk.leave = Push("Leave", "Leave it for now", warm);
+
+            desk.culprit = Picture(scrim, "Culprit", null, Vector2.zero, new Vector2(192f, 240f));
+            desk.verdict = Words(scrim, "Verdict", 28, HouseInk, TextAnchor.UpperLeft);
+
+            RectTransform frame = UiKit.MakePanel(scrim, "Frame", new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(884f, 468f), new Color(0.45f, 0.28f, 0.16f));
+            desk.frame = frame;
+            RawImage Raw(string name, Texture what)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+                go.transform.SetParent(frame, false);
+                var r = go.GetComponent<RawImage>();
+                r.texture = what;
+                r.raycastTarget = false;
+                return r;
+            }
+            Sprite year = Cut("year");
+            desk.picture = Raw("Picture", year != null ? year.texture : null);
+            desk.cover = Raw("Lid", null);
+            desk.cut = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Daily/year_cut.bytes");
+            if (desk.cut == null) Debug.LogError("House: year_cut.bytes is missing. Run Tools/gen_daily.py.");
+            desk.tally = Words(scrim, "Tally", 25, new Color(0.94f, 0.84f, 0.60f), TextAnchor.MiddleCenter);
+
+            desk.portraits = DailyText.Cast.Select(p =>
+            {
+                string who = p.Key == "freddie" ? "detective" : p.Key;
+                var face = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_{who}_0_0.png");
+                if (face == null) Debug.LogError($"House: there is no picture of {p.Name} for the desk.");
+                return face;
+            }).ToArray();
+            return desk;
         }
 
         private static void Letter(Transform canvas, HouseRoom room, Font font)

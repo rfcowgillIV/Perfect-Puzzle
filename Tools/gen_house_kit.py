@@ -313,7 +313,21 @@ def home():
     g.box("walnut", 0, h, -.05, w+.22, .11, .10, occ=False); DOORS.append(("library", 4.12, 7.44, 0))
     g = Group("garland_kit", 0, 7.26); H.garland(g, 5.7, 7.6, 3.40, .02, .14, 1, 5, .15); H.garland(g, .5, 3.0, 3.46, -.06, .16, 2, 5, .15)
     presents("Gifts_hearth", 7.42, 5.35, [(-.06, .05, .34, .24, .30, "wrap_red", "cream", 0), (.28, -.05, .24, .30, .24, "wrap_green", "gold", 0)], (.10, 0, .66, .36))
+    desk(1.85, 6.98)
     return L, P
+def desk(x, z):
+    """Under the window from the first of January. Until then the game leaves it out, so it throws no shadow on the room."""
+    g = Group("Desk", x, z); b = lambda t, *a, **k: g.box(t, *a, occ=False, **k); w, d, h = 1.36, .52, .74
+    b("walnut", 0, h-.05, 0, w, .055, d)
+    for s in (-1, 1):
+        b("walnut", s*(w/2-.21), .04, .02, .36, h-.09, d-.08, grain="y")
+        for k in range(3): b("oak", s*(w/2-.21), .09+k*.205, -d/2+.045, .30, .17, .03); b("gold", s*(w/2-.21), .165+k*.205, -d/2+.02, .06, .025, .03)
+    b("wood_dark", 0, h-.17, .02, w-.80, .10, d-.10)
+    b("green", -.02, h+.005, -.03, .60, .008, .34)                                                                                       # a blotter
+    b("gold", .50, h, .08, .15, .025, .13); b("gold", .50, h+.02, .10, .025, .26, .025); b("green", .50, h+.26, .05, .30, .09, .15); b("bulb", .50, h+.245, .05, .25, .018, .11)
+    b("cream", -.50, h, .10, .19, .20, .04); b("scarlet", -.50, h+.155, .078, .19, .055, .012); b("wood_dark", -.50, h+.06, .078, .07, .07, .010)      # the calendar, on a one
+    b("wood_dark", .22, h, .15, .06, .06, .06); b("cream", .23, h+.05, .15, .012, .13, .012)                                                # a pen, standing up
+    g.solid(0, 0, w, d)
 def library():
     L = H.library(); L["exposure"] = .36; L["bloom"] = 1.5                     # it was lit for a camera further off, and nobody walked about in it
     for l in L["lamps"]:

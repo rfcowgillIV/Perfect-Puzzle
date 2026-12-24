@@ -146,6 +146,16 @@ namespace PerfectPuzzle.Runtime
             int found = Number("found");
             if (found >= 0) House.Pretend(found, Number("built"));
             if (Number("eve") >= 0) Woods.Pretend(Number("eve"));
+
+            // "?room=home&day=12&solved=11&desk=1" is the twelfth of January, at the desk.
+            int Whole(string key)
+            {
+                foreach (string pair in url.Substring(url.IndexOf('?') + 1).Split('&'))
+                    if (pair.StartsWith(key + "=", StringComparison.Ordinal) && int.TryParse(pair.Substring(key.Length + 1), out int n)) return n;
+                return 0;
+            }
+            if (Whole("day") > 0) Daily.Pretend(Whole("day"), Whole("solved"));
+            Daily.Straight = Whole("desk") > 0;
         }
 
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);
@@ -194,6 +204,13 @@ namespace PerfectPuzzle.Runtime
         {
             House.From = null;
             SceneManager.LoadScene(House.SceneFor(House.Place.Home));
+        }
+
+        /// <summary>Home, and straight into the chair.</summary>
+        public static void GoToDesk()
+        {
+            Daily.Straight = true;
+            GoToHouse();
         }
 
         public static IEnumerable<string> HouseScenes

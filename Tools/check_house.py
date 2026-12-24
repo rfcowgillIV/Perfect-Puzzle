@@ -28,9 +28,10 @@ def spec(place):
     people = [(m[0] or "Freddie", float(m[1]), float(m[2])) for m in re.findall(r'(?:Hatted\("([^"]+)"[^)]*?|FreddieAt\()(-?[\d.]+)f, (-?[\d.]+)f\)', body)]
     return re.search(r'Kit = "(\w+)"', body)[1], re.search(r'Folder = "(\w+)"', body)[1], ways, people
 
-for place in PLACES:
+for place in PLACES+["January"]:
+    desk = place == "January"; place = "Home" if desk else place          # the desk is under the window from then on, and in front of it
     kit, folder, ways, people = spec(place); data = json.loads((ROOT/f"Assets/_Project/Art/Rooms/{folder}/{kit}_kit.json").read_text())
-    B = [(s["x"], s["z"], s["w"]/2, s["d"]/2) for g in data["groups"] for s in g.get("solids", [])]
+    B = [(s["x"], s["z"], s["w"]/2, s["d"]/2) for g in data["groups"] if desk or g["name"] != "Desk" for s in g.get("solids", [])]
     def free(x, z): return -.2 <= x <= 10.2 and -.45 <= z <= 6.95 and all(math.hypot(max(abs(x-bx)-w, 0), max(abs(z-bz)-d, 0)) >= R for bx, bz, w, d in B)
     cells = {(i, j) for i in range(-2, 103) for j in range(-5, 71) if free(i*STEP, j*STEP)}; starts = [("start", 5.0, .6)] if place == "Home" else []
     for to, x, z, dx, dz in ways: k = .4 if to == "Library" else IN; starts.append((f"from {to}", x+dx*k, z+dz*k))
@@ -44,7 +45,7 @@ for place in PLACES:
                 if n in cells and n not in got: got.add(n); todo.append(n)
         if seen is not None and got != seen: print(f"  {place}: {name} is cut off from the rest"); bad += 1
         seen = got
-    P = [(i*STEP, j*STEP) for i, j in seen]; look = things(place)+([("note", *note(place))] if note(place) and place != "Library" else [])
+    P = [(i*STEP, j*STEP) for i, j in seen]; look = [t for t in things(place) if place != "Home" or t[0] != ("window" if desk else "desk")]+([("note", *note(place))] if note(place) and place != "Library" else [])
     doors = [(f"way_{to}", x, z) for to, x, z, *_ in ways]
     for to, x, z, *_ in ways:
         if min(math.hypot(px-x, pz-z) for px, pz in P) > DOOR-.1: print(f"  {place}: he can't get to the door to {to}"); bad += 1
@@ -61,5 +62,5 @@ for place in PLACES:
             if all(m == n or math.hypot(px-a, pz-b) > r2 or score(k2, math.hypot(px-a, pz-b)) > mine for k2, m, a, b, r2 in ALL): wins += 1
         if wins < 6 and not n.startswith("way_"): print(f"  {place}: only {wins} places to stand where E means {n}"); bad += 1
     lamps = len(data["look"]["lamps"])+1+(place in TABLE)+(0 if place == "Library" else len(people)); bad += lamps > 16
-    print(f"{place:10s} {len(seen)} of {len(cells)} cells, {len(ways)} doors, {len(people)} people, {len(look)} things, {lamps} lamps")
+    print(f"{'January' if desk else place:10s} {len(seen)} of {len(cells)} cells, {len(ways)} doors, {len(people)} people, {len(look)} things, {lamps} lamps")
 sys.exit(bad > 0)
