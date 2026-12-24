@@ -459,11 +459,25 @@ namespace PerfectPuzzle.Runtime
             player.enabled = false;
             letter.SetActive(true);
             letter.transform.SetAsLastSibling();
+            StartCoroutine(ReadAloud());
+        }
+
+        /// <summary>
+        /// Freddie, reading it. His own recording, Dec 24, not the made voice
+        /// everybody else has. A moment late, because whatever the detective was
+        /// thinking out loud when he tapped the envelope is hushed on the next
+        /// frame, and that would hush this too.
+        /// </summary>
+        private IEnumerator ReadAloud()
+        {
+            yield return new WaitForSecondsRealtime(0.15f);
+            if (letter.activeSelf) VoicePlayer.Speak(HouseText.Letter);
         }
 
         private void CloseLetter()
         {
             AudioManager.Click();
+            VoicePlayer.Silence();
             letter.SetActive(false);
             player.enabled = true;
             bool first = !House.LetterRead;
