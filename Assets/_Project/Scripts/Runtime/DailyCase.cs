@@ -111,43 +111,52 @@ namespace PerfectPuzzle.Runtime
             return now[at];
         }
 
-        private static readonly Dictionary<int, int[]> Rounds = new Dictionary<int, int[]>();
+        /// <summary>Who did each of them and what he said about it, one pack of crimes after another.</summary>
+        private static readonly List<(int who, int excuse)[]> Rounds = new List<(int, int)[]>();
+        private static readonly List<int[]> Packs = new List<int[]>();
 
         /// <summary>
-        /// Whose turn it is to have done it, one pack of crimes at a time.
-        /// Each crime works its way through the whole house before it comes
-        /// back to anybody, and nobody does it twice in the same few days.
+        /// Whose turn it is to have done it.
+        ///
+        /// Nobody does it twice in the same few days, no crime goes back to
+        /// anybody who has done it lately, and nobody gives an excuse again
+        /// until he has been through all of his. That takes knowing what came
+        /// before, so it is dealt in order from the first of January.
         /// </summary>
-        private static int Culprit(int number)
+        private static (int who, int excuse) Turn(int number)
         {
-            int people = DailyText.Cast.Length, crimes = DailyText.Incidents.Length, round = Div(number, crimes), start = round * crimes;
-            if (!Rounds.TryGetValue(round, out int[] turns))
+            int people = DailyText.Cast.Length, crimes = DailyText.Incidents.Length, round = number / crimes;
+            while (Rounds.Count <= round)
             {
-                turns = new int[crimes];
+                int r = Rounds.Count;
+                var dice = new Dice(23 * 1000003L + r);
+                int[] crime = Enumerable.Range(0, crimes).Select(i => Dealt(r * crimes + i, crimes, 11)).ToArray();
+                Packs.Add(crime);
+                // Who has done each of these, the last five times it came up.
+                HashSet<int>[] lately = crime.Select(c => new HashSet<int>(Enumerable.Range(Math.Max(0, r - 5), Math.Min(5, r))
+                    .Select(b => Rounds[b][Array.IndexOf(Packs[b], c)].who))).ToArray();
+                var turns = new (int who, int excuse)[crimes];
+                Rounds.Add(turns);
                 for (int i = 0; i < crimes; i++)
                 {
-                    int crime = Dealt(start + i, crimes, 11);
-                    List<int> pack = new Dice(23 * 1000003L + crime).Shuffled(Enumerable.Range(0, people));
-                    var may = Enumerable.Range(0, people).Select(k => pack[((round + k * 3) % people + people) % people])
-                        .Where(p => !DailyText.Incidents[crime].Not.Contains(DailyText.Cast[p].Key)).ToList();
-                    // The shorter a while since somebody's last one, the later he is asked.
-                    int Since(int p) { for (int b = 1; b <= Math.Min(i, 6); b++) if (turns[i - b] == p) return b; return 7; }
-                    turns[i] = may.First(p => Since(p) == may.Max(Since));
+                    int at = r * crimes + i;
+                    int Since(int p) { for (int b = 1; b <= Math.Min(at, 8); b++) if (Rounds[(at - b) / crimes][(at - b) % crimes].who == p) return b; return 9; }
+                    string[] not = DailyText.Incidents[crime[i]].Not;
+                    List<int> may = dice.Shuffled(Enumerable.Range(0, people).Where(p => !not.Contains(DailyText.Cast[p].Key)));
+                    int who = may.OrderByDescending(p => Math.Min(Since(p), 5) + (lately[i].Contains(p) ? -20 : 0)).First();
+                    int nth = Rounds.Sum(t => t.Take(t == turns ? i : crimes).Count(x => x.who == who));
+                    turns[i] = (who, nth);
                 }
-                Rounds[round] = turns;
             }
-            return turns[number - start];
+            return Rounds[round][number % crimes];
         }
 
         /// <summary>All eight of his, in some order, before any of them comes round again.</summary>
-        private static string ExcuseFor(int number, DailyText.Person who)
+        private static string ExcuseFor(int number)
         {
-            int me = Array.IndexOf(DailyText.Cast, who), crimes = DailyText.Incidents.Length, round = Div(number, crimes), nth = 0;
-            Culprit(number);
-            for (int i = 0; i < number - round * crimes; i++) if (Rounds[round][i] == me) nth++;
-            int n = who.Excuses.Length;
-            List<int> pack = new Dice(31 * 1000003L + me).Shuffled(Enumerable.Range(0, n));
-            return who.Excuses[pack[((nth + round * 5) % n + n) % n]];
+            (int who, int nth) = Turn(number);
+            string[] his = DailyText.Cast[who].Excuses;
+            return his[new Dice(31 * 1000003L + who).Shuffled(Enumerable.Range(0, his.Length))[nth % his.Length]];
         }
 
         private static int Div(int a, int b) => a >= 0 ? a / b : -((-a + b - 1) / b);
@@ -161,8 +170,8 @@ namespace PerfectPuzzle.Runtime
             var dice = new Dice(c.Number * 7919L + 40507);
             c.What = DailyText.Special(day) ?? DailyText.Incidents[Dealt(c.Number, DailyText.Incidents.Length, 11)];
             bool first = c.Number == 1;
-            DailyText.Person culprit = first ? DailyText.Cast.First(p => p.Key == "freddie") : DailyText.Cast[Culprit(c.Number)];
-c.Excuse = first ? DailyText.FirstExcuse : ExcuseFor(c.Number, culprit);
+            DailyText.Person culprit = first ? DailyText.Cast.First(p => p.Key == "freddie") : DailyText.Cast[Turn(c.Number).who];
+c.Excuse = first ? DailyText.FirstExcuse : ExcuseFor(c.Number);
 
             bool fool = day.Month == 4 && day.Day == 1;
             DayOfWeek w = day.DayOfWeek;
