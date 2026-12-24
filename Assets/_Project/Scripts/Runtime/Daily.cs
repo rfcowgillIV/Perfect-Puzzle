@@ -94,8 +94,8 @@ namespace PerfectPuzzle.Runtime
         {
             if (_piece == null)
             {
-                var given = new HashSet<int>(Given);
-                _piece = Enumerable.Range(0, Across * Down).Where(i => !given.Contains(i)).OrderBy(i => Scatter(i)).ThenBy(i => i).ToArray();
+                var kept = new HashSet<int>(Given.Concat(Last));
+                _piece = Enumerable.Range(0, Across * Down).Where(i => !kept.Contains(i)).OrderBy(i => Scatter(i)).ThenBy(i => i).Concat(Last).ToArray();
             }
             return number >= 1 && number <= _piece.Length ? _piece[number - 1] : -1;
         }
@@ -108,6 +108,15 @@ namespace PerfectPuzzle.Runtime
                 return new[] { 0, 1, Across, right, right - 1, right + Across, foot, foot + 1, foot - Across, foot + right, foot + right - 1, foot + right - Across, foot + right - 2 };
             }
         }
+
+        /// <summary>
+        /// Who is standing on the path. Nobody finds that out until the last
+        /// two weeks of December, from the outside in, and what goes in on the
+        /// thirty-first is the piece in the middle.
+        /// </summary>
+        private static IEnumerable<int> Last =>
+            new[] { (12, 11), (16, 11), (13, 11), (15, 11), (14, 11), (16, 13), (12, 13), (16, 12), (12, 12), (15, 13), (13, 13), (14, 13), (15, 12), (13, 12), (14, 12) }
+                .Select(p => p.Item2 * Across + p.Item1);
 
         private static uint Scatter(int i)
         {

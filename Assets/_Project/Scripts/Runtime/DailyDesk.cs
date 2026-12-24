@@ -211,9 +211,9 @@ namespace PerfectPuzzle.Runtime
             int who = wrong[0];
             _n.Hints++;
             string why = _case.Why(who);
-            if (Order) { why = why.Substring(why.IndexOf(". ", StringComparison.Ordinal) + 2); Place(who); }
-            else _n.Marks[who] = 1;
-            _n.Said = "Professor Aha leans over. " + why;
+            int stop = why.IndexOf(". ", StringComparison.Ordinal);
+            if (Order) Place(who); else _n.Marks[who] = 1;
+            _n.Said = Order ? $"\"{why.Substring(stop + 2).TrimEnd('.')},\" says Professor Aha." : $"\"{why.Substring(0, stop)},\" says Professor Aha. \"{why.Substring(stop + 2)}\"";
             Draw();
         }
 
@@ -435,17 +435,20 @@ namespace PerfectPuzzle.Runtime
             int n = _case.Suspects.Length, across = tall && w < 1000f ? 2 : 3;
             if (n == 4) across = 2;
             int rows = (n + across - 1) / across;
+            // A tablet has room to spare, and is held further away.
+            bool roomy = !tall && foot - y > 700f;
+            story.fontSize = message.fontSize = roomy ? 29 : 25;
             float left = tall ? wide : Mathf.Round(wide * 0.60f), told = Tall(story, left);
             Set(story, x, y, left, told);
             float cy = y + told + Gap, say = 66f;
 
             float pageW = tall ? wide : wide - left - Gap, pageX = tall ? x : x + left + Gap;
-            int size = 27;
+            int size = roomy ? 32 : 27;
             float need;
             do { clues.fontSize = size--; need = Tall(clues, pageW - 64f) + 52f; } while (need > (tall ? h * 0.36f : foot - y) && size > 19);
 
             float space = foot - cy - say - Gap - (tall ? need + Gap : 0f);
-            float ch = Mathf.Clamp((space - Gap * (rows - 1)) / rows, 128f, _case.Kind == DailyCase.Kinds.Order ? 190f : 230f), cw = (left - Gap * (across - 1)) / across;
+            float ch = Mathf.Clamp((space - Gap * (rows - 1)) / rows, 128f, roomy ? 292f : _case.Kind == DailyCase.Kinds.Order ? 190f : 230f), cw = (left - Gap * (across - 1)) / across;
             for (int i = 0; i < n; i++) LayCard(cards[i], x + i % across * (cw + Gap), cy + i / across * (ch + Gap), cw, ch);
             float after = cy + rows * ch + (rows - 1) * Gap + Gap * 0.6f;
             Set(message, x, after, left, say);
@@ -458,25 +461,29 @@ namespace PerfectPuzzle.Runtime
         {
             Set(c.button, x, y, w, h);
             // Whole pixels, or the faces come out uneven.
-            float px = Mathf.Clamp(Mathf.Floor((h - 20f) / 40f * 2f) / 2f, 2.5f, 4.5f);
-            if (w < 330f) px = Mathf.Min(px, 3f);
-            float pw = 32f * px, ph = 40f * px, tx = 14f + pw * 0.86f + 12f;
+            float px = Mathf.Clamp(Mathf.Floor((h - 20f) / 40f * 2f) / 2f, 2.5f, 6f);
+            if (w < 420f) px = Mathf.Min(px, w < 300f ? 3f : 4f);
+            float pw = 32f * px, ph = 40f * px, tx = pw + 20f;
             Set(c.portrait, 8f, (h - ph) / 2f, pw, ph);
             Set(c.cross.transform, 8f, (h - ph) / 2f, pw, ph);
             float tw = w - tx - 12f;
+            // A long name in a narrow card goes on two lines. It was getting smaller instead.
             bool alone = c.words.text == "";
-            Set(c.who, tx, alone ? 0f : 12f, tw, alone ? h : 34f);
+            c.who.fontSize = h > 240f ? 30 : 26;
+            float named = Tall(c.who, tw);
             c.who.alignment = alone ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft;
-            int size = 24;
-            do c.words.fontSize = size--; while (Tall(c.words, tw) > h - 58f && size > 16);
-            Set(c.words, tx, 48f, tw, h - 56f);
+            int size = h > 240f ? 29 : 24;
+            do c.words.fontSize = size--; while (Tall(c.words, tw) > h - named - 22f && size > 16);
+            float block = named + 4f + Tall(c.words, tw), top = h > 240f ? (h - block) / 2f : 10f;
+            Set(c.who, tx, alone ? 0f : top, tw, alone ? h : named);
+            Set(c.words, tx, top + named + 4f, tw, h - top - named - 8f);
             Set(c.mark, w - 74f, 0f, 64f, h);
         }
 
         private void LayAnswer(float x, float y, float wide, float h, bool tall)
         {
             const float Gap = 22f;
-            int size = 28;
+            int size = !tall && h > 760f ? 32 : 28;
             if (tall)
             {
                 float ph = Mathf.Min(wide * 224f / 432f + 60f, h * 0.44f);
@@ -486,7 +493,7 @@ namespace PerfectPuzzle.Runtime
                 LayPicture(x, y + h - ph, wide, ph - 60f, false);
                 return;
             }
-            float left = Mathf.Round(wide * 0.47f), px = h > 760f ? 6f : 5f, tw = left - 32f * px - Gap;
+            float left = Mathf.Round(wide * (h > 760f ? 0.42f : 0.47f)), px = 5f, tw = left - 32f * px - Gap;
             do verdict.fontSize = size--; while (Tall(verdict, tw) > h - 20f && size > 19);
             float th = Tall(verdict, tw), top = y + Mathf.Max(0f, (h - Mathf.Max(th, 40f * px)) / 2f - 20f);
             Set(culprit, x, top - 14f, 32f * px, 40f * px);

@@ -64,6 +64,9 @@ namespace PerfectPuzzle.Runtime
             if (_jumped) return;
             _jumped = true;
 
+            // "?scene=title&day=12" is what the title says on the twelfth.
+            if (Application.absoluteURL.Contains("day=")) PretendFrom(Application.absoluteURL);
+
             string wanted = SceneFromUrl(Application.absoluteURL);
             if (wanted == null) return;
             if (SceneManager.GetActiveScene().name == wanted) return;

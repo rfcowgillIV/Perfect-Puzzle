@@ -564,7 +564,7 @@ namespace PerfectPuzzle.EditorTools
             RectTransform page = UiKit.MakePanel(scrim, "Page", new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(400f, 400f), new Color(0.95f, 0.91f, 0.80f));
             UiKit.AddFrame(page);
             desk.page = page.GetComponent<Image>();
-            desk.clues = Words(page, "Clues", 26, new Color(0.17f, 0.11f, 0.10f), TextAnchor.UpperLeft);
+            desk.clues = Words(page, "Clues", 26, new Color(0.09f, 0.05f, 0.05f), TextAnchor.UpperLeft);
 
             var paper = new Color(0.62f, 0.16f, 0.14f);
             desk.cards = Enumerable.Range(0, 6).Select(i =>
@@ -574,10 +574,6 @@ namespace PerfectPuzzle.EditorTools
                 var card = new DailyDesk.Card { button = b, face = b.GetComponent<Image>() };
                 card.portrait = Picture(b.transform, "Portrait", null, Vector2.zero, new Vector2(96f, 120f));
                 card.who = Words(b.transform, "Who", 25, HouseInk, TextAnchor.UpperLeft);
-                card.who.resizeTextForBestFit = true;
-                card.who.resizeTextMinSize = 16;
-                card.who.resizeTextMaxSize = 27;
-                card.who.verticalOverflow = VerticalWrapMode.Truncate;
                 card.words = Words(b.transform, "Words", 24, HouseInk, TextAnchor.UpperLeft);
                 card.mark = Words(b.transform, "Mark", 84, new Color(1f, 0.84f, 0.44f), TextAnchor.MiddleCenter, true);
                 Edge(card.mark);

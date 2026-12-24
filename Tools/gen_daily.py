@@ -46,7 +46,7 @@ def picture():
         y1=min(2*H,Y+i.height); part=a[Y:y1,X:X+i.width]; mm=al[:y1-Y]; part[mm]=p[:y1-Y][mm][:,:3]*np.array([.80,.82,1.0])+np.array([10,6,8])
     fx,fy=at(684,671); hole=np.zeros((2*H,2*W),np.uint8); x0,y0=at(656,588); x1,y1=at(712,676); hole[int(y0):int(y1),int(x0):int(x1)]=255
     a[:]=cv2.inpaint(np.clip(a,0,255).astype(np.uint8),hole,7,cv2.INPAINT_TELEA)       # he was there on his own
-    stand("cast_detective_3_0.png",fx-22,fy); stand("cast_partner_3_0.png",fx+56,fy); stand("cast_ollie_3_0.png",fx-100,fy+16); stand("cast_rufus_3_0.png",fx+136,fy+18)
+    stand("cast_detective_3_0.png",fx-22,fy); stand("cast_partner_3_0.png",fx+56,fy); stand("cast_ollie_3_0.png",fx-100,fy+16); stand("cast_rufus_3_0.png",fx+122,fy+18)
     a=np.clip(a,0,255).astype(np.uint8); Image.fromarray(a).resize((W,H),Image.BOX).save(ART/"Jigsaw/year.png"); return a
 
 def cut():
