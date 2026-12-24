@@ -313,7 +313,7 @@ namespace PerfectPuzzle.Runtime
         {
             Place.Eve => Woods.Been(Place.Woods) ? "" : "The gate's open.",
             Place.Woods => Woods.Has(Woods.Clue.Bark) ? "Over the bridge, and up through the trees." : "There's a fire going, over the bridge.",
-            Place.Ring => Woods.KeyFound ? "There's a light on in the tower." : "",
+            Place.Ring => Woods.KeyFound ? "There's a light on in the tower." : Woods.RuleSeen ? "" : "There's something written on the needle.",
             _ => Woods.Wound ? "" : ""
         };
     }

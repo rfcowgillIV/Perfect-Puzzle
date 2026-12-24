@@ -30,12 +30,13 @@ namespace PerfectPuzzle.Runtime
         public AudioClip[] bangs;
 
         private const float Turning = 10.5f;
+        private const float Night = 0.13f;   // how much of the moon is left, once it has gone in
 
         private float[] _speed;
         private float _wheel, _pace, _swing, _faceLight, _flash;
         private Color _faceColour, _flashColour;
         private int _said = -1;
-        private bool _going, _night;
+        private bool _going, _night, _showOff;
         private Material _pane;
         private float _paneLight = 1f, _nextRocket = float.MaxValue;
 
@@ -55,7 +56,7 @@ namespace PerfectPuzzle.Runtime
 
         private void Start()
         {
-            if (Woods.Wound) { Dim(0.34f); RealTime(); }
+            if (Woods.Wound) { Dim(Night); RealTime(); }
             else Point(9f);
         }
 
@@ -90,11 +91,11 @@ namespace PerfectPuzzle.Runtime
                 if (now.Second != _said) { _said = now.Second; AudioManager.Instance?.Play(tick); }
             }
 
-            if (Time.time >= _nextRocket) { Rocket(); _nextRocket = Time.time + UnityEngine.Random.Range(0.5f, 1.7f); }
+            if (Time.time >= _nextRocket) { Rocket(); _nextRocket = Time.time + UnityEngine.Random.Range(0.35f, 1.3f) * (_showOff ? 0.6f : 2.2f); }
 
-            _flash = Mathf.MoveTowards(_flash, 0f, Time.deltaTime * 1.5f);
+            _flash = Mathf.MoveTowards(_flash, 0f, Time.deltaTime * 1.1f);
             face.color = Color.Lerp(_faceColour, _flashColour, _flash);
-            face.intensity = _faceLight * (Mathf.Lerp(0.55f, 1f, _paneLight) + _flash * 0.7f);
+            face.intensity = _faceLight * (Mathf.Lerp(0.42f, 1f, _paneLight) + _flash * 1.5f);
         }
 
         private void Dim(float to)
@@ -131,15 +132,17 @@ namespace PerfectPuzzle.Runtime
         {
             StartCoroutine(MoonGoesIn());
             _nextRocket = Time.time + 1.1f;
+            _showOff = true;
             for (int i = 0; i < 12; i++) { AudioManager.Instance?.Play(bell); yield return new WaitForSeconds(1.45f); }
             yield return new WaitForSeconds(20f);
+            _showOff = false;
             RealTime();
         }
 
         private IEnumerator MoonGoesIn()
         {
-            for (float t = 0f; t < 1.4f; t += Time.deltaTime) { Dim(Mathf.Lerp(1f, 0.34f, t / 1.4f)); yield return null; }
-            Dim(0.34f);
+            for (float t = 0f; t < 1.4f; t += Time.deltaTime) { Dim(Mathf.Lerp(1f, Night, t / 1.4f)); yield return null; }
+            Dim(Night);
         }
 
         /// <summary>
@@ -148,20 +151,23 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         private void Rocket()
         {
-            Vector2 at = UnityEngine.Random.insideUnitCircle * across * 0.62f;
-            float room = across - at.magnitude, big = UnityEngine.Random.Range(0.55f, 0.95f);
+            Vector2 at = UnityEngine.Random.insideUnitCircle * across * 0.60f;
+            float big = UnityEngine.Random.Range(0.80f, 1.35f);
             Color c = Rockets[UnityEngine.Random.Range(0, Rockets.Length)], pale = Color.Lerp(c, Color.white, 0.55f);
-            int rays = 30;
-            for (int ring = 0; ring < 2; ring++)
+            int rays = 38;
+            for (int ring = 0; ring < 3; ring++)
                 for (int i = 0; i < rays; i++)
                 {
-                    float a = (i + 0.5f * ring + UnityEngine.Random.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / rays, life = UnityEngine.Random.Range(0.8f, 1.35f);
-                    float reach = Mathf.Min(big * (ring == 0 ? 1f : 0.58f) * UnityEngine.Random.Range(0.86f, 1.06f), room + 0.15f);
+                    float a = (i + 0.5f * ring + UnityEngine.Random.Range(-0.2f, 0.2f)) * Mathf.PI * 2f / rays, life = UnityEngine.Random.Range(0.9f, 1.6f);
+                    // As far as the rim on that side and no further. It is outside, and the wall isn't.
+                    var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    float along = Vector2.Dot(at, way), rim = -along + Mathf.Sqrt(Mathf.Max(0f, along * along - at.sqrMagnitude + across * across));
+                    float reach = Mathf.Min(big * (1f - 0.33f * ring) * UnityEngine.Random.Range(0.86f, 1.06f), rim);
                     var p = new ParticleSystem.EmitParams
                     {
                         position = middle + new Vector3(at.x, at.y, 0f),
-                        velocity = new Vector3(Mathf.Cos(a), Mathf.Sin(a) + 0.12f, 0f) * (reach * 1.9f / life),
-                        startLifetime = life, startSize = UnityEngine.Random.Range(0.035f, 0.065f), startColor = ring == 0 ? c : pale
+                        velocity = new Vector3(way.x, way.y + 0.05f, 0f) * (reach * 2.6f),      // the drag stops it there
+                        startLifetime = life, startSize = UnityEngine.Random.Range(0.055f, 0.10f), startColor = ring == 2 ? pale : c
                     };
                     sparks.Emit(p, 1);
                 }

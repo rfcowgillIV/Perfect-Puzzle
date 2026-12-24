@@ -34,11 +34,23 @@ namespace PerfectPuzzle.Runtime
         private Collider _body;            // the player's, which is not in his way
         private readonly List<Vector3> _route = new List<Vector3>();
         private Vector3? _post;             // where he has been asked to stand
+        private Vector3? _down;             // where he left the lantern
         private Action _there;
         private float _floorY, _step, _plan, _brightness, _side = 1f, _wait;
         private Vector3 _light;
         private bool _walking;
         private Vector3 _facing = Vector3.back;
+
+        /// <summary>
+        /// Puts the lantern down where he is standing, and leaves it there
+        /// until he next sets off with somebody.
+        /// </summary>
+        public void PutItDown()
+        {
+            if (_down != null) return;
+            Vector3 d = _player != null && _player.transform.position.x < transform.position.x ? Vector3.right : Vector3.left;
+            _down = transform.position + d * 0.52f + new Vector3(0f, -0.26f, -0.18f);
+        }
 
         public bool Posted => _post != null;
         public bool Walking => _walking;
@@ -65,7 +77,7 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>That's enough standing. Come along.</summary>
-        public void ComeAlong() { _post = null; _there = null; }
+        public void ComeAlong() { _post = null; _there = null; _down = null; }
 
         public void Put(Vector3 floor)
         {
@@ -176,6 +188,13 @@ namespace PerfectPuzzle.Runtime
             {
                 bool up = _post != null && !_walking;
                 lantern.localPosition = new Vector3(up ? 0.30f : _side * 0.36f, (up ? 0.22f : -0.04f) + swing, away && !up ? 0.05f : -0.06f);
+            }
+            if (_down is Vector3 spot)
+            {
+                lantern.position = spot;
+                halo.position = spot + new Vector3(0f, 0f, -0.05f);
+                glow.transform.position = spot + new Vector3(0f, 0.34f, -0.30f);
+                return;
             }
             if (halo != null) halo.localPosition = lantern.localPosition + new Vector3(0f, 0f, -0.05f);
             if (glow == null) return;

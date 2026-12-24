@@ -210,9 +210,7 @@ think_nothing1	freddie	Nothing here. I'll write that down. Nothing.	Nothing here
 think_nothing2	freddie	Air. Fresh-ish.	Air. Fresh-ish.
 think_floor1	freddie	That's the floor. I've been standing on it this whole time.	That's the floor. I've been standing on it this whole time.
 think_floor2	freddie	Floor again. Once you've seen it, it's everywhere.	Floor again. Once you've seen it, it's everywhere.
-freddie_w_youdjustfinished	freddie	"You'd just finished the last one," says Freddie. "You put it down, and you looked at me, and you said, have you got another one?\n\nAnd I looked up, and it was nine o'clock."	You'd just finished the last one. You put it down, and you looked at me, and you said, have you got another one?
-
-And I looked up, and it was nine o'clock.
+freddie_w_youdjustfinished	freddie	"You'd just finished the last one," says Freddie. "You put it down, and you looked at me, and you said, have you got another one?\n\nAnd I looked up, and it was nine o'clock."	You'd just finished the last one. You put it down, and you looked at me, and you said, have you got another one? And I looked up, and it was nine o'clock.
 freddie_w_couldbeanybodys	freddie	There's a bit of thread caught on a nail. In the dark you'd have said it was black.\n\nFreddie brings the lantern over, and it's purple.\n\nHe looks at it for slightly too long. "Could be anybody's," he says.	Could be anybody's.
 freddie_w_ahawellthat	freddie	A small brass cog, lying in the snow all by itself.\n\n"Aha," says Freddie. "Well. That settles it. Dial."\n\nHe's never that quick.	Aha! Well. That settles it. Dial.
 freddie_w_itsnearenough	freddie	"It's near enough," says Freddie.	It's near enough.

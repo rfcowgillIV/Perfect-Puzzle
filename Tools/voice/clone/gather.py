@@ -132,7 +132,7 @@ for m in LIT.finditer(late):
     if m[1] or '"' not in t or m.start() > done: continue
     say = re.sub(r',$', '.', re.sub(r',(?= [A-Z])(?! I\b| Freddie| Dial| Brandon)', '.', spoken(t))); who = 'dial' if his < m.start() else 'freddie'
     if m.start() > his and 'says Freddie' in t: who = 'freddie'
-    key = f"{who}_w_{''.join(re.sub('[^a-z ]', '', say.lower()).split()[:3])}"[:28]
+    say = re.sub(r'\s+', ' ', say); key = f"{who}_w_{''.join(re.sub('[^a-z ]', '', say.lower()).split()[:3])}"[:28]
     while key in used: key += 'b'
     used.add(key); rows.append((key, who, t.replace('\n', '\\n'), say))
 

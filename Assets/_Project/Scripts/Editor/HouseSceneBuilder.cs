@@ -120,7 +120,8 @@ namespace PerfectPuzzle.EditorTools
             AudioKit.Build(h.Music, h.Place == Place.Home || h.Place == Place.Library ? "music_title" : "music_case");
             BuildRoom(root.transform, style);
             BuildLighting(root.transform, style);
-            if (h.Place == Place.Garden || House.IsLate(h.Place) && h.Place != Place.Clock) MansionBuilder.Snow(root.transform, new Vector3(5f, 9f, 6f), new Vector3(26f, 18f, 0.1f));
+            if (h.Place == Place.Garden || House.IsLate(h.Place) && h.Place != Place.Clock)
+                MansionBuilder.Snow(root.transform, new Vector3(5f, 9f, h.Place == Place.Garden ? 6f : 8.5f), new Vector3(26f, h.Place == Place.Garden ? 18f : 15f, 0.1f));
             else BuildDust(root.transform);
             BuildCollision(root.transform);
 

@@ -34,6 +34,9 @@ namespace PerfectPuzzle.EditorTools
             Transform furniture = root.transform.Find("Room");
             if (place == Place.Ring)
             {
+                // All twelve of them, all of the time. It is a clock face, and it wants looking at like one.
+                room.follow.minXZ = new Vector2(4.8f, -6.7f);
+                room.follow.maxXZ = new Vector2(5.2f, -6.3f);
                 chapter.marks = WoodsText.Wanted.Select(h => furniture.Find($"Mark_{(h == 0 ? 12 : h)}")?.gameObject).ToArray();
                 chapter.needleDoor = furniture.Find("door_needle");
                 if (chapter.marks.Any(m => m == null) || chapter.needleDoor == null) Debug.LogError("Woods: the ring has a stone missing.");
@@ -132,7 +135,7 @@ namespace PerfectPuzzle.EditorTools
             ParticleSystem.MainModule main = ps.main;
             main.startLifetime = 1f;
             main.startSpeed = 0f;
-            main.maxParticles = 600;
+            main.maxParticles = 1200;
             main.gravityModifier = 0.035f;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             ParticleSystem.EmissionModule emission = ps.emission;
@@ -158,7 +161,7 @@ namespace PerfectPuzzle.EditorTools
         private static ChoicePanel Choices(GameObject root, Transform canvas, PlayerController player, Font font, Color warm)
         {
             RectTransform panel = UiKit.MakePanel(canvas, "Choices", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                                                  new Vector2(0f, -40f), new Vector2(680f, 520f), new Color(0.10f, 0.07f, 0.07f, 0.95f));
+                                                  new Vector2(0f, -130f), new Vector2(680f, 520f), new Color(0.10f, 0.07f, 0.07f, 0.95f));
             panel.pivot = new Vector2(0.5f, 0.5f);
             UiKit.AddFrame(panel);
             panel.gameObject.AddComponent<FitToCanvas>();

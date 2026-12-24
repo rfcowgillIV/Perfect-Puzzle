@@ -240,7 +240,7 @@ namespace PerfectPuzzle.Runtime
         private void Accuse() => choices.Ask(WoodsText.WhoAsked, WoodsText.Suspects, n =>
         {
             Debug.Log($"Woods: he says it was {WoodsText.Suspects[n]}.");
-            if (n == 3) { Freddie(WoodsText.ItWasYou, null, Prove); return; }
+            if (n == 3) { StartCoroutine(ComeCloser()); Freddie(WoodsText.ItWasYou, null, Prove); return; }
             if (n == 2) foreach (Dog d in room.dogs) d.WellDone();
             Freddie(n == 0 ? WoodsText.NotDial : n == 1 ? WoodsText.NotMadame : WoodsText.NotTheDogs, "Hm", Accuse);
         });
@@ -250,7 +250,26 @@ namespace PerfectPuzzle.Runtime
         {
             var can = WoodsText.Proof.Where(p => p.clue == null || Woods.Has(p.clue.Value)).ToArray();
             choices.Ask(WoodsText.HowAsked, can.Select(p => p.say).ToArray(), n =>
-                Freddie(can[n].then, null, () => Freddie(WoodsText.Confession, WoodsText.Together, () => StartCoroutine(TwelveOClock()))));
+                Freddie(can[n].then, null, () =>
+                {
+                    freddie.PutItDown();
+                    Freddie(WoodsText.Confession, WoodsText.Together, () => StartCoroutine(TwelveOClock()));
+                }));
+        }
+
+        private Vector3 _camAt;
+        private Quaternion _camTurned;
+        private Coroutine _gliding;
+
+        /// <summary>Near enough to see his face, with the clock still over his shoulder.</summary>
+        private IEnumerator ComeCloser()
+        {
+            Transform cam = room.follow.transform;
+            room.follow.enabled = false;
+            _camAt = cam.position;
+            _camTurned = cam.rotation;
+            _gliding = StartCoroutine(Glide(cam, new Vector3(5.9f, 4.9f, -3.6f), Quaternion.Euler(22f, 0f, 0f), 2.6f));
+            yield break;
         }
 
         private IEnumerator TwelveOClock()
@@ -267,10 +286,8 @@ namespace PerfectPuzzle.Runtime
 
             // Up a little, and closer, so that the whole of it is in the picture.
             Transform cam = room.follow.transform;
-            room.follow.enabled = false;
-            Vector3 from = cam.position, to = new Vector3(5f, 4.5f, -4.6f);
-            Quaternion was = cam.rotation, look = Quaternion.Euler(12f, 0f, 0f);
-            StartCoroutine(Glide(cam, from, to, was, look, 3.2f));
+            if (_gliding != null) StopCoroutine(_gliding);
+            StartCoroutine(Glide(cam, new Vector3(5f, 4.5f, -4.6f), Quaternion.Euler(12f, 0f, 0f), 3.2f));
 
             for (int i = 0; i < 4; i++) { midnight.Turn(); yield return new WaitForSeconds(i == 1 ? 1.5f : 1.0f); }
             yield return midnight.Go(() =>
@@ -285,7 +302,7 @@ namespace PerfectPuzzle.Runtime
             room.player.LookUp();
             Freddie(WoodsText.AtMidnight, null, () =>
             {
-                StartCoroutine(Afterwards(cam, to, from, look, was));
+                StartCoroutine(Afterwards(cam));
             });
         }
 
@@ -297,11 +314,11 @@ namespace PerfectPuzzle.Runtime
             else room.hud.Refresh();
         }
 
-        private IEnumerator Afterwards(Transform cam, Vector3 from, Vector3 to, Quaternion was, Quaternion look)
+        private IEnumerator Afterwards(Transform cam)
         {
             room.player.enabled = false;
             yield return new WaitForSeconds(3.5f);
-            yield return Glide(cam, from, to, was, look, 2.6f);
+            yield return Glide(cam, _camAt, _camTurned, 2.6f);
             room.follow.enabled = true;
             room.player.enabled = true;
             freddie.ComeAlong();
@@ -309,8 +326,10 @@ namespace PerfectPuzzle.Runtime
             Quiet(false);
         }
 
-        private static IEnumerator Glide(Transform what, Vector3 from, Vector3 to, Quaternion was, Quaternion look, float seconds)
+        private static IEnumerator Glide(Transform what, Vector3 to, Quaternion look, float seconds)
         {
+            Vector3 from = what.position;
+            Quaternion was = what.rotation;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / seconds);

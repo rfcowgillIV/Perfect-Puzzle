@@ -59,6 +59,8 @@ namespace PerfectPuzzle.Runtime
             // room: the prompt appears when you are ALREADY beside him, which
             // is no use to somebody wondering where to go.
             label.text = !busy && instead != null ? instead : near != null ? near.Prompt : (busy ? string.Empty : fallback);
+            // Somebody who is always there is not news. If there is anything else to say, say that.
+            if (near != null && near.tagsAlong && instead == null && !string.IsNullOrEmpty(fallback)) label.text = fallback;
             KeepClearOfTheMenu();
         }
 
