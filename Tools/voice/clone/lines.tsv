@@ -176,7 +176,7 @@ think_workshop_trough	freddie	Water, for hot metal. It's not a bath. I asked.	Wa
 think_workshop_longbench	freddie	A workbench. It's a bench, and it works.	A workbench. It's a bench, and it works.
 think_workshop_stool_a	freddie	A stool. Nobody's on it. So I can rule out sitting.	A stool. Nobody's on it. So I can rule out sitting.
 think_workshop_partsshelf	freddie	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.
-think_workshop_coalbin	freddie	Coal. If you've been bad this year, that's your Christmas sorted.	Coal. If you've been bad this year, that's your Christmas sorted.
+think_workshop_coalbin	freddie	It's coal. If you've been bad this year, that's your Christmas sorted.	It's coal. If you've been bad this year, that's your Christmas sorted.
 think_workshop_crates_right	freddie	A crate. I've stopped being surprised.	A crate. I've stopped being surprised.
 think_workshop_barrel	freddie	A barrel. It's round. I've got nothing to add. It's a very good barrel.	A barrel. It's round. I've got nothing to add. It's a very good barrel.
 think_workshop_safe	freddie	A safe. It's locked. So it works.	A safe. It's locked. So it works.
@@ -194,7 +194,7 @@ think_lecture_desk_a	freddie	A school desk. My knees remember this.	A school des
 think_lecture_desk_c	freddie	A desk with nobody at it. Easiest class I've ever taught.	A desk with nobody at it. Easiest class I've ever taught.
 think_lecture_tallwindow	freddie	Snow. Falling down. It never falls up. Somebody should look into that.	Snow. Falling down. It never falls up. Somebody should look into that.
 think_lecture_shelves_back	freddie	Books. I'd read one, but I'm working. That's my excuse at home as well.	Books. I'd read one, but I'm working. That's my excuse at home as well.
-think_lecture_shelves_left	freddie	Still books.	Still books.
+think_lecture_shelves_left	freddie	It's still books.	It's still books.
 think_lecture_shelves_right	freddie	Books about books. It has to stop somewhere.	Books about books. It has to stop somewhere.
 think_lecture_sidetable	freddie	A small table, hiding in the corner at a party. I know how it feels.	A small table, hiding in the corner at a party. I know how it feels.
 think_lecture_wall_back	freddie	Blue wall. It's a wall, and it's blue. I'm on fire today.	Blue wall. It's a wall, and it's blue. I'm on fire today.

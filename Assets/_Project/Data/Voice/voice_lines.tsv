@@ -136,6 +136,19 @@ dial_x03	made	"Cold, then hot, then loud," says Dial. "The trough, the forge, th
 aha_x01	made	"...Huh," says Professor Aha.\n\nIt's the best thing he says.
 aha_x03	made	"You're searching the room," says Professor Aha. "Everybody does. What did you bring INTO the room?"
 aha_x04	made	"Aha! Yes! I would," says Professor Aha, with one finger in the air, "pet the DOG!"\n\nThe finger stays up. The rest of him goes away and thinks.\n\n"Hmm. Yes, yes. The BROWN one!"
+freddie_x01	made	"What bookcase?" says Freddie, who is standing with his back to it.
+freddie_x02	made	"Well, go on, then," says Freddie, and pulls out your chair.
+freddie_x03	made	He counts them. Then he counts them again, the way you do when you already know.\n\n"Six," he says. "That's all the ones that are hidden."
+freddie_x04	made	He has had one hand in his coat pocket since you came downstairs.\n\nHe takes it out.\n\n"I kept the last one. You had to come back for it. That was sort of the whole idea."
+freddie_x05	made	"One in every room," says Freddie. "I've left you a note wherever I was being clever. And everyone's here, if you get stuck. I said there'd be breakfast."
+freddie_x06	made	"Take the dogs. They watched me hide most of them, and they have no discretion at all."\n\nHe thinks about it.\n\n"You know every case I went off on was in this house, don't you? You never once looked up."
+freddie_x07	made	"I'm not helping," says Freddie. "I'm supervising."
+freddie_x08	made	"Warmer," says Freddie.\n\nThen he admits he only meant the fire.
+freddie_x09	made	"There are doors now," says Freddie. "There were always doors. You've just got to walk at them."
+freddie_x10	made	"Merry Christmas," says Freddie.
+freddie_x11	made	"They've been good all morning," says Freddie, meaning the dogs. "The garden door's open. It's through the greenhouse."
+freddie_x12	made	"It took ages," says Freddie. "The shelves alone."\n\nHe nods at the tree. There is an envelope on it, with your name on.
+freddie_x13	made	"That's the last one," he says. "I promise."\n\nHe is a terrible liar. There'll be another one.
 gola_x05	made	"We DID it!" says Gola, who did not do any of it, and is crying.
 captain_x04	made	"At ease," says the Captain, to a mince pie.
 clue_x04	made	"We've known since October," says Clue.
@@ -143,7 +156,16 @@ cluette_x03	made	"It's in the notebook," says Clue-ette, and finds the page. "Oc
 madame_x05	made	"A whole month, darling, and I didn't breathe a word," says Madame Misdirection. "It's the most honest lying I've ever done."
 dial_x04	made	"Was that hard enough?" says Dial.\n\nIt is the first time you've ever heard him ask.
 aha_x05	made	"The trick with a last piece," says Professor Aha, "is that it was never really about the piece."\n\nHe looks at the two of you, and discovers something in his eye.
+freddie_x14	made, built as it runs	"One already?" says Freddie, and looks at the clock, and tries not to look pleased.
+freddie_x15	made, built as it runs	"Two already?" says Freddie, and looks at the clock, and tries not to look pleased.
+freddie_x16	made, built as it runs	"Three already?" says Freddie, and looks at the clock, and tries not to look pleased.
+freddie_x17	made, built as it runs	"Four already?" says Freddie, and looks at the clock, and tries not to look pleased.
+freddie_x18	made, built as it runs	"Five already?" says Freddie, and looks at the clock, and tries not to look pleased.
+freddie_g1	made	"I did say that was the last one," says Freddie. "This isn't one. This is just the garden."
+freddie_g2	made	"Rufus brings it back," says Freddie. "Ollie takes it somewhere better, and you have to go and admire it."
+freddie_g3	made	"Stay out here a bit," says Freddie. "It's not that cold."\n\nIt is that cold. You stay.
 dial_x05	made	You ring the anvil. It rings.\n\n"Too soon," says Dial, without turning round. "Start with the easy one."
+freddie_g0	made	"You asked if I had another one," says Freddie.\n\nHe is standing by the fire looking at the ceiling, the way people do when they have hidden something.
 aha_x06	made	"Not the Porter," says Aha. "Look at what you planted."
 aha_x07	made	"The Bursar is already out, by your own evidence."
 aha_x08	made	"Your own clues clear the Fellow. Read them again."
@@ -151,8 +173,31 @@ aha_x09	made	"The Cook? You ruled her out yourself, twice over."
 aha_x10	made	"The Verger. Yes. Nothing in your puzzle touches him at all - which is exactly the trouble with him."
 aha_x11	made	"The Student is in the same position as the Verger: entirely unaccounted for."
 aha_x12	made	"Three. Good. Show me when you are ready."
+aha_x13	made	"Plant three of them."
 brandon_x02,brandon_06,n_end_5	made, built as it runs	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.
 brandon_x01	made	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.
+wait_gola_1	made, built as it runs	One more! There's one more thing in here you haven't looked at! Go on!
+wait_gola_2	made, built as it runs	Two things you haven't looked at yet! You can't score from the changing room!
+wait_gola_3	made, built as it runs	Three things you haven't looked at yet! You can't score from the changing room!
+wait_captain_1	made, built as it runs	One thing left, lad. Look lively.
+wait_captain_2	made, built as it runs	Two things not looked at, lad. An inspection means all of it.
+wait_captain_3	made, built as it runs	Three things not looked at, lad. An inspection means all of it.
+wait_captain_4	made, built as it runs	Four things not looked at, lad. An inspection means all of it.
+wait_cluette_1	made, built as it runs	You've missed one. I'm not going to say which. But it's bothering me.
+wait_cluette_2	made, built as it runs	Two things you haven't looked at. I've been keeping a list.
+wait_cluette_3	made, built as it runs	Three things you haven't looked at. I've been keeping a list.
+wait_cluette_4	made, built as it runs	Four things you haven't looked at. I've been keeping a list.
+wait_madame_1	made, built as it runs	One more, darling. You walked right past it.
+wait_madame_2	made, built as it runs	Two things you haven't looked at, darling, and you come to me?
+wait_madame_3	made, built as it runs	Three things you haven't looked at, darling, and you come to me?
+wait_madame_4	made, built as it runs	Four things you haven't looked at, darling, and you come to me?
+wait_madame_5	made, built as it runs	Five things you haven't looked at, darling, and you come to me?
+wait_dial_1	made, built as it runs	One left. You'll want it.
+wait_dial_2	made, built as it runs	Two left to look at. Read the dial before you turn it.
+wait_dial_3	made, built as it runs	Three left to look at. Read the dial before you turn it.
+wait_dial_4	made, built as it runs	Four left to look at. Read the dial before you turn it.
+wait_dial_5	made, built as it runs	Five left to look at. Read the dial before you turn it.
+wait_dial_6	made, built as it runs	Six left to look at. Read the dial before you turn it.
 think_study_desk	made	A desk. Flat on top. Drawers down the side. I'm calling it. Desk.
 think_study_desk2	made	Still a desk. Good. I'd have looked silly.
 think_study_chair	made	A chair. I can tell by how much I want to sit in it.
@@ -230,6 +275,7 @@ think_backstage_displaycase	made	A glass case. You can see right through it. Lik
 think_backstage_trunk	made	A trunk. No elephant.
 think_backstage_ladder	made	A ladder. It goes up. It also goes down. Two for one.
 think_backstage_bills	made	Posters, for shows I've missed. By about a hundred years.
+think_backstage_latchframe	made	That's the back of the stage. You can tell, because it's behind the front.
 think_backstage_ghostlight	made	A lamp on a stick, in the middle of the floor. They call it a ghost light. I'm not asking.
 think_backstage_rope_kit	made	It's a rope. It's curled up, and it isn't moving. It's a rope. I've decided it's a rope.
 think_backstage_wall_back	made	Bricks. One on top of the other. Somebody had a plan.
@@ -245,7 +291,37 @@ think_workshop_trough	made	Water, for hot metal. It's not a bath. I asked.
 think_workshop_longbench	made	A workbench. It's a bench, and it works.
 think_workshop_stool_a	made	A stool. Nobody's on it. So I can rule out sitting.
 think_workshop_partsshelf	made	Shelves, with things on. If there weren't things on, it'd be a ladder for the lazy.
-think_workshop_coalbin	made	Coal. If you've been bad this year, that's your Christmas sorted.
+think_workshop_coalbin	made	It's coal. If you've been bad this year, that's your Christmas sorted.
 think_workshop_crates_right	made	A crate. I've stopped being surprised.
 think_workshop_barrel	made	A barrel. It's round. I've got nothing to add. It's a very good barrel.
 think_workshop_safe	made	A safe. It's locked. So it works.
+think_workshop_pegboard	made	Tools, on hooks. I know what one of those does. It's the hammer. It hammers.
+think_workshop_highwindow	made	A window, up high. Good for light. Bad for nosy people. Hello.
+think_workshop_hang_kit	made	A lamp. It gives off light. Somebody should be told about this.
+think_workshop_wall_back	made	A brick wall. I've hit a few of those this week.
+think_lecture_blackboards	made	A puzzle piece, a line going up, and a question mark. Yep. That's the whole job.
+think_lecture_globe	made	It's the world. I've found it. Case closed.
+think_lecture_bust	made	That's a head. The rest of him's running late.
+think_lecture_bust2	made	He hasn't blinked. I've checked. I've got all day, pal.
+think_lecture_orrery	made	The planets. On sticks. They're a lot closer together than I was told.
+think_lecture_lectern	made	A book, a candle, and nobody reading. So that's either a ghost, or lunch.
+think_lecture_desk_a	made	A school desk. My knees remember this.
+think_lecture_desk_c	made	A desk with nobody at it. Easiest class I've ever taught.
+think_lecture_tallwindow	made	Snow. Falling down. It never falls up. Somebody should look into that.
+think_lecture_shelves_back	made	Books. I'd read one, but I'm working. That's my excuse at home as well.
+think_lecture_shelves_left	made	It's still books.
+think_lecture_shelves_right	made	Books about books. It has to stop somewhere.
+think_lecture_sidetable	made	A small table, hiding in the corner at a party. I know how it feels.
+think_lecture_wall_back	made	Blue wall. It's a wall, and it's blue. I'm on fire today.
+think_again1	made	Yep. Still there.
+think_again2	made	I've thought about that one already. I stand by it.
+think_again3	made	Same thing. Same place. Good. Consistent.
+think_again4	made	I don't get paid by the thought.
+think_again5	made	It hasn't changed. Neither have I.
+think_again6	made	I'm starting to think it's looking at me.
+think_got1	made	Got that one. It's in the notebook.
+think_got2	made	That's a clue. I've already clued it.
+think_nothing1	made	Nothing here. I'll write that down. Nothing.
+think_nothing2	made	Air. Fresh-ish.
+think_floor1	made	That's the floor. I've been standing on it this whole time.
+think_floor2	made	Floor again. Once you've seen it, it's everywhere.
