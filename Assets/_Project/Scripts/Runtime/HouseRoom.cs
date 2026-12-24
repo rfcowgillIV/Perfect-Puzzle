@@ -157,7 +157,7 @@ namespace PerfectPuzzle.Runtime
             if (w.to == House.Place.Library && !House.BookcaseOpen) return;
             if (w.to == House.Place.Garden && !House.LetterRead) return;
             if (!NewYear.DoorIsThere(place, w.to)) return;
-            NpcController n = Stand($"way_{w.to}", "Go to", Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
+            NpcController n = Stand($"way_{w.to}", "Go to", place == House.Place.Woods && w.to == House.Place.Eve ? "the garden" : Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
             n.reach = 0.95f;
             _doors[n] = w;
         }
