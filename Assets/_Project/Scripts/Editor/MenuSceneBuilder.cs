@@ -116,10 +116,28 @@ namespace PerfectPuzzle.EditorTools
             menu.mansion = mansion;
             Credits(canvas.transform, words.transform, menu, font);
 
+            // Before the first word, for whoever needs the words to be bigger.
+            Button ease = UiKit.MakeButton(words.transform, "ComfortButton", font, out Text easeLabel);
+            easeLabel.text = "Comfort";
+            easeLabel.alignment = TextAnchor.MiddleCenter;
+            var easeAt = ease.GetComponent<RectTransform>();
+            easeAt.anchorMin = easeAt.anchorMax = easeAt.pivot = Vector2.one;
+            easeAt.anchoredPosition = new Vector2(-190f, -24f);
+            easeAt.sizeDelta = new Vector2(150f, 60f);
+            menu.comfort = UiKit.MakeComfortPanel(canvas.transform, ease, font);
+
+            menu.todayButton = UiKit.MakeButton(lines, "TodayButton", font, out Text todayLabel);
+            todayLabel.alignment = TextAnchor.MiddleCenter;
+            todayLabel.fontSize = 26;
+            Centre(menu.todayButton.GetComponent<RectTransform>(), new Vector2(0f, -368f), new Vector2(780f, 78f));
+            menu.todayButton.GetComponent<Image>().color = new Color(0.62f, 0.44f, 0.16f);
+
             Text footer = UiKit.MakeText(lines, "Footer",
                 "Tap where to go, and tap a person or a clue.  WASD and E work too.",
                 font, 19, FontStyle.Normal, Ink);
             Centre(footer.rectTransform, new Vector2(0f, -450f), new Vector2(900f, 40f));
+
+            menu.footer = footer.gameObject;
 
             // White letters over a lit window need an edge of their own.
             foreach (Text t in new[] { title, tagline, footer })
@@ -145,7 +163,7 @@ namespace PerfectPuzzle.EditorTools
         // and half were made from the recordings, and both are him.
         private const string WhoMadeIt =
             "<color=#F0BD4A>Idea, direction and testing</color>\nFreddie\n\n" +
-            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read the first sixty lines,\nand the rest were made from those recordings.\n\n" +
+            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read sixty-one of the lines,\nand the rest were made from those recordings.\n\n" +
             "<color=#F0BD4A>Code, rooms and pictures</color>\nClaude\n\n" +
             "<color=#F0BD4A>Music</color>\nChatGPT, and two tunes by Claude\n\n" +
             "<color=#F0BD4A>Ollie and Rufus</color>\nThemselves. Their barks are by Mewsel, GH0STY_XD\nand craigsmith, from freesound.org\n\n" +
@@ -176,11 +194,17 @@ namespace PerfectPuzzle.EditorTools
             Button close = UiKit.MakeButton(g, "Close", font, out Text closeLabel);
             closeLabel.text = "Back";
             closeLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(close.GetComponent<RectTransform>(), new Vector2(0f, -426f), new Vector2(300f, 70f));
+            Centre(close.GetComponent<RectTransform>(), new Vector2(215f, -426f), new Vector2(230f, 70f));
+
+            Button made = UiKit.MakeButton(g, "HowItWasMade", font, out Text madeLabel);
+            madeLabel.text = "See how it was made";
+            madeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(made.GetComponent<RectTransform>(), new Vector2(-125f, -426f), new Vector2(400f, 70f));
 
             menu.creditsButton = open;
             menu.credits = scrim.gameObject;
             menu.creditsClose = close;
+            menu.howItWasMade = made;
         }
 
         [MenuItem("Perfect Puzzle/Build Epilogue Scene")]

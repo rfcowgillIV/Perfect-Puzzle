@@ -175,6 +175,15 @@ namespace PerfectPuzzle.Runtime
 
         public void GetUp() => _kneeling = null;
 
+        /// <summary>At something above him, while somebody else is doing the moving.</summary>
+        public void LookUp() => Look(Facing.Up);
+        public void Look(Facing way)
+        {
+            CurrentFacing = way;
+            Sprite[] set = FramesFor(way);
+            if (set != null && set.Length > 0) spriteRenderer.sprite = set[0];
+        }
+
         private void StrokeOnce()
         {
             _kneelTime += Time.deltaTime;
@@ -470,7 +479,8 @@ namespace PerfectPuzzle.Runtime
             NpcController npc = NpcNear(point, ray);
             if (npc != null)
             {
-                if (FloorDistanceSquared(npc.transform.position) <= Reach(npc) * Reach(npc))
+                float near = Mathf.Max(Reach(npc), npc.tapReach);
+                if (FloorDistanceSquared(npc.transform.position) <= near * near)
                 {
                     Speak(npc);
                     return;
@@ -642,6 +652,9 @@ namespace PerfectPuzzle.Runtime
 
         private static Vector2 ReadMoveInput()
         {
+            Vector2 pad = Pad.Walk;
+            if (pad.sqrMagnitude > 0.0001f) return pad;
+
             Keyboard k = Keyboard.current;
             if (k == null) return Vector2.zero;
 
@@ -750,7 +763,7 @@ namespace PerfectPuzzle.Runtime
                 if (d > own * own) continue;
 
                 float away = Mathf.Sqrt(d);
-                float score = npc.isPet ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
+                float score = npc.isPet || npc.tagsAlong ? away + 2f : npc.isThing ? (away < 1.15f ? away : away + 2.2f) : away - 0.5f;
                 if (score >= bestScore) continue;
 
                 bestScore = score;
@@ -803,13 +816,13 @@ namespace PerfectPuzzle.Runtime
         private void HandleExamine()
         {
             Keyboard k = Keyboard.current;
-            bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
+            bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) || Pad.Act;
             if (!pressed || (PressTaken != null && PressTaken())) return;
 
             if (NearestClue == null && NearestNpc == null)
             {
                 // Space also hurries a line along, and that is all it is for then.
-                if (k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
+                if (Pad.Act || k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
                 return;
             }
 

@@ -36,8 +36,14 @@ namespace PerfectPuzzle.Runtime
         public bool isThing;
         [HideInInspector] public Vector3 seenAt;
 
+        [Tooltip("He comes along. Companion moves him, and he never gets between the player and anything else.")]
+        public bool tagsAlong;
+
         [Tooltip("How close is close enough. Zero means as close as for anybody.")]
         public float reach;
+
+        [Tooltip("How far off a tap still does it without walking over there first.")]
+        public float tapReach;
 
         [Header("Voice")]
         [Tooltip("The blip played as this character's lines type out.")]
@@ -81,7 +87,7 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
-            if (isPet || isThing) return;   // Dog has him, or there is nobody there
+            if (isPet || isThing || tagsAlong) return;   // Dog has him, or there is nobody there
 
             Bob();
             FacePlayer();

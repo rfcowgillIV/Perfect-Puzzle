@@ -46,14 +46,55 @@ namespace PerfectPuzzle.Runtime
             if (panel == null || panel.activeSelf == on) return;
             panel.SetActive(on);
             if (player != null) player.enabled = !on;
-            if (!on) return;
+            if (!on) { if (_carried != null) Drop(); return; }
             panel.transform.SetAsLastSibling();
+            PadFocus.First = loose[0];
             _laidOutFor = Vector2.zero;
             LateUpdate();
         }
 
         /// <summary>Put down for now, unless it has just been finished, when it closes by itself.</summary>
         public void Leave() { if (!_done) Show(false); }
+
+        // ------------------------------------------------------------ with a stick instead of a finger
+
+        private JigsawPiece _carried;
+        private float _liftedAt;
+
+        public void Carry(JigsawPiece p)
+        {
+            _carried = p;
+            _liftedAt = Time.unscaledTime;
+            PadFocus.Carrying = true;
+            p.Lift();
+            AudioManager.Click();
+        }
+
+        private void Update()
+        {
+            if (_carried == null) return;
+            if (!Pad.Used) { Drop(); return; }        // he has gone back to using his finger
+
+            // Quick across the table, and slower over the place it goes, which is where he is trying to stop.
+            Vector2 at = _carried.Rect.anchoredPosition;
+            float away = (at - HomeOf(_carried.column, _carried.row)).magnitude / Cell;
+            at += Pad.Lean * (Cell * Mathf.Lerp(1.5f, 4.2f, (away - 0.3f) / 1.2f) * Time.unscaledDeltaTime);
+            Vector2 half = ((RectTransform)panel.transform).rect.size / 2f / board.localScale.x, off = board.anchoredPosition / board.localScale.x;
+            at.x = Mathf.Clamp(at.x, -half.x - off.x, half.x - off.x);
+            at.y = Mathf.Clamp(at.y, -half.y - off.y, half.y - off.y);
+            _carried.Rect.anchoredPosition = at;
+            if (Pad.Press && Time.unscaledTime - _liftedAt > 0.18f) Drop();
+        }
+
+        private void Drop()
+        {
+            JigsawPiece p = _carried;
+            _carried = null;
+            PadFocus.Carrying = false;
+            p.Rect.localScale = Vector3.one;
+            Debug.Log($"Jigsaw: put {p.name} down at {p.Rect.anchoredPosition.x:0},{p.Rect.anchoredPosition.y:0}.");
+            Dropped(p, 0.62f);                        // a stick is not as good at stopping as a finger is
+        }
 
         public static Vector2 HomeOf(int column, int row) =>
             new Vector2((column - (Across - 1) / 2f) * Cell, ((Down - 1) / 2f - row) * Cell);
@@ -106,10 +147,10 @@ namespace PerfectPuzzle.Runtime
             _dealt = true;
         }
 
-        public void Dropped(JigsawPiece p)
+        public void Dropped(JigsawPiece p, float near = 0.42f)
         {
             Vector2 home = HomeOf(p.column, p.row);
-            if ((p.Rect.anchoredPosition - home).magnitude > Cell * 0.42f) return;
+            if ((p.Rect.anchoredPosition - home).magnitude > Cell * near) return;
 
             p.Fix(home);
             AudioManager.Swap();

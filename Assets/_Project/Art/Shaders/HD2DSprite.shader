@@ -36,6 +36,10 @@ Shader "PerfectPuzzle/HD2D Sprite"
         // reads badly in true darkness - the silhouette vanishes.
         _MinLight ("Minimum Light", Range(0,1)) = 0.18
 
+        // The most light it will take. Only for somebody carrying a lantern a
+        // foot from his own face; everybody else is nowhere near it.
+        _Cap ("Maximum Light", Float) = 100
+
         [HideInInspector] _Surface ("__surface", Float) = 0.0
     }
 
@@ -83,6 +87,7 @@ Shader "PerfectPuzzle/HD2D Sprite"
                 half   _Cutoff;
                 half   _NormalLean;
                 half   _MinLight;
+                half   _Cap;
             CBUFFER_END
 
             TEXTURE2D(_MainTex);
@@ -166,7 +171,7 @@ Shader "PerfectPuzzle/HD2D Sprite"
 
                 // Ambient, plus a floor so nothing becomes an unreadable hole.
                 half3 ambient = SampleSH(IN.normalWS);
-                lighting = max(lighting + ambient, _MinLight.xxx);
+                lighting = min(max(lighting + ambient, _MinLight.xxx), _Cap.xxx);
 
                 half3 rgb = tex.rgb * lighting;
                 rgb = MixFog(rgb, IN.fogCoord);
@@ -202,6 +207,7 @@ Shader "PerfectPuzzle/HD2D Sprite"
                 half   _Cutoff;
                 half   _NormalLean;
                 half   _MinLight;
+                half   _Cap;
             CBUFFER_END
 
             TEXTURE2D(_MainTex);
@@ -268,6 +274,7 @@ Shader "PerfectPuzzle/HD2D Sprite"
                 half   _Cutoff;
                 half   _NormalLean;
                 half   _MinLight;
+                half   _Cap;
             CBUFFER_END
 
             TEXTURE2D(_MainTex);

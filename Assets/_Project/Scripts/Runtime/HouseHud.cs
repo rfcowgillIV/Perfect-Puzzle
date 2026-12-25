@@ -67,6 +67,9 @@ namespace PerfectPuzzle.Runtime
 
         public void Refresh()
         {
+            if (House.IsLate(_here)) { if (noteButton != null) noteButton.gameObject.SetActive(Woods.Knows); return; }
+            // Somebody who only came to see the pictures has nothing to count, and no business with the plan.
+            if (piecesButton != null) piecesButton.gameObject.SetActive(_here != House.Place.Gallery || House.LetterRead);
             for (int i = 0; i < pieces.Length; i++) pieces[i].color = House.Has((House.Place)i) ? Color.white : Missing;
             if (noteButton != null)
                 noteButton.gameObject.SetActive(House.HasRead(_here) && !House.Has(_here) && HouseText.NoteFor(_here) != null);
@@ -74,6 +77,9 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>The one that has just been found, so it can be seen to land.</summary>
         public void Pop(House.Place p) { _popped = (int)p; _pop = 1f; Refresh(); }
+
+        /// <summary>The same big letters, for something other than the name of a room.</summary>
+        public void Name(string words) { if (roomName != null) { roomName.text = words; _nameLeft = 3.2f; } }
 
         public void Announce(string words) { if (banner != null) { banner.text = words; _bannerLeft = 9f; } }
 
@@ -85,7 +91,7 @@ namespace PerfectPuzzle.Runtime
                 foreach (PlanRoom r in rooms)
                 {
                     bool library = r.place == House.Place.Library, been = House.HasBeenIn(r.place), here = r.place == _here;
-                    r.button.gameObject.SetActive(library ? House.BookcaseOpen : r.place != House.Place.Garden || House.LetterRead);
+                    r.button.gameObject.SetActive(library ? House.BookcaseOpen : r.place != House.Place.Garden && r.place != House.Place.Gallery || House.LetterRead);
                     r.button.interactable = been && !here;
                     r.title.text = been || here ? House.NameOf(r.place) : "";
                     r.note.text = been || here ? "" : "?";
@@ -102,6 +108,11 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            // Frozen half way through fading, it showed through the pause screen, right behind the word "Paused".
+            bool going = Time.timeScale > 0f;
+            if (roomName != null) roomName.enabled = going;
+            if (banner != null) banner.enabled = going;
+
             if (roomName != null && _nameLeft > 0f)
             {
                 _nameLeft -= Time.deltaTime;

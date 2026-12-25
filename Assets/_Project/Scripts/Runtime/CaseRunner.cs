@@ -227,6 +227,7 @@ namespace PerfectPuzzle.Runtime
         private void Update()
         {
             if (SkipRequested()) CompleteTyping();
+            if (Pad.Ask && hintButton != null && hintButton.gameObject.activeInHierarchy && hintButton.interactable) hintButton.onClick.Invoke();
 
             if (_solved || _dialogueOpen) return;
 
@@ -430,9 +431,9 @@ namespace PerfectPuzzle.Runtime
         private static bool SkipRequested()
         {
             Keyboard k = Keyboard.current;
-            return k != null && (k.eKey.wasPressedThisFrame ||
+            return Pad.Act || (k != null && (k.eKey.wasPressedThisFrame ||
                                  k.spaceKey.wasPressedThisFrame ||
-                                 k.enterKey.wasPressedThisFrame);
+                                 k.enterKey.wasPressedThisFrame));
         }
 
         private void CompleteTyping()

@@ -6,8 +6,8 @@ The house on Christmas morning: every room in the game, joined up.
                      |                       |
     downstairs   hall -------- home -------- study
                    |             |
-              greenhouse      library (behind the bookcase)
-                   |
+              greenhouse      library ---- gallery (how it was made)
+                   |      (behind the bookcase)
                 garden (once everything has been found)
 
 Nothing here redraws a room. Each one is the room its own script makes, with
@@ -22,6 +22,7 @@ They live in their own folders, so nothing a case uses is touched.
 import math, random, sys
 from pathlib import Path
 import numpy as np
+from PIL import Image
 import case_kit as C
 import gen_case_rooms as Rooms
 import gen_home_kit as H
@@ -160,7 +161,7 @@ def snowman(g, occ=False, snow="fleece"):
     g.box("scarlet", 0, 1.60, -.04, .66, .13, .6, occ=occ); g.box("scarlet", .22, 1.22, -.34, .14, .42, .06, occ=occ); [g.box("iron", sx*.12, 1.98, -.27, .07, .07, .03, occ=occ) for sx in (-1, 1)]; g.box("terra", 0, 1.86, -.36, .07, .07, .24, occ=occ); [g.box("iron", 0, y, -.33, .07, .07, .03, occ=occ) for y in (1.22, 1.42)]
     g.box("wood_dark", 0, 2.16, 0, .74, .05, .6, occ=occ); g.box("wood_dark", 0, 2.20, 0, .46, .22, .42, occ=occ); [g.box("wood_dark", sx*.72, 1.28, 0, .62, .05, .05, occ=occ) for sx in (-1, 1)]
 
-def garden():
+def garden(night=False):
     """
     Out of the door by the potting shed. The only room without a roof, so it is
     also the only one with something further off than the back wall: a phone held
@@ -179,7 +180,7 @@ def garden():
     def ground(name, x0, x1, z0, z1, cut):
         g = Group(name); W = TEX["snowfield"]["w"]/PPU; g.quad("snowfield", [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], (0, 1, 0), [(x0/W, z0/W), (x1/W, z0/W), (x1/W, z1/W), (x0/W, z1/W)], cut)
     ground("floor_kit", -6, 16, -6, 9, .34); ground("far_kit", -44, 54, 9, 70, 4); ground("side_kit", -44, -6, -6, 9, 4); ground("side2_kit", 16, 54, -6, 9, 4)
-    s = Group("sky_kit"); s.quad("morning", [(-60, -2, 70), (70, -2, 70), (70, 30, 70), (-60, 30, 70)], (0, 0, -1), [(0, 0), (3, 0), (3, 1), (0, 1)])
+    s = Group("sky_kit"); s.quad("night" if night else "morning", [(-60, -2, 70), (70, -2, 70), (70, 30, 70), (-60, 30, 70)], (0, 0, -1), [(0, 0), (3, 0), (3, 1), (0, 1)])
 
     def fir(name, x, z, s_, solid=False):
         g = Group(name, x, z); g.box("wood_dark", 0, 0, 0, .18*s_, .5*s_, .18*s_, grain="y", occ=False)
@@ -199,10 +200,16 @@ def garden():
     # the fence, and a gate in it that nobody has got round to opening
     g = Group("Fence", 5, 7.42)
     for x in np.arange(-5.5, 5.51, 1.1): g.box("iron", x, 0, 0, .09, 1.02, .09, grain="y"); g.box("snow", x, 1.02, 0, .13, .06, .13, occ=False)
-    for y in (.22, .82): g.box("iron", 0, y, 0, 11, .05, .04, occ=False)
-    for x in np.arange(-5.3, 5.4, .22): g.box("iron", x, .10, 0, .03, .82, .03, grain="y", occ=False)
+    for y in (.22, .82):
+        if night: [g.box("iron", sx*3.12, y, 0, 4.76, .05, .04, occ=False) for sx in (-1, 1)]
+        else: g.box("iron", 0, y, 0, 11, .05, .04, occ=False)
+    for x in np.arange(-5.3, 5.4, .22):
+        if not (night and abs(x) < .74): g.box("iron", x, .10, 0, .03, .82, .03, grain="y", occ=False)
+    if night:                                                                  # and a gate that somebody has
+        for z in np.arange(.06, .74, .20): g.box("iron", -.70, .06, z, .035, .90, .035, grain="y", occ=False)
+        for y in (.14, .84): g.box("iron", -.70, y, .37, .05, .05, .70, occ=False)
     for sx in (-1, 1): g.box("blocks", sx*.90, 0, 0, .34, 1.30, .34, grain="y"); g.box("snow", sx*.90, 1.30, 0, .40, .10, .40, occ=False)
-    H.garland(Group("fence_garland_kit", 0, 7.34), .2, 3.9, .94, 0, .10, 3, 5, .13); H.garland(Group("fence_garland2_kit", 0, 7.34), 6.1, 9.9, .94, 0, .10, 3, 5, .13); gw = Group("Gate_wreath", 5, 7.34); art(gw, "wreath_bow", 0, .42, 0, .8)
+    H.garland(Group("fence_garland_kit", 0, 7.34), .2, 3.9, .94, 0, .10, 3, 5, .13); H.garland(Group("fence_garland2_kit", 0, 7.34), 6.1, 9.9, .94, 0, .10, 3, 5, .13); gw = Group("Gate_wreath", 5-.9*night, 7.34-.12*night); art(gw, "wreath_bow", 0, .42+.24*night, 0, .8-.25*night)
 
     # the greenhouse, from outside
     g = Group("wall_left", -.5, 1.5, 3); L, SILL, Hh = 12, .92, 3.4; g.box("blocks_pale", 0, 0, .12, L, SILL-.08, .24, cut=.35); g.box("snow", 0, SILL-.08, .06, L, .07, .36, cut=.5, occ=False); bays = 6; bw = L/bays
@@ -307,7 +314,21 @@ def home():
     g.box("walnut", 0, h, -.05, w+.22, .11, .10, occ=False); DOORS.append(("library", 4.12, 7.44, 0))
     g = Group("garland_kit", 0, 7.26); H.garland(g, 5.7, 7.6, 3.40, .02, .14, 1, 5, .15); H.garland(g, .5, 3.0, 3.46, -.06, .16, 2, 5, .15)
     presents("Gifts_hearth", 7.42, 5.35, [(-.06, .05, .34, .24, .30, "wrap_red", "cream", 0), (.28, -.05, .24, .30, .24, "wrap_green", "gold", 0)], (.10, 0, .66, .36))
+    desk(1.85, 6.98)
     return L, P
+def desk(x, z):
+    """Under the window from the first of January. Until then the game leaves it out, so it throws no shadow on the room."""
+    g = Group("Desk", x, z); b = lambda t, *a, **k: g.box(t, *a, occ=False, **k); w, d, h = 1.36, .52, .74
+    b("walnut", 0, h-.05, 0, w, .055, d)
+    for s in (-1, 1):
+        b("walnut", s*(w/2-.21), .04, .02, .36, h-.09, d-.08, grain="y")
+        for k in range(3): b("oak", s*(w/2-.21), .09+k*.205, -d/2+.045, .30, .17, .03); b("gold", s*(w/2-.21), .165+k*.205, -d/2+.02, .06, .025, .03)
+    b("wood_dark", 0, h-.17, .02, w-.80, .10, d-.10)
+    b("green", -.02, h+.005, -.03, .60, .008, .34)                                                                                       # a blotter
+    b("gold", .50, h, .08, .15, .025, .13); b("gold", .50, h+.02, .10, .025, .26, .025); b("green", .50, h+.26, .05, .30, .09, .15); b("bulb", .50, h+.245, .05, .25, .018, .11)
+    b("cream", -.50, h, .10, .19, .20, .04); b("scarlet", -.50, h+.155, .078, .19, .055, .012); b("wood_dark", -.50, h+.06, .078, .07, .07, .010)      # the calendar, on a one
+    b("wood_dark", .22, h, .15, .06, .06, .06); b("cream", .23, h+.05, .15, .012, .13, .012)                                                # a pen, standing up
+    g.solid(0, 0, w, d)
 def library():
     L = H.library(); L["exposure"] = .36; L["bloom"] = 1.5                     # it was lit for a camera further off, and nobody walked about in it
     for l in L["lamps"]:
@@ -324,10 +345,61 @@ def library():
         if k == 0: c.box("iron", -.06, .28, 0, .06, .12, .06, grain="xk", occ=False); c.box("scarlet", .06, .28, 0, .10, .10, .16, grain="xk", occ=False); c.box("bulb", -.13, .14, 0, .02, .05, .05, grain="xk", occ=False)
         else: c.box(("wrap_red", "wrap_kraft", "wrap_green")[k-1], 0, .06+h, 0, .13, .09, .11, grain="xk", occ=False)
     g = Group("mat_kit", 5, -.10); g.box("scarlet", 0, 0, 0, 1.5, .03, .62, occ=False); g.box("cream", 0, .012, 0, 1.30, .022, .46, occ=False); DOORS.append(("home", 5.0, -.45, 2))
-    return L, []
+    return L, [door("gallery", "way_gallery", 10.42, 1.95, 1, dress=False)]
+
+# ---------------------------------------------------------------- the gallery
+CRIMSON = ramp("2a0a12", "46101c", "661826", "862432", "a43a42", "c25a58"); PIX = 48, 30, 144, 90         # one little picture, and the sheet of nine
+HUNG = [(3, -.5, 3.95), (3, -.5, 5.85)]+[(0, 1.30+1.85*k, 7.5) for k in range(5)]+[(1, 10.5, 5.85), (1, 10.5, 3.95)]        # clockwise from the door, the way you would go round. GalleryText.Pictures is in the same order
+def gallery():
+    """
+    A long red room with nine pictures in it, each of them half of what a thing
+    was and half of what it is. The tenth frame has nothing in it yet.
+    """
+    C.shell("parquet", "damask", "panelling", "walnut", 1.10, "walnut")
+    def hang(k, turn, x, z, w=1.5, h=.9375, y=1.62):
+        g = Group(f"Picture_{k}", x, z, turn); f = .11
+        for sx in (-1, 1): g.box("gold", sx*(w/2+f/2), y-f, -.07, f, h+2*f, .14, grain="y", occ=False)
+        for yy in (y-f, y+h): g.box("gold", 0, yy, -.07, w, f, .14, occ=False)
+        for sx in (-1, 1):                                                     # a bit more of it at the corners
+            for yy in (y-f, y+h): g.box("brass", sx*(w/2+f/2), yy-.015, -.09, f+.05, f+.03, .16, occ=False)
+        if k < 9:
+            c, r = k % 3, k//3; u0, u1, v0, v1 = c/3, (c+1)/3, 1-(r+1)/3, 1-r/3
+            g.quad("pictures", [(-w/2, y, -.05), (w/2, y, -.05), (w/2, y+h, -.05), (-w/2, y+h, -.05)], (0, 0, -1), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        else: g.box("wood_dark", 0, y, -.02, w, h, .03, occ=False)
+        g.box("brass", 0, y+h+.27, -.13, .05, .05, .26, occ=False); g.box("brass", 0, y+h+.25, -.27, .74, .09, .10, occ=False)       # its own light, leaning over it
+        if k < 9: g.box("glow", 0, y+h+.225, -.27, .62, .025, .06, occ=False)
+        g.box("brass", 0, y-f-.20, -.02, .42, .12, .03, occ=False); g.box("wood_dark", 0, y-f-.165, -.04, .30, .012, .012, occ=False); g.box("wood_dark", 0, y-f-.135, -.04, .22, .012, .012, occ=False)      # and a little plate, too small to read
+    for k, (turn, x, z) in enumerate(HUNG): hang(k, turn, x, z)
+    hang(9, 1, 10.5, 2.05)
+    P = [door("library", "way_library", -.42, 1.95, 3, dress=False)]
+    g = Group("runner_kit", 5, 3.05); w, d = 7.2, 3.7; g.quad("runner", [(-w/2, .012, -d/2), (w/2, .012, -d/2), (w/2, .012, d/2), (-w/2, .012, d/2)], (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)], .25)
+    # Somewhere to sit and look at them, all the way round.
+    g = Group("Settee", 5, 3.35); T = "green"
+    g.box("walnut", 0, 0, 0, 2.30, .10, 1.24); g.box(T, 0, .10, 0, 2.36, .30, 1.30, cut=.4); g.box(T, 0, .40, 0, 1.30, .46, .50); g.box("walnut", 0, .86, 0, 1.34, .05, .54, occ=False); g.box("gold", 0, .10, 0, 2.38, .035, 1.32, occ=False)
+    for sx in (-1, 1): g.box("gold", sx*.66, .40, 0, .04, .44, .52, occ=False)
+    for k in range(-2, 3): g.box("gold", k*.44, .24, -.655, .035, .035, .012, occ=False)                                                      # buttons
+    art(g, "fern", 0, .90, -.02, 1.05); g.box("brass", 0, .90, .0, .34, .16, .30, occ=False); g.solid(0, 0, 2.30, 1.24)
+    # Brass posts and a rope, close in under the pictures. He can see over it.
+    g = Group("Rope", 0, 6.90); xs = [.80, 2.225, 4.075, 5.925, 7.775, 9.20]
+    for x in xs: g.box("brass", x, 0, 0, .22, .04, .22, occ=False); g.box("brass", x, .04, 0, .05, .66, .05, grain="y", occ=False); g.box("brass", x, .70, 0, .10, .08, .10, occ=False)
+    for xa, xb in zip(xs, xs[1:]):
+        n = 12
+        for k in range(n): t = (k+.5)/n; g.box("scarlet", xa+(xb-xa)*t, .66-.20*4*t*(1-t), 0, (xb-xa)/n+.01, .05, .05, occ=False)
+    g.solid(5, 0, 8.6, .16)
+    for name, x, z in (("Fern_l", .22, 6.92), ("Fern_r", 9.78, 6.92)): g = Group(name, x, z); g.box("walnut", 0, 0, 0, .34, .52, .34, grain="y"); g.box("walnut", 0, .52, 0, .42, .05, .42); art(g, "fern", 0, .56, 0, 1.15); g.solid(0, 0, .40, .40)
+    # The visitors' book, by the way out.
+    g = Group("Book", 1.10, .62); g.box("walnut", 0, 0, 0, .44, .06, .36); g.box("walnut", 0, .06, 0, .10, .74, .10, grain="y"); g.box("walnut", 0, .80, 0, .66, .06, .48); g.box("wine", 0, .86, 0, .54, .03, .38, occ=False); g.box("cream", 0, .885, 0, .50, .02, .34, occ=False); g.box("wood_dark", 0, .900, 0, .012, .010, .34, occ=False)
+    for k in range(2): g.box("wood_dark", -.13, .902, .08-.09*k, .16, .006, .012, occ=False)
+    g.box("scarlet", .05, .900, -.20, .03, .010, .10, occ=False); g.solid(0, 0, .52, .38)
+    # Daylight, from a skylight nobody can see from down here.
+    lit = [pool([x-.95, 1.12, 7.44, x+.95, 1.12, 7.44, x+.34, 2.78, 7.44, x-.34, 2.78, 7.44], .10, 1, 1, (1, .78, .46)) for t, x, z in HUNG if t == 0]
+    return look([.34, .30, .36], [.25, .21, .24], [.20, .14, .12], [.05, .035, .05], 16, 42, [1, .90, .76], .85, [56, -18, 0], [
+        lamp("Skylight", 5.0, 3.7, 3.1, (1, .92, .80), 4.6, 8.5, True), lamp("Wall_L", 2.2, 2.9, 6.1, (1, .80, .52), 2.6, 4.2), lamp("Wall_M", 5.0, 2.9, 6.1, (1, .80, .52), 2.4, 4.2), lamp("Wall_R", 7.8, 2.9, 6.1, (1, .80, .52), 2.6, 4.2),
+        lamp("Side_L", .9, 2.8, 4.9, (1, .80, .52), 2.8, 4.2), lamp("Side_R", 9.1, 2.8, 4.9, (1, .80, .52), 2.8, 4.2), lamp("Empty", 9.3, 2.4, 1.8, (1, .82, .56), 1.4, 3.2), lamp("Front", 5.0, 2.2, -.2, (1, .88, .72), 3.0, 6.5)], .75,
+        bg=(.05, .035, .045), exposure=.42, saturation=8, bloom=1.4, threshold=.80, vignette=.28, shadow_tint=(.50, .46, .54), light_tint=(.55, .50, .44), shafts=[shaft(4.0, 6.0, 4.2, 3.1, 6.9, 2.2, .10, (1, .92, .76), 4.6)]), P
 
 WALLS = ((0, -.5), (0, 10.5), (2, 7.5), (1, 0.0))
-SETS = dict(HouseCases=dict(hall=hall, greenhouse=greenhouse, backstage=backstage, lecture=lecture, workshop=workshop, garden=garden), HouseStudy=dict(study=study), HouseHome=dict(home=home, library=library))
+SETS = dict(HouseCases=dict(hall=hall, greenhouse=greenhouse, backstage=backstage, lecture=lecture, workshop=workshop, garden=garden), HouseStudy=dict(study=study), HouseHome=dict(home=home, library=library), HouseGallery=dict(gallery=gallery))
 
 def festive(own):
     """Whatever this set of surfaces is missing that a garland is made of."""
@@ -348,10 +420,22 @@ def festive(own):
     if "morning" not in TEX: C.windows()
     ways(); tex("atlas", K.ATLAS, cutout=K.ATLAS_A)
 
+def runner():
+    """Dark green, with a gold line round it, so the red has something to be red against."""
+    H_, W = 118, 230; yy, xx = np.mgrid[0:H_, 0:W]; n = noise(H_, W, 4, 4, 611); e = np.minimum.reduce([yy, xx, H_-1-yy, W-1-xx]); a = paint(.38+(n-.5)*.24, K.GREEN, .4)
+    def put(mask, pal, v): a[mask] = paint(v+(n-.5)*.2, pal, .4)[mask]
+    put((e >= 4) & (e < 15), CRIMSON, .52); put((e == 4) | (e == 14), K.GOLD, .55); along = np.where(np.minimum(yy, H_-1-yy) <= np.minimum(xx, W-1-xx), xx, yy); q = np.abs(((along+5) % 14)-7)+np.abs(e-9); put((e > 5) & (e < 14) & (q <= 3), K.GOLD, .60); put((e > 5) & (e < 14) & (q <= 1), K.GREEN, .5)
+    put((e > 20) & ((xx//1+yy//1) % 16 == 0) & (((xx-yy) % 16) < 16) & (n > .30), K.GREEN, .66); put((e > 20) & ((xx-yy) % 16 == 0) & (n > .30), K.GREEN, .66); put((e == 19), K.GOLD, .42)
+    f = (xx < 3) | (xx > W-4); put(f, K.CREAM, .45); a[f & (yy % 3 == 0)] = K.WINE[0]; tex("runner", a, noise(H_, W, 2, 2, 612)*.5, strength=.7)
+
 def surfaces(own):
     K.OUT = ART/own; K.OUT.mkdir(parents=True, exist_ok=True); TEX.clear(); K.R.seed(7)
     if own == "HouseCases": C.everything()
-    elif own == "HouseHome": H.everything()
+    elif own == "HouseHome": H.everything(); way("way_gallery", CRIMSON, K.WALNUT, (255, 214, 150))
+    elif own == "HouseGallery":
+        K.new_atlas(256); C.parquet("parquet", K.OAK, 9); K.wood("walnut", K.WALNUT, 21, .34, .74); K.wood("oak", K.OAK, 23, .40, .80); K.wood("wood_dark", K.WALNUT, 25, .10, .34); K.panelling(); K.stonework(); K.wallpaper("damask", CRIMSON)
+        for nm, pal, sd in (("wine", K.WINE, 31), ("green", K.GREEN, 32), ("navy", K.NAVY, 33), ("gold", K.GOLD, 34)): K.cloth(nm, pal, sd)
+        K.atlas(); K.solids(); runner(); tex("pictures", np.asarray(Image.open(ART.parent/"Gallery/thumbs.png").convert("RGB")), emit=.42)
     else:
         # The study's own list, from the bottom of its script, in the order it is there.
         K.new_atlas(256); K.floorboards(); K.wood("walnut", K.WALNUT, 21, .34, .74); K.wood("oak", K.OAK, 23, .40, .80); K.wood("wood_dark", K.WALNUT, 25, .10, .34)
@@ -368,7 +452,7 @@ if __name__ == "__main__":
         for name, make in rooms.items():
             if want and name not in want: continue
             C.begin(); DOORS.clear(); K.R.seed(7); L, P = make()
-            if name not in ("greenhouse", "backstage", "home", "library", "garden"): L = morning(L)
+            if name not in ("greenhouse", "backstage", "home", "library", "garden", "gallery"): L = morning(L)
             L["pools"] = list(L["pools"])+P; K.bake(name, WALLS if name not in ("greenhouse", "garden") else ((1, 0.0),), look=L)
             ways_out[name] = [dict(to=a, x=x, z=z, turn=t) for a, x, z, t in DOORS]
     for k, v in ways_out.items(): print(k, v)

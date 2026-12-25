@@ -21,10 +21,18 @@ namespace PerfectPuzzle.Runtime
         [Tooltip("\"Have you got another one?\" On the last card always, and on the title once the ending has been seen.")]
         public Button anotherOneButton;
 
+        [Tooltip("Today's, for somebody who has the desk already and has only come for that.")]
+        public Button todayButton;
+        public GameObject footer;
+
         [Header("Who made it")]
         public Button creditsButton;
         public GameObject credits;
         public Button creditsClose;
+        public Button howItWasMade;
+
+        [Header("Comfort")]
+        public ComfortPanel comfort;
 
         /// <summary>Set when the title has a house to open first.</summary>
         public MansionTitle mansion;
@@ -61,6 +69,25 @@ namespace PerfectPuzzle.Runtime
             }
         }
 
+        /// <summary>The one he has come for goes on top, and the other two make room for it.</summary>
+        private void Today(bool title)
+        {
+            if (todayButton == null) return;
+            bool on = title && Daily.Open;
+            todayButton.gameObject.SetActive(on);
+            if (!on) return;
+
+            todayButton.GetComponentInChildren<Text>().text = Daily.Solved(Daily.Today) ? "The desk" : $"Today's case: No. {Daily.Today}";
+            todayButton.onClick.AddListener(() => { AudioManager.Click(); GameFlow.GoToDesk(); });
+            if (footer != null) footer.SetActive(false);
+            foreach (Button b in new[] { startGameButton, anotherOneButton })
+            {
+                var rt = (RectTransform)b.transform;
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -452f);
+                rt.sizeDelta = new Vector2(rt.sizeDelta.x, 60f);
+            }
+        }
+
         /// <summary>The title goes away behind them. Two sets of words in one place is neither.</summary>
         private void Credits(bool on)
         {
@@ -68,6 +95,25 @@ namespace PerfectPuzzle.Runtime
             credits.transform.SetAsLastSibling();
             creditsButton.transform.parent.gameObject.SetActive(!on);
         }
+
+        private void Update()
+        {
+            // B is the way out of either page. And the line at the foot of the
+            // title is about whatever he is actually holding.
+            if (Pad.Back)
+            {
+                if (comfort != null && comfort.Open) comfort.Show(false);
+                else if (credits != null && credits.activeSelf) Credits(false);
+            }
+            if (footer == null) return;
+            _footer ??= footer.GetComponent<Text>();
+            _said ??= _footer.text;
+            string says = Pad.Used ? Pad.Words("Left stick to walk.  {A} to look, to talk and to choose.") : _said;
+            if (_footer.text != says) _footer.text = says;
+        }
+
+        private Text _footer;
+        private string _said;
 
         private void Start()
         {
@@ -77,9 +123,11 @@ namespace PerfectPuzzle.Runtime
             {
                 credits.SetActive(false);
                 if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); Credits(true); });
+                if (howItWasMade != null) howItWasMade.onClick.AddListener(() => { AudioManager.Click(); GameFlow.GoToGallery(); });
                 if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); Credits(false); });
             }
             SecondButton(title);
+            Today(title);
 
             if (startGameButton != null)
                 startGameButton.onClick.AddListener(() =>

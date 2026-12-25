@@ -193,9 +193,24 @@ namespace PerfectPuzzle.Runtime
                 // the selection is legible even where the colour shift is not.
                 bool held = i == _selected;
                 tileButtons[i].image.color = held ? Brighten(swatch) : swatch;
+                tileLabels[i].color = InkOn(held ? Brighten(swatch) : swatch);
                 tileLabels[i].text = held ? $"[ {item} ]" : item;
                 tileLabels[i].fontStyle = held ? FontStyle.Bold : FontStyle.Normal;
             }
+        }
+
+        private static readonly Color DarkInk = new Color(0.08f, 0.06f, 0.10f), LightInk = new Color(0.98f, 0.96f, 0.92f);
+
+        /// <summary>
+        /// Whichever ink shows up better on it. The name is all there is to go
+        /// by for somebody who can't tell the red one from the green one, and
+        /// on the yellow it was pale on pale.
+        /// </summary>
+        private static Color InkOn(Color c)
+        {
+            float Linear(float v) => v <= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+            float light = 0.2126f * Linear(c.r) + 0.7152f * Linear(c.g) + 0.0722f * Linear(c.b);
+            return (light + 0.05f) / 0.053f > 1.0f / (light + 0.05f) ? DarkInk : LightInk;
         }
 
         private static Color Brighten(Color c) =>

@@ -1,0 +1,5 @@
+using System;using System.Collections.Generic;using System.IO;using System.Linq;using System.Text.Json;using PerfectPuzzle.Runtime;
+class Program{static void Main(string[] a){var from=DateTime.Parse(a[0]);int days=int.Parse(a[1]);var l=new List<object>();var sw=System.Diagnostics.Stopwatch.StartNew();double worst=0;
+ for(int i=0;i<days;i++){double t=sw.Elapsed.TotalMilliseconds;var c=DailyCase.For(from.AddDays(i));if(i>5)worst=Math.Max(worst,sw.Elapsed.TotalMilliseconds-t);
+  l.Add(new{date=c.Date.ToString("yyyy-MM-dd"),number=c.Number,kind=c.Kind.ToString(),title=c.Title,opening=c.What.Opening,before=c.What.Before,after=c.What.After,closing=c.What.Closing,setting=c.Setting,rule=c.Rule,question=c.Question,excuse=c.Excuse,answer=c.Answer,suspects=c.Suspects.Select(s=>new{key=s.Who.Key,name=s.Who.Name,start=s.Who.Start,facts=s.Facts,says=s.Says}),clues=c.Clues,why=c.Suspects.Select((_,k)=>k==c.Answer?"":c.Why(k))});}
+ File.WriteAllText(a[2],JsonSerializer.Serialize(l,new JsonSerializerOptions{Encoder=System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping}));Console.WriteLine($"{days} days in {sw.ElapsedMilliseconds} ms, slowest {worst:0.0} ms");}}

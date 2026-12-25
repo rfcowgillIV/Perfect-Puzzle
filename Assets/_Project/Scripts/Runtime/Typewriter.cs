@@ -65,10 +65,11 @@ namespace PerfectPuzzle.Runtime
             float spoken = VoicePlayer.Speak(string.IsNullOrEmpty(voiceKey) ? _full : voiceKey);
             if (spoken <= 0f) VoicePlayer.Silence();
 
-            if (!isActiveAndEnabled)
+            if (!isActiveAndEnabled || Comfort.WholeLines)
             {
                 // Cannot run a coroutine on a disabled object, and a line that
-                // never appears is worse than one that appears all at once.
+                // never appears is worse than one that appears all at once. And
+                // some people would sooner have it all at once anyway.
                 target.text = _full;
                 return;
             }

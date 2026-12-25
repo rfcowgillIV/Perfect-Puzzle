@@ -35,6 +35,7 @@ namespace PerfectPuzzle.Runtime
             public bool Holds;                  // the piece is here
             public int Step;                    // or this is one of the workshop's three
             public string Verb = "Look at";
+            public float TapReach;              // can be done from over here
         }
 
         private static Thing T(string key, string name, float x, float z, float y, string look, bool holds = false,
@@ -48,7 +49,7 @@ namespace PerfectPuzzle.Runtime
         public static IReadOnlyList<Thing> ThingsIn(Place p) => p switch
         {
             Place.Home => Home, Place.Hall => Hall, Place.Greenhouse => Greenhouse, Place.Study => Study,
-            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, Place.Garden => Garden, _ => Library
+            Place.Backstage => Backstage, Place.Lecture => Lecture, Place.Workshop => Workshop, Place.Garden => Garden, Place.Library => Library, Place.Gallery => Gallery, _ => WoodsText.ThingsIn(p)
         };
 
         private static readonly Thing[] Home =
@@ -73,6 +74,7 @@ namespace PerfectPuzzle.Runtime
               "Two bowls, both empty. Two witnesses, both prepared to swear they have never been fed in their lives."),
             T("boots", "the boots", 1.0f, 0.75f, 0.3f,
               "Freddie's boots, still wet. He has been up for hours."),
+            T("desk", "the desk", 1.85f, 6.45f, 0.95f, "Somebody has left the lamp on."),      // not until January: see Daily
         };
 
         private static readonly Thing[] Hall =
@@ -172,7 +174,25 @@ namespace PerfectPuzzle.Runtime
             T("train", "the train", 6.6f, 2.8f, 0.2f, "It has been going round under the tree since four this morning, and nobody has been able to bring themselves to turn it off."),
             T("bears", "the bears", 0.4f, 5.5f, 1.5f, "The bears have a shelf now. They've earned it."),
             T("gifts", "the presents", 9.1f, 3.2f, 0.4f, "Some of these are for the dogs. The dogs know which."),
+            T("locked", "the other door", 9.95f, 1.95f, 1.2f, "It's locked. There's a card pinned to it, in handwriting you know.\n\nLETTER FIRST.", seenX: 10.4f),      // until he has read it
             T("shelves", "the shelves", 5.6f, 6.6f, 1.8f, "Every puzzle book you have ever finished, in the order you finished them. He has kept the ones you threw across the room."),
+        };
+
+        /// <summary>What a picture says for itself is in GalleryText, in the same order.</summary>
+        private static readonly Thing[] Gallery =
+        {
+            T("pic_door", "The Front Door", 0.05f, 3.95f, 2.0f, "", seenX: -0.4f),
+            T("pic_study", "The Study", 0.05f, 5.85f, 2.0f, "", seenX: -0.4f),
+            T("pic_sheet", "The Ones That Didn't Work", 1.30f, 6.55f, 2.0f, "", seenZ: 7.4f),
+            T("pic_cast", "Everybody", 3.15f, 6.55f, 2.0f, "", seenZ: 7.4f),
+            T("pic_lamps", "The Lamps", 5.0f, 6.55f, 2.0f, "", seenZ: 7.4f),
+            T("pic_rug", "The Rug", 6.85f, 6.55f, 2.0f, "", seenZ: 7.4f),
+            T("pic_phone", "My Phone", 8.70f, 6.55f, 2.0f, "", seenZ: 7.4f),
+            T("pic_dogs", "Ollie and Rufus", 9.95f, 5.85f, 2.0f, "", seenX: 10.4f),
+            T("pic_voices", "The Voices", 9.95f, 3.95f, 2.0f, "", seenX: 10.4f),
+            T("empty", "the last frame", 9.95f, 2.05f, 2.0f, "There's nothing in this one yet. There's a little brass plate under it, though, and it has already been engraved.\n\nIt says: NEXT.", seenX: 10.4f),
+            T("settee", "the settee", 5.0f, 2.75f, 0.45f, "It goes all the way round, so that you can sit and look at any of them. Rufus has already decided what it's for."),
+            T("book", "the visitors' book", 1.10f, 0.62f, 0.95f, "Two names in it so far. One of them is a paw."),
         };
 
         private static readonly Thing[] Garden =
@@ -278,7 +298,9 @@ namespace PerfectPuzzle.Runtime
         /// </summary>
         public static string[] LinesFor(string who, Place where, int said)
         {
+            if (IsLate(where)) return WoodsText.LinesFor(who, where, said);
             if (where == Place.Library) return Party(who, said);
+            if (where == Place.Gallery) return One(GalleryText.Freddie(said));
             if (where == Place.Garden) return Outside(said);
             bool found = Has(where);
 

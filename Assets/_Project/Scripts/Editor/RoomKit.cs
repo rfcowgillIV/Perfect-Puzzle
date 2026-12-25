@@ -246,6 +246,15 @@ namespace PerfectPuzzle.EditorTools
             return made;
         }
 
+        /// <summary>One, on its own, for a flame that somebody is carrying about.</summary>
+        public static Transform AddHalo(Transform parent, string folder, float radius)
+        {
+            var holder = new GameObject("Halo").transform;
+            holder.SetParent(parent, false);
+            AddHalos(holder, folder, new[] { new Halo { r = radius } });
+            return holder;
+        }
+
         /// <summary>One mesh for every flame in the room. See GlowHalo.shader.</summary>
         private static void AddHalos(Transform parent, string folder, Halo[] halos)
         {

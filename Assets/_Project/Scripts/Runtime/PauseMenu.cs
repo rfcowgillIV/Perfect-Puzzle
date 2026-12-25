@@ -59,6 +59,12 @@ namespace PerfectPuzzle.Runtime
         public GameObject controlsPanel;
         public Button controlsBackButton;
         public Text measuredLabel;
+        [Tooltip("The right-hand column, and what goes in it for a keyboard and for a controller.")]
+        public Text[] bindTexts;
+        public string[] keyBinds, padBinds;
+
+        [Header("Comfort")]
+        public ComfortPanel comfort;
 
         private bool _paused;
 
@@ -140,6 +146,7 @@ namespace PerfectPuzzle.Runtime
                     // Read when it is opened, not when it was built: the
                     // numbers change every time the screen does.
                     if (measuredLabel != null) measuredLabel.text = ScreenFit.Latest;
+                    NameTheButtons();
 
                     controlsPanel.transform.SetAsLastSibling();
                     controlsPanel.SetActive(true);
@@ -170,9 +177,12 @@ namespace PerfectPuzzle.Runtime
             // menu - and the voice toggle inside it - could not be opened at
             // all. The button does that job now; this is only the shortcut.
             Keyboard k = Keyboard.current;
-            if (k == null) return;
+            bool escape = k != null && k.escapeKey.wasPressedThisFrame, back = Pad.Back;
 
-            if (k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame)
+            // Whichever he is holding is the one the page is about.
+            if (_paused && controlsPanel != null && controlsPanel.activeSelf) NameTheButtons();
+
+            if (escape || back || Pad.Menu || (k != null && k.pKey.wasPressedThisFrame))
             {
                 // Escape backs out one layer at a time. Straight to the game
                 // from the control map would be a surprise: the player asked
@@ -190,11 +200,29 @@ namespace PerfectPuzzle.Runtime
                     return;
                 }
 
+                if (_paused && comfort != null && comfort.Open)
+                {
+                    comfort.Show(false);
+                    return;
+                }
+
                 if (_paused) { Resume(); return; }
 
                 // Something of the scene's own is open on top of it, and it is that he wants out of.
-                if (k.escapeKey.wasPressedThisFrame && BackOut != null && BackOut()) return;
-                Pause();
+                if ((escape || back) && BackOut != null && BackOut()) return;
+
+                // B is for getting out of things. It never opens one.
+                if (!back) Pause();
+            }
+        }
+
+        private void NameTheButtons()
+        {
+            if (bindTexts == null) return;
+            for (int i = 0; i < bindTexts.Length; i++)
+            {
+                string says = Pad.Used ? Pad.Words(padBinds[i]) : keyBinds[i];
+                if (bindTexts[i].text != says) bindTexts[i].text = says;
             }
         }
 
@@ -290,6 +318,8 @@ namespace PerfectPuzzle.Runtime
             // map is not what you were reaching for.
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (soundPanel != null) soundPanel.SetActive(false);
+            if (comfort != null) comfort.Show(false);
+            PadFocus.First = resumeButton;
 
             Fill();
             if (panel != null) panel.SetActive(true);

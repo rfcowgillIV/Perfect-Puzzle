@@ -406,7 +406,7 @@ namespace PerfectPuzzle.Runtime
 
                 float r = Random.value;
                 if (room == Room.House && !HimNear(3.6f) && Random.value < 0.75f) yield return Follow();
-                else if (Time.time > _zoomAt && _energy > 0.3f) yield return Zoomies(true);
+                else if (Time.time > _zoomAt && _energy > 0.3f && !Comfort.Calm) yield return Zoomies(true);
                 else if (Time.time > _playAt && _energy > 0.2f && WillPlay) yield return PlayTogether();
                 else if (_energy < 0.2f) yield return Nap(Random.Range(11f, 19f), true);
                 else if (HimNear(1.4f) && Time.time > _noticeAgain) yield return Notice();
@@ -490,6 +490,21 @@ namespace PerfectPuzzle.Runtime
         }
 
         /// <summary>Something good has happened. He has no idea what.</summary>
+        public void LieDown(Vector3 where)
+        {
+            if (_taken || _settled) return;
+            _asleep = false;
+            Begin(LyingDown(where));
+        }
+
+        private IEnumerator LyingDown(Vector3 where)
+        {
+            yield return GoRound(where, topSpeed * 0.5f);
+            yield return CircleTwice();
+            yield return Asleep(45f);
+            yield return Potter();
+        }
+
         public void WellDone()
         {
             if (_taken || _settled || _asleep || _inBed) return;
@@ -528,7 +543,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>At his heels, until he is noticed.</summary>
         private IEnumerator Follow()
         {
-            yield return GoRound(_player.transform.position, 2.6f, () => HimNear(0.95f));
+            yield return GoRound(_player.transform.position + Vector3.forward * (_facingRight ? 0.09f : -0.09f), 2.6f, () => HimNear(0.95f));   // never the same distance away as him, or the two of them are drawn through each other
             if (HimNear(1.6f)) yield return Notice();
         }
 

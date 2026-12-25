@@ -112,6 +112,7 @@ n_pro_4	ok	Work has been slow. Nobody has brought you a case in three weeks, and
 n_pro_5	ok	THE CASE OF THE PERFECT PUZZLE\n\nClient: me.\nFee: none.\nQuestion: what is a good puzzle actually made of?\n\nYou know people who would know. You should go and ask them.
 n_end_1	ok	He has been at the table since you left.\n\nThere is a cleared space in front of him, which there was not this morning, and two chairs pulled out, which there has not been for a while.
 n_end_4	ok	He does not look up for a long time.\n\nThe fire gets quieter. Somewhere behind you the clock does the thing it does.
+letter	freddie, his own recording	I wanted to build you a puzzle from the bottom of my heart.\n\nI love you to the moon and back and beyond.\n\nMerry Christmas 2026. May 2027 be full of more exciting puzzles for the detective and you.\n\nB.F.O.R.E
 # Made by Tools/voice/clone from his own recordings of the same character, because he asked for the rest.
 aha_09	ok	"...Huh."\n\nAha sits back. He reads it again, more slowly, the way you check a step you expected to fail.\n\n"Yes. That's a puzzle."
 captain_x01	made	"Rules!" says the Captain. "He has left you RULES!" He is more pleased about this than you have ever seen him about anything. "On the lectern! Read them!"
@@ -325,4 +326,125 @@ think_nothing1	made	Nothing here. I'll write that down. Nothing.
 think_nothing2	made	Air. Fresh-ish.
 think_floor1	made	That's the floor. I've been standing on it this whole time.
 think_floor2	made	Floor again. Once you've seen it, it's everywhere.
-letter	freddie, his own recording	I wanted to build you a puzzle from the bottom of my heart.\n\nI love you to the moon and back and beyond.\n\nMerry Christmas 2026. May 2027 be full of more exciting puzzles for the detective and you.\n\nB.F.O.R.E
+freddie_w_youdjustfinished	made	"You'd just finished the last one," says Freddie. "You put it down, and you looked at me, and you said, have you got another one?\n\nAnd I looked up, and it was nine o'clock."
+freddie_w_couldbeanybodys	made	There's a bit of thread caught on a nail. In the dark you'd have said it was black.\n\nFreddie brings the lantern over, and it's purple.\n\nHe looks at it for slightly too long. "Could be anybody's," he says.
+freddie_w_ahawellthat	made	A small brass cog, lying in the snow all by itself.\n\n"Aha," says Freddie. "Well. That settles it. Dial."\n\nHe's never that quick.
+freddie_w_itsnearenough	made	"It's near enough," says Freddie.
+freddie_w_listenexactlythere	made	"Listen," says Freddie.\n\nYou listen. There isn't anything.\n\n"Exactly," he says. "There ought to be a clock."
+freddie_w_itsnewyears	made	"It's New Year's Eve," says Freddie. "And if it never gets past nine, it never gets to midnight."\n\nThe dogs look at each other.
+freddie_w_somebodystoppedit	made	"Somebody stopped it. I'll carry the light," he says. "You do the detecting. It's your turn."
+freddie_w_goonthen	made	There's a hole in the front of it, exactly the shape of the key.\n\n"Go on, then," says Freddie. He hasn't moved.
+freddie_w_onlydontyou	made	"Only," he says, "don't you want to say who did it first? It's sort of the whole thing."
+freddie_w_dialdialcried	made	"DIAL?" says Freddie. "Dial cried at a sundial once, because it was cloudy."\n\nHe seems quite offended, on Dial's behalf.
+freddie_w_shedhavesold	made	"She'd have sold tickets," says Freddie.\n\nThat's true. She would.
+freddie_w_theyvegotan	made	Ollie looks at you. Rufus looks at you.\n\n"They've got an alibi," says Freddie. "It's each other."\n\nIt isn't a good one. But neither of them can reach.
+freddie_w_mewellthats	made	"Me," says Freddie.\n\n"Well. That's a big thing to say to a detective. You'd want to be able to prove it."
+freddie_w_iwonderedwhere	made	He looks at his sleeve. There's a bit missing.\n\n"I wondered where that went," says Freddie.
+freddie_w_thatcouldhave	made	"That could have been anyone," says Freddie.\n\nIt could not have been anyone.
+freddie_w_itmighthave	made	Whoever hid that key left you a goal, and rules, and clues, and exactly one lie, and saved the hard one for last. There's one person alive who can't hide something without making it FAIR.\n\n"It might have been the Captain," says Freddie. But his heart isn't in it.
+freddie_w_thatisntevidence	made	"That isn't evidence," says Freddie.\n\nIt is from you.
+freddie_w_itwaschristmas	made	"It was Christmas," says Freddie. "It was all of it. The tree, and the dogs, and you."
+freddie_w_andithought	made	"And I thought, this is it. This is the best one there's ever going to be. And if it never gets to ten, then nobody has to go to bed."
+freddie_w_soicame	made	"So I came up here, and I asked it to wait."
+freddie_w_anditworked	made	"And it WORKED, is the awful thing," says Freddie. "It was lovely. Only then I started thinking about everything else that can't get in, if it's always nine o'clock."
+freddie_w_newyearbreakfast	made	"New Year. Breakfast." He thinks about it. "The next one."
+freddie_w_soiput	made	"So I put the key where you'd find it," he says. "You always find it."
+freddie_w_itsreallystiff	made	He holds out his hand.\n\n"It's really stiff. I never could do it on my own."
+freddie_w_happynewyear	made	"Happy New Year," says Freddie.
+freddie_w_haveigot	made	"...Have I got another one?" says Freddie.\n\n"I've got all of them."
+freddie_w_itsthroughthe	made	"It's through the gate," says Freddie. "I expect."
+freddie_w_illcarrythe	made	"I'll carry the light," says Freddie. "You do the detecting."
+freddie_w_nicenightfor	made	"Nice night for it," says Freddie. "Whatever it is."
+freddie_w_ihaventtouched	made	"I haven't touched anything," says Freddie.\n\nNobody had asked him.
+freddie_w_ifiwere	made	"If I were you, I'd just go by the sign," says Freddie.\n\nRufus looks at the floor.
+freddie_w_areyouwarm	made	"Are you warm enough?" says Freddie. He has asked you this at every tree.
+freddie_w_thatsabig	made	"That's a big key," says Freddie. "I wonder what it's for."\n\nHe has gone very pink.
+freddie_w_theresalight	made	"There's a light on in the tower," says Freddie. "That's odd. Who'd do that?"
+freddie_w_illstandwherever	made	"I'll stand wherever you like," says Freddie. "I'm only the light."
+freddie_w_idhavethought	made	"I'd have thought, if you want four o'clock, you'd put me at four," says Freddie.\n\nRufus looks at the floor.
+freddie_w_everybodylooksat	made	"Everybody looks at me," says Freddie. "It's the coat. You want to be looking at what's BEHIND the needle."
+freddie_w_lookatit	made	"Look at it GO," says Freddie.
+freddie_w_youcansit	made	"You can sit down, you know," says Freddie. "I got you a cushion."
+freddie_w_ivehadan	made	"I've had an idea for the next one," says Freddie. "I'm not telling you. But I've had it."
+freddie_w_cosywhoeverit	made	"Cosy," says Freddie. "Whoever it was."
+freddie_w_youvegonequiet	made	"You've gone quiet," says Freddie. "That's never good. For whoever it was."
+freddie_w_haveyoustill	made	"Have you still got that key?" says Freddie. "No reason."
+dial_w_eveningmindthe	made	"Evening," says Dial. "Mind the kettle."
+dial_w_iwassat	made	"I was sat right here," says Dial. "It struck nine. I counted. And then it didn't strike anything."
+dial_w_andheresa	made	"And here's a funny thing. The dogs never made a sound. They go off like an ALARM, every single time I come up that path. And I've known them years."
+dial_w_teaitsonly	made	"Tea?" he says. "It's only that I always do it at four o'clock, when Freddie does. You could set a clock by him. I have done."
+dial_w_ohthatsmine	made	You show him the cog. "Oh, that's mine," says Dial. "That's off my bicycle."\n\nSo that's that.
+dial_w_theresnothingto	made	"There's nothing to mend," says Dial. "I've been up and looked. It isn't broken. Somebody's just asked it to wait."
+dial_w_fouroclockkettle	made	"Four o'clock," says Dial. "Kettle. Never misses."
+gola_d_1	made	"I had a goal," says Gola. "I reached it."
+gola_d_2	made	"Every plan needs a first step," says Gola. "That was the first step."
+gola_d_3	made	"I planted a flag in it," says Gola. "That makes it official."
+gola_d_4	made	"I knew exactly where I was going," says Gola, "and that was on the way."
+gola_d_6	made	"It was at the top of my list," says Gola. "Well. It was near the top."
+gola_d_8	made	"Aim for the moon," says Gola, "and you'll end up in the kitchen."
+captain_d_1	made	"There was no rule against it," says the Captain. "There is now."
+captain_d_2	made	"I was within regulations," says the Captain, and shows you the regulations. The ink is wet.
+captain_d_4	made	"I measured it first," says the Captain, as if that had been the question.
+captain_d_5	made	"One infraction in thirty years," says the Captain. Clue-ette coughs. "Four," says the Captain.
+captain_d_6	made	"I shall write myself a letter," says the Captain. It arrives on Thursday. It is very stern.
+captain_d_7	made	"It was a drill," says the Captain. Nobody told the kitchen it was a drill.
+captain_d_8	made	"Rule nine," says the Captain, and turns a page, and goes a bit pink.
+clue_d_1	made	"I left you everything you needed," says Clue. "I always do."
+clue_d_2	made	"I wondered how long you'd be," says Clue, very pleased.
+clue_d_4	made	"I was testing you," says Clue. Clue-ette says he was not testing you.
+clue_d_5	made	"In my defense," says Clue, "it was in plain sight."
+clue_d_7	made	"There were three clues," says Clue. "I counted. I put them there."
+clue_d_8	made	"Clue-ette put me up to it," says Clue. Clue-ette says he's never needed putting up to anything.
+cluette_d_1	made	"I left footprints on purpose," says Clue-ette. "I'm not an animal."
+cluette_d_2	made	"Clue would have done it worse," says Clue-ette.
+cluette_d_3	made	Clue-ette holds out both wrists. "It's a fair cop," she says. She has always wanted to say it.
+cluette_d_4	made	"You read the small one," says Clue-ette. "Nobody ever reads the small one."
+cluette_d_5	made	"I'd have told you if you'd asked," says Clue-ette. You did ask. She says you asked wrong.
+cluette_d_6	made	"I'd do it again," says Clue-ette, "but I'd wear gloves."
+cluette_d_8	made	"Took you long enough," says Clue-ette, and then, "No, it was good. It was good."
+madame_d_1	made	"Look over there," says Madame Misdirection. You don't. She has nothing else prepared.
+madame_d_2	made	"I was in Vienna," says Madame Misdirection, who was in the kitchen.
+madame_d_4	made	"It was the butler," says Madame Misdirection. There has never been a butler.
+madame_d_5	made	"How delightful," says Madame Misdirection. "I was sure you'd say Gola."
+madame_d_6	made	"You were supposed to be watching the other hand," says Madame Misdirection.
+madame_d_8	made	"I confess," says Madame Misdirection, "to something else entirely."
+dial_d_1	made	"I wanted to see how hard it would be," says Dial. "About a four."
+dial_d_2	made	"I did it a bit at a time," says Dial. "You hardly notice, a bit at a time."
+dial_d_4	made	"Too easy?" says Dial, hopefully. "I can do it again tomorrow, but harder."
+dial_d_5	made	"I was only going to do half of it," says Dial, "and then it was going so well."
+dial_d_7	made	"Next time," says Dial, "there'll be two of me."
+dial_d_8	made	"You were quicker than yesterday," says Dial, writing it down.
+aha_d_1	made	"Aha!" says Professor Aha, and then remembers that it was him.
+aha_d_2	made	"In the interests of science," says Professor Aha. You ask which science. He is still thinking.
+aha_d_3	made	"I had the idea in the bath," says Professor Aha. This explains the towel.
+aha_d_5	made	"A thoroughly fair puzzle," says Professor Aha, shaking your hand. "I'd have got away with it, otherwise."
+aha_d_6	made	"It came to me all at once," says Professor Aha. "So did the consequences."
+aha_d_7	made	"I'd forgotten I did that," says Professor Aha, delighted. "How clever of me."
+freddie_d_1	made	"I was going to tell you," says Freddie. He was not going to tell you.
+freddie_d_2	made	"I'm the detective," says Freddie. "I was undercover."
+freddie_d_3	made	"You always know," says Freddie. "It's very annoying. Don't stop."
+freddie_d_4	made	"I was hoping you'd catch me," says Freddie, and he does look as though he was.
+freddie_d_6	made	"It was for your birthday," says Freddie. It isn't your birthday. He is going to have to think of something now.
+freddie_d_7	made	"The dogs made me," says Freddie. Behind him, both dogs shake their heads.
+freddie_d_8	made	"I left you a clue," says Freddie. "I left you all of them. I can't help it."
+freddie_d_first	made	"I wrote it," says Freddie. "I was only checking the spelling."
+freddie_d_tomorrow	made	"Don't worry," says Freddie. "There'll be another one tomorrow."
+freddie_d_card	made	The card says:\n\nYou asked if I had another one.\n\nOne a day. All year.
+freddie_d_go1	made	"First go," says Freddie. "I don't know why I bother hiding them."
+freddie_d_go2	made	"In one," says Freddie. "Show-off."
+freddie_d_go3	made	"That's the one," says Freddie. "Never in doubt."
+freddie_d_go4	made	"Straight there," says Freddie. "I'm going to have to make them harder."
+freddie_d_go5	made	"How do you do that?" says Freddie. He's asked before. He really wants to know.
+freddie_h_door	made	Two people made of squares, and a button. That was the way in. I asked for a start screen that was shots of a mansion, and for the whole house to open up like a diorama when you press play. So now it does.
+freddie_h_study	made	The first room you could walk around in. The walls came out white, and the furniture was a free set of parts, standing about like cardboard. It had everything a study needs, and nobody lived there. Most of December went on that second part.
+freddie_h_sheet	made	I tried a picture generator for the cast, and got these. They're lovely. They also aren't really made of squares, so they'd never have belonged in a room that was. They stayed out, and everybody got drawn again. Saying no to something nice is most of the job.
+freddie_h_cast	made	Same eight people, same two dogs, all standing in the same places. They went from sixteen squares tall to forty. Gola used to have a red cap, blue pants and a mustache, and as soon as you could see him properly, he was somebody else's plumber. So he grew a beard.
+freddie_h_lamps	made	Every lamp in this game had been told to glow since the start of December. Not one of them did. There was a blank in the settings where the glow should have been, and nothing ever complained. We found it on the twenty-second, and redrew everything they shine on. If it looks finished, check it anyway.
+freddie_h_rug	made	There's nothing wrong with this rug. Now slide it across. That's what was standing on it. Nine posts nobody could see, and twelve more in another room. The game thought they were furniture, because it was called a rug and not a floor.
+freddie_h_phone	made	This is my phone, with the question running off the side of it. I'd play it, get annoyed, take a picture, and write down why. This one came with a very long list. Same question, same size of screen, six days later.
+freddie_h_dogs	made	They used to stand by the fire. That was all they did. I wanted to be able to pet them. Then I wanted zoomies, and naps, and the two of them getting along. You don't need any of it to win. That's not what they're for.
+freddie_h_voices	made	Everybody used to go bip. This is the Captain, saying one line, before and after. I recorded sixty-one lines, doing all the voices myself, and a computer learned the rest from those. So if you've ever argued with anybody in this house, that was me.
+freddie_h_in	made	"This is how it got made," says Freddie. "I designed it, and directed it, and played it until it broke. Claude wrote the code. Start by the door, and go around."
+freddie_h_1	made	"It took a month," says Freddie. "The first line in the log is the day before Thanksgiving. I'm glad I kept the ugly ones."
+freddie_h_2	made	"The trick isn't getting it to make things," says Freddie. "It's looking at what it made, and saying no, and saying why."
+freddie_h_3	made	"That one's empty on purpose," says Freddie, looking at the last frame. "I'm not finished."

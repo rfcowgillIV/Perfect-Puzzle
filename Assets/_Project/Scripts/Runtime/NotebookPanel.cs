@@ -162,7 +162,7 @@ namespace PerfectPuzzle.Runtime
         private void Update()
         {
             Keyboard k = Keyboard.current;
-            if (k != null && k.nKey.wasPressedThisFrame) Toggle();
+            if ((k != null && k.nKey.wasPressedThisFrame) || Pad.Notebook) Toggle();
 
             FadeForPlayer();
 

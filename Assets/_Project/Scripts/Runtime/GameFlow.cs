@@ -64,6 +64,9 @@ namespace PerfectPuzzle.Runtime
             if (_jumped) return;
             _jumped = true;
 
+            // "?scene=title&day=12" is what the title says on the twelfth.
+            if (Application.absoluteURL.Contains("day=")) PretendFrom(Application.absoluteURL);
+
             string wanted = SceneFromUrl(Application.absoluteURL);
             if (wanted == null) return;
             if (SceneManager.GetActiveScene().name == wanted) return;
@@ -104,7 +107,8 @@ namespace PerfectPuzzle.Runtime
 
                 // "?room=study" is that room of the house, on Christmas
                 // morning. "&found=6" and "&built=1" say how far along it is,
-                // and "&built=2" that he has read the letter as well.
+                // and "&built=2" that he has read the letter as well. "&eve=3"
+                // is how far he has got on New Year's Eve: see Woods.Pretend.
                 if (key == "room")
                 {
                     foreach (House.Place p in Enum.GetValues(typeof(House.Place)))
@@ -144,6 +148,17 @@ namespace PerfectPuzzle.Runtime
 
             int found = Number("found");
             if (found >= 0) House.Pretend(found, Number("built"));
+            if (Number("eve") >= 0) Woods.Pretend(Number("eve"));
+
+            // "?room=home&day=12&solved=11&desk=1" is the twelfth of January, at the desk.
+            int Whole(string key)
+            {
+                foreach (string pair in url.Substring(url.IndexOf('?') + 1).Split('&'))
+                    if (pair.StartsWith(key + "=", StringComparison.Ordinal) && int.TryParse(pair.Substring(key.Length + 1), out int n)) return n;
+                return 0;
+            }
+            if (Whole("day") > 0) Daily.Pretend(Whole("day"), Whole("solved"));
+            Daily.Straight = Whole("desk") > 0;
         }
 
         public static void StartGame() => SceneManager.LoadScene(PrologueScene);
@@ -192,6 +207,20 @@ namespace PerfectPuzzle.Runtime
         {
             House.From = null;
             SceneManager.LoadScene(House.SceneFor(House.Place.Home));
+        }
+
+        /// <summary>Home, and straight into the chair.</summary>
+        public static void GoToDesk()
+        {
+            Daily.Straight = true;
+            GoToHouse();
+        }
+
+        /// <summary>From the credits. Nobody has walked there, so there is no door for him to have come in by.</summary>
+        public static void GoToGallery()
+        {
+            House.From = null;
+            SceneManager.LoadScene(House.SceneFor(House.Place.Gallery));
         }
 
         public static IEnumerable<string> HouseScenes

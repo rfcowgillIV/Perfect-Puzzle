@@ -116,4 +116,51 @@ for room, body in re.findall(r'\["(\w+)"\] = new\[\]\s*\{(.*?)\n            \},'
 for name in ('Again', 'Got', 'Nothing', 'Floor'):
     body = rooms[rooms.index(f'string[] {name} ='):]
     for k, (_, t) in enumerate(LIT.findall(body[:body.index('};')]), 1): rows.append((f'think_{name.lower()}{k}', 'freddie', unescape(t), unescape(t)))
+
+# New Year's Eve. Everybody out there is Freddie, except Dial, who has a function to himself.
+late = open('Assets/_Project/Scripts/Runtime/WoodsText.cs').read(); his = late.index('private static string[] Dial('); done = late.index("what you've got so far")
+SAY.update({
+ 'freddie_w_couldbe': "Could be anybody's.", 'freddie_w_ahawellthat': "Aha! Well. That settles it. Dial.", 'freddie_w_dialdialcried': "Dial? Dial cried at a sundial once! Because it was cloudy.",
+ 'freddie_w_anditworked': "And it worked, is the awful thing. It was lovely. Only then, I started thinking about everything else that can't get in, if it's always nine o'clock.",
+ 'freddie_w_newyearbreakfast': "New Year. Breakfast... The next one.", 'freddie_w_lookatit': "Look at it go!", 'freddie_w_everybodylooksat': "Everybody looks at me. It's the coat. You want to be looking at what's behind the needle.",
+ 'freddie_w_mewellthats': "Me. Well... That's a big thing to say to a detective. You'd want to be able to prove it.", 'freddie_w_haveigot': "Have I got another one? I've got all of them.",
+ 'freddie_w_onlydontyou': "Only... don't you want to say who did it first? It's sort of the whole thing.",
+ 'dial_w_andheresa': "And here's a funny thing. The dogs never made a sound. They go off like an alarm, every single time I come up that path. And I've known them years."})
+used = set()
+for m in LIT.finditer(late):
+    t = unescape(m[2])
+    if m[1] or '"' not in t or m.start() > done: continue
+    say = re.sub(r',$', '.', re.sub(r',(?= [A-Z])(?! I\b| Freddie| Dial| Brandon)', '.', spoken(t))); who = 'dial' if his < m.start() else 'freddie'
+    if m.start() > his and 'says Freddie' in t: who = 'freddie'
+    say = re.sub(r'\s+', ' ', say); key = f"{who}_w_{''.join(re.sub('[^a-z ]', '', say.lower()).split()[:3])}"[:28]
+    while key in used: key += 'b'
+    used.add(key); rows.append((key, who, t.replace('\n', '\\n'), say))
+
+# The case on the desk: what they say when it was them, and what Freddie says about it.
+desk = open('Assets/_Project/Scripts/Runtime/DailyText.cs').read(); KEY = {'clue_ette': 'cluette', 'misdirection': 'madame'}
+SAY.update({'freddie_d_card': "You asked if I had another one. One a day. All year.", 'aha_d_1': "Aha! ... Oh. It was me.", 'captain_d_2': "I was within regulations!",
+ 'madame_d_1': "Look over there!", 'cluette_d_3': "It's a fair cop.", 'captain_d_8': "Rule nine! Rule... nine.", 'clue_d_8': "Cluette put me up to it.", 'freddie_d_tomorrow': "Don't worry. There'll be another one tomorrow.", 'cluette_d_8': "Took you long enough. No, it was good. It was good."})
+def tidy(t):
+    """What is between the quotes. A comma before "says Gola." was only ever a full stop."""
+    out = ''
+    for m in re.finditer(r'"([^"]*)"([^"]*)', t):
+        q = m[1].strip(); out += ' '+(q[:-1]+'.' if q.endswith(',') and re.search(r'[.!?]', m[2]) else q)
+    return re.sub(r',$', '.', re.sub(r'\s+', ' ', out).strip())
+for key, body in re.findall(r'^            P\("(\w+)", "[^"]+",\n(.*?)\),$', desk, re.S | re.M):
+    for k, (_, t) in enumerate(LIT.findall(body), 1):
+        t = unescape(t); who = KEY.get(key, key)
+        if '"' in t: rows.append((f'{who}_d_{k}', who, t, tidy(t)))
+for name, one in (('FirstExcuse', 'freddie_d_first'), ('Tomorrow', 'freddie_d_tomorrow')):
+    t = unescape(LIT.search(desk[desk.index(f'string {name} ='):])[2]); rows.append((one, 'freddie', t, tidy(t)))
+card = unescape(LIT.search(desk[desk.index('string WelcomeCard ='):])[2]); rows.append(('freddie_d_card', 'freddie', card.replace('\n', '\\n'), card.replace('\n', ' ')))
+go = desk[desk.index('string[] FirstGo ='):]
+for k, (_, t) in enumerate(LIT.findall(go[:go.index('};')]), 1): t = unescape(t); rows.append((f'freddie_d_go{k}', 'freddie', t, tidy(t)))
+
+# What hangs in the gallery, and what he says when you stand next to him in it.
+hung = open('Assets/_Project/Scripts/Runtime/GalleryText.cs').read()
+for key, body in re.findall(r'^            P\("(\w+)", (.*?)\),$', hung, re.S | re.M):
+    t = unescape(LIT.findall(body)[-1][1]); rows.append((f'freddie_h_{key}', 'freddie', t, t))
+said = [unescape(t) for _, t in LIT.findall(hung[hung.index('] ComeIn ='):hung.index('public static string Idle(')]) if 'says Freddie' in unescape(t)]
+for k, t in enumerate(said): rows.append((f'freddie_h_{k or "in"}', 'freddie', t, tidy(t)))
+
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))
