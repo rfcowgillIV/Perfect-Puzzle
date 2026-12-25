@@ -108,6 +108,11 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            // Frozen half way through fading, it showed through the pause screen, right behind the word "Paused".
+            bool going = Time.timeScale > 0f;
+            if (roomName != null) roomName.enabled = going;
+            if (banner != null) banner.enabled = going;
+
             if (roomName != null && _nameLeft > 0f)
             {
                 _nameLeft -= Time.deltaTime;

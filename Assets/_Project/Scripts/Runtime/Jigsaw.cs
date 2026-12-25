@@ -75,7 +75,10 @@ namespace PerfectPuzzle.Runtime
             if (_carried == null) return;
             if (!Pad.Used) { Drop(); return; }        // he has gone back to using his finger
 
-            Vector2 at = _carried.Rect.anchoredPosition + Pad.Lean * (Cell * 4.6f * Time.unscaledDeltaTime);
+            // Quick across the table, and slower over the place it goes, which is where he is trying to stop.
+            Vector2 at = _carried.Rect.anchoredPosition;
+            float away = (at - HomeOf(_carried.column, _carried.row)).magnitude / Cell;
+            at += Pad.Lean * (Cell * Mathf.Lerp(1.5f, 4.2f, (away - 0.3f) / 1.2f) * Time.unscaledDeltaTime);
             Vector2 half = ((RectTransform)panel.transform).rect.size / 2f / board.localScale.x, off = board.anchoredPosition / board.localScale.x;
             at.x = Mathf.Clamp(at.x, -half.x - off.x, half.x - off.x);
             at.y = Mathf.Clamp(at.y, -half.y - off.y, half.y - off.y);
@@ -89,6 +92,7 @@ namespace PerfectPuzzle.Runtime
             _carried = null;
             PadFocus.Carrying = false;
             p.Rect.localScale = Vector3.one;
+            Debug.Log($"Jigsaw: put {p.name} down at {p.Rect.anchoredPosition.x:0},{p.Rect.anchoredPosition.y:0}.");
             Dropped(p, 0.62f);                        // a stick is not as good at stopping as a finger is
         }
 

@@ -628,6 +628,9 @@ namespace PerfectPuzzle.EditorTools
         {
             RectTransform scrim = UiKit.MakePanel(canvas, "DeskPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.115f, 0.075f, 0.062f, 0.985f));
             UiKit.StretchToParent(scrim, 0f);
+            var least = scrim.gameObject.AddComponent<AtLeast>();
+            least.wide = 640f;
+            least.high = 690f;
             var desk = root.AddComponent<DailyDesk>();
             desk.player = player;
             desk.panel = scrim.gameObject;

@@ -48,7 +48,9 @@ namespace PerfectPuzzle.Runtime
 
         public static readonly List<IPadTarget> Others = new List<IPadTarget>();
 
-        // Always there, in the corners, and each has a button of its own.
+        // Always there, in the corners, and each has a button of its own. Never
+        // to be picked: with somebody talking, the ring went to the seven pieces
+        // as easily as to "Go on", and A opened the plan of the house over him.
         private static readonly HashSet<string> Corners = new HashSet<string> { "PauseButton", "Pieces", "NoteButton", "PutDown", "NotebookTab", "HintButton" };
 
         private struct Target { public Component What; public IPadTarget Other; public Rect At; }
@@ -56,7 +58,7 @@ namespace PerfectPuzzle.Runtime
         private readonly List<Target> _targets = new List<Target>();
         private readonly List<RaycastResult> _hits = new List<RaycastResult>();
         private PlayerController _player;
-        private Component _at;
+        private Component _at, _cameFrom;
         private float _lookAgain, _focusedAt, _moveAgain;
         private bool _held, _walkAnyway, _choosing;
         private RectTransform _ring;
@@ -98,7 +100,7 @@ namespace PerfectPuzzle.Runtime
 
         private void Forget(Scene scene, LoadSceneMode how)
         {
-            _at = null;
+            _at = _cameFrom = null;
             _player = null;
             First = null;
             _walkAnyway = false;
@@ -127,7 +129,7 @@ namespace PerfectPuzzle.Runtime
             if (Time.unscaledTime >= _lookAgain || _at == null || !_at.gameObject.activeInHierarchy)
             {
                 _lookAgain = Time.unscaledTime + 0.12f;
-                Look(events, onHisFeet);
+                Look(events);
             }
 
             _choosing = _targets.Count > 0;
@@ -147,6 +149,7 @@ namespace PerfectPuzzle.Runtime
             if (now >= 0 && Pad.Press && Time.unscaledTime - _focusedAt > 0.18f)
             {
                 Debug.Log($"Pad: pressed {_at.name}.");
+                _cameFrom = _at;
                 if (_targets[now].Other != null) _targets[now].Other.Press();
                 else ExecuteEvents.Execute(_at.gameObject, new BaseEventData(events), ExecuteEvents.submitHandler);
                 _lookAgain = 0f;
@@ -168,12 +171,12 @@ namespace PerfectPuzzle.Runtime
 
         // ------------------------------------------------------------ what there is
 
-        private void Look(EventSystem events, bool onHisFeet)
+        private void Look(EventSystem events)
         {
             _targets.Clear();
             foreach (Selectable s in Selectable.allSelectablesArray)
             {
-                if (s == null || !s.IsActive() || !s.IsInteractable() || (onHisFeet && Corners.Contains(s.name))) continue;
+                if (s == null || !s.IsActive() || !s.IsInteractable() || Corners.Contains(s.name)) continue;
                 Add(events, s, null);
             }
             for (int i = Others.Count - 1; i >= 0; i--)
@@ -203,14 +206,23 @@ namespace PerfectPuzzle.Runtime
             return Rect.MinMaxRect(Four[0].x, Four[0].y, Four[2].x, Four[2].y);
         }
 
-        /// <summary>The one the screen asked for, or else the biggest, or else the one nearest the top left.</summary>
+        /// <summary>
+        /// The one the screen asked for, or else the biggest, or else the one
+        /// nearest the top left. And in a menu, coming back from a page of it,
+        /// the one that page was behind.
+        /// </summary>
         private int Begin()
         {
+            int asked = First == null ? -1 : _targets.FindIndex(t => t.What == First);
+            if (asked >= 0) { First = null; return asked; }
+            bool menu = _player == null || Time.timeScale == 0f;
+            int back = menu && _cameFrom != null ? _targets.FindIndex(t => t.What == _cameFrom) : -1;
+            if (back >= 0) return back;
+
             int best = 0;
             float most = float.MinValue;
             for (int i = 0; i < _targets.Count; i++)
             {
-                if (First != null && _targets[i].What == First) return i;
                 Rect r = _targets[i].At;
                 float size = Mathf.Round(r.width * r.height / 400f) * 400f + (r.center.y * 2f - r.center.x) * 0.01f;
                 if (size <= most) continue;
