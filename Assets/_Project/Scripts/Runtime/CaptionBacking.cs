@@ -23,15 +23,14 @@ namespace PerfectPuzzle.Runtime
 
         private const float Gap = 12f;
 
-        // Any narrower than this and a line is a column. Better where it was.
-        private const float Narrowest = 560f;
+        // Any narrower than this and a line is a column.
+        private const float Narrowest = 460f;
 
         private static readonly Vector3[] Corners = new Vector3[4];
 
         private Image _image;
         private RectTransform _rect, _over;
-        private Vector2 _drawn;
-        private float _drawnX;
+        private Vector2 _drawn, _drawnAt;
         private NotebookPanel _book;
         private RectTransform _hint;
 
@@ -40,7 +39,7 @@ namespace PerfectPuzzle.Runtime
             _image = GetComponent<Image>();
             _rect = GetComponent<RectTransform>();
             _drawn = _rect.sizeDelta;
-            _drawnX = _rect.anchoredPosition.x;
+            _drawnAt = _rect.anchoredPosition;
             Set(0f);
         }
 
@@ -61,7 +60,9 @@ namespace PerfectPuzzle.Runtime
 
         /// <summary>
         /// Into whatever room there is between the notebook and the hints.
-        /// Across first, and narrower only if across wasn't enough.
+        /// Across first, and narrower only if across wasn't enough. A phone
+        /// held upright hasn't the width for the hints as well, and there it
+        /// goes underneath them. Off the edge of the screen is never a choice.
         /// </summary>
         private void StandClear()
         {
@@ -69,46 +70,66 @@ namespace PerfectPuzzle.Runtime
             if (_over == null || !Mathf.Approximately(_rect.anchorMin.x, _rect.anchorMax.x)) return;
 
             Rect all = _over.rect;
-            float middle = Mathf.Lerp(all.xMin, all.xMax, _rect.anchorMin.x) + _drawnX;
-            float top = Mathf.Lerp(all.yMin, all.yMax, _rect.anchorMin.y) + _rect.anchoredPosition.y + (1f - _rect.pivot.y) * _drawn.y;
-            float foot = top - _drawn.y, half = _drawn.x * 0.5f;
-            float from = all.xMin + Gap, to = all.xMax - Gap;
+            float middle = Mathf.Lerp(all.xMin, all.xMax, _rect.anchorMin.x) + _drawnAt.x;
+            float top = Mathf.Lerp(all.yMin, all.yMax, _rect.anchorMin.y) + _drawnAt.y, foot = top - _drawn.y;
+            float from = all.xMin + Gap, to = all.xMax - Gap, down = 0f;
 
             if (_book != null)
             {
                 Keep(_book.tab, middle, foot, top, ref from, ref to);
                 if (_book.IsOpen) Keep(_book.panel, middle, foot, top, ref from, ref to);
             }
-            Keep(_hint, middle, foot, top, ref from, ref to);
+            if (!Keep(_hint, middle, foot, top, ref from, ref to)) down = top - Lowest(_hint) + Gap;
 
-            float wide = _drawn.x, x = middle;
-            if (to - from >= Narrowest && (from > middle - half || to < middle + half))
-            {
-                wide = Mathf.Min(_drawn.x, to - from);
-                x = Mathf.Clamp(middle, from + wide * 0.5f, to - wide * 0.5f);
-            }
+            float wide = Mathf.Min(_drawn.x, to - from);
+            float across = Mathf.Clamp(middle, from + wide * 0.5f, to - wide * 0.5f) - middle;
+            Move(wide, _rect.sizeDelta.y, across, down);
 
-            var size = new Vector2(wide, _drawn.y);
-            var at = new Vector2(_drawnX + x - middle, _rect.anchoredPosition.y);
+            // Two lines fit the strip as drawn. A third and a fourth make it
+            // taller, downward: they used to go off the top of a phone.
+            float need = caption != null && caption.text.Length > 0 ? caption.preferredHeight : 0f;
+            Move(wide, need > _drawn.y + 4f ? need + Gap : _drawn.y, across, down);
+        }
+
+        private void Move(float wide, float tall, float across, float down)
+        {
+            Vector2 size = new Vector2(wide, tall), at = _drawnAt + new Vector2(across, -down);
             if ((_rect.sizeDelta - size).sqrMagnitude > 0.01f) _rect.sizeDelta = size;
             if ((_rect.anchoredPosition - at).sqrMagnitude > 0.01f) _rect.anchoredPosition = at;
         }
 
-        /// <summary>Brings one end in, if this is level with the caption.</summary>
-        private void Keep(RectTransform thing, float middle, float foot, float top, ref float from, ref float to)
+        /// <summary>Brings one end in, if this is level with the caption. False if there wasn't the room to.</summary>
+        private bool Keep(RectTransform thing, float middle, float foot, float top, ref float from, ref float to)
         {
-            if (thing == null || !thing.gameObject.activeInHierarchy) return;
+            if (thing == null || !thing.gameObject.activeInHierarchy) return true;
+            Extent(thing, out Vector2 a, out Vector2 b);
+            if (b.y <= foot || a.y >= top || b.x - a.x < 1f) return true;
+
+            float left = from, right = to;
+            if ((a.x + b.x) * 0.5f < middle) left = Mathf.Max(from, b.x + Gap);
+            else right = Mathf.Min(to, a.x - Gap);
+            if (right - left < Narrowest) return false;
+            from = left;
+            to = right;
+            return true;
+        }
+
+        private float Lowest(RectTransform thing)
+        {
+            Extent(thing, out Vector2 a, out _);
+            return a.y;
+        }
+
+        private void Extent(RectTransform thing, out Vector2 a, out Vector2 b)
+        {
             thing.GetWorldCorners(Corners);
-            Vector2 a = _over.InverseTransformPoint(Corners[0]), b = a;
+            a = b = _over.InverseTransformPoint(Corners[0]);
             for (int i = 1; i < 4; i++)
             {
                 Vector2 c = _over.InverseTransformPoint(Corners[i]);
                 a = Vector2.Min(a, c);
                 b = Vector2.Max(b, c);
             }
-            if (b.y <= foot || a.y >= top || b.x - a.x < 1f) return;
-            if ((a.x + b.x) * 0.5f < middle) from = Mathf.Max(from, b.x + Gap);
-            else to = Mathf.Min(to, a.x - Gap);
         }
 
         private void Set(float alpha)
