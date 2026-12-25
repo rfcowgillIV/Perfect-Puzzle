@@ -68,6 +68,8 @@ namespace PerfectPuzzle.Runtime
         public void Refresh()
         {
             if (House.IsLate(_here)) { if (noteButton != null) noteButton.gameObject.SetActive(Woods.Knows); return; }
+            // Somebody who only came to see the pictures has nothing to count, and no business with the plan.
+            if (piecesButton != null) piecesButton.gameObject.SetActive(_here != House.Place.Gallery || House.LetterRead);
             for (int i = 0; i < pieces.Length; i++) pieces[i].color = House.Has((House.Place)i) ? Color.white : Missing;
             if (noteButton != null)
                 noteButton.gameObject.SetActive(House.HasRead(_here) && !House.Has(_here) && HouseText.NoteFor(_here) != null);

@@ -215,6 +215,7 @@ namespace PerfectPuzzle.Runtime
             const float Gap = 26f, Bar = 70f, Line = 78f, Gilt = 16f;
             float m = Mathf.Clamp(w * 0.028f, 22f, 56f), wide = w - 2f * m;
             bool tall = h > w * 1.02f;
+            if (!tall && w < h * 1.5f) { Hang(w, h, m, Gap, Bar, Gilt); return; }
 
             // Beside the words if there is room beside them, and above them if there isn't.
             float side = tall ? 0f : Mathf.Clamp(w * 0.29f, 380f, 620f);
@@ -253,6 +254,38 @@ namespace PerfectPuzzle.Runtime
                 Buttons(sx, y + all - Bar, side, Bar);
             }
 
+            Glaze(pw, ph, Gilt);
+        }
+
+        /// <summary>
+        /// On a tablet: the picture as big as it will go, and everything there
+        /// is to say about it on a card underneath, the way a gallery would.
+        /// </summary>
+        private void Hang(float w, float h, float m, float gap, float bar, float gilt)
+        {
+            const float Left = 440f;
+            float pw = w - 2f * m - 2f * gilt, ph = pw / Shape, words;
+            int size = 33;
+            do { story.fontSize = size--; words = Tall(story, w - 2f * m - Left - gap * 2f); } while (words > h * 0.24f && size > 21);
+            float named = Tall(title, Left), card = Mathf.Max(words, named + 40f + gap * 0.7f + bar);
+            float most = h - 2f * m - card - gap * 1.3f - 2f * gilt;
+            if (ph > most) { ph = most; pw = ph * Shape; }
+
+            float fw = pw + 2f * gilt, fh = ph + 2f * gilt, y = (h - fh - gap * 1.3f - card) / 2f, x = (w - fw) / 2f, under = y + fh + gap * 1.3f;
+            Set(frame, x, y, fw, fh);
+            Set(title, x, under - 6f, Left, named);
+            Set(count, x, under + named - 8f, Left, 34f);
+            Buttons(x, under + card - bar, Left, bar);
+            Set(story, x + Left + gap * 2f, under, fw - Left - gap * 2f, card);
+            // The picture came out narrower than the page, so the words did as well.
+            while (Tall(story, fw - Left - gap * 2f) > card + 4f && story.fontSize > 21) story.fontSize--;
+            Glaze(pw, ph, gilt);
+        }
+
+        /// <summary>What goes inside the frame, once the frame is up.</summary>
+        private void Glaze(float pw, float ph, float Gilt)
+        {
+            float fw = pw + 2f * Gilt, fh = ph + 2f * Gilt;
             Set(now, Gilt, Gilt, pw, ph);
             Set(then, Gilt, Gilt, pw, ph);
             Set(slide, 0f, 0f, fw, fh);

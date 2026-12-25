@@ -153,7 +153,7 @@ namespace PerfectPuzzle.EditorTools
         // and half were made from the recordings, and both are him.
         private const string WhoMadeIt =
             "<color=#F0BD4A>Idea, direction and testing</color>\nFreddie\n\n" +
-            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read the first sixty lines,\nand the rest were made from those recordings.\n\n" +
+            "<color=#F0BD4A>Voices</color>\nFreddie, all of them. He read sixty-one of the lines,\nand the rest were made from those recordings.\n\n" +
             "<color=#F0BD4A>Code, rooms and pictures</color>\nClaude\n\n" +
             "<color=#F0BD4A>Music</color>\nChatGPT, and two tunes by Claude\n\n" +
             "<color=#F0BD4A>Ollie and Rufus</color>\nThemselves. Their barks are by Mewsel, GH0STY_XD\nand craigsmith, from freesound.org\n\n" +
