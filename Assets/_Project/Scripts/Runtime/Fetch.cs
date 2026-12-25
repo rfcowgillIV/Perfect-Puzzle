@@ -249,7 +249,7 @@ namespace PerfectPuzzle.Runtime
                     _stick.SetPositionAndRotation(_carrier.Mouth, Quaternion.identity);
                     break;
             }
-            if (nearby != null) nearby.instead = Held && player.enabled ? (Pointer.current is Touchscreen ? "Tap where you want to throw it." : "Click where you want to throw it.   [E]") : null;
+            if (nearby != null) nearby.instead = Held && player.enabled ? (Pad.Used ? $"Face where you want to throw it.   [{Pad.Name("A")}]" : Pointer.current is Touchscreen ? "Tap where you want to throw it." : "Click where you want to throw it.   [E]") : null;
         }
 
         /// <summary>For Escape, which should put a stick down before it is the menu.</summary>

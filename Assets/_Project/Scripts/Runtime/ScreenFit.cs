@@ -129,6 +129,12 @@ namespace PerfectPuzzle.Runtime
             _safeArea.SetAsFirstSibling();
         }
 
+        private void OnEnable() => Comfort.Changed += Again;
+        private void OnDisable() => Comfort.Changed -= Again;
+
+        /// <summary>As if the screen had just been turned over, which is near enough what it is.</summary>
+        private void Again() => _lastWidth = -1;
+
         private void Update()
         {
             if (Screen.width <= 0 || Screen.height <= 0) return;
@@ -185,6 +191,10 @@ namespace PerfectPuzzle.Runtime
             float shortSide = Mathf.Min(Screen.width, Screen.height) / dpi;
             float smallness = Mathf.InverseLerp(roomyShortSide, smallShortSide, shortSide);
             _scaler.referenceResolution = Vector2.Lerp(roomyReference, smallReference, smallness);
+
+            // And bigger again for whoever asked. Less of it on a phone, which
+            // has already had most of what there is to give.
+            if (Comfort.BigText) _scaler.referenceResolution /= Mathf.Lerp(1.25f, 1.10f, smallness);
 
             float aspect = (float)Screen.width / Screen.height;
 

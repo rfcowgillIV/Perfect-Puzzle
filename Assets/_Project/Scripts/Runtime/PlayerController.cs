@@ -652,6 +652,9 @@ namespace PerfectPuzzle.Runtime
 
         private static Vector2 ReadMoveInput()
         {
+            Vector2 pad = Pad.Walk;
+            if (pad.sqrMagnitude > 0.0001f) return pad;
+
             Keyboard k = Keyboard.current;
             if (k == null) return Vector2.zero;
 
@@ -813,13 +816,13 @@ namespace PerfectPuzzle.Runtime
         private void HandleExamine()
         {
             Keyboard k = Keyboard.current;
-            bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame));
+            bool pressed = (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) || Pad.Act;
             if (!pressed || (PressTaken != null && PressTaken())) return;
 
             if (NearestClue == null && NearestNpc == null)
             {
                 // Space also hurries a line along, and that is all it is for then.
-                if (k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
+                if (Pad.Act || k.eKey.wasPressedThisFrame) LookedAbout?.Invoke();
                 return;
             }
 

@@ -217,20 +217,25 @@ namespace PerfectPuzzle.EditorTools
                 new Color(0.04f, 0.05f, 0.08f, 0.88f));
             StretchToParent(scrim, 0f);
 
-            Text paused = MakeText(scrim, "Paused", "Paused", HeadingFont, 84, FontStyle.Normal, ink);
+            // It all comes down together on a screen too short for it. A phone
+            // on its side was losing the bottom row, and bigger letters make
+            // every screen a shorter one.
+            RectTransform lines = MakeGroup(scrim, "Lines", 300f, 356f, 0.6f);
+
+            Text paused = MakeText(lines, "Paused", "Paused", HeadingFont, 84, FontStyle.Normal, ink);
             Centre(paused.rectTransform, new Vector2(0f, 240f), new Vector2(1200f, 90f));
 
-            Text heading = MakeText(scrim, "Heading", "", font, 30, FontStyle.Bold, dim);
+            Text heading = MakeText(lines, "Heading", "", font, 30, FontStyle.Bold, dim);
             Centre(heading.rectTransform, new Vector2(0f, 130f), new Vector2(1200f, 50f));
 
-            Text title = MakeText(scrim, "CaseTitle", "", HeadingFont, 56, FontStyle.Normal, ink);
+            Text title = MakeText(lines, "CaseTitle", "", HeadingFont, 56, FontStyle.Normal, ink);
             Centre(title.rectTransform, new Vector2(0f, 70f), new Vector2(1200f, 70f));
 
-            Text teaches = MakeText(scrim, "Teaches", "", font, 24, FontStyle.Italic, dim);
+            Text teaches = MakeText(lines, "Teaches", "", font, 24, FontStyle.Italic, dim);
             Centre(teaches.rectTransform, new Vector2(0f, -10f), new Vector2(1000f, 90f));
             teaches.alignment = TextAnchor.UpperCenter;
 
-            Button resume = MakeButton(scrim, "Resume", font, out Text resumeLabel);
+            Button resume = MakeButton(lines, "Resume", font, out Text resumeLabel);
             resumeLabel.text = "Resume";
             resumeLabel.alignment = TextAnchor.MiddleCenter;
             Centre(resume.GetComponent<RectTransform>(), new Vector2(0f, -150f),
@@ -239,25 +244,36 @@ namespace PerfectPuzzle.EditorTools
             // Between Resume and Back to the title: it is a setting people
             // will reach for more than once, and Brandon may want to hear the
             // beeps for the novelty after hearing the real thing.
-            Button voices = MakeButton(scrim, "Voices", font, out Text voicesLabel);
+            Button voices = MakeButton(lines, "Voices", font, out Text voicesLabel);
             voicesLabel.text = "Voices: recorded";
             voicesLabel.alignment = TextAnchor.MiddleCenter;
             Centre(voices.GetComponent<RectTransform>(), new Vector2(0f, -230f),
                    new Vector2(380f, 64f));
             voices.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
-            Button quit = MakeButton(scrim, "BackToTitle", font, out Text quitLabel);
+            Button quit = MakeButton(lines, "BackToTitle", font, out Text quitLabel);
             quitLabel.text = "Back to the title";
             quitLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(quit.GetComponent<RectTransform>(), new Vector2(0f, -310f),
-                   new Vector2(380f, 64f));
+            quitLabel.fontSize = 21;
+            Centre(quit.GetComponent<RectTransform>(), new Vector2(122f, -310f),
+                   new Vector2(235f, 64f));
             quit.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            // Letters, motion and typing. Its own word, because "Settings" is
+            // what a thing is called when nobody could think what it was for.
+            Button ease = MakeButton(lines, "Comfort", font, out Text easeLabel);
+            easeLabel.text = "Comfort";
+            easeLabel.fontSize = 21;
+            easeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(ease.GetComponent<RectTransform>(), new Vector2(-122f, -310f),
+                   new Vector2(235f, 64f));
+            ease.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
             // Beside Voices rather than under it. The stack already runs from
             // +240 down to -390, and in landscape on a phone the canvas is
             // only about 880 units tall - so a fifth row would push the hint
             // line off the bottom on exactly the screen this was all for.
-            Button controls = MakeButton(scrim, "Controls", font, out Text controlsLabel);
+            Button controls = MakeButton(lines, "Controls", font, out Text controlsLabel);
             controlsLabel.text = "Controls";
             controlsLabel.alignment = TextAnchor.MiddleCenter;
             Centre(controls.GetComponent<RectTransform>(), new Vector2(122f, -230f),
@@ -275,12 +291,13 @@ namespace PerfectPuzzle.EditorTools
 
             RectTransform controlsPanel = MakeControlsPanel(scrim, font, out Button controlsBack);
             RectTransform soundPanel = MakeSoundPanel(scrim, font, out Button soundBack);
+            PerfectPuzzle.Runtime.ComfortPanel comfort = MakeComfortPanel(scrim, ease, font);
 
             // Brighter than it looks like it needs to be. The scrim is only
             // partly opaque, so this line sits over whatever the room has
             // there - in Case 3 that is the detective himself, and at 0.5
             // grey it vanished into him.
-            Text hint = MakeText(scrim, "Hint", "Menu, Escape or P opens this  ·  V switches voices",
+            Text hint = MakeText(lines, "Hint", "Menu, Escape or P opens this  ·  V switches voices",
                                  font, 18, FontStyle.Normal,
                                  new Color(0.74f, 0.74f, 0.78f));
             Centre(hint.rectTransform, new Vector2(0f, -390f), new Vector2(800f, 40f));
@@ -331,6 +348,10 @@ namespace PerfectPuzzle.EditorTools
             menu.controlsPanel = controlsPanel.gameObject;
             menu.controlsBackButton = controlsBack;
             menu.measuredLabel = menuMeasured;
+            menu.bindTexts = menuBinds;
+            menu.keyBinds = menuKeys;
+            menu.padBinds = menuPads;
+            menu.comfort = comfort;
             return menu;
         }
 
@@ -370,6 +391,55 @@ namespace PerfectPuzzle.EditorTools
         /// recorded voices and blips belongs here anyway - it was always a
         /// sound setting wearing a button of its own.
         /// </summary>
+        /// <summary>
+        /// Letters, motion and typing, on a page of its own. Shared by the
+        /// pause menu and the title. ComfortPanel does the switching.
+        /// </summary>
+        public static PerfectPuzzle.Runtime.ComfortPanel MakeComfortPanel(Transform over, Button open, Font font)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var dim = new Color(0.78f, 0.78f, 0.83f);
+
+            RectTransform page = MakePanel(over, "ComfortPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.05f, 0.09f, 1f));
+            StretchToParent(page, 0f);
+            RectTransform lines = MakeGroup(page, "Lines", 320f, 340f, 0.6f);
+
+            Text heading = MakeText(lines, "ComfortHeading", "Comfort", HeadingFont, 64, FontStyle.Normal, ink);
+            Centre(heading.rectTransform, new Vector2(0f, 280f), new Vector2(900f, 70f));
+
+            var comfort = open.gameObject.AddComponent<PerfectPuzzle.Runtime.ComfortPanel>();
+            comfort.page = page.gameObject;
+            comfort.open = open;
+
+            (Button, Text) Row(string name, float y, string about)
+            {
+                Button b = MakeButton(lines, name, font, out Text label);
+                label.alignment = TextAnchor.MiddleCenter;
+                label.fontSize = 25;
+                Centre(b.GetComponent<RectTransform>(), new Vector2(0f, y), new Vector2(440f, 68f));
+                Text t = MakeText(lines, name + "About", about, font, 20, FontStyle.Normal, dim);
+                Centre(t.rectTransform, new Vector2(0f, y - 60f), new Vector2(780f, 44f));
+                return (b, label);
+            }
+            (comfort.text, comfort.textLabel) = Row("BigText", 178f, "Everything you read, and every button, a size up.");
+            (comfort.motion, comfort.motionLabel) = Row("Motion", 38f, "Calm keeps the camera still and the lamps steady. Rooms don't fall into place.");
+            (comfort.lines, comfort.linesLabel) = Row("WholeLines", -102f, "For anybody who reads faster than people talk.");
+
+            comfort.close = MakeButton(lines, "ComfortBack", font, out Text backLabel);
+            backLabel.text = "Back";
+            backLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(comfort.close.GetComponent<RectTransform>(), new Vector2(0f, -282f), new Vector2(380f, 64f));
+            comfort.close.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            SetDecoration(page);
+            page.GetComponent<Image>().raycastTarget = true;
+            page.gameObject.SetActive(false);
+            return comfort;
+        }
+
+        private static Text[] menuBinds;
+        private static string[] menuKeys, menuPads;
+
         private static RectTransform MakeSoundPanel(Transform scrim, Font font,
                                                     out Button back)
         {
@@ -380,28 +450,29 @@ namespace PerfectPuzzle.EditorTools
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
                 new Color(0.05f, 0.05f, 0.09f, 1f));
             StretchToParent(panel, 0f);
+            RectTransform lines = MakeGroup(panel, "Lines", 310f, 290f, 0.6f);
 
-            Text heading = MakeText(panel, "SoundHeading", "Sound", HeadingFont, 64,
+            Text heading = MakeText(lines, "SoundHeading", "Sound", HeadingFont, 64,
                                     FontStyle.Normal, ink);
             Centre(heading.rectTransform, new Vector2(0f, 270f), new Vector2(900f, 70f));
 
-            soundMusic = MakeVolumeRow(panel, "Music", "Music", font, 150f, out soundMusicVal);
-            soundEffects = MakeVolumeRow(panel, "Effects", "Effects", font, 80f, out soundEffectsVal);
-            soundVoice = MakeVolumeRow(panel, "Voice", "Voices", font, 10f, out soundVoiceVal);
+            soundMusic = MakeVolumeRow(lines, "Music", "Music", font, 150f, out soundMusicVal);
+            soundEffects = MakeVolumeRow(lines, "Effects", "Effects", font, 80f, out soundEffectsVal);
+            soundVoice = MakeVolumeRow(lines, "Voice", "Voices", font, 10f, out soundVoiceVal);
 
-            Text note = MakeText(panel, "SoundNote",
+            Text note = MakeText(lines, "SoundNote",
                                  "The music steps back on its own while anyone is speaking.",
                                  font, 19, FontStyle.Italic, dim);
             Centre(note.rectTransform, new Vector2(0f, -60f), new Vector2(860f, 40f));
 
-            soundVoicesToggle = MakeButton(panel, "VoicesToggle", font, out soundVoicesLabel);
+            soundVoicesToggle = MakeButton(lines, "VoicesToggle", font, out soundVoicesLabel);
             soundVoicesLabel.alignment = TextAnchor.MiddleCenter;
             soundVoicesLabel.fontSize = 21;
             Centre(soundVoicesToggle.GetComponent<RectTransform>(), new Vector2(0f, -150f),
                    new Vector2(380f, 60f));
             soundVoicesToggle.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
-            back = MakeButton(panel, "SoundBack", font, out Text backLabel);
+            back = MakeButton(lines, "SoundBack", font, out Text backLabel);
             backLabel.text = "Back";
             backLabel.alignment = TextAnchor.MiddleCenter;
             Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -250f),
@@ -481,27 +552,34 @@ namespace PerfectPuzzle.EditorTools
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
                 new Color(0.05f, 0.05f, 0.09f, 1f));
             StretchToParent(panel, 0f);
+            RectTransform lines = MakeGroup(panel, "Lines", 340f, 378f, 0.6f);
 
-            Text heading = MakeText(panel, "ControlsHeading", "Controls", HeadingFont, 64,
+            Text heading = MakeText(lines, "ControlsHeading", "Controls", HeadingFont, 64,
                                     FontStyle.Normal, ink);
             Centre(heading.rectTransform, new Vector2(0f, 300f), new Vector2(900f, 70f));
 
             // Action on the left, how you do it on the right. Two columns of
             // one block each, so a long binding wraps under itself instead of
             // shoving the next action sideways.
+            // The third is the same thing on a controller, which takes the place
+            // of the second while he is holding one. See PauseMenu.
             string[,] rows =
             {
-                { "Move",             "W A S D or the arrow keys  ·  tap where to go" },
-                { "Talk or examine",  "E, Space or Enter  ·  tap a person or a clue" },
-                { "Next line",        "E, Space or Enter  ·  tap anywhere" },
-                { "Answer",           "click or tap an option" },
-                { "Notebook",         "N  ·  tap the notebook tab" },
-                { "Pause",            "Escape or P  ·  the Menu button" },
-                { "Switch voices",    "V  ·  the Voices button" },
+                { "Move",             "W A S D or the arrow keys  ·  tap where to go", "left stick" },
+                { "Talk or examine",  "E, Space or Enter  ·  tap a person or a clue", "{A}" },
+                { "Next line",        "E, Space or Enter  ·  tap anywhere", "{A}" },
+                { "Answer",           "click or tap an option", "stick to choose, {A} to press  ·  {B} to walk off and think" },
+                { "Notebook or plan", "N  ·  tap the notebook, or the seven pieces", "{Y}" },
+                { "A hint, or a note","the Hint button  ·  the note in the corner", "{X}" },
+                { "Pause",            "Escape or P  ·  the Menu button", "{Menu}" },
+                { "Switch voices",    "V  ·  in the menu, under Sound", "in the menu, under Sound" },
             };
 
-            float top = 210f;
-            float step = 54f;
+            float top = 214f;
+            float step = 49f;
+            menuBinds = new Text[rows.GetLength(0)];
+            menuKeys = new string[rows.GetLength(0)];
+            menuPads = new string[rows.GetLength(0)];
 
             for (int i = 0; i < rows.GetLength(0); i++)
             {
@@ -517,20 +595,23 @@ namespace PerfectPuzzle.EditorTools
                 // 860-unit canvas - the width the live build reports for a
                 // phone held upright. Clamping can only widen the gutter,
                 // since it shrinks each rect about its own centre.
-                Text action = MakeText(panel, $"Action{i}", rows[i, 0], font, 24,
+                Text action = MakeText(lines, $"Action{i}", rows[i, 0], font, 24,
                                        FontStyle.Bold, ink);
                 Centre(action.rectTransform, new Vector2(-262.5f, y), new Vector2(315f, 46f));
                 action.alignment = TextAnchor.MiddleRight;
 
-                Text bind = MakeText(panel, $"Bind{i}", rows[i, 1], font, 22,
+                Text bind = MakeText(lines, $"Bind{i}", rows[i, 1], font, 22,
                                      FontStyle.Normal, key);
                 Centre(bind.rectTransform, new Vector2(167.5f, y), new Vector2(505f, 46f));
                 bind.alignment = TextAnchor.MiddleLeft;
                 bind.horizontalOverflow = HorizontalWrapMode.Wrap;
+                menuBinds[i] = bind;
+                menuKeys[i] = rows[i, 1];
+                menuPads[i] = rows[i, 2];
             }
 
-            Text note = MakeText(panel, "ControlsNote",
-                                 "Custom key bindings and controller support are coming.",
+            Text note = MakeText(lines, "ControlsNote",
+                                 "Got a controller? Press any button on it, and this page is about that instead.",
                                  font, 19, FontStyle.Italic, dim);
             Centre(note.rectTransform, new Vector2(0f, top - rows.GetLength(0) * step - 24f),
                    new Vector2(860f, 40f));
@@ -540,7 +621,7 @@ namespace PerfectPuzzle.EditorTools
             // a desktop browser pretending to be a phone - which fakes the
             // safe area AND the dpi, and therefore fakes the canvas size that
             // everything is laid out against. Here they can be photographed.
-            Text measured = MakeText(panel, "Measured", "", font, 15,
+            Text measured = MakeText(lines, "Measured", "", font, 15,
                                      FontStyle.Normal, new Color(0.55f, 0.55f, 0.62f));
             Centre(measured.rectTransform,
                    new Vector2(0f, top - rows.GetLength(0) * step - 68f),
@@ -548,7 +629,7 @@ namespace PerfectPuzzle.EditorTools
             measured.horizontalOverflow = HorizontalWrapMode.Wrap;
             menuMeasured = measured;
 
-            back = MakeButton(panel, "ControlsBack", font, out Text backLabel);
+            back = MakeButton(lines, "ControlsBack", font, out Text backLabel);
             backLabel.text = "Back";
             backLabel.alignment = TextAnchor.MiddleCenter;
             Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -340f),

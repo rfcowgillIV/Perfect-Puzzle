@@ -31,6 +31,12 @@ namespace PerfectPuzzle.Runtime
         public AudioClip[] bangs;
 
         private const float Turning = 10.5f;
+
+        // Each one lights the whole room up. More than three flashes a second
+        // can start a seizure, so there are never more than two and a bit, for
+        // anybody, whatever they have or haven't told us. It used to be nearly five.
+        private const float Closest = 0.42f;
+
         private const float Night = 0.035f;   // how much of the moon is left, once it has gone in
 
         private float[] _speed;
@@ -96,7 +102,7 @@ namespace PerfectPuzzle.Runtime
                 if (now.Second != _said) { _said = now.Second; AudioManager.Instance?.Play(tick); }
             }
 
-            if (Time.time >= _nextRocket) { Rocket(); _nextRocket = Time.time + UnityEngine.Random.Range(0.35f, 1.3f) * (_showOff ? 0.6f : 2.2f); }
+            if (Time.time >= _nextRocket) { Rocket(); _nextRocket = Time.time + Mathf.Max(Closest, UnityEngine.Random.Range(0.35f, 1.3f) * (_showOff ? 0.6f : 2.2f)) * (Comfort.Calm ? 2.6f : 1f); }
 
             _flash = Mathf.MoveTowards(_flash, 0f, Time.deltaTime * 1.1f);
             face.color = Color.Lerp(_faceColour, _flashColour, _flash);
@@ -177,7 +183,7 @@ namespace PerfectPuzzle.Runtime
                     };
                     sparks.Emit(p, 1);
                 }
-            _flash = 1f;
+            _flash = Comfort.Calm ? 0.15f : 1f;
             _flashColour = c;
             if (bangs.Length > 0) AudioManager.Instance?.Play(bangs[UnityEngine.Random.Range(0, bangs.Length)]);
         }

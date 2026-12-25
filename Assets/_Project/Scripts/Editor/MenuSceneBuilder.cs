@@ -116,6 +116,16 @@ namespace PerfectPuzzle.EditorTools
             menu.mansion = mansion;
             Credits(canvas.transform, words.transform, menu, font);
 
+            // Before the first word, for whoever needs the words to be bigger.
+            Button ease = UiKit.MakeButton(words.transform, "ComfortButton", font, out Text easeLabel);
+            easeLabel.text = "Comfort";
+            easeLabel.alignment = TextAnchor.MiddleCenter;
+            var easeAt = ease.GetComponent<RectTransform>();
+            easeAt.anchorMin = easeAt.anchorMax = easeAt.pivot = Vector2.one;
+            easeAt.anchoredPosition = new Vector2(-190f, -24f);
+            easeAt.sizeDelta = new Vector2(150f, 60f);
+            menu.comfort = UiKit.MakeComfortPanel(canvas.transform, ease, font);
+
             menu.todayButton = UiKit.MakeButton(lines, "TodayButton", font, out Text todayLabel);
             todayLabel.alignment = TextAnchor.MiddleCenter;
             todayLabel.fontSize = 26;

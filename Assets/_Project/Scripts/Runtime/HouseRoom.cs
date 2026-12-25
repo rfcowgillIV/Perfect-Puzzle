@@ -262,6 +262,10 @@ namespace PerfectPuzzle.Runtime
                 foreach (Way w in _doors.Values)
                     if ((him - Flat(w.at)).magnitude < Threshold) { Leave(w.to, w); return; }
 
+            // On a controller the things in the corners have buttons of their own.
+            if (Pad.Notebook && hud.piecesButton != null && hud.piecesButton.gameObject.activeInHierarchy && (player.enabled || hud.plan != null && hud.plan.activeSelf)) hud.piecesButton.onClick.Invoke();
+            if (Pad.Ask && player.enabled && hud.noteButton != null && hud.noteButton.gameObject.activeInHierarchy) hud.noteButton.onClick.Invoke();
+
             nearby.fallback = Idle();
             Breathe();
             if (envelope != null) envelope.enabled = !Daily.Solved(Daily.Today);

@@ -31,6 +31,9 @@ namespace PerfectPuzzle.Runtime
         public Button creditsClose;
         public Button howItWasMade;
 
+        [Header("Comfort")]
+        public ComfortPanel comfort;
+
         /// <summary>Set when the title has a house to open first.</summary>
         public MansionTitle mansion;
 
@@ -92,6 +95,25 @@ namespace PerfectPuzzle.Runtime
             credits.transform.SetAsLastSibling();
             creditsButton.transform.parent.gameObject.SetActive(!on);
         }
+
+        private void Update()
+        {
+            // B is the way out of either page. And the line at the foot of the
+            // title is about whatever he is actually holding.
+            if (Pad.Back)
+            {
+                if (comfort != null && comfort.Open) comfort.Show(false);
+                else if (credits != null && credits.activeSelf) Credits(false);
+            }
+            if (footer == null) return;
+            _footer ??= footer.GetComponent<Text>();
+            _said ??= _footer.text;
+            string says = Pad.Used ? Pad.Words("Left stick to walk.  {A} to look, to talk and to choose.") : _said;
+            if (_footer.text != says) _footer.text = says;
+        }
+
+        private Text _footer;
+        private string _said;
 
         private void Start()
         {

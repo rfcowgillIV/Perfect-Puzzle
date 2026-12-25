@@ -87,7 +87,7 @@ namespace PerfectPuzzle.Runtime
             {
                 panel.SetActive(on);
                 if (player != null) player.enabled = !on;
-                if (on) { panel.transform.SetAsLastSibling(); _openedAt = Time.unscaledTime; }
+                if (on) { panel.transform.SetAsLastSibling(); _openedAt = Time.unscaledTime; PadFocus.First = slide; }
             }
             if (on) Put(which); else Forget();
         }
@@ -110,7 +110,7 @@ namespace PerfectPuzzle.Runtime
             then.texture = _a;
             now.texture = _b;
             _his = false;
-            _split = 1f;
+            _split = Comfort.Calm ? 0.5f : 1f;
             _shownAt = Time.unscaledTime;
             _sayAt = Time.unscaledTime + 0.25f;       // after whatever he was thinking when he tapped it has been hushed
             _laidOutFor = Vector2.zero;
@@ -175,7 +175,7 @@ namespace PerfectPuzzle.Runtime
             }
 
             // It shows him how, once, and then it is his.
-            if (_his) return;
+            if (_his || Comfort.Calm) return;
             float t = Time.unscaledTime - _shownAt - 1.3f;
             Split(1f - 0.5f * Mathf.SmoothStep(0f, 1f, t / 1.5f));
         }

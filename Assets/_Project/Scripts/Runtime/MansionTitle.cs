@@ -92,6 +92,15 @@ namespace PerfectPuzzle.Runtime
         private void Touring()
         {
             if (tour == null || tour.Length == 0) return;
+
+            // One view of it, and it keeps still.
+            if (Comfort.Calm)
+            {
+                View still = tour[0];
+                Aim(Vector3.Lerp(still.from, still.to, 0.5f), Vector3.Lerp(still.lookFrom, still.lookTo, 0.5f), still.fieldOfView);
+                Shade(1f - Mathf.Clamp01(_clock / Fade));
+                return;
+            }
             View v = tour[_view];
             float t = Mathf.Clamp01(_clock / v.seconds);
             Aim(Vector3.Lerp(v.from, v.to, t), Vector3.Lerp(v.lookFrom, v.lookTo, t), v.fieldOfView);
@@ -110,6 +119,14 @@ namespace PerfectPuzzle.Runtime
             if (_clock > 0.5f && Skipped()) { Leave(); return; }
 
             if (words != null) words.alpha = 1f - Mathf.Clamp01(_clock / 0.5f);
+
+            // The doors, the lamps and the long way in are all one big move.
+            if (Comfort.Calm)
+            {
+                Shade(Mathf.Clamp01(_clock / 1.1f));
+                if (_clock > 1.2f) Leave();
+                return;
+            }
 
             // Back to the front of the house, unless it is far enough round
             // that flying there would go through a tree. Then blink instead.
@@ -203,7 +220,7 @@ namespace PerfectPuzzle.Runtime
         private static bool Skipped()
         {
             Keyboard k = Keyboard.current;
-            if (k != null && k.anyKey.wasPressedThisFrame) return true;
+            if (Pad.Any || (k != null && k.anyKey.wasPressedThisFrame)) return true;
             Pointer p = Pointer.current;
             return p != null && p.press.wasPressedThisFrame;
         }

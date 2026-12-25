@@ -406,7 +406,7 @@ namespace PerfectPuzzle.Runtime
 
                 float r = Random.value;
                 if (room == Room.House && !HimNear(3.6f) && Random.value < 0.75f) yield return Follow();
-                else if (Time.time > _zoomAt && _energy > 0.3f) yield return Zoomies(true);
+                else if (Time.time > _zoomAt && _energy > 0.3f && !Comfort.Calm) yield return Zoomies(true);
                 else if (Time.time > _playAt && _energy > 0.2f && WillPlay) yield return PlayTogether();
                 else if (_energy < 0.2f) yield return Nap(Random.Range(11f, 19f), true);
                 else if (HimNear(1.4f) && Time.time > _noticeAgain) yield return Notice();

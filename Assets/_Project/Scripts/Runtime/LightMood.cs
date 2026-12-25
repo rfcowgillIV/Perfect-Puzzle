@@ -88,6 +88,14 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            // A lamp, not a flame. Still lit, and nothing on the wall moves.
+            if (Comfort.Calm)
+            {
+                _light.intensity = _baseIntensity;
+                transform.localPosition = _basePosition;
+                return;
+            }
+
             float t = Time.time + _phase;
 
             // Two unrelated waves, averaged. Range is roughly -1..1 but it

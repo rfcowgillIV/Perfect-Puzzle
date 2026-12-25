@@ -142,6 +142,10 @@ namespace PerfectPuzzle.Runtime
             }
 
             _running = true;
+
+            // Seventy things falling out of the air at once is a lot to ask of
+            // somebody who has asked for less of it. The room is just there.
+            if (Comfort.Calm) Finish();
         }
 
         private void Update()
@@ -216,7 +220,7 @@ namespace PerfectPuzzle.Runtime
         private static bool Skipped()
         {
             Keyboard k = Keyboard.current;
-            if (k != null && k.anyKey.wasPressedThisFrame) return true;
+            if (Pad.Any || (k != null && k.anyKey.wasPressedThisFrame)) return true;
 
             // Any pointer, so a tap skips the unfold on a phone too.
             Pointer p = Pointer.current;
