@@ -184,11 +184,17 @@ namespace PerfectPuzzle.EditorTools
             Button close = UiKit.MakeButton(g, "Close", font, out Text closeLabel);
             closeLabel.text = "Back";
             closeLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(close.GetComponent<RectTransform>(), new Vector2(0f, -426f), new Vector2(300f, 70f));
+            Centre(close.GetComponent<RectTransform>(), new Vector2(215f, -426f), new Vector2(230f, 70f));
+
+            Button made = UiKit.MakeButton(g, "HowItWasMade", font, out Text madeLabel);
+            madeLabel.text = "See how it was made";
+            madeLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(made.GetComponent<RectTransform>(), new Vector2(-125f, -426f), new Vector2(400f, 70f));
 
             menu.creditsButton = open;
             menu.credits = scrim.gameObject;
             menu.creditsClose = close;
+            menu.howItWasMade = made;
         }
 
         [MenuItem("Perfect Puzzle/Build Epilogue Scene")]

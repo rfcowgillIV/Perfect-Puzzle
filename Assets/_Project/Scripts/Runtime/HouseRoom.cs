@@ -61,6 +61,9 @@ namespace PerfectPuzzle.Runtime
         public AudioClip doorSound;
         public AudioClip shelfSound;
 
+        [Header("Before and after, in the gallery")]
+        public GalleryPanel gallery;
+
         [Header("The stick, in the garden")]
         public Fetch fetch;
 
@@ -116,7 +119,7 @@ namespace PerfectPuzzle.Runtime
 
             foreach (HouseText.Thing t in HouseText.ThingsIn(place))
             {
-                if (t.Key == "shed" && House.LetterRead) continue;       // it is a door now
+                if ((t.Key == "shed" || t.Key == "locked") && House.LetterRead) continue;       // it is a door now
                 if (t.Key == "desk" && !Daily.Open || t.Key == "window" && place == House.Place.Home && Daily.Open) continue;      // one is in front of the other
                 NpcController n = Stand(t.Key, t.Verb, t.Name, new Vector3(t.X, 0.5f, t.Z), new Vector3(t.SeenX, t.Y, t.SeenZ));
                 n.tapReach = t.TapReach;
@@ -163,12 +166,15 @@ namespace PerfectPuzzle.Runtime
         private void MakeDoor(Way w)
         {
             if (w.to == House.Place.Library && !House.BookcaseOpen) return;
-            if (w.to == House.Place.Garden && !House.LetterRead) return;
+            if ((w.to == House.Place.Garden || w.to == House.Place.Gallery) && !House.LetterRead) return;
             if (!NewYear.DoorIsThere(place, w.to)) return;
-            NpcController n = Stand($"way_{w.to}", "Go to", place == House.Place.Woods && w.to == House.Place.Eve ? "the garden" : Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
+            NpcController n = Stand($"way_{w.to}", "Go to", Visiting ? "the front door" : place == House.Place.Woods && w.to == House.Place.Eve ? "the garden" : Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
             n.reach = 0.95f;
             _doors[n] = w;
         }
+
+        /// <summary>Somebody with a link to the gallery, who hasn't played it. Their way out is not into the end of the story.</summary>
+        private bool Visiting => place == House.Place.Gallery && !House.LetterRead;
 
         private static string Lower(string name) =>
             name == "Home" ? "the fire" : name == "Backstage" ? "backstage" : name.StartsWith("New") ? name : char.ToLowerInvariant(name[0]) + name.Substring(1);
@@ -209,6 +215,7 @@ namespace PerfectPuzzle.Runtime
             if (jigsaw != null && jigsaw.Open) { jigsaw.Leave(); return true; }
             if (letter != null && letter.activeSelf) { CloseLetter(); return true; }
             if (desk != null && desk.Open) { if (!desk.Back()) desk.Show(false); return true; }
+            if (gallery != null && gallery.Open) { gallery.Show(-1); return true; }
             return fetch != null && fetch.Drop();
         }
 
@@ -224,6 +231,7 @@ namespace PerfectPuzzle.Runtime
             curtain.color = Dark(0f);
 
             if (Daily.Straight && desk != null) { Daily.Straight = false; SitDown(); }
+            else if (place == House.Place.Gallery) { if (GalleryPanel.Seen == 0) Tell(GalleryText.ComeIn); }
             else if (House.IsLate(place)) chapter.ComeIn();
             else if (place == House.Place.Home && !House.Begun)
             {
@@ -264,6 +272,7 @@ namespace PerfectPuzzle.Runtime
         private string Idle()
         {
             if (!player.enabled) return "";
+            if (place == House.Place.Gallery) return GalleryText.Idle(GalleryPanel.Seen);
             if (chapter != null && chapter.Idle() is string late) return late;
             if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "")) return WoodsText.StillOneLeft;
             if (desk != null && Daily.Open && !Daily.Solved(Daily.Today)) return "There's one on the desk.";
@@ -295,7 +304,7 @@ namespace PerfectPuzzle.Runtime
             for (float t = 0f; t < 0.3f; t += Time.deltaTime) { curtain.color = Dark(t / 0.3f); yield return null; }
             curtain.color = Dark(1f);
             yield return null;
-            SceneManager.LoadScene(House.SceneFor(to));
+            if (Visiting) GameFlow.GoToTitle(); else SceneManager.LoadScene(House.SceneFor(to));
         }
 
         private static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -362,6 +371,7 @@ namespace PerfectPuzzle.Runtime
             if (place == House.Place.Home && t.Key == "bookcase" && House.BookcaseOpen) { Tell("It's on wheels. It has been on wheels this whole time."); return; }
             if (place == House.Place.Home && t.Key == "bookcase" && House.Built) { Tell(HouseText.PushBookcase, () => StartCoroutine(Push())); return; }
             if (t.Key == "letter") { OpenLetter(); return; }
+            if (gallery != null && GalleryText.Find(t.Key) is int hung && hung >= 0) { gallery.Show(hung); return; }
             if (t.Key == "desk" && desk != null) { SitDown(); return; }
             if (t.Key == "sticks" && fetch != null) { fetch.PickUp(); return; }
             if (t.Step > 0) { TryStep(t, at); return; }

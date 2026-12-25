@@ -156,4 +156,11 @@ card = unescape(LIT.search(desk[desk.index('string WelcomeCard ='):])[2]); rows.
 go = desk[desk.index('string[] FirstGo ='):]
 for k, (_, t) in enumerate(LIT.findall(go[:go.index('};')]), 1): t = unescape(t); rows.append((f'freddie_d_go{k}', 'freddie', t, tidy(t)))
 
+# What hangs in the gallery, and what he says when you stand next to him in it.
+hung = open('Assets/_Project/Scripts/Runtime/GalleryText.cs').read()
+for key, body in re.findall(r'^            P\("(\w+)", (.*?)\),$', hung, re.S | re.M):
+    t = unescape(LIT.findall(body)[-1][1]); rows.append((f'freddie_h_{key}', 'freddie', t, t))
+said = [unescape(t) for _, t in LIT.findall(hung[hung.index('] ComeIn ='):hung.index('public static string Idle(')]) if 'says Freddie' in unescape(t)]
+for k, t in enumerate(said): rows.append((f'freddie_h_{k or "in"}', 'freddie', t, tidy(t)))
+
 for i, who, shown, say in rows: print('\t'.join((i, who, shown, SAY.get(i, say))))

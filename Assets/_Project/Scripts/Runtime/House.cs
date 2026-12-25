@@ -17,7 +17,7 @@ namespace PerfectPuzzle.Runtime
     /// </summary>
     public static class House
     {
-        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library, Garden, Eve, Woods, Ring, Clock }
+        public enum Place { Home, Hall, Greenhouse, Study, Backstage, Lecture, Workshop, Library, Garden, Eve, Woods, Ring, Clock, Gallery }
 
         /// <summary>How many rooms have a piece in them. The library has the reason for them.</summary>
         public const int Pieces = 7;
@@ -26,10 +26,10 @@ namespace PerfectPuzzle.Runtime
         private const string Saved = "house.v1";
         private const string Ending = "game.finished";
 
-        private const int NoteBit = 8, VisitBit = 16, BuiltBit = 24, OpenBit = 25, LetterBit = 26, BegunBit = 27, PartyBit = 28, GardenBit = 29;
+        private const int NoteBit = 8, VisitBit = 16, BuiltBit = 24, OpenBit = 25, LetterBit = 26, BegunBit = 27, PartyBit = 28, GardenBit = 29, GalleryBit = 30;
 
-        // The garden was built last, and the eight bits for visits were full.
-        private static int VisitOf(Place p) => p == Place.Garden ? GardenBit : VisitBit + (int)p;
+        // The garden was built last, and the eight bits for visits were full. Then the gallery was.
+        private static int VisitOf(Place p) => p == Place.Garden ? GardenBit : p == Place.Gallery ? GalleryBit : VisitBit + (int)p;
 
         private static int _state;
         private static bool _loaded;
@@ -40,7 +40,7 @@ namespace PerfectPuzzle.Runtime
         public static string SceneFor(Place p) => ScenePrefix + p;
 
         /// <summary>A week later. Out of the garden gate, where there are no pieces and no notes: see Woods.</summary>
-        public static bool IsLate(Place p) => p >= Place.Eve;
+        public static bool IsLate(Place p) => p >= Place.Eve && p <= Place.Clock;
 
         public static string NameOf(Place p) => p switch
         {
@@ -56,6 +56,7 @@ namespace PerfectPuzzle.Runtime
             Place.Woods => "The woods",
             Place.Ring => "The ring",
             Place.Clock => "The clock",
+            Place.Gallery => "The gallery",
             _ => "The library"
         };
 

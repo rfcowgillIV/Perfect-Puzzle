@@ -12,7 +12,7 @@ using Place = PerfectPuzzle.Runtime.House.Place;
 namespace PerfectPuzzle.EditorTools
 {
     /// <summary>
-    /// The house on Christmas morning: nine scenes, one to a room.
+    /// The house on Christmas morning: a scene to a room.
     ///
     /// Part of CaseSceneBuilder because it is made out of the same things: the
     /// same rooms, lamps, cast and camera. The rooms themselves come out of
@@ -87,7 +87,7 @@ namespace PerfectPuzzle.EditorTools
             new HouseSpec { Place = Place.Clock, Kit = "clock", Folder = "HouseWoods", Music = "music_10_epilogue",
                 Ways = new[] { Front(Place.Ring, 5.00f) } },
             new HouseSpec { Place = Place.Library, Kit = "library", Folder = "HouseHome", Music = "music_10_epilogue",
-                Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward) },
+                Ways = new[] { (Place.Home, new Vector3(5f, 0f, -0.45f), Vector3.forward), Right(Place.Gallery, 1.95f) },
                 People = new[]
                 {
                     FreddieAt(5.75f, 4.1f),
@@ -97,8 +97,12 @@ namespace PerfectPuzzle.EditorTools
                     Hatted("Clue-ette", "clue_ette", "voice_clue_ette", 1.04f, 3.65f, 6.3f),
                     Hatted("Madame Misdirection", "misdirection", "voice_misdirection", 1f, 1.2f, 2.6f),
                     Hatted("Dial", "dial", "voice_dial", 0.92f, 4.55f, 5.5f),
-                    Hatted("Professor Aha", "aha", "voice_aha", 1.08f, 9.35f, 2.2f)
+                    Hatted("Professor Aha", "aha", "voice_aha", 1.08f, 8.45f, 0.75f)
                 } },
+            // Straight on from the library, or straight in from the title by anybody who wants to know how it was done.
+            new HouseSpec { Place = Place.Gallery, Kit = "gallery", Folder = "HouseGallery", Music = "music_03_the_goal",
+                Ways = new[] { Left(Place.Library, 1.95f) },
+                People = new[] { FreddieAt(2.75f, 5.35f) } },
         };
 
         [MenuItem("Perfect Puzzle/Build The House")]
@@ -407,9 +411,10 @@ namespace PerfectPuzzle.EditorTools
             if (room.place == Place.Home) room.jigsaw = JigsawPanel(root, canvas.transform, player, font, warm);
             if (room.place == Place.Home) room.desk = DeskPanel(root, canvas.transform, player, font, warm);
             if (room.place == Place.Library) Letter(canvas.transform, room, font);
+            if (room.place == Place.Gallery) room.gallery = GalleryScreen(root, canvas.transform, player, font, warm);
 
             PauseMenu pause = UiKit.MakePauseMenu(canvas.transform, font);
-            pause.sceneLabel = late ? "New Year's Eve" : "Christmas morning";
+            pause.sceneLabel = late ? "New Year's Eve" : room.place == Place.Gallery ? "The gallery" : "Christmas morning";
         }
 
         /// <summary>
@@ -430,7 +435,7 @@ namespace PerfectPuzzle.EditorTools
             {
                 (Place.Backstage, -103f, 150f), (Place.Lecture, 103f, 150f), (Place.Workshop, 309f, 150f),
                 (Place.Greenhouse, -309f, 10f), (Place.Hall, -103f, 10f), (Place.Home, 103f, 10f), (Place.Study, 309f, 10f),
-                (Place.Library, 103f, -130f), (Place.Garden, -309f, -130f)
+                (Place.Library, 103f, -130f), (Place.Gallery, 309f, -130f), (Place.Garden, -309f, -130f)
             };
             hud.rooms = at.Select(r =>
             {
@@ -528,6 +533,97 @@ namespace PerfectPuzzle.EditorTools
         /// depends on the screen and on how much there is to say today, so
         /// DailyDesk does that itself.
         /// </summary>
+        /// <summary>One picture, twice, and the story of it. GalleryPanel decides where everything goes.</summary>
+        private static GalleryPanel GalleryScreen(GameObject root, Transform canvas, PlayerController player, Font font, Color warm)
+        {
+            RectTransform scrim = UiKit.MakePanel(canvas, "GalleryPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.125f, 0.045f, 0.055f, 0.985f));
+            UiKit.StretchToParent(scrim, 0f);
+            var g = root.AddComponent<GalleryPanel>();
+            g.player = player;
+            g.panel = scrim.gameObject;
+            var gilt = new Color(0.87f, 0.66f, 0.27f);
+
+            Text Words(Transform parent, string name, int size, Color ink, TextAnchor where, bool heading = false)
+            {
+                Text t = UiKit.MakeText(parent, name, "", heading ? UiKit.HeadingFont : font, size, FontStyle.Normal, ink);
+                UnityEngine.Object.DestroyImmediate(t.GetComponent<ContentSizeFitter>());
+                t.alignment = where;
+                t.raycastTarget = false;
+                t.lineSpacing = heading ? 0.9f : 1.14f;
+                return t;
+            }
+            Button Push(string name, string label, Color face)
+            {
+                Button b = SmallButton(scrim, name, label, font, Vector2.zero, new Vector2(78f, 70f), face);
+                b.GetComponentInChildren<Text>().fontSize = 27;
+                return b;
+            }
+
+            g.title = Words(scrim, "Title", 66, HouseInk, TextAnchor.UpperLeft, true);
+            g.count = Words(scrim, "Count", 23, gilt, TextAnchor.UpperLeft);
+            g.story = Words(scrim, "Story", 30, HouseInk, TextAnchor.UpperLeft);
+
+            g.frame = UiKit.MakePanel(scrim, "Frame", new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(960f, 600f), gilt);
+            g.frame.GetComponent<Image>().raycastTarget = false;
+            RawImage Raw(string name)
+            {
+                var go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
+                go.transform.SetParent(g.frame, false);
+                var r = go.GetComponent<RawImage>();
+                r.raycastTarget = false;
+                return r;
+            }
+            g.now = Raw("Now");
+            g.then = Raw("Then");
+
+            (Image, Text) Plate(string name)
+            {
+                Image plate = Picture(g.frame, name, null, Vector2.zero, new Vector2(200f, 40f));
+                plate.color = new Color(0.05f, 0.03f, 0.05f, 0.82f);
+                plate.raycastTarget = false;
+                Text t = Words(plate.transform, "Words", 24, HouseInk, TextAnchor.MiddleCenter);
+                UiKit.StretchToParent(t.rectTransform, 0f);
+                return (plate, t);
+            }
+            (g.thenPlate, g.thenLabel) = Plate("ThenPlate");
+            (g.nowPlate, g.nowLabel) = Plate("NowPlate");
+
+            Image line = Picture(g.frame, "Edge", null, Vector2.zero, new Vector2(8f, 600f));
+            line.color = new Color(1f, 0.93f, 0.74f);
+            line.raycastTarget = false;
+            g.edge = line.rectTransform;
+            // Something to get hold of. Two arrows, because it goes two ways.
+            Image grip = Picture(line.transform, "Grip", null, Vector2.zero, new Vector2(64f, 64f));
+            grip.color = new Color(1f, 0.93f, 0.74f);
+            grip.raycastTarget = false;
+            Text arrows = Words(grip.transform, "Arrows", 34, new Color(0.30f, 0.10f, 0.10f), TextAnchor.MiddleCenter);
+            arrows.text = "< >";
+            UiKit.StretchToParent(arrows.rectTransform, 0f);
+
+            // The whole frame can be touched, and the gilt is a bit extra for a thumb.
+            var feel = new GameObject("Slide", typeof(RectTransform), typeof(Image), typeof(GallerySlide));
+            feel.transform.SetParent(g.frame, false);
+            feel.GetComponent<Image>().color = Color.clear;
+            g.slide = feel.GetComponent<GallerySlide>();
+            g.slide.across = g.now.rectTransform;
+
+            g.older = Push("Older", "<", new Color(0.36f, 0.20f, 0.20f));
+            g.newer = Push("Newer", ">", new Color(0.36f, 0.20f, 0.20f));
+            g.leave = Push("Leave", "Step back", warm);
+
+            TextAsset Hung(string key, string which)
+            {
+                var t = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Art/Gallery/{key}_{which}.bytes");
+                if (t == null) Debug.LogError($"House: {key}_{which}.bytes is missing. Run Tools/gen_gallery.py.");
+                return t;
+            }
+            g.thens = GalleryText.Pictures.Select(p => Hung(p.Key, "then")).ToArray();
+            g.nows = GalleryText.Pictures.Select(p => Hung(p.Key, "now")).ToArray();
+            for (int i = 0; i < GalleryText.Pictures.Length; i++)
+                if (GalleryText.Find(HouseText.ThingsIn(Place.Gallery)[i].Key) != i) Debug.LogError($"House: picture {i} on the wall is not picture {i} in GalleryText.");
+            return g;
+        }
+
         private static DailyDesk DeskPanel(GameObject root, Transform canvas, PlayerController player, Font font, Color warm)
         {
             RectTransform scrim = UiKit.MakePanel(canvas, "DeskPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.115f, 0.075f, 0.062f, 0.985f));

@@ -29,6 +29,7 @@ namespace PerfectPuzzle.Runtime
         public Button creditsButton;
         public GameObject credits;
         public Button creditsClose;
+        public Button howItWasMade;
 
         /// <summary>Set when the title has a house to open first.</summary>
         public MansionTitle mansion;
@@ -100,6 +101,7 @@ namespace PerfectPuzzle.Runtime
             {
                 credits.SetActive(false);
                 if (creditsButton != null) creditsButton.onClick.AddListener(() => { AudioManager.Click(); Credits(true); });
+                if (howItWasMade != null) howItWasMade.onClick.AddListener(() => { AudioManager.Click(); GameFlow.GoToGallery(); });
                 if (creditsClose != null) creditsClose.onClick.AddListener(() => { AudioManager.Click(); Credits(false); });
             }
             SecondButton(title);

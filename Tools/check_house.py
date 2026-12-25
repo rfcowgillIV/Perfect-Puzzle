@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; S = ROOT/"Assets/_Project/Scripts"
 TEXT = (S/"Runtime/HouseText.cs").read_text(); BUILD = (S/"Editor/HouseSceneBuilder.cs").read_text()
 R, STEP, REACH, DOOR, IN = .30, .1, 1.9, .62, .8; N = r"\s*(-?[\d.]+)f"; bad = 0
-PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library Garden Eve Woods Ring Clock".split()
+PLACES = "Home Hall Greenhouse Study Backstage Lecture Workshop Library Garden Eve Woods Ring Clock Gallery".split()
 LATE = (S/"Runtime/WoodsText.cs").read_text(); TABLE = dict(Eve="Eve", Woods="Woodland", Ring="Ring", Clock="Clock")          # New Year's Eve has a file of its own
 
 def things(place):

@@ -216,6 +216,13 @@ namespace PerfectPuzzle.Runtime
             GoToHouse();
         }
 
+        /// <summary>From the credits. Nobody has walked there, so there is no door for him to have come in by.</summary>
+        public static void GoToGallery()
+        {
+            House.From = null;
+            SceneManager.LoadScene(House.SceneFor(House.Place.Gallery));
+        }
+
         public static IEnumerable<string> HouseScenes
         {
             get { foreach (House.Place p in Enum.GetValues(typeof(House.Place))) yield return House.SceneFor(p); }
