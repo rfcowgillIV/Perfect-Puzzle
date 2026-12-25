@@ -165,7 +165,8 @@ namespace PerfectPuzzle.Runtime
 
         private void MakeDoor(Way w)
         {
-            if (w.to == House.Place.Library && !House.BookcaseOpen) return;
+            // Only from this side. Somebody with a link to the gallery has never seen the bookcase, and was shut in.
+            if (w.to == House.Place.Library && place == House.Place.Home && !House.BookcaseOpen) return;
             if ((w.to == House.Place.Garden || w.to == House.Place.Gallery) && !House.LetterRead) return;
             if (!NewYear.DoorIsThere(place, w.to)) return;
             NpcController n = Stand($"way_{w.to}", "Go to", Visiting ? "the front door" : place == House.Place.Woods && w.to == House.Place.Eve ? "the garden" : Lower(House.NameOf(w.to)), w.at + Vector3.up * 0.5f, w.at + Vector3.up * 1.0f - w.inward * 0.35f);
