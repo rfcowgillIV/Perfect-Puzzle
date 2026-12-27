@@ -113,6 +113,21 @@ namespace PerfectPuzzle.Runtime
             promptText.text += _note;
         }
 
+        /// <summary>
+        /// Whether the words are held up by their top edge or by their middle.
+        /// A narrow screen makes the box taller, and one held by its middle
+        /// grows into the heading.
+        /// </summary>
+        private void HangFrom(bool top)
+        {
+            RectTransform r = promptText.rectTransform;
+            if (float.IsNaN(_middle)) { _middle = r.anchoredPosition.y; _tall = r.sizeDelta.y; }
+            r.pivot = new Vector2(r.pivot.x, top ? 1f : 0.5f);
+            r.anchoredPosition = new Vector2(r.anchoredPosition.x, top ? _middle + _tall / 2f - 4f : _middle);
+        }
+
+        private float _middle = float.NaN, _tall;
+
         private string NameOf(string suspect) =>
             Template.suspects.FirstOrDefault(s => s.suspectId == suspect)?.displayName.Replace("The ", "the ") ?? "nobody yet";
 
@@ -124,8 +139,9 @@ namespace PerfectPuzzle.Runtime
             _note = "";
             // With no choices under it a long page can run on down the board,
             // and must not run up it instead, into its own heading.
-            promptText.alignment = step == Step.Different || step == Step.Intro || step == Step.Verdict || step == Step.Done
-                ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            bool page = step == Step.Different || step == Step.Intro || step == Step.Verdict || step == Step.Done;
+            promptText.alignment = page ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            HangFrom(page);
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
             SetReady(null);
 
