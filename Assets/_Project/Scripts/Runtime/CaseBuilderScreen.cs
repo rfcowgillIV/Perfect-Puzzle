@@ -114,7 +114,7 @@ namespace PerfectPuzzle.Runtime
         }
 
         private string NameOf(string suspect) =>
-            Template.suspects.FirstOrDefault(s => s.suspectId == suspect)?.displayName ?? "nobody yet";
+            Template.suspects.FirstOrDefault(s => s.suspectId == suspect)?.displayName.Replace("The ", "the ") ?? "nobody yet";
 
         // ---------- the screens ----------
 
@@ -122,6 +122,10 @@ namespace PerfectPuzzle.Runtime
         {
             _step = step;
             _note = "";
+            // With no choices under it a long page can run on down the board,
+            // and must not run up it instead, into its own heading.
+            promptText.alignment = step == Step.Different || step == Step.Intro || step == Step.Verdict || step == Step.Done
+                ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
             SetReady(null);
 
@@ -137,9 +141,8 @@ namespace PerfectPuzzle.Runtime
                         "\"This room is different. In all the others, somebody made a puzzle and " +
                         "you solved it.\" He holds out the chalk. \"In here, you make the puzzle, " +
                         "and I am the one who has to solve it.\"";
-                    Note("Somebody has taken the Professor's chalk. You decide who did it, and you " +
-                         "choose the three clues that prove it. If it doesn't work, he'll say why, " +
-                         "and you can change one thing and show him again. There's more than one right answer.");
+                    Note("Somebody took the Professor's chalk. Decide who, and choose three clues that prove it. " +
+                         "If it doesn't work, he'll say why, and you can change one thing and try again.");
                     SetReady("Take the chalk");
                     break;
 
@@ -379,7 +382,7 @@ namespace PerfectPuzzle.Runtime
                 : $"\"Plant three of them. You have {_picked.Count}.\"";
 
             _note = "";
-            string[] others = Cast().Where(s => s.suspectId != _c.CulpritId).Select(s => s.displayName).ToArray();
+            string[] others = Cast().Where(s => s.suspectId != _c.CulpritId).Select(s => NameOf(s.suspectId)).ToArray();
             Note("You said " + NameOf(_c.CulpritId) + " did it. So the clues have to rule out everybody else, twice each: " +
                  string.Join(", ", others) + ".");
 
