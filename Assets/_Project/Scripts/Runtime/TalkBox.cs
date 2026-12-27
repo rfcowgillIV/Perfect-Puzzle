@@ -93,7 +93,7 @@ namespace PerfectPuzzle.Runtime
         {
             panel.SetActive(false);
             _closedAt = Time.unscaledTime;
-            VoicePlayer.Silence();
+            VoicePlayer.Settle();
             if (player != null) player.enabled = true;
 
             Action then = _then;
