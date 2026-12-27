@@ -72,6 +72,7 @@ namespace PerfectPuzzle.EditorTools
             Text prompt = UiKit.MakeText(panel, "Prompt", "", font, 23, FontStyle.Normal, Ink);
             Place(prompt.rectTransform, new Vector2(0f, 215f), new Vector2(1100f, 130f));
             prompt.alignment = TextAnchor.UpperLeft;
+            SmallerIfItMust(prompt, 16);
 
             // Seven, because the clue tray is seven and every option must be
             // reachable. The builder logs an error if it is ever handed more
@@ -82,6 +83,10 @@ namespace PerfectPuzzle.EditorTools
             {
                 Button b = UiKit.MakeButton(panel, $"Option{i}", font, out Text label);
                 label.fontSize = 19;
+                SmallerIfItMust(label, 13);
+                // The board was kept inside a phone and its buttons were not,
+                // so upright they ran off both sides of it.
+                b.gameObject.AddComponent<FitToCanvas>().margin = 48f;
                 // 56 apart rather than 62: seven rows at the old pitch ran
                 // under the Ready button, which only shows up on the clue
                 // step - where there are exactly seven rows.
@@ -140,6 +145,15 @@ namespace PerfectPuzzle.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.Refresh();
             Debug.Log($"Case 6 scene built at {ScenePath}. Walk up to Aha and press E.");
+        }
+
+        /// <summary>As drawn wherever there is room, and no smaller than this where there isn't.</summary>
+        private static void SmallerIfItMust(Text words, int smallest)
+        {
+            words.resizeTextMaxSize = words.fontSize;
+            words.resizeTextMinSize = smallest;
+            words.resizeTextForBestFit = true;
+            words.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         private static void Place(RectTransform rt, Vector2 pos, Vector2 size)

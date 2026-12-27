@@ -106,7 +106,7 @@ namespace PerfectPuzzle.Runtime
             // recording is started here. A beat can hold two voices, the
             // detective noticing and then his husband speaking, and they play
             // in the order they are written on screen.
-            if (VoicePlayer.Speak(beats[_beat].body) <= 0f) VoicePlayer.Silence();
+            if (VoicePlayer.Speak(beats[_beat].body) <= 0f) VoicePlayer.Settle();
             FitPanel();
         }
 

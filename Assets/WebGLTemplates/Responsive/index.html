@@ -146,6 +146,29 @@
     </div>
 
     <script>
+      // Taking a screenshot, answering a message or locking the screen makes an
+      // iPad take the sound away, and it does not always give it back. Unity asks
+      // for it again when it was "suspended", but not when it was "interrupted",
+      // which is what an iPad calls it. So: ask on the way back in, and on every tap.
+      (function () {
+        var Real = window.AudioContext || window.webkitAudioContext, all = [];
+        if (!Real) return;
+        function Kept(how) { var c = how === undefined ? new Real() : new Real(how); all.push(c); return c; }
+        Kept.prototype = Real.prototype;
+        window.AudioContext = Kept;
+        if (window.webkitAudioContext) window.webkitAudioContext = Kept;
+        function wake() {
+          if (document.hidden) return;
+          all.forEach(function (c) {
+            if (c.state === "running" || c.state === "closed") return;
+            try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+          });
+        }
+        ["touchend", "pointerup", "keydown"].forEach(function (e) { window.addEventListener(e, wake, true); });
+        ["focus", "pageshow"].forEach(function (e) { window.addEventListener(e, wake); });
+        document.addEventListener("visibilitychange", wake);
+      })();
+
       var canvas = document.querySelector("#unity-canvas");
       var loading = document.querySelector("#unity-loading");
 

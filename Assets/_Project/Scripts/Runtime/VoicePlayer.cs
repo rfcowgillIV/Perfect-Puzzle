@@ -67,6 +67,7 @@ namespace PerfectPuzzle.Runtime
         private VoiceBank _bank;
         private AudioSource _source;
         private Coroutine _running;
+        private float _ends = float.MaxValue;      // of the last clip, once it is on the last one
 
         /// <summary>
         /// The player, or null when there is no bank at all - which is the
@@ -144,6 +145,19 @@ namespace PerfectPuzzle.Runtime
             _instance.StopPlaying();
         }
 
+        /// <summary>
+        /// For when the next thing has no voice of its own. The letters finish a
+        /// little before the recording does, so somebody who turns the page the
+        /// moment they stop was taking the last word off it every time. If all
+        /// that is left is the end of a sentence, it gets to finish.
+        /// </summary>
+        public static void Settle()
+        {
+            if (_instance == null) return;
+            if (_instance._running != null && _instance._ends - Time.unscaledTime < 1.2f) return;
+            _instance.StopPlaying();
+        }
+
         private void Update()
         {
             // A global shortcut as well as the pause-menu button, because the
@@ -180,6 +194,7 @@ namespace PerfectPuzzle.Runtime
             // than in Speak so it is true for exactly the span of the audio,
             // including the gaps between clips of a multi-part line.
             AudioMix.Speaking = true;
+            _ends = float.MaxValue;
 
             for (int i = 0; i < clips.Length; i++)
             {
@@ -190,7 +205,13 @@ namespace PerfectPuzzle.Runtime
                 // Real time, not scaled: the pause menu freezes the game, and a
                 // line that was already speaking should finish rather than be
                 // held mid-word until the player comes back.
+                if (i == clips.Length - 1) _ends = Time.unscaledTime + clips[i].length;
                 yield return new WaitForSecondsRealtime(clips[i].length);
+
+                // A browser unpacks a recording the first time it is played, and
+                // starts it when that is done. Counting from the press of Play
+                // took however long that was off the end of it.
+                for (float late = 0f; _source.isPlaying && late < 1.5f; late += Time.unscaledDeltaTime) yield return null;
 
                 if (i < clips.Length - 1)
                     yield return new WaitForSecondsRealtime(GapBetweenClips);

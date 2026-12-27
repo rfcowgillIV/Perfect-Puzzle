@@ -63,7 +63,7 @@ namespace PerfectPuzzle.Runtime
             // than playing over it, and the letters are then paced to the audio
             // so the line finishes being written as it finishes being said.
             float spoken = VoicePlayer.Speak(string.IsNullOrEmpty(voiceKey) ? _full : voiceKey);
-            if (spoken <= 0f) VoicePlayer.Silence();
+            if (spoken <= 0f) VoicePlayer.Settle();
 
             if (!isActiveAndEnabled || Comfort.WholeLines)
             {
@@ -87,7 +87,11 @@ namespace PerfectPuzzle.Runtime
             // Clue descriptions arrive this way - they have no speaker, so they
             // never typed out - and they are the detective's largest set of
             // lines. If one is recorded it still gets spoken.
-            if (VoicePlayer.Speak(_full) <= 0f) VoicePlayer.Silence();
+            //
+            // If it isn't, whoever is speaking carries on. This was where the
+            // voices cut out: picking something up puts "Added to the notebook"
+            // on the screen, and that used to stop a witness in mid-sentence.
+            VoicePlayer.Speak(_full);
         }
 
         /// <summary>Finishes the current line immediately.</summary>

@@ -41,12 +41,13 @@ namespace PerfectPuzzle.Runtime
         public Button readyButton;
         public Text readyLabel;
 
-        private enum Step { Intro, Goal, Cast, Culprit, Clues, Herring, Proof, Rounds, Revise, Verdict, Done }
+        private enum Step { Different, Intro, Goal, Cast, Culprit, Clues, Herring, Proof, Rounds, Revise, Verdict, Done }
 
         private readonly CaseAssembler.Choices _c = new CaseAssembler.Choices();
-        private Step _step = Step.Intro;
+        private Step _step = Step.Different;
         private bool _revising;
         private bool _sound;
+        private string _wrong = "";
         private readonly List<string> _picked = new List<string>();
 
         private DeductionPuzzle Template => ingredientBox != null
@@ -78,7 +79,7 @@ namespace PerfectPuzzle.Runtime
                 optionButtons[i].onClick.AddListener(() => OnOption(index));
             }
 
-            Show(Step.Intro);
+            Show(Step.Different);
         }
 
         private void Open()
@@ -98,19 +99,69 @@ namespace PerfectPuzzle.Runtime
         private void Say()
         {
             if (panel != null && !panel.activeSelf) return;
-            if (VoicePlayer.Speak(AhaVoice.Spoken(promptText.text)) <= 0f) VoicePlayer.Silence();
+            string words = promptText.text;
+            if (_note.Length > 0 && words.EndsWith(_note)) words = words.Substring(0, words.Length - _note.Length);
+            if (VoicePlayer.Speak(AhaVoice.Spoken(words)) <= 0f) VoicePlayer.Settle();
         }
+
+        // Underneath what he says, and not said by him: what this step is for.
+        private string _note = "";
+
+        private void Note(string words)
+        {
+            _note = "\n\n<i>" + words + "</i>";
+            promptText.text += _note;
+        }
+
+        /// <summary>
+        /// Whether the words are held up by their top edge or by their middle.
+        /// A narrow screen makes the box taller, and one held by its middle
+        /// grows into the heading.
+        /// </summary>
+        private void HangFrom(bool top)
+        {
+            RectTransform r = promptText.rectTransform;
+            if (float.IsNaN(_middle)) { _middle = r.anchoredPosition.y; _tall = r.sizeDelta.y; }
+            r.pivot = new Vector2(r.pivot.x, top ? 1f : 0.5f);
+            r.anchoredPosition = new Vector2(r.anchoredPosition.x, top ? _middle + _tall / 2f - 4f : _middle);
+        }
+
+        private float _middle = float.NaN, _tall;
+
+        private string NameOf(string suspect) =>
+            Template.suspects.FirstOrDefault(s => s.suspectId == suspect)?.displayName.Replace("The ", "the ") ?? "nobody yet";
 
         // ---------- the screens ----------
 
         private void Show(Step step)
         {
             _step = step;
+            _note = "";
+            // With no choices under it a long page can run on down the board,
+            // and must not run up it instead, into its own heading.
+            bool page = step == Step.Different || step == Step.Intro || step == Step.Verdict || step == Step.Done;
+            promptText.alignment = page ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft;
+            HangFrom(page);
             foreach (Button b in optionButtons) b.gameObject.SetActive(false);
             SetReady(null);
 
             switch (step)
             {
+                // Every other room is a case to solve. This is the one where you
+                // write it, and nothing used to say so: "it needs a better
+                // introduction because it doesn't work the way the other rooms
+                // do. Different goals." (Brandon, Dec 26.)
+                case Step.Different:
+                    headerText.text = "Your turn to make one";
+                    promptText.text =
+                        "\"This room is different. In all the others, somebody made a puzzle and " +
+                        "you solved it.\" He holds out the chalk. \"In here, you make the puzzle, " +
+                        "and I am the one who has to solve it.\"";
+                    Note("Somebody took the Professor's chalk. Decide who, and choose three clues that prove it. " +
+                         "If it doesn't work, he'll say why, and you can change one thing and try again.");
+                    SetReady("Take the chalk");
+                    break;
+
                 case Step.Intro:
                     headerText.text = "Professor Aha";
                     promptText.text =
@@ -138,6 +189,7 @@ namespace PerfectPuzzle.Runtime
                     headerText.text = "Two of five - the cast";
                     promptText.text = "\"Which of them did it? You need to know, even if they " +
                                       "do not.\"";
+                    Note("This is the answer to your puzzle. Your clues will have to point at them.");
                     ShowOptions(Cast().Select(s => s.displayName).ToArray());
                     break;
 
@@ -149,6 +201,7 @@ namespace PerfectPuzzle.Runtime
                 case Step.Herring:
                     headerText.text = "Four of five - the lie";
                     promptText.text = "\"Now. Would you like one of these to be a lie?\"";
+                    Note("A lie makes it harder. You don't have to have one.");
                     ShowOptions(new[] { "No lie. Everything in the room is true." }
                         .Concat(_picked.Select(id => "Make \"" + ClueTitle(id) + "\" a lie."))
                         .ToArray());
@@ -172,8 +225,13 @@ namespace PerfectPuzzle.Runtime
                 case Step.Revise:
                     headerText.text = "Change one thing";
                     promptText.text = "\"Well?\" Aha pushes the paper back across the bench.";
-                    ShowOptions("The goal.", "The cast.", "Who did it.",
-                                "The clues.", "The lie.", "The curve.");
+                    if (_wrong.Length > 0) Note("Last time: " + _wrong);
+                    ShowOptions("The goal.  <i>" + (_c.HasGoal ? "There is one." : "Nothing in particular.") + "</i>",
+                                "The cast.  <i>" + _c.CastSize + " people.</i>",
+                                "Who did it.  <i>" + NameOf(_c.CulpritId) + ".</i>",
+                                "The clues.  <i>" + string.Join(", ", _picked.Select(ClueTitle)) + ".</i>",
+                                "The lie.  <i>" + (string.IsNullOrEmpty(_c.HerringClueId) ? "None." : ClueTitle(_c.HerringClueId) + ".") + "</i>",
+                                "The curve.  <i>" + (_c.Rounds <= 1 ? "One round." : "Three rounds, " + (_c.EarnedClues == 1 ? "one clue" : "two clues") + " earned.") + "</i>");
                     break;
 
                 case Step.Verdict:
@@ -216,6 +274,7 @@ namespace PerfectPuzzle.Runtime
                 return;
             }
 
+            _wrong = AhaVoice.InShort(problems);
             _revising = true;
             SetReady("Change one thing");
         }
@@ -226,6 +285,7 @@ namespace PerfectPuzzle.Runtime
         {
             switch (_step)
             {
+                case Step.Different: Show(Step.Intro); break;
                 case Step.Intro: Show(Step.Goal); break;
                 case Step.Clues: if (_picked.Count == 3) Advance(Step.Clues); break;
                 case Step.Verdict: Show(Step.Revise); break;
@@ -336,6 +396,11 @@ namespace PerfectPuzzle.Runtime
                 ? "\"Three. Good. Show me when you are ready.\""
                 : _picked.Count == 0 ? "\"Plant three of them.\""
                 : $"\"Plant three of them. You have {_picked.Count}.\"";
+
+            _note = "";
+            string[] others = Cast().Where(s => s.suspectId != _c.CulpritId).Select(s => NameOf(s.suspectId)).ToArray();
+            Note("You said " + NameOf(_c.CulpritId) + " did it. So the clues have to rule out everybody else, twice each: " +
+                 string.Join(", ", others) + ".");
 
             string[] ids = Case06TrayIds();
             ShowOptions(ids.Select(id =>

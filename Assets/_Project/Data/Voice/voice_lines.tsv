@@ -51,7 +51,7 @@ aha_v4	similar 0.90	"Ah." He looks almost disappointed. "You have planted a lie 
 aha_v5	similar 0.96	"The thing that undoes your lie is optional," says Aha. "So a solver can finish without ever finding it, still believing the lie. You have lied to them and let them leave."
 aha_v6	similar 0.86	"Three rounds." He counts them off. "And your last one can be solved without either of the first two. That is not a curve, it is three puzzles sharing a room. Make the last thing NEED the first thing."
 aha_v7	similar 0.86	"There is nothing here to find out," Aha says, not unkindly. "A room to look at is not a puzzle. What do they WANT?"
-aha_v8	ok	Aha frowns at the page. "Something is wrong here that I do not have a tidy word for."\n\n<
+aha_v8	ok	Aha frowns at the page. "Something is wrong here that I do not have a tidy word for."
 aha_09	ok	...Huh.
 n_pro_2,brandon_01	ok	He turns the last piece over twice before he puts it in. Then he sits back and looks at the whole thing for a while.\n\n"Hm," he says. "That was alright."
 brandon_02,n_pro_3	similar 0.73	"It was fine! It was perfectly fine." He is already sliding it apart. "You always know who did it by the second page. There's never anything you have to work for."\n\nHe says it the way you say a thing you have said before.
@@ -175,6 +175,9 @@ aha_x10	made	"The Verger. Yes. Nothing in your puzzle touches him at all - which
 aha_x11	made	"The Student is in the same position as the Verger: entirely unaccounted for."
 aha_x12	made	"Three. Good. Show me when you are ready."
 aha_x13	made	"Plant three of them."
+aha_x14	made	"This room is different. In all the others, somebody made a puzzle and you solved it." He holds out the chalk. "In here, you make the puzzle, and I am the one who has to solve it."
+aha_x15	made	"You tell me it was one person." He turns the page round. "Your clues clear that person, and point at somebody else. The clues do not take orders from you."
+aha_x16	made	"I believed every word of your lie," says Aha, "and I still got the right answer. A lie has to lead me away from the truth. This one just stands there."
 brandon_x02,brandon_06,n_end_5	made, built as it runs	"The Bursar," he says.\n\nThen, almost immediately, in a different voice: "...no. No, hang on."\n\nHe goes back to the top. You watch him find the thing you left there for him to find.
 brandon_x01	made	"No," he says - not to you, to the paper. "No. You've ruled him out twice over."\n\nHe goes still for a second, the way you do when you realise a thing was left for you.\n\nThen he taps it. He has it.
 wait_gola_1	made, built as it runs	One more! There's one more thing in here you haven't looked at! Go on!

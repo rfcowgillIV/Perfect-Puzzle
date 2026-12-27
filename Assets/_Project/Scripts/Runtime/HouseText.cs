@@ -410,6 +410,9 @@ namespace PerfectPuzzle.Runtime
 
         public static readonly (string text, string button)[] Morning =
         {
+            // Nobody had said. Everything up to here was the detective, and then
+            // for no reason given it was not. (Brandon, Dec 26.)
+            ("The detective is home, and his case is closed. He can put his feet up.\n\nIt's your turn now. This morning, you are Brandon.", "Be Brandon"),
             ("Christmas morning.\n\nYou are downstairs first, which never happens. The dogs were already down, which always does.", "Good morning"),
             ("There is a box on the table with your name on it, and no picture on the lid. He knows how you feel about lids.\n\n" +
              "Inside is most of a jigsaw, and a slip of paper. \"Seven short. Sorry. (Not sorry.)\"", "Count them"),

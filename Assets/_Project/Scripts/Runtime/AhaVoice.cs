@@ -36,7 +36,11 @@ namespace PerfectPuzzle.Runtime
             // is also, not by accident, the order they have to be fixed in:
             // there is no point discussing a red herring in a puzzle that has
             // no answer yet.
-            string p = Worst(problems);
+            // A puzzle in three rounds has every round checked, and says which one
+            // in front. Nothing below was listening for that, so nearly half of
+            // what a player could show him came back as "<Round 1: Ambiguous...>".
+            // Brandon found it, on Dec 26.
+            string p = Worst(problems.Select(Plain).ToList());
 
             if (p.StartsWith("Unsolvable"))
                 return "\"Nobody.\" He turns the paper round and pushes it back. \"You have " +
@@ -46,6 +50,16 @@ namespace PerfectPuzzle.Runtime
             if (p.StartsWith("Ambiguous"))
                 return "\"" + Capital(Survivors(p)) + " still fit.\" Aha taps the list twice. \"Which of " +
                        "them did you mean? Because the solver cannot ask you.\"";
+
+            if (p.Contains("but the clues point"))
+            {
+                string[] who = p.Split('\'');
+                return OtherPerson + (who.Length > 3 ? "\n\nYou said it was the " + who[1] + ". The clues say it was the " + who[3] + "." : "");
+            }
+
+            if (p.Contains("do not bite") || p.Contains("eliminates nobody"))
+                return "\"I believed every word of your lie,\" says Aha, \"and I still got the right " +
+                       "answer. A lie has to lead me away from the truth. This one just stands there.\"";
 
             if (p.Contains("ruled out by only"))
                 return "\"This one\" - he underlines a name - \"you have ruled out exactly " +
@@ -73,25 +87,49 @@ namespace PerfectPuzzle.Runtime
                        "to look at is not a puzzle. What do they WANT?\"";
 
             // Anything the validator can say that has not been given a voice.
-            // Shown rather than swallowed: a problem the player cannot see is
-            // a puzzle that will not validate for no visible reason, and that
-            // is a worse experience than an inelegant sentence.
-            return "Aha frowns at the page. \"Something is wrong here that I do not have a " +
-                   "tidy word for.\"\n\n<" + p + ">";
+            // Said in the log and never on the page. There should be none:
+            // Tools/check_aha shows him every puzzle it is possible to build.
+            UnityEngine.Debug.LogWarning("Aha has no words for: " + p);
+            return NoWord;
         }
+
+        private const string OtherPerson =
+            "\"You tell me it was one person.\" He turns the page round. \"Your clues clear that " +
+            "person, and point at somebody else. The clues do not take orders from you.\"";
+
+        private const string NoWord =
+            "Aha frowns at the page. \"Something is wrong here that I do not have a tidy word for.\"";
+
+        private static string Plain(string problem) =>
+            System.Text.RegularExpressions.Regex.Replace(problem, @"^Round \d+: ", "");
 
         /// <summary>
         /// The part of a line there is a recording of. Two of them have
         /// something in them that is only known while the game runs: the names
-        /// of whoever is left, and a problem nobody has written a line for.
+        /// of whoever is left, and who it was against who the clues say it was.
         /// </summary>
         public static string Spoken(string shown)
         {
             if (string.IsNullOrEmpty(shown)) return shown;
             int names = shown.IndexOf("still fit.\" Aha", System.StringComparison.Ordinal);
             if (names > 0) return shown.Substring(names);
-            int raw = shown.IndexOf("word for.\"\n\n<", System.StringComparison.Ordinal);
-            return raw > 0 ? shown.Substring(0, raw + "word for.\"\n\n<".Length) : shown;
+            return shown.StartsWith(OtherPerson, System.StringComparison.Ordinal) ? OtherPerson : shown;
+        }
+
+        /// <summary>The same fault in a few words, to have in front of you while you put it right.</summary>
+        public static string InShort(IReadOnlyList<string> problems)
+        {
+            if (problems == null || problems.Count == 0) return "";
+            string p = Worst(problems.Select(Plain).ToList());
+            if (p.StartsWith("Unsolvable")) return "the clues rule out everybody, even whoever did it.";
+            if (p.StartsWith("Ambiguous")) return Survivors(p) + " could all still have done it.";
+            if (p.Contains("but the clues point")) return "the clues point at somebody else.";
+            if (p.Contains("ruled out by only")) return "somebody is only ruled out once.";
+            if (p.Contains("not a clue in this case")) return "nothing in the room shows that the lie is a lie.";
+            if (p.Contains("do not build on each other")) return "the last round doesn't need the others.";
+            if (p.Contains("at least two suspects")) return "there was nothing to find out.";
+            if (p.Contains("do not bite") || p.Contains("eliminates nobody")) return "the lie doesn't fool anybody.";
+            return "something about it doesn't hold.";
         }
 
         /// <summary>What he says when Validate() comes back empty.</summary>
@@ -106,6 +144,7 @@ namespace PerfectPuzzle.Runtime
             // could say about such a puzzle would mean anything yet.
             "at least two suspects", "Unsolvable", "Ambiguous", "ruled out by only",
             "Red herring", "discredits red herring", "do not build on each other",
+            "but the clues point", "do not bite",
         };
 
         private static string Worst(IReadOnlyList<string> problems)
