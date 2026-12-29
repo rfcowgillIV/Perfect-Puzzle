@@ -111,6 +111,26 @@ namespace PerfectPuzzle.EditorTools
             foreach (HouseSpec h in HouseRooms()) BuildHouseRoom(h);
         }
 
+        /// <summary>For every room there is, which door out of this one is on the way to it. The shortest way, by counting doors.</summary>
+        private static Place[] FirstDoors(Place from)
+        {
+            var ways = HouseRooms().ToDictionary(r => r.Place, r => r.Ways.Select(w => w.to).ToArray());
+            var first = Enumerable.Repeat(from, Enum.GetValues(typeof(Place)).Length).ToArray();
+            var seen = new HashSet<Place> { from };
+            var line = new Queue<Place>(seen);
+            while (line.Count > 0)
+            {
+                Place at = line.Dequeue();
+                foreach (Place to in ways[at])
+                {
+                    if (!seen.Add(to)) continue;
+                    first[(int)to] = at == from ? to : first[(int)at];
+                    line.Enqueue(to);
+                }
+            }
+            return first;
+        }
+
         private static void BuildHouseRoom(HouseSpec h)
         {
             string scenePath = $"Assets/_Project/Scenes/{House.SceneFor(h.Place)}.unity";
@@ -172,6 +192,7 @@ namespace PerfectPuzzle.EditorTools
             room.player = player;
             room.follow = cam.GetComponent<CameraFollow>();
             room.ways = h.Ways.Select(w => new HouseRoom.Way { to = w.to, at = w.at, inward = w.inward }).ToArray();
+            room.firstDoor = FirstDoors(h.Place);
             room.dogs = dogs.ToArray();
             room.people = people.ToArray();
             room.pieceSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{CastFolder}/cast_fx_piece.png");

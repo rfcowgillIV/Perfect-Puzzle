@@ -209,6 +209,13 @@ namespace PerfectPuzzle.Runtime
             SceneManager.LoadScene(House.SceneFor(House.Place.Home));
         }
 
+        /// <summary>To the last present, or to wherever he had got to with it.</summary>
+        public static void GoToTonight()
+        {
+            House.From = null;
+            SceneManager.LoadScene(House.SceneFor(Woods.Lantern ? Woods.Furthest : House.HasBeenIn(House.Place.Garden) ? House.Place.Garden : House.Place.Home));
+        }
+
         /// <summary>Home, and straight into the chair.</summary>
         public static void GoToDesk()
         {

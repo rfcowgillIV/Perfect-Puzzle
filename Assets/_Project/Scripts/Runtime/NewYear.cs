@@ -35,6 +35,19 @@ namespace PerfectPuzzle.Runtime
         private int _step, _wrong;
         private bool _swinging;
 
+        /// <summary>Something is going on that he is only watching, or being asked.</summary>
+        public bool Busy => _swinging || choices.Open;
+        /// <summary>How many times the owl has had something to say about it since the last one that was right.</summary>
+        public int Wrong => _wrong;
+        /// <summary>The first hour is when the kettle goes on, and there is one person out here with a kettle. He may have walked straight past him.</summary>
+        public bool NeedsDial => _step == 0 && !Woods.Has(Woods.Clue.Bark);
+        /// <summary>There are stones on every side of him in there, and the question was behind "Stand Freddie at two" the whole time.</summary>
+        public bool Asking => Here == House.Place.Ring && Woods.PlateRead && !Woods.KeyFound && !_swinging;
+        /// <summary>How many of the hours he has got.</summary>
+        public int Hours => _step;
+        /// <summary>The stone Freddie wants standing at next. Not the hour that is wanted: the one across from it.</summary>
+        public string Stone => _step < WoodsText.Wanted.Length ? $"stone_{(WoodsText.Wanted[_step] + 6) % 12}" : null;
+
         private void Awake()
         {
             if (Here == House.Place.Ring)
@@ -58,7 +71,8 @@ namespace PerfectPuzzle.Runtime
         {
             if (_swinging) return "";
             if (Here == House.Place.Garden) return null;      // the room has the stick to think about
-            if (Here == House.Place.Ring && !Woods.KeyFound && _wrong >= 3) return WoodsText.OnlyTheLight;
+            if (Here == House.Place.Ring && !Woods.KeyFound && Woods.PlateRead)
+                return _wrong >= 3 && (int)(Time.time / 6f) % 2 == 0 ? WoodsText.OnlyTheLight : NeedsDial ? WoodsText.AskDial : WoodsText.Asking(_step);
             return WoodsText.Idle(Here);
         }
 
@@ -102,7 +116,12 @@ namespace PerfectPuzzle.Runtime
                 case House.Place.Ring:
                     if (t.Key.StartsWith("stone_")) { Send(int.Parse(t.Key.Substring(6))); return true; }
                     if (t.Key == "owl") { Play(owlSound); After(t, Woods.Clue.Owl); return true; }
-                    if (t.Key == "needle") { Say(Woods.KeyFound ? "There's a hole in it, about as big as a hand. It's empty now." : WoodsText.Plate); return true; }
+                    if (t.Key == "needle")
+                    {
+                        if (Woods.KeyFound) Say("There's a hole in it, about as big as a hand. It's empty now.");
+                        else Say(WoodsText.Plate, null, () => { Woods.ReadPlate(); room.hud.Refresh(); });
+                        return true;
+                    }
                     return false;
                 case House.Place.Clock: return InTheTower(t);
             }
@@ -344,6 +363,7 @@ namespace PerfectPuzzle.Runtime
             freddie.ComeAlong();
             _swinging = false;
             Quiet(false);
+            room.DownToTheFire();
         }
 
         private static IEnumerator Glide(Transform what, Vector3 to, Quaternion look, float seconds)

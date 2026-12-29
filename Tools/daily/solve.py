@@ -31,7 +31,7 @@ def fact(t,S,c):
     if t.startswith('Nobody else was carrying'): return all(o['facts'][1]!=thing for o in others)
     m=re.match(r"The last person to go past before them had (.*)\.$",t)
     if m: b=[o for o in others if H(o)<hour]; return bool(b) and max(b,key=H)['facts'][1]==m[1]
-    m=re.match(r"They went past (later|earlier) than (.*) did\.$",t)
+    m=re.match(r"(?:They|Whoever did it) went past (later|earlier) than (.*) did\.$",t)
     if m: o=next(s for s in S if s['name']==m[2]); return hour>H(o) if m[1]=='later' else hour<H(o)
     raise SystemExit('cannot read: '+t)
 def order(t,at,n):

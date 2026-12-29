@@ -337,8 +337,8 @@ c.Excuse = first ? DailyText.FirstExcuse : ExcuseFor(c.Number);
             foreach (Suspect y in s)
             {
                 Suspect than = y;
-                Add("than", $"They went past later than {y.Who.Name} did.", x => x.Hour > than.Hour);
-                Add("than", $"They went past earlier than {y.Who.Name} did.", x => x.Hour < than.Hour);
+                Add("than", $"Whoever did it went past later than {y.Who.Name} did.", x => x.Hour > than.Hour);
+                Add("than", $"Whoever did it went past earlier than {y.Who.Name} did.", x => x.Hour < than.Hour);
             }
             return l;
         }

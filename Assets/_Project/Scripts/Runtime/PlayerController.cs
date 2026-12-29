@@ -476,7 +476,8 @@ namespace PerfectPuzzle.Runtime
             Vector3 point = ray.GetPoint(enter);
             if (TapTaken != null && TapTaken(point)) return;
 
-            NpcController npc = NpcNear(point, ray);
+            NpcController npc = TapMeant?.Invoke(ray);
+            if (npc == null) npc = NpcNear(point, ray);
             if (npc != null)
             {
                 float near = Mathf.Max(Reach(npc), npc.tapReach);
@@ -811,6 +812,9 @@ namespace PerfectPuzzle.Runtime
         /// does. They say whether they wanted it.
         /// </summary>
         public System.Func<Vector3, bool> TapTaken;
+
+        /// <summary>Asked before anything else is measured: a tap on an arrow is a tap on what it is pointing at.</summary>
+        public System.Func<Ray, NpcController> TapMeant;
         public System.Func<bool> PressTaken;
 
         private void HandleExamine()
