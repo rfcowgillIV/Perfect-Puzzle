@@ -15,7 +15,7 @@ namespace PerfectPuzzle.Runtime
     /// The words, and the places things are, live in HouseText. What has been
     /// found so far lives in House. This is the part that knows it is a room.
     /// </summary>
-    public class HouseRoom : MonoBehaviour
+    public partial class HouseRoom : MonoBehaviour
     {
         [Serializable]
         public class Way
@@ -270,6 +270,7 @@ namespace PerfectPuzzle.Runtime
             Breathe();
             if (envelope != null) envelope.enabled = !Daily.Solved(Daily.Today);
             LetTheDogsTell();
+            PointTheWay();
             WatchThePetting();
         }
 
@@ -493,6 +494,7 @@ namespace PerfectPuzzle.Runtime
 
         private IEnumerator Push()
         {
+            KeepStill();
             House.OpenBookcase();
             Debug.Log("House: the bookcase is open.");
             if (shelfSound != null) AudioManager.Instance?.Play(shelfSound);

@@ -42,6 +42,37 @@ namespace PerfectPuzzle.Runtime
         private House.Place _here;
         private float _nameLeft, _bannerLeft, _pop;
         private int _popped = -1;
+        private House.Place? _wanted;
+
+        /// <summary>
+        /// What is left to do is in another room. The plan is the way to any of
+        /// them, so its button beats like a heart, and so does the room on it.
+        /// </summary>
+        public void PointAt(House.Place? there)
+        {
+            if (_wanted == there) return;
+            _wanted = there;
+            if (piecesButton != null) piecesButton.transform.localScale = Vector3.one;
+            foreach (PlanRoom r in rooms)
+            {
+                r.button.transform.localScale = Vector3.one;
+                r.face.color = r.place == _here ? HereFace : Face;
+            }
+        }
+
+        private void Beat()
+        {
+            if (_wanted == null) return;
+            float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f), size = Comfort.Calm ? 1f : 1f + 0.06f * k;
+            if (piecesButton != null) piecesButton.transform.localScale = Vector3.one * size;
+            if (plan == null || !plan.activeSelf) return;
+            foreach (PlanRoom r in rooms)
+            {
+                if (r.place != _wanted) continue;
+                r.button.transform.localScale = Vector3.one * size;
+                r.face.color = Color.Lerp(Face, new Color(1f, 0.93f, 0.72f), Comfort.Calm ? 0.8f : k);
+            }
+        }
 
         private void Start()
         {
@@ -108,6 +139,8 @@ namespace PerfectPuzzle.Runtime
 
         private void Update()
         {
+            Beat();
+
             // Frozen half way through fading, it showed through the pause screen, right behind the word "Paused".
             bool going = Time.timeScale > 0f;
             if (roomName != null) roomName.enabled = going;
