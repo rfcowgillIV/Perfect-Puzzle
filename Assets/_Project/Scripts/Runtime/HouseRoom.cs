@@ -127,6 +127,7 @@ namespace PerfectPuzzle.Runtime
                 if (place == House.Place.Home && t.Key == "bookcase") { _shelf = n; if (House.BookcaseOpen) MoveTheShelf(); }
             }
             foreach (Way w in ways) MakeDoor(w);
+            if (place == House.Place.Clock && Woods.Wound) DownToTheFire();
 
             if (note != null)
             {
@@ -174,6 +175,21 @@ namespace PerfectPuzzle.Runtime
             _doors[n] = w;
         }
 
+        /// <summary>
+        /// After midnight the way out of the tower is straight down into the
+        /// house. It was back round by the ring, the woods, the garden and
+        /// three more rooms, in the dark, with nothing left to do in any of
+        /// them, and what there is to do next is on a desk by the fire.
+        /// </summary>
+        public void DownToTheFire()
+        {
+            foreach (var d in _doors)
+            {
+                d.Value.to = House.Place.Home;
+                d.Key.displayName = Lower(House.NameOf(House.Place.Home));
+            }
+        }
+
         /// <summary>Somebody with a link to the gallery, who hasn't played it. Their way out is not into the end of the story.</summary>
         private bool Visiting => place == House.Place.Gallery && !House.LetterRead;
 
@@ -197,6 +213,7 @@ namespace PerfectPuzzle.Runtime
         private void Start()
         {
             player.Talked += OnTalked;
+            player.TapMeant = OnTheArrow;
             hud.ReadNote = () => { if (House.IsLate(place)) chapter.ReadNotebook(); else ReadNote(null); };
             hud.Travel = to => Leave(to, null);
             PauseMenu.BackOut = BackOut;
@@ -280,7 +297,7 @@ namespace PerfectPuzzle.Runtime
             if (!player.enabled) return "";
             if (place == House.Place.Gallery) return GalleryText.Idle(GalleryPanel.Seen);
             if (chapter != null && chapter.Idle() is string late) return late;
-            if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "")) return WoodsText.StillOneLeft;
+            if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "" || _nextFor > 20f)) return WoodsText.StillOneLeft;
             if (desk != null && Daily.Open && !Daily.Solved(Daily.Today)) return "There's one on the desk.";
             if (place == House.Place.Garden) return fetch != null ? fetch.Remark : "";
             if (House.LetterRead && !House.HasBeenIn(House.Place.Garden))

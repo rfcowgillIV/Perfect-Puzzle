@@ -15,8 +15,9 @@ namespace PerfectPuzzle.Runtime
         /// <summary>What has been noticed on the way. None of it is needed to finish. All of it is needed to be sure.</summary>
         public enum Clue { Sign, Prints, Thread, Cog, Bark, Owl, Chairs, Napkin }
 
+        private static readonly Clue[] Every = (Clue[])Enum.GetValues(typeof(Clue));
         private const string Saved = "woods.v1";
-        private const int LanternBit = 0, SetOutBit = 1, KeyBit = 2, WoundBit = 3, RuleBit = 4, StairsBit = 5, ClueBit = 8, VisitBit = 20;
+        private const int LanternBit = 0, SetOutBit = 1, KeyBit = 2, WoundBit = 3, RuleBit = 4, StairsBit = 5, PlateBit = 6, ClueBit = 8, VisitBit = 20;
 
         private static int _state;
         private static bool _loaded;
@@ -28,6 +29,8 @@ namespace PerfectPuzzle.Runtime
         public static bool StairsClimbed => Bit(StairsBit);
         /// <summary>He has seen the shadow swing round once, and doesn't need telling again.</summary>
         public static bool RuleSeen => Bit(RuleBit);
+        /// <summary>He has read what it says on the needle, so he knows there are three of them and what they are.</summary>
+        public static bool PlateRead => Bit(PlateBit);
         /// <summary>It is after midnight.</summary>
         public static bool Wound => Bit(WoundBit);
 
@@ -39,6 +42,7 @@ namespace PerfectPuzzle.Runtime
         public static void FindKey() => Set(KeyBit);
         public static void ClimbStairs() => Set(StairsBit);
         public static void SeeRule() => Set(RuleBit);
+        public static void ReadPlate() => Set(PlateBit);
         public static void Wind() => Set(WoundBit);
 
         public static bool Has(Clue c) => Bit(ClueBit + (int)c);
@@ -46,7 +50,13 @@ namespace PerfectPuzzle.Runtime
 
         public static bool Knows
         {
-            get { foreach (Clue c in Enum.GetValues(typeof(Clue))) if (Has(c)) return true; return false; }
+            get { return PlateRead || Noticed > 0; }
+        }
+
+        /// <summary>How many of them he has. Going up is as good as saying he isn't stuck.</summary>
+        public static int Noticed
+        {
+            get { int n = 0; foreach (Clue c in Every) if (Has(c)) n++; return n; }
         }
 
         public static bool Been(House.Place p) => Bit(VisitBit + (p - House.Place.Eve));
@@ -65,7 +75,7 @@ namespace PerfectPuzzle.Runtime
                 _state |= 1 << SetOutBit;
                 foreach (Clue c in new[] { Clue.Sign, Clue.Prints, Clue.Thread, Clue.Cog, Clue.Bark }) _state |= 1 << (ClueBit + (int)c);
             }
-            if (far > 2) _state |= 1 << KeyBit | 1 << RuleBit;
+            if (far > 2) _state |= 1 << KeyBit | 1 << RuleBit | 1 << PlateBit;
             if (far > 3) _state |= 1 << StairsBit | 1 << (ClueBit + (int)Clue.Chairs);
             if (far > 4) _state |= 1 << WoundBit;
         }

@@ -141,6 +141,19 @@ namespace PerfectPuzzle.Runtime
             "The one that everybody's waiting for.\n\n" +
             "And underneath, much smaller:  I only ever point away from the light.";
 
+        /// <summary>
+        /// The one he is on, at the foot of the screen, for as long as he is on
+        /// it. It used to be on the needle and nowhere else, and by the second
+        /// one nobody can remember what the second one was.
+        /// </summary>
+        public static string Asking(int step) => step switch
+        {
+            0 => "The one when the kettle goes on.",
+            1 => "The one that never came.",
+            2 => "The one that everybody's waiting for.",
+            _ => ""
+        };
+
         public static readonly (string text, string button)[] FirstShadow =
         {
             ("Freddie goes and stands where you've put him, and holds the lantern up.\n\nThe needle's shadow swings right round behind it, all the way across the snow, like a hand.", "Oh, that's good"),
@@ -305,6 +318,7 @@ namespace PerfectPuzzle.Runtime
             Add(Woods.Clue.Bark, "It struck nine, and then it didn't. The dogs never made a sound.\n-  The kettle goes on at four.");
             Add(Woods.Clue.Owl, "The owl has seen that hat before.");
             if (Woods.KeyFound) got.Add("-  A key. PLEASE DON'T. (UNLESS IT'S YOU.)");
+            else if (Woods.PlateRead) got.Add("-  The needle wants three hours, in order. When the kettle goes on. The one that never came. The one that everybody's waiting for. It only ever points away from the light.");
             Add(Woods.Clue.Chairs, "Two chairs.");
             Add(Woods.Clue.Napkin, "Whoever did it was gentle about it.");
             return "WHO STOPPED THE CLOCK?\n\n" + string.Join("\n", got);
@@ -315,8 +329,8 @@ namespace PerfectPuzzle.Runtime
         {
             Place.Eve => Woods.Been(Place.Woods) ? "" : "The gate's open.",
             Place.Woods => Woods.Has(Woods.Clue.Bark) ? "Over the bridge, and up through the trees." : "There's a fire going, over the bridge.",
-            Place.Ring => Woods.KeyFound ? "There's a light on in the tower." : Woods.RuleSeen ? "" : "There's something written on the needle.",
-            _ => Woods.Wound ? "" : ""
+            Place.Ring => Woods.KeyFound ? "There's a light on in the tower." : Woods.PlateRead ? "" : "There's something written on the needle.",
+            _ => Woods.Wound ? "It'll be warm by the fire." : "That key must be for something."
         };
     }
 }
