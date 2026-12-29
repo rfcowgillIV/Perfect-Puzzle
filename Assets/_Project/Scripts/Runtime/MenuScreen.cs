@@ -47,11 +47,13 @@ namespace PerfectPuzzle.Runtime
             if (anotherOneButton == null) return;
 
             bool house = !title || House.GameFinished, carryOn = !house && GameFlow.Reached != null;
+            // The last day of the year, and there is another one, and it is on the sledge where he saw it a week ago.
+            bool tonight = title && house && House.LetterRead && !Woods.Wound && (Woods.Lantern || Woods.Due);
             anotherOneButton.gameObject.SetActive(house || carryOn);
             anotherOneButton.onClick.AddListener(() =>
             {
                 AudioManager.Click();
-                if (house) GameFlow.GoToHouse(); else GameFlow.CarryOn();
+                if (tonight) GameFlow.GoToTonight(); else if (house) GameFlow.GoToHouse(); else GameFlow.CarryOn();
             });
 
             if (carryOn)
@@ -59,6 +61,8 @@ namespace PerfectPuzzle.Runtime
                 int at = GameFlow.CaseNumber(GameFlow.Reached);
                 anotherOneButton.GetComponentInChildren<Text>().text = at > 0 ? $"Carry on with Case {at}" : "Carry on home";
             }
+
+            if (tonight) anotherOneButton.GetComponentInChildren<Text>().text = Woods.Lantern ? WoodsText.CarryOn : WoodsText.OnePresentLeft;
 
             // Side by side when there are two of them, and in the middle when there is one.
             if (title && !house && !carryOn)

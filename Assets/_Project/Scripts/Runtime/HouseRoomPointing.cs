@@ -14,7 +14,8 @@ namespace PerfectPuzzle.Runtime
     /// So from the last piece on, where there is only ever one thing to do
     /// next, that thing does something. It lights up and the dogs go to it at
     /// once. If he is still looking a little later there is an arrow. In any
-    /// other room it is the plan that moves, and the room on it he wants.
+    /// other room the thing is the door on the way there, and the plan beats
+    /// as well, with the room on it he wants.
     ///
     /// New Year's Eve does it too, and waits longer first. There are things to
     /// find in the woods and something to work out in the ring, and nobody
@@ -107,10 +108,12 @@ namespace PerfectPuzzle.Runtime
                     if (Woods.Wound) return null;
                     if (Woods.KeyFound) { patience = 3f; return DoorTo(House.Place.Clock); }
                     if (!Woods.PlateRead) return Named("needle");
-                    patience = Mathf.Max(12f, 60f - 8f * chapter.Wrong);
+                    // The one thing out here to work out, and he likes working things out. The dogs
+                    // go and stand by it a good while before there is an arrow.
+                    patience = Mathf.Max(30f, 90f - 10f * Mathf.Max(0, chapter.Wrong - 2));
                     return Named(chapter.Stone);
                 default:
-                    patience = Woods.Wound ? 20f : 15f;
+                    patience = 20f;
                     return Woods.Wound ? DoorTo(House.Place.Home) : Named("winder");
             }
         }
@@ -137,6 +140,14 @@ namespace PerfectPuzzle.Runtime
         {
             NpcController next = WhatNext(out House.Place? elsewhere, out _patience);
             hud.PointAt(elsewhere);
+            // It is in another room, so the thing in this one is the door. It was only the plan that said
+            // so, and the plan is shut in a button in the corner.
+            if (next == null && elsewhere is House.Place there && firstDoor != null && (int)there < firstDoor.Length)
+            {
+                next = DoorTo(firstDoor[(int)there]);
+                // He has just read the letter, and everybody is in there. Nobody is going to hurry him out.
+                _patience = place == House.Place.Library ? 40f : 2.5f;
+            }
 
             if (next != _next || Woods.Noticed != _noticed)
             {
@@ -213,7 +224,8 @@ namespace PerfectPuzzle.Runtime
             if (_next != null) { _glow.transform.position = at + new Vector3(0f, big ? 0.35f : 0.15f, big ? -1.0f : -0.9f); _glow.range = big ? 4.6f : 3.2f; }
             _glow.intensity = Mathf.MoveTowards(_glow.intensity, on ? bright * beat : 0f, Time.deltaTime * 14f);
 
-            bool arrow = on && since > ArrowAfter;
+            bool stones = place == House.Place.Ring && Woods.PlateRead && !Woods.KeyFound;
+            bool arrow = on && since > (stones ? 2.5f * ArrowAfter : ArrowAfter);
             _arrow.enabled = _lamp.enabled = arrow;
             if (arrow) PutTheArrow(at, Comfort.Calm ? 0f : Mathf.Sin(since * 4.2f));
         }

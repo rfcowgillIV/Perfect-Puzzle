@@ -29,6 +29,8 @@ namespace PerfectPuzzle.Runtime
         public PlayerController player;
         public CameraFollow follow;
         public Way[] ways;
+        /// <summary>For every room there is, in the order of House.Place, the one to go through first. Worked out when the house is built.</summary>
+        public House.Place[] firstDoor;
         public Dog[] dogs;
         public NpcController[] people;
         public SpriteRenderer note;
@@ -298,6 +300,7 @@ namespace PerfectPuzzle.Runtime
             if (place == House.Place.Gallery) return GalleryText.Idle(GalleryPanel.Seen);
             if (chapter != null && chapter.Idle() is string late) return late;
             if (Woods.Due && House.HasBeenIn(House.Place.Garden) && House.LetterRead && !Woods.Lantern && (fetch == null || fetch.Remark == "" || _nextFor > 20f)) return WoodsText.StillOneLeft;
+            if (Woods.Lantern && !Woods.Wound) return place == House.Place.Garden ? WoodsText.StillTonight : WoodsText.StillOutThere;
             if (desk != null && Daily.Open && !Daily.Solved(Daily.Today)) return "There's one on the desk.";
             if (place == House.Place.Garden) return fetch != null ? fetch.Remark : "";
             if (House.LetterRead && !House.HasBeenIn(House.Place.Garden))

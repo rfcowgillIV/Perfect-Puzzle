@@ -61,6 +61,9 @@ namespace PerfectPuzzle.Runtime
             label.text = !busy && instead != null ? instead : near != null ? near.Prompt : (busy ? string.Empty : fallback);
             // Somebody who is always there is not news. If there is anything else to say, say that.
             if (near != null && near.tagsAlong && instead == null && !string.IsNullOrEmpty(fallback)) label.text = fallback;
+            // Nor is a dog, who is at his heels more often than not. That line was hidden behind "Pet Ollie" in four
+            // rooms out of six. But it is how anybody knows he can be petted, so they take turns.
+            else if (near != null && near.isPet && instead == null && !busy && !string.IsNullOrEmpty(fallback) && Mathf.Repeat(Time.unscaledTime, 7.5f) < 5f) label.text = fallback;
             KeepClearOfTheMenu();
         }
 

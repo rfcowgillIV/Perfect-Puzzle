@@ -60,6 +60,9 @@ namespace PerfectPuzzle.Runtime
         }
 
         public static bool Been(House.Place p) => Bit(VisitBit + (p - House.Place.Eve));
+        /// <summary>The furthest out he has been, for picking it up again from the title.</summary>
+        public static House.Place Furthest => Been(House.Place.Clock) ? House.Place.Clock : Been(House.Place.Ring) ? House.Place.Ring
+            : Been(House.Place.Woods) ? House.Place.Woods : House.Place.Eve;
         public static void Visit(House.Place p) => Set(VisitBit + (p - House.Place.Eve));
 
         public static void StartAgain() { _state = 0; _loaded = true; Save(); }

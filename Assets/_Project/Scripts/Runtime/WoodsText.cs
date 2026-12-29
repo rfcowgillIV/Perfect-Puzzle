@@ -110,6 +110,10 @@ namespace PerfectPuzzle.Runtime
         public const string NearEnough = "\"It's near enough,\" says Freddie.";
         public static readonly string[] OpenItOr = { "Open it anyway", "Next year, then" }, OpenItNow = { "Open it", "In a minute" };
         public const string StillOneLeft = "There's still one present left. It's out on the sledge.";
+        /// <summary>He has come back in, or put it down and picked it up another day.</summary>
+        public const string StillTonight = "The gate's still open.", StillOutThere = "Nobody has wound that clock yet. It's out past the garden.";
+        /// <summary>On the title, instead of asking for another one.</summary>
+        public const string OnePresentLeft = "There's one present left", CarryOn = "Carry on: New Year's Eve";
 
         public static readonly (string text, string button)[] TheLantern =
         {
