@@ -158,6 +158,8 @@ namespace PerfectPuzzle.Runtime
             _ => ""
         };
 
+        public const string AskDial = "The one when the kettle goes on. Dial had a kettle.";
+
         public static readonly (string text, string button)[] FirstShadow =
         {
             ("Freddie goes and stands where you've put him, and holds the lantern up.\n\nThe needle's shadow swings right round behind it, all the way across the snow, like a hand.", "Oh, that's good"),

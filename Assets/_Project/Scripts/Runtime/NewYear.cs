@@ -39,6 +39,8 @@ namespace PerfectPuzzle.Runtime
         public bool Busy => _swinging || choices.Open;
         /// <summary>How many times the owl has had something to say about it since the last one that was right.</summary>
         public int Wrong => _wrong;
+        /// <summary>The first hour is when the kettle goes on, and there is one person out here with a kettle. He may have walked straight past him.</summary>
+        public bool NeedsDial => _step == 0 && !Woods.Has(Woods.Clue.Bark);
         /// <summary>The stone Freddie wants standing at next. Not the hour that is wanted: the one across from it.</summary>
         public string Stone => _step < WoodsText.Wanted.Length ? $"stone_{(WoodsText.Wanted[_step] + 6) % 12}" : null;
 
@@ -66,7 +68,7 @@ namespace PerfectPuzzle.Runtime
             if (_swinging) return "";
             if (Here == House.Place.Garden) return null;      // the room has the stick to think about
             if (Here == House.Place.Ring && !Woods.KeyFound && Woods.PlateRead)
-                return _wrong >= 3 && (int)(Time.time / 6f) % 2 == 0 ? WoodsText.OnlyTheLight : WoodsText.Asking(_step);
+                return _wrong >= 3 && (int)(Time.time / 6f) % 2 == 0 ? WoodsText.OnlyTheLight : NeedsDial ? WoodsText.AskDial : WoodsText.Asking(_step);
             return WoodsText.Idle(Here);
         }
 

@@ -108,6 +108,7 @@ namespace PerfectPuzzle.Runtime
                     if (Woods.Wound) return null;
                     if (Woods.KeyFound) { patience = 3f; return DoorTo(House.Place.Clock); }
                     if (!Woods.PlateRead) return Named("needle");
+                    if (chapter.NeedsDial) { patience = 25f; return DoorTo(House.Place.Woods); }
                     // The one thing out here to work out, and he likes working things out. The dogs
                     // go and stand by it a good while before there is an arrow.
                     patience = Mathf.Max(30f, 90f - 10f * Mathf.Max(0, chapter.Wrong - 2));

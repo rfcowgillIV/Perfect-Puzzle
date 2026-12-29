@@ -59,6 +59,7 @@ namespace PerfectPuzzle.Runtime
         private Notes _n;
         private Showing _showing;
         private bool _naming;
+        private int _picked = -1;
         private float _openedAt, _fresh = -1f;
         private Vector2 _laidOutFor;
         private Texture2D _cover;
@@ -107,6 +108,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>One step back, if there is one to take. Otherwise it is time to get up.</summary>
         public bool Back()
         {
+            if (_picked >= 0) { _picked = -1; Draw(); return true; }
             if (_naming) { _naming = false; Draw(); return true; }
             if (_showing == Showing.Picture) { _showing = Showing.Case; Draw(); return true; }
             return false;
@@ -121,6 +123,7 @@ namespace PerfectPuzzle.Runtime
             _case = DailyCase.For(DailyCase.DayOf(number));
             if (!Kept.TryGetValue(number, out _n)) Kept[number] = _n = new Notes { Marks = new int[_case.Suspects.Length] };
             _naming = false;
+            _picked = -1;
             _newPiece = -1;
             _showing = Showing.Case;
             Debug.Log($"Desk: No. {number}, {_case.Title}, {_case.Kind}, {(Daily.Solved(number) ? "solved" : "not solved")}.");
@@ -132,6 +135,16 @@ namespace PerfectPuzzle.Runtime
         private bool Order => _case.Kind == DailyCase.Kinds.Order;
         private bool Done => Daily.Solved(_case.Number);
 
+        /// <summary>
+        /// Tapping somebody used to put a red cross on him. It was a note to
+        /// yourself, and it said so in small letters underneath, but what a
+        /// red cross looks like is "wrong". Anybody who tapped the right one
+        /// first would have been told, as far as he could see, that it wasn't.
+        ///
+        /// So now it asks. It was, or it wasn't, on the buttons at the bottom.
+        /// Putting them in order is only numbers, and nobody takes a number
+        /// for an answer, so that one stays as it was.
+        /// </summary>
         private void Tap(int i)
         {
             if (!Open || Done || _showing != Showing.Case || i >= _case.Suspects.Length || Time.unscaledTime - _openedAt < 0.2f) return;
@@ -144,13 +157,25 @@ namespace PerfectPuzzle.Runtime
                 do at++; while (at <= _n.Marks.Length && _n.Marks.Where((m, k) => k != i).Contains(at));
                 _n.Marks[i] = at > _n.Marks.Length ? 0 : at;
             }
-            else _n.Marks[i] = 1 - _n.Marks[i];
+            else if (_n.Marks[i] > 0) { _n.Marks[i] = 0; _picked = -1; }
+            else _picked = _picked == i ? -1 : i;
             _n.Said = null;
+            Draw();
+        }
+
+        /// <summary>"It wasn't." If there is only one of them left, he will want to know.</summary>
+        private void CrossOff(int i)
+        {
+            _n.Marks[i] = 1;
+            _picked = -1;
+            int[] left = Enumerable.Range(0, _case.Suspects.Length).Where(k => _n.Marks[k] == 0).ToArray();
+            _n.Said = left.Length == 0 ? "That's everybody. It was somebody." : left.Length == 1 ? $"That only leaves {_case.Suspects[left[0]].Who.Name}." : null;
             Draw();
         }
 
         private void Accuse()
         {
+            if (_picked >= 0) { Name(_picked); return; }
             _naming = !_naming;
             _n.Said = null;
             Draw();
@@ -159,6 +184,7 @@ namespace PerfectPuzzle.Runtime
         private void Name(int i)
         {
             _naming = false;
+            _picked = -1;
             _n.Goes++;
             Debug.Log($"Desk: said it was {_case.Suspects[i].Who.Name}. {(i == _case.Answer ? "It was." : "It wasn't.")}");
             if (i != _case.Answer)
@@ -201,6 +227,7 @@ namespace PerfectPuzzle.Runtime
         /// <summary>The Professor will do one for you. He would do them all, if you let him.</summary>
         private void Ask()
         {
+            if (_picked >= 0) { CrossOff(_picked); return; }
             int[] wrong = Enumerable.Range(0, _case.Suspects.Length).Where(i => i != _case.Answer && (Order ? !Placed(i) : _n.Marks[i] == 0)).ToArray();
             if (wrong.Length == 0)
             {
@@ -257,8 +284,9 @@ namespace PerfectPuzzle.Runtime
             clues.text = string.Join("\n\n", lines);
 
             message.gameObject.SetActive(work);
-            message.text = _naming ? "Tap whoever it was." : _n.Said ?? (Order ? "Tap somebody to number them. It's only a note to yourself." : "Tap somebody to cross them off. It's only a note to yourself.");
-            message.color = _naming ? new Color(1f, 0.86f, 0.5f) : new Color(0.93f, 0.90f, 0.84f);
+            message.text = _picked >= 0 ? $"Was it {_case.Suspects[_picked].Who.Name}?" : _naming ? "Tap whoever it was."
+                : _n.Said ?? (Order ? "Tap somebody to number them. It's only a note to yourself." : "Tap somebody. Was it them, or wasn't it?");
+            message.color = _naming || _picked >= 0 ? new Color(1f, 0.86f, 0.5f) : new Color(0.93f, 0.90f, 0.84f);
 
             for (int i = 0; i < cards.Length; i++)
             {
@@ -277,15 +305,16 @@ namespace PerfectPuzzle.Runtime
                 c.words.color = ink;
                 c.cross.SetActive(out_);
                 c.mark.text = Order && _n.Marks[i] > 0 ? _n.Marks[i].ToString() : "";
-                c.face.color = _naming ? Named : out_ ? Struck : Face;
+                c.face.color = _naming || i == _picked ? Named : out_ ? Struck : Face;
             }
 
             accuse.gameObject.SetActive(work);
-            accuse.GetComponentInChildren<Text>().text = _naming ? "Not yet" : "I know who it was";
+            accuse.GetComponentInChildren<Text>().text = _picked >= 0 ? "It was" : _naming ? "Not yet" : "I know who it was";
             ask.gameObject.SetActive(work && !_naming);
-            look.gameObject.SetActive(!all && Daily.Count > 0);
+            ask.GetComponentInChildren<Text>().text = _picked >= 0 ? "It wasn't" : "Ask the Professor";
+            look.gameObject.SetActive(!all && Daily.Count > 0 && _picked < 0);
             look.GetComponentInChildren<Text>().text = "The picture";
-            leave.GetComponentInChildren<Text>().text = all ? "Back" : "Leave it for now";
+            leave.GetComponentInChildren<Text>().text = all ? "Back" : _picked >= 0 ? "Not sure" : "Leave it for now";
 
             culprit.gameObject.SetActive(answer);
             verdict.gameObject.SetActive(answer);
