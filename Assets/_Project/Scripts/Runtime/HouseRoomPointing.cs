@@ -25,7 +25,7 @@ namespace PerfectPuzzle.Runtime
 
         private NpcController _next;
         private float _nextFor, _dogsAt, _rattleAt;
-        private Light _glow;
+        private Light _glow, _lamp;
         private SpriteRenderer _arrow;
         private Coroutine _rattle;
         private Vector3[] _still;
@@ -126,17 +126,29 @@ namespace PerfectPuzzle.Runtime
                 _arrow.sprite = DrawArrow();
                 _arrow.sharedMaterial = spriteMaterial;
                 _arrow.receiveShadows = false;
+
+                // Lit by itself, so that it is as gold in a corner as it is by the fire.
+                _lamp = new GameObject("Lamp").AddComponent<Light>();
+                _lamp.transform.SetParent(_arrow.transform, false);
+                _lamp.transform.localPosition = new Vector3(0f, 0f, -0.45f);
+                _lamp.type = LightType.Point;
+                _lamp.color = new Color(1f, 0.94f, 0.80f);
+                _lamp.range = 0.85f;
+                _lamp.intensity = 3.2f;
+                _lamp.shadows = LightShadows.None;
                 _arrow.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
             Vector3 at = _next != null ? Seen(_next) : _glow.transform.position;
             float beat = Comfort.Calm ? 0.75f : 0.55f + 0.45f * Mathf.Sin(_nextFor * 2.6f);
-            if (_next != null) _glow.transform.position = at + new Vector3(0f, 0.15f, -0.9f);
-            _glow.intensity = Mathf.MoveTowards(_glow.intensity, on ? 2.6f * beat : 0f, Time.deltaTime * 6f);
+            // The bookcase is the biggest thing in the room and dark all over, and took it without showing it.
+            bool big = _next != null && _next == _shelf;
+            if (_next != null) { _glow.transform.position = at + new Vector3(0f, big ? 0.35f : 0.15f, big ? -1.0f : -0.9f); _glow.range = big ? 4.6f : 3.2f; }
+            _glow.intensity = Mathf.MoveTowards(_glow.intensity, on ? (big ? 9f : 2.6f) * beat : 0f, Time.deltaTime * 14f);
 
             bool arrow = on && _nextFor > ArrowAfter;
-            _arrow.enabled = arrow;
-            if (arrow) _arrow.transform.position = at + new Vector3(0f, 0.85f + (Comfort.Calm ? 0f : 0.09f * Mathf.Sin(_nextFor * 4.2f)), -0.55f);
+            _arrow.enabled = _lamp.enabled = arrow;
+            if (arrow) _arrow.transform.position = at + new Vector3(0f, 0.95f + (Comfort.Calm ? 0f : 0.09f * Mathf.Sin(_nextFor * 4.2f)), -0.55f);
         }
 
         /// <summary>The middle of it, as drawn, and not the bit of floor in front of it.</summary>
@@ -201,7 +213,7 @@ namespace PerfectPuzzle.Runtime
                     t.SetPixel(x, n - 1 - y, c == '#' ? new Color(0.22f, 0.12f, 0.06f) : c == 'o' ? new Color(1f, 0.80f, 0.30f) : Color.clear);
                 }
             t.Apply();
-            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 24f);
+            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 16f);
         }
     }
 }
