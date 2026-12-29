@@ -286,6 +286,7 @@ namespace PerfectPuzzle.Runtime
             if (Pad.Ask && player.enabled && hud.noteButton != null && hud.noteButton.gameObject.activeInHierarchy) hud.noteButton.onClick.Invoke();
 
             nearby.fallback = Idle();
+            nearby.takeTurns = chapter != null && chapter.Asking;
             Breathe();
             if (envelope != null) envelope.enabled = !Daily.Solved(Daily.Today);
             LetTheDogsTell();

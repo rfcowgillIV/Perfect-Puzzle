@@ -32,7 +32,7 @@ namespace PerfectPuzzle.Runtime
 
         private NpcController _next;
         private float _nextFor, _dogsAt, _rattleAt, _patience, _saidAt;
-        private int _noticed;
+        private int _noticed, _shownAt = int.MaxValue;
         private Light _glow, _lamp;
         private SpriteRenderer _arrow;
         private Coroutine _rattle;
@@ -111,7 +111,8 @@ namespace PerfectPuzzle.Runtime
                     if (chapter.NeedsDial) { patience = 25f; return DoorTo(House.Place.Woods); }
                     // The one thing out here to work out, and he likes working things out. The dogs
                     // go and stand by it a good while before there is an arrow.
-                    patience = Mathf.Max(30f, 90f - 10f * Mathf.Max(0, chapter.Wrong - 2));
+                    // Somebody who was shown the last one is not going to want as long over this one.
+                    patience = chapter.Hours > _shownAt ? 35f : Mathf.Max(30f, 90f - 10f * Mathf.Max(0, chapter.Wrong - 2));
                     return Named(chapter.Stone);
                 default:
                     patience = 20f;
@@ -167,6 +168,7 @@ namespace PerfectPuzzle.Runtime
             float pointing = _nextFor - _patience;      // how long it has been showing him
             Shine(looking && pointing > 0f, pointing);
             if (!looking || pointing < 0f) return;
+            if (Stones) _shownAt = Mathf.Min(_shownAt, chapter.Hours);
 
             if (pointing >= _dogsAt)
             {
@@ -184,6 +186,8 @@ namespace PerfectPuzzle.Runtime
                 _rattle = StartCoroutine(Rattle());
             }
         }
+
+        private bool Stones => place == House.Place.Ring && Woods.PlateRead && !Woods.KeyFound && !chapter.NeedsDial;
 
         private void Shine(bool on, float since)
         {
@@ -222,11 +226,12 @@ namespace PerfectPuzzle.Runtime
             // At night there is nothing else on, and half as much is plenty.
             bool big = _next != null && _next == _shelf;
             float bright = big ? 9f : House.IsLate(place) ? 1.5f : 2.6f;
-            if (_next != null) { _glow.transform.position = at + new Vector3(0f, big ? 0.35f : 0.15f, big ? -1.0f : -0.9f); _glow.range = big ? 4.6f : 3.2f; }
+            // The stones stand close together, and one a step in front of ten lit up nine.
+            bool stone = Stones;
+            if (_next != null) { _glow.transform.position = at + (stone ? new Vector3(0f, 0.45f, -0.42f) : new Vector3(0f, big ? 0.35f : 0.15f, big ? -1.0f : -0.9f)); _glow.range = stone ? 1.5f : big ? 4.6f : 3.2f; }
             _glow.intensity = Mathf.MoveTowards(_glow.intensity, on ? bright * beat : 0f, Time.deltaTime * 14f);
 
-            bool stones = place == House.Place.Ring && Woods.PlateRead && !Woods.KeyFound;
-            bool arrow = on && since > (stones ? 2.5f * ArrowAfter : ArrowAfter);
+            bool arrow = on && since > (stone ? 2.5f * ArrowAfter : ArrowAfter);
             _arrow.enabled = _lamp.enabled = arrow;
             if (arrow) PutTheArrow(at, Comfort.Calm ? 0f : Mathf.Sin(since * 4.2f));
         }
@@ -245,8 +250,9 @@ namespace PerfectPuzzle.Runtime
             const float Side = 0.07f, Head = 0.12f, Foot = 0.17f;
             bool seen = thing.z > 0f && thing.x > 0.02f && thing.x < 0.98f && thing.y > Foot * 0.7f && thing.y < 0.98f;
 
-            Vector3 to = new Vector3(Mathf.Clamp(over.x, Side, 1f - Side), Mathf.Clamp(over.y, Foot, 1f - Head), Mathf.Max(over.z - (seen ? 0f : 0.7f), 3f));
-            Vector2 way = seen && to.x == over.x ? Vector2.down : new Vector2((thing.x - to.x) * cam.aspect, thing.y - to.y).normalized;
+            // Straight above it on the glass. Being nearer than it is, it came out to one side of anything near an edge.
+            Vector3 to = new Vector3(Mathf.Clamp(thing.x, Side, 1f - Side), Mathf.Clamp(over.y, Foot, 1f - Head), Mathf.Max(over.z - (seen ? 0f : 0.7f), 3f));
+            Vector2 way = seen && to.x == thing.x && to.y > thing.y ? Vector2.down : new Vector2((thing.x - to.x) * cam.aspect, thing.y - to.y).normalized;
             _arrow.transform.position = cam.ViewportToWorldPoint(to) - (Vector3)way * (0.09f * bob);
             _arrow.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(way.x, -way.y) * Mathf.Rad2Deg);
 

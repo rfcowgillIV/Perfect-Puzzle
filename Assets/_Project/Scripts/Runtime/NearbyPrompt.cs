@@ -38,6 +38,9 @@ namespace PerfectPuzzle.Runtime
         /// <summary>Said whoever is near, while there is something in his hands. Null for nothing.</summary>
         [System.NonSerialized] public string instead;
 
+        /// <summary>The standing line matters as much as whatever he is next to, so they take turns.</summary>
+        [System.NonSerialized] public bool takeTurns;
+
         private void Update()
         {
             if (label == null || player == null) return;
@@ -63,7 +66,7 @@ namespace PerfectPuzzle.Runtime
             if (near != null && near.tagsAlong && instead == null && !string.IsNullOrEmpty(fallback)) label.text = fallback;
             // Nor is a dog, who is at his heels more often than not. That line was hidden behind "Pet Ollie" in four
             // rooms out of six. But it is how anybody knows he can be petted, so they take turns.
-            else if (near != null && near.isPet && instead == null && !busy && !string.IsNullOrEmpty(fallback) && Mathf.Repeat(Time.unscaledTime, 7.5f) < 5f) label.text = fallback;
+            else if (near != null && (near.isPet || takeTurns) && instead == null && !busy && !string.IsNullOrEmpty(fallback) && Mathf.Repeat(Time.unscaledTime, 7.5f) < 5f) label.text = fallback;
             KeepClearOfTheMenu();
         }
 

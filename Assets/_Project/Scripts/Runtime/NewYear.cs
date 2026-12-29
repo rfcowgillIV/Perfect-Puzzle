@@ -41,6 +41,10 @@ namespace PerfectPuzzle.Runtime
         public int Wrong => _wrong;
         /// <summary>The first hour is when the kettle goes on, and there is one person out here with a kettle. He may have walked straight past him.</summary>
         public bool NeedsDial => _step == 0 && !Woods.Has(Woods.Clue.Bark);
+        /// <summary>There are stones on every side of him in there, and the question was behind "Stand Freddie at two" the whole time.</summary>
+        public bool Asking => Here == House.Place.Ring && Woods.PlateRead && !Woods.KeyFound && !_swinging;
+        /// <summary>How many of the hours he has got.</summary>
+        public int Hours => _step;
         /// <summary>The stone Freddie wants standing at next. Not the hour that is wanted: the one across from it.</summary>
         public string Stone => _step < WoodsText.Wanted.Length ? $"stone_{(WoodsText.Wanted[_step] + 6) % 12}" : null;
 
