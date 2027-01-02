@@ -61,10 +61,20 @@ namespace PerfectPuzzle.Runtime
 
         private void OnDisable() => Stop();
 
+        /// <summary>Somebody reading "connect one" connects one, and the line ought to notice.</summary>
+        private void Update()
+        {
+            if (!Open || _waiting != null || _there == (Gamepad.current != null)) return;
+            Say(Pick);
+        }
+
+        private bool _there;
+
         private void Say(string line)
         {
             for (int i = 0; i < says.Length; i++) says[i].text = i < Pad.Jobs ? Pad.NameOf((Pad.Do)i) : Pad.RightHanded ? "Right stick" : "Left stick";
-            note.text = Gamepad.current == null ? "No controller yet. Connect one, and press any button on it." : line;
+            _there = Gamepad.current != null;
+            note.text = !_there ? "No controller yet. Connect one, and press any button on it." : line;
         }
 
         private void Choose(int which)

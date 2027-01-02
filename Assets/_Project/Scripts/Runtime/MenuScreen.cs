@@ -65,7 +65,7 @@ namespace PerfectPuzzle.Runtime
                 anotherOneButton.GetComponentInChildren<Text>().text = at > 0 ? $"Carry on with Case {at}" : "Carry on home";
             }
 
-            if (room is House.Place at2 && at2 != House.Place.Home) anotherOneButton.GetComponentInChildren<Text>().text = $"Carry on: {House.NameOf(at2).ToLowerInvariant()}";
+            if (room is House.Place at2) anotherOneButton.GetComponentInChildren<Text>().text = at2 == House.Place.Home ? "Carry on at home" : $"Carry on: {House.NameOf(at2).ToLowerInvariant()}";
             if (tonight) anotherOneButton.GetComponentInChildren<Text>().text = Woods.Lantern ? WoodsText.CarryOn : WoodsText.OnePresentLeft;
 
             // Side by side when there are two of them, and in the middle when there is one.

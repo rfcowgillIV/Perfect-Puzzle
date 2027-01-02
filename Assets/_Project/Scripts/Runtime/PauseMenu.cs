@@ -83,6 +83,7 @@ namespace PerfectPuzzle.Runtime
             bool kept = Spot.Keep(_player);
             if (savedText != null)
                 savedText.text = !Spot.CanKeep ? "The game remembers that you got this far."
+                    : GameFlow.IsFinalCase(SceneManager.GetActiveScene().name) ? "Cases 1 to 5 are saved. A puzzle half built in Case 6 starts over."
                     : !kept ? "This browser isn't keeping anything. A private tab never does."
                     : $"{(asked ? "Saved!" : "Saved")} {Spot.KeptAt:h:mm tt}. \"Carry on\" on the title brings you back to this spot.";
         }
