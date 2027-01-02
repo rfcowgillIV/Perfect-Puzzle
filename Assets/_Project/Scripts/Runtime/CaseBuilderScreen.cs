@@ -270,6 +270,7 @@ namespace PerfectPuzzle.Runtime
                                      !string.IsNullOrEmpty(_c.HerringClueId));
 
                 AudioManager.Solved();
+                GameFlow.Solved(SceneManager.GetActiveScene().name);
                 Show(Step.Done);
                 return;
             }

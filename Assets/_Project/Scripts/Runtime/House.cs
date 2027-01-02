@@ -109,6 +109,8 @@ namespace PerfectPuzzle.Runtime
         /// <summary>Puts everything back where he hid it.</summary>
         public static void StartAgain()
         {
+            Progress.Ever();      // he has still done it
+            Spot.Forget(true);
             _state = 0;
             _loaded = true;
             From = null;

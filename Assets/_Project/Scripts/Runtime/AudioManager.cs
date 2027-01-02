@@ -117,6 +117,40 @@ namespace PerfectPuzzle.Runtime
             }
 
             if (sfxSource != null) sfxSource.volume = AudioMix.Effects;
+            if (Time.unscaledTime >= _listenAgain) { _listenAgain = Time.unscaledTime + 1f; Listen(); }
+        }
+
+        private float _listenAgain, _deaf;
+        private int _cameBack;
+
+        /// <summary>
+        /// There is always music, so if the browser says nothing has come out
+        /// for five seconds while it ought to be playing, it isn't. Started
+        /// again from where it was. Twice running is enough to know that it is
+        /// not that, and then it waits a minute.
+        /// </summary>
+        private void Listen()
+        {
+            if (musicSource == null || musicSource.clip == null || _next != null) return;
+            int back = SoundCheck.CameBack;
+            if (back != _cameBack) { _cameBack = back; _listenAgain = Time.unscaledTime + 2f; return; }
+            if (AudioMix.MusicNow < 0.03f || Time.unscaledTime < _deaf || !SoundCheck.Silent) return;
+            _deaf = Time.unscaledTime + (++_tries % 3 == 0 ? 60f : 8f);
+            StartAgain("silent");
+        }
+
+        private int _tries;
+
+        public void StartAgain(string why)
+        {
+            if (musicSource == null || musicSource.clip == null) return;
+            float at = musicSource.time;
+            bool round = musicSource.loop;
+            musicSource.Stop();
+            musicSource.loop = round;
+            musicSource.Play();
+            if (at > 0.1f && at < musicSource.clip.length - 1f) musicSource.time = at;
+            Debug.Log($"Music: {musicSource.clip.name} again, {why}, from {at:0.0}.");
         }
 
         private void OnDestroy()

@@ -169,6 +169,28 @@ namespace PerfectPuzzle.Runtime
                 deductionBoard.Solved += Solve;
                 deductionBoard.Rejected += _ => hintTimer.ResetStuckTimer();
             }
+
+            TakeUp(Spot.TakeUp());
+            Spot.Notes = () => (_solved ? 0 : _round, _solved ? new string[0] : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(notebook.Collected, c => c.clueId)));
+        }
+
+        private void OnDestroy() => Spot.Notes = null;
+
+        /// <summary>He has been here before, and this is what was in his notebook.</summary>
+        private void TakeUp(Spot.Place was)
+        {
+            if (was == null) return;
+            foreach (string id in was.Clues)
+            {
+                Clue clue = System.Array.Find(caseDefinition.clues, c => c != null && c.clueId == id);
+                if (clue != null) notebook.Collect(clue);
+            }
+            foreach (ClueObject c in FindObjectsByType<ClueObject>(FindObjectsSortMode.None))
+                if (c.clue != null && notebook.Has(c.clue)) c.MarkCollected();
+            _round = Mathf.Clamp(was.Round, 0, Mathf.Max(0, _rounds.Count - 1));
+            Spot.Stand(player, was);
+            RefreshNotebook();
+            if (was.Clues.Length > 0) Say("Right where you left it. Everything you found is still in the notebook.");
         }
 
         private void LateUpdate()
@@ -678,6 +700,7 @@ namespace PerfectPuzzle.Runtime
             }
 
             _solved = true;
+            GameFlow.Solved(SceneManager.GetActiveScene().name);
             hintTimer.EndCase();
             hintButton.gameObject.SetActive(false);
             if (hintPanel != null) hintPanel.SetActive(false);

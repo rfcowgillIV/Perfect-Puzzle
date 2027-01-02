@@ -220,7 +220,7 @@ namespace PerfectPuzzle.EditorTools
             // It all comes down together on a screen too short for it. A phone
             // on its side was losing the bottom row, and bigger letters make
             // every screen a shorter one.
-            RectTransform lines = MakeGroup(scrim, "Lines", 300f, 356f, 0.6f);
+            RectTransform lines = MakeGroup(scrim, "Lines", 300f, 440f, 0.56f);
 
             Text paused = MakeText(lines, "Paused", "Paused", HeadingFont, 84, FontStyle.Normal, ink);
             Centre(paused.rectTransform, new Vector2(0f, 240f), new Vector2(1200f, 90f));
@@ -238,8 +238,8 @@ namespace PerfectPuzzle.EditorTools
             Button resume = MakeButton(lines, "Resume", font, out Text resumeLabel);
             resumeLabel.text = "Resume";
             resumeLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(resume.GetComponent<RectTransform>(), new Vector2(0f, -150f),
-                   new Vector2(380f, 64f));
+            Centre(resume.GetComponent<RectTransform>(), new Vector2(0f, -124f),
+                   new Vector2(480f, 64f));
 
             // Between Resume and Back to the title: it is a setting people
             // will reach for more than once, and Brandon may want to hear the
@@ -255,7 +255,7 @@ namespace PerfectPuzzle.EditorTools
             quitLabel.text = "Back to the title";
             quitLabel.alignment = TextAnchor.MiddleCenter;
             quitLabel.fontSize = 21;
-            Centre(quit.GetComponent<RectTransform>(), new Vector2(122f, -310f),
+            Centre(quit.GetComponent<RectTransform>(), new Vector2(122f, -349f),
                    new Vector2(235f, 64f));
             quit.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
@@ -265,7 +265,7 @@ namespace PerfectPuzzle.EditorTools
             easeLabel.text = "Comfort";
             easeLabel.fontSize = 21;
             easeLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(ease.GetComponent<RectTransform>(), new Vector2(-122f, -310f),
+            Centre(ease.GetComponent<RectTransform>(), new Vector2(122f, -274f),
                    new Vector2(235f, 64f));
             ease.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
@@ -276,7 +276,7 @@ namespace PerfectPuzzle.EditorTools
             Button controls = MakeButton(lines, "Controls", font, out Text controlsLabel);
             controlsLabel.text = "Controls";
             controlsLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(controls.GetComponent<RectTransform>(), new Vector2(122f, -230f),
+            Centre(controls.GetComponent<RectTransform>(), new Vector2(-122f, -274f),
                    new Vector2(235f, 64f));
             controls.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
@@ -284,10 +284,27 @@ namespace PerfectPuzzle.EditorTools
             // Switching between recorded voices and blips moves inside it,
             // next to the levels, where it always belonged - and the pause
             // stack keeps exactly the height it had.
-            Centre(voices.GetComponent<RectTransform>(), new Vector2(-122f, -230f),
+            Centre(voices.GetComponent<RectTransform>(), new Vector2(122f, -199f),
                    new Vector2(235f, 64f));
             voicesLabel.text = "Sound";
             voicesLabel.fontSize = 21;
+
+            Button how = MakeButton(lines, "Progress", font, out Text howLabel);
+            howLabel.text = "Progress";
+            howLabel.fontSize = 21;
+            howLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(how.GetComponent<RectTransform>(), new Vector2(-122f, -199f), new Vector2(235f, 64f));
+            how.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            Button save = MakeButton(lines, "SaveSpot", font, out Text saveLabel);
+            saveLabel.text = "Save my spot";
+            saveLabel.fontSize = 21;
+            saveLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(save.GetComponent<RectTransform>(), new Vector2(-122f, -349f), new Vector2(235f, 64f));
+            save.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            Text saved = MakeText(lines, "Saved", "", font, 20, FontStyle.Normal, new Color(0.90f, 0.82f, 0.60f));
+            Centre(saved.rectTransform, new Vector2(0f, -404f), new Vector2(840f, 34f));
 
             RectTransform controlsPanel = MakeControlsPanel(scrim, font, out Button controlsBack);
             RectTransform soundPanel = MakeSoundPanel(scrim, font, out Button soundBack);
@@ -300,7 +317,7 @@ namespace PerfectPuzzle.EditorTools
             Text hint = MakeText(lines, "Hint", "Menu, Escape or P opens this  ·  V switches voices",
                                  font, 18, FontStyle.Normal,
                                  new Color(0.74f, 0.74f, 0.78f));
-            Centre(hint.rectTransform, new Vector2(0f, -390f), new Vector2(800f, 40f));
+            Centre(hint.rectTransform, new Vector2(0f, -434f), new Vector2(800f, 30f));
 
             // A way in that is not a key. The menu was Escape-or-P only, which
             // on a phone means no way at all - and the voice toggle lives in
@@ -352,6 +369,11 @@ namespace PerfectPuzzle.EditorTools
             menu.keyBinds = menuKeys;
             menu.padBinds = menuPads;
             menu.comfort = comfort;
+            menu.progress = MakeProgressPanel(scrim, how, font);
+            menu.padMap = MakePadMapPanel(scrim, menuRemap, font);
+            menu.saveButton = save;
+            menu.savedText = saved;
+            menu.soundAgainButton = soundAgain;
             return menu;
         }
 
@@ -437,6 +459,111 @@ namespace PerfectPuzzle.EditorTools
             return comfort;
         }
 
+        private static Button menuRemap, soundAgain;
+
+        /// <summary>How much of it he has done, and what is next. Shared by the pause menu and the title.</summary>
+        public static PerfectPuzzle.Runtime.ProgressPanel MakeProgressPanel(Transform over, Button open, Font font)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            var gold = new Color(0.90f, 0.82f, 0.60f);
+            RectTransform page = MakePanel(over, "ProgressPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.05f, 0.09f, 1f));
+            StretchToParent(page, 0f);
+            RectTransform lines = MakeGroup(page, "Lines", 345f, 385f, 0.56f);
+
+            var panel = open.gameObject.AddComponent<PerfectPuzzle.Runtime.ProgressPanel>();
+            panel.page = page.gameObject;
+            panel.open = open;
+
+            Text heading = MakeText(lines, "ProgressHeading", "How far you've got", HeadingFont, 56, FontStyle.Normal, ink);
+            Centre(heading.rectTransform, new Vector2(0f, 310f), new Vector2(900f, 66f));
+            panel.percent = MakeText(lines, "Percent", "", font, 30, FontStyle.Bold, gold);
+            Centre(panel.percent.rectTransform, new Vector2(0f, 250f), new Vector2(700f, 44f));
+            RectTransform track = MakePanel(lines, "Track", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 212f), new Vector2(700f, 20f), new Color(0.17f, 0.17f, 0.22f));
+            panel.bar = MakePanel(track, "Bar", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, Vector2.zero, new Color(0.86f, 0.68f, 0.28f));
+            panel.bar.offsetMin = panel.bar.offsetMax = Vector2.zero;
+
+            panel.whats = new Text[7];
+            panel.hows = new Text[7];
+            for (int i = 0; i < 7; i++)
+            {
+                float y = 158f - i * 50f;
+                panel.whats[i] = MakeText(lines, $"What{i}", "", font, 25, FontStyle.Bold, ink);
+                Centre(panel.whats[i].rectTransform, new Vector2(-120f, y), new Vector2(560f, 44f));
+                panel.whats[i].alignment = TextAnchor.MiddleLeft;
+                panel.hows[i] = MakeText(lines, $"How{i}", "", font, 24, FontStyle.Normal, gold);
+                Centre(panel.hows[i].rectTransform, new Vector2(285f, y), new Vector2(230f, 44f));
+                panel.hows[i].alignment = TextAnchor.MiddleRight;
+            }
+
+            panel.next = MakeText(lines, "Next", "", font, 24, FontStyle.Italic, ink);
+            Centre(panel.next.rectTransform, new Vector2(0f, -238f), new Vector2(820f, 96f));
+            panel.next.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            panel.close = MakeButton(lines, "ProgressBack", font, out Text backLabel);
+            backLabel.text = "Back";
+            backLabel.alignment = TextAnchor.MiddleCenter;
+            Centre(panel.close.GetComponent<RectTransform>(), new Vector2(0f, -335f), new Vector2(380f, 64f));
+            panel.close.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            SetDecoration(page);
+            page.GetComponent<Image>().raycastTarget = true;
+            page.gameObject.SetActive(false);
+            return panel;
+        }
+
+        /// <summary>Which button does what. Opened from the Controls page.</summary>
+        private static PerfectPuzzle.Runtime.PadMapPanel MakePadMapPanel(Transform over, Button open, Font font)
+        {
+            var ink = new Color(0.95f, 0.93f, 0.88f);
+            RectTransform page = MakePanel(over, "PadMapPanel", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.05f, 0.05f, 0.09f, 1f));
+            StretchToParent(page, 0f);
+            RectTransform lines = MakeGroup(page, "Lines", 345f, 385f, 0.56f);
+            var panel = open.gameObject.AddComponent<PerfectPuzzle.Runtime.PadMapPanel>();
+            panel.page = page.gameObject;
+            panel.open = open;
+
+            Text heading = MakeText(lines, "PadMapHeading", "Controller buttons", HeadingFont, 56, FontStyle.Normal, ink);
+            Centre(heading.rectTransform, new Vector2(0f, 310f), new Vector2(900f, 66f));
+            panel.note = MakeText(lines, "PadMapNote", "", font, 22, FontStyle.Italic, new Color(0.90f, 0.82f, 0.60f));
+            Centre(panel.note.rectTransform, new Vector2(0f, 245f), new Vector2(840f, 44f));
+
+            string[] jobs = { "Talk, examine, choose", "Go back", "A hint, or a note", "Notebook or plan", "Pause", "Walk with" };
+            panel.rows = new Button[jobs.Length];
+            panel.says = new Text[jobs.Length];
+            for (int i = 0; i < jobs.Length; i++)
+            {
+                Button row = MakeButton(lines, $"Map{i}", font, out Text job);
+                Centre(row.GetComponent<RectTransform>(), new Vector2(0f, 180f - i * 72f), new Vector2(760f, 64f));
+                row.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+                job.text = jobs[i];
+                job.fontSize = 24;
+                job.alignment = TextAnchor.MiddleLeft;
+                Text says = MakeText(row.transform, "Says", "", font, 24, FontStyle.Bold, new Color(0.90f, 0.82f, 0.60f));
+                StretchToParent(says.rectTransform, 22f);
+                says.alignment = TextAnchor.MiddleRight;
+                panel.rows[i] = row;
+                panel.says[i] = says;
+            }
+
+            (Button, Text) Foot(string name, string says, float x)
+            {
+                Button b = MakeButton(lines, name, font, out Text label);
+                label.text = says;
+                label.fontSize = 22;
+                label.alignment = TextAnchor.MiddleCenter;
+                Centre(b.GetComponent<RectTransform>(), new Vector2(x, -335f), new Vector2(370f, 64f));
+                b.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+                return (b, label);
+            }
+            (panel.reset, _) = Foot("PadMapReset", "Put them back", -195f);
+            (panel.close, _) = Foot("PadMapBack", "Back", 195f);
+
+            SetDecoration(page);
+            page.GetComponent<Image>().raycastTarget = true;
+            page.gameObject.SetActive(false);
+            return panel;
+        }
+
         private static Text[] menuBinds;
         private static string[] menuKeys, menuPads;
 
@@ -468,9 +595,17 @@ namespace PerfectPuzzle.EditorTools
             soundVoicesToggle = MakeButton(lines, "VoicesToggle", font, out soundVoicesLabel);
             soundVoicesLabel.alignment = TextAnchor.MiddleCenter;
             soundVoicesLabel.fontSize = 21;
-            Centre(soundVoicesToggle.GetComponent<RectTransform>(), new Vector2(0f, -150f),
-                   new Vector2(380f, 60f));
+            Centre(soundVoicesToggle.GetComponent<RectTransform>(), new Vector2(-195f, -150f),
+                   new Vector2(370f, 60f));
             soundVoicesToggle.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
+            // For a browser that says it is playing and isn't. What it does is most of what a refresh did.
+            soundAgain = MakeButton(lines, "SoundAgain", font, out Text againLabel);
+            againLabel.text = "No sound? Tap here";
+            againLabel.alignment = TextAnchor.MiddleCenter;
+            againLabel.fontSize = 21;
+            Centre(soundAgain.GetComponent<RectTransform>(), new Vector2(195f, -150f), new Vector2(370f, 60f));
+            soundAgain.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
             back = MakeButton(lines, "SoundBack", font, out Text backLabel);
             backLabel.text = "Back";
@@ -565,7 +700,7 @@ namespace PerfectPuzzle.EditorTools
             // of the second while he is holding one. See PauseMenu.
             string[,] rows =
             {
-                { "Move",             "W A S D or the arrow keys  ·  tap where to go", "left stick" },
+                { "Move",             "W A S D or the arrow keys  ·  tap where to go", "{stick}" },
                 { "Talk or examine",  "E, Space or Enter  ·  tap a person or a clue", "{A}" },
                 { "Next line",        "E, Space or Enter  ·  tap anywhere", "{A}" },
                 { "Answer",           "click or tap an option", "stick to choose, {A} to press  ·  {B} to walk off and think" },
@@ -629,11 +764,18 @@ namespace PerfectPuzzle.EditorTools
             measured.horizontalOverflow = HorizontalWrapMode.Wrap;
             menuMeasured = measured;
 
+            menuRemap = MakeButton(lines, "ControlsRemap", font, out Text remapLabel);
+            remapLabel.text = "Change controller buttons";
+            remapLabel.alignment = TextAnchor.MiddleCenter;
+            remapLabel.fontSize = 22;
+            Centre(menuRemap.GetComponent<RectTransform>(), new Vector2(-195f, -340f), new Vector2(370f, 64f));
+            menuRemap.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
+
             back = MakeButton(lines, "ControlsBack", font, out Text backLabel);
             backLabel.text = "Back";
             backLabel.alignment = TextAnchor.MiddleCenter;
-            Centre(back.GetComponent<RectTransform>(), new Vector2(0f, -340f),
-                   new Vector2(380f, 64f));
+            Centre(back.GetComponent<RectTransform>(), new Vector2(195f, -340f),
+                   new Vector2(370f, 64f));
             back.GetComponent<Image>().color = new Color(0.20f, 0.19f, 0.24f);
 
             // Every caption on here is decoration. Learned the hard way from
