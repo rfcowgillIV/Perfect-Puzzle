@@ -224,6 +224,7 @@ namespace PerfectPuzzle.Runtime
             if (desk != null) desk.dogs = dogs;
             if (fetch != null) fetch.Say = line => { if (!talk.Open && !_leaving) Tell(line); };
             hud.Arrive(place);
+            Spot.Stand(player, Spot.TakeUp());
             Debug.Log($"House: in {House.NameOf(place)}, {House.Found} found.");
             StartCoroutine(ComeIn());
         }

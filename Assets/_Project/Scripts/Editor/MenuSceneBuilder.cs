@@ -126,6 +126,15 @@ namespace PerfectPuzzle.EditorTools
             easeAt.sizeDelta = new Vector2(150f, 60f);
             menu.comfort = UiKit.MakeComfortPanel(canvas.transform, ease, font);
 
+            Button how = UiKit.MakeButton(words.transform, "ProgressButton", font, out Text howLabel);
+            howLabel.text = "Progress";
+            howLabel.alignment = TextAnchor.MiddleCenter;
+            var howAt = how.GetComponent<RectTransform>();
+            howAt.anchorMin = howAt.anchorMax = howAt.pivot = Vector2.one;
+            howAt.anchoredPosition = new Vector2(-356f, -24f);
+            howAt.sizeDelta = new Vector2(150f, 60f);
+            menu.progress = UiKit.MakeProgressPanel(canvas.transform, how, font);
+
             menu.todayButton = UiKit.MakeButton(lines, "TodayButton", font, out Text todayLabel);
             todayLabel.alignment = TextAnchor.MiddleCenter;
             todayLabel.fontSize = 26;

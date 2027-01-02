@@ -150,13 +150,34 @@
       // iPad take the sound away, and it does not always give it back. Unity asks
       // for it again when it was "suspended", but not when it was "interrupted",
       // which is what an iPad calls it. So: ask on the way back in, and on every tap.
+      //
+      // Sometimes it says it is running and is not: its clock has stopped. Then
+      // it has to be switched off and on. And everything goes past a meter on
+      // its way to the speaker, so the game can ask whether anybody can hear it.
       (function () {
         var Real = window.AudioContext || window.webkitAudioContext, all = [];
         if (!Real) return;
-        function Kept(how) { var c = how === undefined ? new Real() : new Real(how); all.push(c); return c; }
+        var join = AudioNode.prototype.connect, apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        function Kept(how) {
+          var c = how === undefined ? new Real() : new Real(how);
+          try { c.ppMeter = c.createAnalyser(); c.ppMeter.fftSize = 2048; join.call(c.ppMeter, c.destination); } catch (e) { c.ppMeter = null; }
+          c.ppWas = c.state; c.ppClock = -1; c.ppStuck = 0;
+          c.addEventListener("statechange", function () {
+            if (c.state === "running" && c.ppWas !== "running") { sound.back++; sound.last = performance.now(); }
+            c.ppWas = c.state;
+          });
+          all.push(c);
+          return c;
+        }
+        AudioNode.prototype.connect = function (to) {
+          var m = this.context && this.context.ppMeter;
+          if (m && to === this.context.destination && this !== m) { join.call(this, m); return to; }
+          return join.apply(this, arguments);
+        };
         Kept.prototype = Real.prototype;
         window.AudioContext = Kept;
         if (window.webkitAudioContext) window.webkitAudioContext = Kept;
+
         function wake() {
           if (document.hidden) return;
           all.forEach(function (c) {
@@ -164,9 +185,48 @@
             try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
           });
         }
+        function again() {
+          all.forEach(function (c) {
+            if (c.state === "closed") return;
+            try {
+              var p = c.suspend();
+              function on() { try { var q = c.resume(); if (q && q.catch) q.catch(function () {}); } catch (e) {} }
+              if (p && p.then) p.then(on, on); else on();
+              setTimeout(on, 250);
+            } catch (e) {}
+          });
+          sound.last = performance.now();
+        }
+        var sound = window.ppSound = { back: 0, last: performance.now(), again: again, heard: function () {
+          var c = all[0];
+          if (!c || !c.ppMeter || c.state !== "running" || document.hidden) return -1;
+          return performance.now() - sound.last > 5000 ? 0 : 1;
+        } };
+
+        var bits = new Float32Array(2048);
+        setInterval(function () {
+          var c = all[0];
+          if (!c || document.hidden || c.state !== "running") { sound.last = performance.now(); return; }
+          if (!c.ppMeter) return;
+          c.ppMeter.getFloatTimeDomainData(bits);
+          for (var i = 0; i < bits.length; i += 3) if (Math.abs(bits[i]) > 0.0002) { sound.last = performance.now(); break; }
+        }, 150);
+        setInterval(function () {
+          if (document.hidden) return;
+          all.forEach(function (c) {
+            if (c.state === "interrupted") { wake(); return; }
+            if (c.state !== "running") return;
+            c.ppStuck = c.currentTime === c.ppClock ? c.ppStuck + 1 : 0;
+            c.ppClock = c.currentTime;
+            if (c.ppStuck === 2 || (c.ppStuck > 2 && c.ppStuck % 8 === 0)) { console.log("Sound: its clock had stopped."); again(); }
+          });
+        }, 1000);
+
         ["touchend", "pointerup", "keydown"].forEach(function (e) { window.addEventListener(e, wake, true); });
         ["focus", "pageshow"].forEach(function (e) { window.addEventListener(e, wake); });
-        document.addEventListener("visibilitychange", wake);
+        // Coming back to it on an iPad, or putting headphones in, is when it says one thing and does another.
+        document.addEventListener("visibilitychange", function () { if (document.hidden) return; if (apple) setTimeout(again, 300); else wake(); });
+        try { navigator.mediaDevices.addEventListener("devicechange", function () { if (apple) setTimeout(again, 600); }); } catch (e) {}
       })();
 
       var canvas = document.querySelector("#unity-canvas");

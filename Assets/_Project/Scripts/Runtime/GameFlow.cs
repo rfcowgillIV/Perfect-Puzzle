@@ -197,7 +197,15 @@ namespace PerfectPuzzle.Runtime
             }
         }
 
-        public static void CarryOn() => SceneManager.LoadScene(Reached ?? PrologueScene);
+        public static void CarryOn() => Spot.CarryOn(Reached ?? PrologueScene);
+
+        /// <summary>A case is solved. Closing the page before pressing the button is not a reason to do it twice.</summary>
+        public static void Solved(string scene)
+        {
+            Progress.Solve(scene);
+            Spot.Forget(false);
+            try { PlayerPrefs.SetString(ReachedKey, NextAfter(scene)); PlayerPrefs.Save(); } catch (Exception) { /* as below */ }
+        }
 
         /// <summary>
         /// "...Have you got another one?" Every room of the house, joined up,
@@ -213,6 +221,7 @@ namespace PerfectPuzzle.Runtime
         public static void GoToTonight()
         {
             House.From = null;
+            if (Woods.Lantern && Spot.Room is House.Place at && House.IsLate(at)) { Spot.CarryOn(House.SceneFor(at)); return; }
             SceneManager.LoadScene(House.SceneFor(Woods.Lantern ? Woods.Furthest : House.HasBeenIn(House.Place.Garden) ? House.Place.Garden : House.Place.Home));
         }
 

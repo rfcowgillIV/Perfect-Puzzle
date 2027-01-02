@@ -66,7 +66,27 @@ namespace PerfectPuzzle.Runtime
         [Header("Comfort")]
         public ComfortPanel comfort;
 
+        [Header("How far, and where")]
+        public ProgressPanel progress;
+        public PadMapPanel padMap;
+        public Button saveButton, soundAgainButton;
+        public Text savedText;
+
         private bool _paused;
+        private float _keepAgain;
+        private PlayerController _player;
+
+        private void Keep(bool asked)
+        {
+            _keepAgain = Time.unscaledTime + 5f;
+            if (_player == null) _player = FindFirstObjectByType<PlayerController>();
+            bool kept = Spot.Keep(_player);
+            if (savedText != null)
+                savedText.text = !Spot.CanKeep ? "The game remembers that you got this far."
+                    : GameFlow.IsFinalCase(SceneManager.GetActiveScene().name) ? "Cases 1 to 5 are saved. A puzzle half built in Case 6 starts over."
+                    : !kept ? "This browser isn't keeping anything. A private tab never does."
+                    : $"{(asked ? "Saved!" : "Saved")} {Spot.KeptAt:h:mm tt}. \"Carry on\" on the title brings you back to this spot.";
+        }
 
         private void Start()
         {
@@ -105,6 +125,7 @@ namespace PerfectPuzzle.Runtime
                 {
                     AudioManager.Click();
 
+                    Keep(false);
                     // Unfreeze BEFORE leaving. Time.timeScale survives a scene
                     // load, so quitting from a paused game to the title left
                     // the title screen running at zero - a menu that renders
@@ -115,6 +136,9 @@ namespace PerfectPuzzle.Runtime
 
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (soundPanel != null) soundPanel.SetActive(false);
+            _keepAgain = Time.unscaledTime + 3f;
+            if (saveButton != null) saveButton.onClick.AddListener(() => { AudioManager.Click(); Keep(true); });
+            if (soundAgainButton != null) soundAgainButton.onClick.AddListener(() => { SoundCheck.Again(); AudioManager.Click(); });
 
             Hook(musicSlider, musicValue, AudioMix.SetMusic);
             Hook(effectsSlider, effectsValue, AudioMix.SetEffects);
@@ -177,6 +201,8 @@ namespace PerfectPuzzle.Runtime
             // menu - and the voice toggle inside it - could not be opened at
             // all. The button does that job now; this is only the shortcut.
             Keyboard k = Keyboard.current;
+            if (!_paused && Time.unscaledTime >= _keepAgain) Keep(false);
+
             bool escape = k != null && k.escapeKey.wasPressedThisFrame, back = Pad.Back;
 
             // Whichever he is holding is the one the page is about.
@@ -188,6 +214,9 @@ namespace PerfectPuzzle.Runtime
                 // from the control map would be a surprise: the player asked
                 // for the menu, then asked for the map, and pressing Escape
                 // once should undo the second thing rather than both.
+                if (_paused && padMap != null && padMap.Open) { if (!padMap.Cancel()) padMap.Show(false); return; }
+                if (_paused && progress != null && progress.Open) { progress.Show(false); return; }
+
                 if (_paused && controlsPanel != null && controlsPanel.activeSelf)
                 {
                     controlsPanel.SetActive(false);
@@ -287,17 +316,6 @@ namespace PerfectPuzzle.Runtime
 
             if (teachesText != null)
                 teachesText.text = caseDefinition != null ? caseDefinition.teaches : "";
-
-            // Sound and Controls share the row, and both are always there
-            // now: levels matter whether or not anything was ever recorded.
-            // The old special case - hide Voices, widen Controls - went away
-            // with the button it was about.
-            if (controlsButton != null)
-            {
-                var rt = controlsButton.GetComponent<RectTransform>();
-                rt.anchoredPosition = new Vector2(122f, -230f);
-                rt.sizeDelta = new Vector2(235f, 64f);
-            }
         }
 
         private void Pause()
@@ -319,6 +337,9 @@ namespace PerfectPuzzle.Runtime
             if (controlsPanel != null) controlsPanel.SetActive(false);
             if (soundPanel != null) soundPanel.SetActive(false);
             if (comfort != null) comfort.Show(false);
+            if (padMap != null) padMap.Show(false);
+            if (progress != null) progress.Show(false);
+            Keep(false);
             PadFocus.First = resumeButton;
 
             Fill();
